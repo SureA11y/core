@@ -6392,6 +6392,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         out = true;
         break;
       }
+      // The top layer lays cur out apart from its ancestors' transforms.
+      if (paintsInTopLayer(cur)) break;
     }
     __scaledCache.set(el, out);
     return out;
@@ -11481,6 +11483,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         break;
       }
       walked.push(cur);
+      // The top layer lays cur out apart from its ancestors' transforms.
+      if (paintsInTopLayer(cur)) break;
     }
     for (let i = walked.length - 1; i >= 0; i--) {
       const cs = ok ? __contrastComputedStyle(walked[i]) : null;
@@ -145526,6 +145530,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         out = true;
         break;
       }
+      // The top layer lays cur out apart from its ancestors' transforms.
+      if (paintsInTopLayer(cur)) break;
     }
     __scaledCache.set(el, out);
     return out;
@@ -150615,6 +150621,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         break;
       }
       walked.push(cur);
+      // The top layer lays cur out apart from its ancestors' transforms.
+      if (paintsInTopLayer(cur)) break;
     }
     for (let i = walked.length - 1; i >= 0; i--) {
       const cs = ok ? __contrastComputedStyle(walked[i]) : null;
