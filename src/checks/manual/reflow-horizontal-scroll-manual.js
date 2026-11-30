@@ -111,7 +111,9 @@
  *     panel), a box a pixel wide (visually
  *     hidden text), inline text truncated with an ellipsis (not a block or a
  *     field the box cuts off), and an element placed out
- *     of the box (fixed, or absolute from outside it).
+ *     of the box (fixed, or absolute from outside it), which is judged by
+ *     the boxes its containing block runs through instead. Overflow on an
+ *     inline box, which clips nothing, is passed over.
  *   - A pass is given only for a scan of the whole document; a scoped scan
  *     reports what it finds in its scope, and is otherwise notApplicable.
  *   At most 50 elements are listed per reason code; the result's
@@ -405,28 +407,41 @@ function runInPage(ctx) {
     const cv = s.contentVisibility;
     return cv === 'auto' || cv === 'hidden';
   }
-  // Whether a box sets overflow sideways: it scrolls or clips.
-  const setsOverflow = (s) => !!s && (s.overflowX !== 'visible' || containsPaint(s));
+  // Whether a box sets overflow sideways: it scrolls or clips. Overflow does
+  // nothing on an inline box or one with display: contents, though their
+  // computed style still reports it (helpers.overflowClipAxes).
+  const setsOverflow = (el, s) =>
+    !!s && (s.overflowX !== 'visible' || containsPaint(s)) && !!helpers.overflowClipAxes(el, s);
   // The same, per element and once: every walk up reads the same boxes.
   const setsMemo = new Map();
   const boxSetsOverflow = (el) => {
-    if (!setsMemo.has(el)) setsMemo.set(el, setsOverflow(style(el)));
+    if (!setsMemo.has(el)) setsMemo.set(el, setsOverflow(el, style(el)));
     return setsMemo.get(el);
   };
-  // Whether a box makes itself the containing block of what is fixed in it
-  // (CSS Transforms, Filter Effects, Containment, Will Change).
-  function holdsFixed(s) {
-    if (!s) return false;
-    if (s.transform && s.transform !== 'none') return true;
-    if (s.perspective && s.perspective !== 'none') return true;
-    if (s.filter && s.filter !== 'none') return true;
-    if (s.backdropFilter && s.backdropFilter !== 'none') return true;
-    if (/\b(transform|perspective|filter)\b/.test(String(s.willChange || ''))) return true;
-    return /\b(paint|layout|content|strict)\b/.test(String(s.contain || ''));
+  // The box an element is laid out against, which clips it when it clips
+  // its overflow: the parent's box for an element in flow, the nearest
+  // positioned box for an absolute one, the viewport (null) for a fixed one
+  // nothing holds (helpers.containingBlockOf). An element with display:
+  // contents has no box: what is in it is laid out against its parent's.
+  // containingBlockOf stops at a shadow root, so an element in flow at the
+  // top of a shadow tree, which is laid out in its host's box, is given its
+  // parent in the flat tree.
+  const blockMemo = new Map();
+  function blockOf(el) {
+    if (!blockMemo.has(el)) {
+      const s = style(el);
+      const position = s ? s.position : 'static';
+      let up = s && s.display === 'contents' ? upOf(el) : helpers.containingBlockOf(el) || null;
+      if (!up && position !== 'absolute' && position !== 'fixed') up = upOf(el);
+      blockMemo.set(el, up);
+    }
+    return blockMemo.get(el);
   }
-  // The element, or the ancestor, that is fixed to the viewport: it stays put
-  // as the page scrolls, so what of it lies past the edge is never reached.
-  // Null when none is, or when a box around it holds what is fixed in it.
+  // The element, or the box its containing block runs through, that is
+  // fixed to the viewport: it stays put as the page scrolls, so what of it
+  // lies past the edge is never reached. Null when none is, or when a box
+  // holds what is fixed in it (a transform, a filter, containment), which
+  // scrolls with the page.
   const fixedMemo = new Map();
   function fixedOf(el) {
     if (fixedMemo.has(el)) return fixedMemo.get(el);
@@ -439,21 +454,13 @@ function runInPage(ctx) {
         break;
       }
       path.push(node);
+      const up = blockOf(node);
       const s = style(node);
-      if (s && s.position === 'fixed') {
-        let up = upOf(node);
-        let held = false;
-        while (up && up !== html) {
-          if (holdsFixed(style(up))) {
-            held = true;
-            break;
-          }
-          up = upOf(up);
-        }
-        if (!held) value = node;
+      if (!up && s && s.position === 'fixed') {
+        value = node;
         break;
       }
-      node = upOf(node);
+      node = up;
     }
     for (const n of path) fixedMemo.set(n, value);
     return value;
@@ -499,46 +506,32 @@ function runInPage(ctx) {
 
   // Boxes that keep their content from widening the page: they scroll or
   // clip sideways. Their own box is measured; what is inside them is not.
-  // The nearest such box around an element, or null: one it escapes
-  // (fixed, or absolute from outside it) doesn't keep it in, and it widens
-  // the page like anything else.
-  const containerOf = new Map();
-  function insideSidewaysBox(el) {
-    let node = upOf(el);
-    const path = [];
-    let box = null;
-    while (!top(node)) {
-      if (containerOf.has(node)) {
-        box = containerOf.get(node);
-        break;
-      }
-      path.push(node);
-      if (boxSetsOverflow(node)) {
-        box = node;
-        break;
-      }
-      node = upOf(node);
-    }
-    for (const n of path) containerOf.set(n, box);
-    return !!box && !escapes(el, box);
-  }
+  // Whether such a box is on the element's containing-block chain: one it
+  // escapes (fixed, or absolute against a box outside it) doesn't keep it
+  // in, though a box further out may.
+  const insideSidewaysBox = (el) => !!cutterOf(el, false);
 
   // Boxes that hide what overflows them (not the root: the viewport's own
   // clipping is judged above). What sticks out of one is cut off, and the
   // page doesn't scroll to it.
-  const cuts = (s) =>
-    !!s && (s.overflowX === 'hidden' || s.overflowX === 'clip' || containsPaint(s));
+  const cuts = (el, s) =>
+    !!s &&
+    (s.overflowX === 'hidden' || s.overflowX === 'clip' || containsPaint(s)) &&
+    !!helpers.overflowClipAxes(el, s);
   const cutsMemo = new Map();
   const boxCuts = (box) => {
-    if (!cutsMemo.has(box)) cutsMemo.set(box, cuts(style(box)));
+    if (!cutsMemo.has(box)) cutsMemo.set(box, cuts(box, style(box)));
     return cutsMemo.get(box);
   };
-  // The nearest box around `start` (itself included when `self`) that sets
-  // overflow sideways, whether it hides what overflows or scrolls it; null
-  // when there is none.
+  // The nearest box that sets overflow sideways, whether it hides what
+  // overflows or scrolls it, along the containing-block chain of `start`
+  // (itself included when `self`); null when there is none. A box clips
+  // only what its containing-block chain runs through: an absolutely
+  // positioned element set against a box outside a nearer one, or a fixed
+  // one, escapes the nearer one, and is judged by the next one out.
   const cutterMemo = new Map();
   function cutterOf(start, self) {
-    let node = self ? start : upOf(start);
+    let node = self ? start : blockOf(start);
     const path = [];
     let found = null;
     while (!top(node)) {
@@ -553,44 +546,10 @@ function runInPage(ctx) {
         cutterMemo.set(node, found);
         break;
       }
-      node = upOf(node);
+      node = blockOf(node);
     }
     for (const n of path) cutterMemo.set(n, found);
     return found;
-  }
-  // Whether the element is placed out of the box: fixed, or absolute with no
-  // positioned box between it and the cutter.
-  // A box between them, or the cutter itself, that holds what is fixed in
-  // it (a transform, a filter, containment) keeps a fixed element in.
-  const escapesMemo = new Map();
-  function escapes(el, box) {
-    let byBox = escapesMemo.get(el);
-    if (!byBox) escapesMemo.set(el, (byBox = new Map()));
-    if (!byBox.has(box)) byBox.set(box, escapesFrom(el, box));
-    return byBox.get(box);
-  }
-  function escapesFrom(el, box) {
-    let node = el;
-    while (node && node !== box) {
-      const s = style(node);
-      const position = s ? s.position : 'static';
-      if (position === 'fixed' || position === 'absolute') {
-        let up = upOf(node);
-        let held = false;
-        while (up) {
-          const us = style(up);
-          if (us && (holdsFixed(us) || (position === 'absolute' && us.position !== 'static'))) {
-            held = true;
-            break;
-          }
-          if (up === box) break;
-          up = upOf(up);
-        }
-        if (!held) return true;
-      }
-      node = upOf(node);
-    }
-    return false;
   }
   // How far a rect reaches past the end edge of a box's visible area, and how
   // much of it starts inside.
@@ -690,7 +649,6 @@ function runInPage(ctx) {
           hit.inside > TOLERANCE &&
           !undrawn(el) &&
           !(!scrolls && ellipsisCovers(el, bs)) &&
-          !escapes(el, box) &&
           !(scrolls && exemptInScrollBox(el, box))
         ) {
           value = { box, over: hit.over, rect, scrolls, shell: scrolls && isShell(box) };
@@ -981,13 +939,15 @@ function runInPage(ctx) {
     // past the edge waits there on purpose (an off-canvas menu).
     const fixed = fixedOf(start);
     if (fixed) {
-      // A box between them, or the fixed element itself, that scrolls or
-      // clips: what is in it is judged against that box (below).
-      let n = start === fixed ? null : upOf(start);
-      while (n) {
+      // A box its containing block runs through up to the fixed element,
+      // or the fixed element itself, that scrolls or clips: what is in it
+      // is judged against that box (below).
+      for (
+        let n = start === fixed ? null : blockOf(start);
+        n;
+        n = n === fixed ? null : blockOf(n)
+      ) {
         if (boxSetsOverflow(n)) return;
-        if (n === fixed) break;
-        n = upOf(n);
       }
       if (!own) {
         if (boxSetsOverflow(start)) return;
@@ -1176,7 +1136,6 @@ function runInPage(ctx) {
             if (
               box &&
               !(!scrolls && bs && bs.textOverflow === 'ellipsis') &&
-              !escapes(owner, box) &&
               !(scrolls && exemptInScrollBox(owner, box))
             ) {
               const hit = pastBox(rect, box);

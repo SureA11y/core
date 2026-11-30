@@ -46,7 +46,8 @@ const skip = !chromium
 const BUNDLE = fs.readFileSync(path.join(__dirname, '../../surea11y.browser.js'), 'utf8');
 
 // [rule, description, markup, the rule's outcome, and optionally its
-// reason codes, sorted and joined with commas ('' for none)]
+// reason codes, sorted and joined with commas ('' for none), and the
+// viewport's width (1280 when left out)]
 const CASES = [
   [
     'contrast-minimum',
@@ -298,6 +299,57 @@ const CASES = [
     'a clip-path hides a fixed link inside it too',
     '<div style="clip-path:inset(50%)"><a href="#" style="position:fixed;left:0;top:0">Link</a></div>',
     'cantTell'
+  ],
+  // reflow-horizontal-scroll: a box cuts, or scrolls, only what its
+  // containing-block chain runs through; what escapes a nearer box is
+  // judged by the next one out.
+  [
+    'reflow-horizontal-scroll',
+    'text that escapes a nearer box is cut by the box it is set against',
+    '<div style="width:200px;height:60px;overflow:hidden;position:relative"><div style="width:100px;overflow:hidden"><span style="position:absolute;left:100px;top:0;white-space:nowrap">Some important text cut</span></div></div>',
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'text set against a box that cuts it, with no nearer box',
+    '<div style="width:200px;height:60px;overflow:hidden;position:relative"><div style="width:100px"><span style="position:absolute;left:100px;top:0;white-space:nowrap">Some important text cut</span></div></div>',
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'text that escapes a nearer box sticks out of the scrolling box it is set against',
+    '<div style="width:200px;height:60px;overflow-x:auto;position:relative"><div style="width:100px;overflow:hidden"><span style="position:absolute;left:100px;top:0;white-space:nowrap">Some important text that runs on</span></div></div>',
+    'cantTell',
+    'SCROLLS_IN_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'a fixed box in a rotated box that cuts it is cut by it',
+    '<div style="width:100px;height:40px;overflow:hidden;rotate:0deg"><span style="position:fixed;left:50px;top:0;white-space:nowrap">Some important text cut</span></div>',
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'the top of a shadow tree is laid out in its host, inside a box that cuts it',
+    '<div style="width:200px;height:60px;overflow:hidden"><div id="host"></div></div><script>document.getElementById("host").attachShadow({ mode: "open" }).innerHTML = "<p style=\\"width:600px\\">Some text cut by the box</p>"</script>',
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'a fixed box escapes a box that would cut it',
+    '<div style="width:100px;height:40px;overflow:hidden"><span style="position:fixed;left:50px;top:0;white-space:nowrap">Some important text</span></div>',
+    'pass',
+    '',
+    320
   ]
 ];
 
@@ -305,9 +357,9 @@ test('what overflow clips, in Chromium', { skip }, async (t) => {
   const browser = await chromium.launch({ executablePath });
   t.after(() => browser.close());
 
-  for (const [rule, description, markup, outcome, codes] of CASES) {
+  for (const [rule, description, markup, outcome, codes, width = 1280] of CASES) {
     await t.test(`${rule}: ${description}`, async () => {
-      const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      const page = await browser.newPage({ viewport: { width, height: 720 } });
       try {
         await page.setContent(
           `<!doctype html><html lang="en"><head><title>Overflow</title></head><body><main>${markup}</main></body></html>`
