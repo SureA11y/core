@@ -113829,13 +113829,25 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const ch = Number(dom.get(box, 'clientHeight')) || 0;
     // A box a pixel wide hides text on purpose (visually hidden text).
     if (cw < 2 || ch < 2) return null;
+    const bs = style(box);
+    // overflow: clip (or paint containment) with overflow-clip-margin paints
+    // what overflows out to that margin past the padding box, where
+    // overflow: hidden cuts it at the padding box: how far past the border
+    // box it reaches on each side (helpers.overflowClipOutset), or the
+    // padding box's edge where it doesn't reach past the border box.
+    const out =
+      bs && typeof helpers.overflowClipOutset === 'function'
+        ? helpers.overflowClipOutset(box, bs)
+        : { l: 0, t: 0, r: 0, b: 0 };
     // A box that also hides what overflows it downwards (a collapsed panel)
     // hides what lies above or below it on purpose: only what shows in its
-    // height can be cut off sideways. One that scrolls downwards shows it.
-    const bs = style(box);
+    // height, out to its clip margin, can be cut off sideways. One that
+    // scrolls downwards shows it.
     if (bs && (bs.overflowY === 'hidden' || bs.overflowY === 'clip' || containsPaint(bs))) {
-      const topEdge = b.top + (Number(dom.get(box, 'clientTop')) || 0);
-      if (rect.bottom <= topEdge + TOLERANCE || rect.top >= topEdge + ch - TOLERANCE) return null;
+      const topEdge = out.t > 0 ? b.top - out.t : b.top + (Number(dom.get(box, 'clientTop')) || 0);
+      const bottomEdge =
+        out.b > 0 ? b.bottom + out.b : b.top + (Number(dom.get(box, 'clientTop')) || 0) + ch;
+      if (rect.bottom <= topEdge + TOLERANCE || rect.top >= bottomEdge - TOLERANCE) return null;
     }
     // Where the element lies with the box scrolled to its start, so the
     // verdict doesn't depend on where a script or a person left it: a
@@ -113844,15 +113856,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const shift = Number(dom.get(box, 'scrollLeft')) || 0;
     const l = rect.left + shift;
     const r = rect.right + shift;
-    // overflow: clip paints what overflows within overflow-clip-margin.
-    let margin = 0;
-    if (bs && bs.overflowX === 'clip') {
-      const m = /(-?\d+(?:\.\d+)?)px/.exec(String(bs.overflowClipMargin || ''));
-      if (m) margin = Math.max(0, Number(m[1]));
-    }
     // The end edge of the visible area: the right, or the left in
     // right-to-left text.
-    const edge = rtl ? left - margin : left + cw + margin;
+    const edge = rtl
+      ? out.l > 0
+        ? b.left - out.l
+        : left
+      : out.r > 0
+        ? b.right + out.r
+        : left + cw;
     return rtl ? { over: edge - l, inside: r - edge } : { over: r - edge, inside: edge - l };
   }
   // What a box that scrolls on its own may hold at full width: a table, a
@@ -114046,6 +114058,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     });
   }
 
+  // A modal dialog or an open popover is drawn in the top layer, out of
+  // reach of its ancestors' clip, clip-path and opacity: the walks below
+  // stop there.
+  const inTopLayer = (el) => typeof helpers.inTopLayer === 'function' && helpers.inTopLayer(el);
   // Hidden by a clip or an empty clip-path, itself or a box around it, as
   // visually hidden text is: nothing of it shows, at any edge.
   const clipHiddenMemo = new Map();
@@ -114074,6 +114090,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       } catch {
         // Read as shown.
       }
+      if (inTopLayer(node)) break;
       node = upOf(node);
     }
     for (const n of path) clipHiddenMemo.set(n, value);
@@ -114104,6 +114121,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         value = true;
         break;
       }
+      if (inTopLayer(node)) break;
       node = upOf(node);
     }
     for (const n of path) transparentMemo.set(n, value);
