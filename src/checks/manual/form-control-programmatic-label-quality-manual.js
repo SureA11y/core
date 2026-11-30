@@ -201,6 +201,9 @@ function runInPage(ctx) {
             })
           )
             return false;
+          // A modal dialog or an open popover is drawn in the top layer,
+          // where its ancestors' clip and clip-path don't reach it.
+          if (helpers.inTopLayer(n)) break;
         }
       }
     } catch {
