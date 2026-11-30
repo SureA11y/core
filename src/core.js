@@ -108512,6 +108512,28 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // box: clipped to nothing, no size with its overflow clipped, or off the
   // page, wherever its translation takes it. Only for an animation that
   // changes colours or translations: another change may bring it into view.
+  // Whether <body>'s overflow passes to the viewport (CSS Overflow 3): the
+  // root's is visible and neither has containment.
+  let __bodyIsViewport;
+  function bodyIsViewport() {
+    if (__bodyIsViewport !== undefined) return __bodyIsViewport;
+    const root = dom.documentElement(document);
+    const body = dom.body(document);
+    const rs = root ? helpers.computedStyle(root) : null;
+    const bs = body ? helpers.computedStyle(body) : null;
+    const contained = (cs) =>
+      (!!cs.contain && cs.contain !== 'none') ||
+      (!!cs.contentVisibility && cs.contentVisibility !== 'visible');
+    __bodyIsViewport =
+      !!rs &&
+      !!bs &&
+      dom.localName(body) === 'body' &&
+      rs.overflowX === 'visible' &&
+      rs.overflowY === 'visible' &&
+      !contained(rs) &&
+      !contained(bs);
+    return __bodyIsViewport;
+  }
   function notDrawnByGeometry(el, changes) {
     if (!changes) return false;
     const props = Object.keys(changes);
@@ -108539,6 +108561,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       // nothing, though its computed overflow reads hidden and its rect is
       // empty.
       for (let a = helpers.containingBlockOf(el), i = 0; a && i < 256; i++) {
+        // The root's overflow, and the body's where it passes to the
+        // viewport, belong to the viewport: what lies past them is scrolled
+        // to, or judged off the page below.
+        if (a === dom.documentElement(document) || (a === dom.body(document) && bodyIsViewport()))
+          break;
         const axes = helpers.overflowClipAxes(a);
         if (axes) {
           const ar = dom.getBoundingClientRect(a);
@@ -114954,23 +114981,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // Ancestors that clip on an axis, up the containing block chain: past one
   // that scrolls on an axis, outer ones no longer clip on it, and a box fixed
   // to the viewport ends the walk (the viewport's own overflow is left out).
-  // The next box up the containing block chain. From the top of a shadow
-  // tree the chain goes on from its host: the host, or for an absolutely
-  // positioned box the first positioned element from the host up.
+  // The next box up the containing block chain (helpers.containingBlockOf,
+  // which goes on from the top of a shadow tree to its host).
   function containerOf(a) {
-    const cb = helpers.containingBlockOf(a);
-    if (cb) return cb;
-    const parent = dom.parentNode(a);
-    if (!parent || dom.nodeType(parent) !== 11) return null;
-    const position = String((styleOf(a) || {}).position || 'static');
-    if (position === 'fixed') return null;
-    for (let h = upOf(a), i = 0; h && i < 100000; h = upOf(h), i++) {
-      const cs = styleOf(h) || {};
-      if (cs.display === 'contents') continue;
-      if (position === 'absolute' && (cs.position || 'static') === 'static') continue;
-      return h;
-    }
-    return null;
+    return helpers.containingBlockOf(a);
   }
 
   const clipCache = new Map();
