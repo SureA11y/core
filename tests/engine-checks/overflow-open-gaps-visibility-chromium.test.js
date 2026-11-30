@@ -148,6 +148,50 @@ const CASES = [
     'a fixed header of no height with overflow: hidden draws nothing whatever its overflow-clip-margin',
     '<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><header style="position:fixed;top:0;left:0;right:0;height:0;overflow:hidden;overflow-clip-margin:100px"><div style="height:300px;background:#fff">Menu</div></header>',
     'pass'
+  ],
+  // symbol-graphic-contrast: a text drawn beside the symbols makes them
+  // text, which the text-contrast rules judge.
+  [
+    'symbol-graphic-contrast',
+    'stars with the text of an open popover are text',
+    '<p style="color:#ccc">★★★☆☆<span id="p" popover>Rated 3 of 5</span></p><script>p.showPopover()</script>',
+    'notApplicable'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'stars with the text of an open popover are text though a box at opacity 0 holds the popover',
+    '<p style="color:#ccc">★★★☆☆<span style="opacity:0"><span id="p" popover>Rated 3 of 5</span></span></p><script>p.showPopover()</script>',
+    'notApplicable'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'stars with the text of an open popover are text though a box clipped to nothing holds the popover',
+    '<p style="color:#ccc">★★★☆☆<span style="position:absolute;clip:rect(0 0 0 0)"><span id="p" popover>Rated 3 of 5</span></span></p><script>p.showPopover()</script>',
+    'notApplicable'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'stars with a text clipped to nothing are symbols',
+    '<p style="color:#ccc">★★★☆☆<span style="position:absolute;clip:rect(0 0 0 0)"><span>Rated 3 of 5</span></span></p>',
+    'cantTell'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'stars with a text shown within the overflow-clip-margin of a box of no width are text',
+    '<p style="color:#ccc">★★★☆☆ <span style="display:inline-block;width:0;overflow:clip;overflow-clip-margin:200px;white-space:nowrap;vertical-align:top">Rated 3 of 5</span></p>',
+    'notApplicable'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'stars with a text in a box of no width with overflow: hidden are symbols whatever its overflow-clip-margin',
+    '<p style="color:#ccc">★★★☆☆ <span style="display:inline-block;width:0;overflow:hidden;overflow-clip-margin:200px;white-space:nowrap;vertical-align:top">Rated 3 of 5</span></p>',
+    'cantTell'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'stars with a text shown within the overflow-clip-margin of a 1px box are text',
+    '<p style="color:#ccc">★★★☆☆ <span style="position:absolute;width:1px;height:1px;overflow:clip;overflow-clip-margin:200px;white-space:nowrap">Rated 3 of 5</span></p>',
+    'notApplicable'
   ]
 ];
 
