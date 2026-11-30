@@ -56,6 +56,7 @@ function createContrastHelpers(opts, shared) {
   // through (dom-helpers' containingBlockOf and overflowClipAxes).
   const containingBlockOf = shared.containingBlockOf;
   const overflowClipAxes = shared.overflowClipAxes;
+  const holdsFixedBoxes = shared.holdsFixedBoxes;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -8443,6 +8444,7 @@ function createContrastHelpers(opts, shared) {
         out.push({
           el: host,
           pseudo: name,
+          fixed: pcs.position === 'fixed',
           // Stands for the pseudo-element in a paint key (__treeOrder).
           ref: { pseudoHost: host, which: name },
           z,
@@ -8497,18 +8499,27 @@ function createContrastHelpers(opts, shared) {
       const hostRect = boxOf(host);
       let r = ps.box || hostRect;
       const hcs = __contrastComputedStyle(host);
-      if (r && hostRect && hcs) {
-        const cx = !!hcs.overflowX && hcs.overflowX !== 'visible';
-        const cy = !!hcs.overflowY && hcs.overflowY !== 'visible';
+      // Its element is positioned (__positionedPseudos), so it is set
+      // against its element, unless it is fixed and its element holds no
+      // fixed boxes: then it is set against the viewport, and nothing on
+      // the page clips it.
+      const againstHost = !ps.fixed || (!!hcs && holdsFixedBoxes(hcs));
+      // Its element's overflow clips it, unless its element is inline,
+      // where overflow does nothing (overflowClipAxes).
+      const axes = againstHost && hcs ? overflowClipAxes(host, hcs) : null;
+      if (r && hostRect && axes) {
+        const cx = axes.x;
+        const cy = axes.y;
         const left = cx ? Math.max(r.left, hostRect.left) : r.left;
         const right = cx ? Math.min(r.right, hostRect.right) : r.right;
         const top = cy ? Math.max(r.top, hostRect.top) : r.top;
         const bottom = cy ? Math.min(r.bottom, hostRect.bottom) : r.bottom;
         r = { left, top, right, bottom, width: right - left, height: bottom - top };
       }
-      // An ancestor that clips its element clips it too: its containing
-      // block is its element.
-      if (r && r.width >= 1 && r.height >= 1) r = __paintedPart(host, r, new Map(), null);
+      // A box that clips its element clips it too: its containing block is
+      // its element.
+      if (againstHost && r && r.width >= 1 && r.height >= 1)
+        r = __paintedPart(host, r, new Map(), null);
       if (r && r.width >= 1 && r.height >= 1) out = { rect: r, exact: !!ps.box };
     } catch {
       out = null;

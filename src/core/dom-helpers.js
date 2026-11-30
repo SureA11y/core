@@ -10623,6 +10623,7 @@ function createDomHelpers(opts) {
     getFocusableInfo: (el) => getFocusableInfo(el),
     selectSizeOf,
     containingBlockOf,
+    holdsFixedBoxes,
     overflowClipAxes,
     __contrastSharedCache
   };
