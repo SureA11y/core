@@ -179,6 +179,21 @@ const CASES = [
     '<div style="position:absolute;top:100px;left:100px;width:10px;height:10px;overflow:hidden"><div id="host"></div></div><button style="position:absolute;top:100px;left:115px;width:24px;height:24px;padding:0;border:0">n</button><script>document.getElementById("host").attachShadow({ mode: "open" }).innerHTML = "<button style=\\"display:block;width:40px;height:40px;padding:0;border:0\\">x</button>"</script>',
     'fail'
   ],
+  // An <svg> is a replaced element: it clips what it draws to its viewport
+  // whatever its display, so a path larger than the icon takes no pointer
+  // and paints nothing past it.
+  [
+    'target-size-minimum',
+    'an inline svg clips its path to the 16px icon',
+    '<button style="position:absolute;top:100px;left:100px;width:16px;height:16px;padding:0;border:0;background:none"><svg width="16" height="16" viewBox="0 0 16 16" style="display:inline;vertical-align:top"><rect width="200" height="200"></rect></svg></button><button style="position:absolute;top:100px;left:118px;width:24px;height:24px;padding:0;border:0">n</button>',
+    'fail'
+  ],
+  [
+    'contrast-computable',
+    'a path a 0px inline svg clips away is painted under no text',
+    '<div style="background:#fff"><span><svg width="0" height="0" style="display:inline"><path d="M0 0H600V300H0Z"></path></svg></span><p style="color:#000">Plain text</p></div>',
+    'pass'
+  ],
   // contrast
   [
     'contrast-minimum',
