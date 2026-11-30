@@ -218,6 +218,12 @@ const CASES = [
     'a fixed box held by a clipping transformed box is clipped away behind other text',
     '<div style="position:relative;height:200px"><div style="transform:translateZ(0);overflow:hidden;height:0"><div style="position:fixed;width:400px;height:100px;background:#000"></div></div><p style="position:relative;color:#333">Dark text</p></div>',
     'pass'
+  ],
+  [
+    'contrast-minimum',
+    'an absolute tooltip escaping a scroller is read on the background it lands on',
+    '<div style="position:relative;background:#000;height:200px"><div style="overflow:hidden;height:20px;background:#fff"><span style="position:absolute;top:60px;color:#777">Tooltip</span></div></div>',
+    'pass'
   ]
 ];
 

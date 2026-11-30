@@ -9339,18 +9339,28 @@ function createContrastHelpers(opts, shared) {
       __rootFactsCache.set(root, rootFacts);
     }
     const rootOverflows = rootFacts.overflows;
+    // Only the boxes on the text's containing-block chain clip it: an
+    // absolutely positioned tooltip set against a box outside a scroller
+    // sticks out of it without being scrolled in it, and lies over what is
+    // where it is now (containingBlockOf).
+    const clippers = new Set();
+    for (
+      let cb = containingBlockOf(el), guard = 0;
+      cb && guard < 1000;
+      cb = containingBlockOf(cb), guard++
+    )
+      clippers.add(cb);
     let scrolledFrom = chain.length;
     for (let i = 1; i < chain.length; i++) {
       const a = chain[i];
       const name = __lname(a);
       if (name === 'html' || (name === 'body' && !rootOverflows)) continue;
+      if (!clippers.has(a)) continue;
       let clips = __clipsCache.get(a);
       if (!clips) {
         const cs = __contrastComputedStyle(a);
-        clips = {
-          x: !!cs && !!cs.overflowX && cs.overflowX !== 'visible',
-          y: !!cs && !!cs.overflowY && cs.overflowY !== 'visible'
-        };
+        const axes = cs ? overflowClipAxes(a, cs) : null;
+        clips = { x: !!axes && axes.x, y: !!axes && axes.y };
         __clipsCache.set(a, clips);
       }
       const clipsX = clips.x;
