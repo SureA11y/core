@@ -63,6 +63,8 @@ const CUT_LINE = `<div style="width:100px;overflow:hidden;white-space:nowrap">${
 // A colour change, and a 5px slide.
 const KEYFRAMES =
   '<style>@keyframes colour{from{color:red}to{color:blue}}@keyframes slide{from{translate:0 0}to{translate:5px 0}}</style>';
+// A skip link to #main, before a navigation.
+const SKIP = '<a href="#main">Skip to main content</a><nav><a href="/a">A</a></nav>';
 // An animation that moves a box for ever.
 const MOVER =
   '<style>@keyframes move{from{transform:translateX(0)}to{transform:translateX(100px)}}</style>';
@@ -334,6 +336,35 @@ const CASES = [
     'with overflow: hidden the box of no width draws none of its text',
     `${KEYFRAMES}<div style="width:0;height:20px;overflow:hidden;animation:colour 1s infinite">Hi</div>`,
     'notApplicable'
+  ],
+  // skip-link: a target a box with overflow: clip shows in its clip margin.
+  [
+    'skip-link',
+    'a target in a box of no height with a 20px clip margin is drawn',
+    `${SKIP}<div style="height:0;overflow:clip;overflow-clip-margin:20px"><span id="main">Main content</span></div>`,
+    'pass',
+    ''
+  ],
+  [
+    'skip-link',
+    'with overflow: hidden the box of no height cuts the target to nothing',
+    `${SKIP}<div style="height:0;overflow:hidden;overflow-clip-margin:20px"><span id="main">Main content</span></div>`,
+    'cantTell',
+    'SKIP_LINK_TARGET_UNUSABLE'
+  ],
+  [
+    'skip-link',
+    'a target just past a box, in its clip margin, is drawn',
+    `${SKIP}<div style="width:100px;overflow:clip;overflow-clip-margin:20px"><span id="main" style="position:relative;left:105px">Main</span></div>`,
+    'pass',
+    ''
+  ],
+  [
+    'skip-link',
+    'without the clip margin the target past the box is cut away',
+    `${SKIP}<div style="width:100px;overflow:clip"><span id="main" style="position:relative;left:105px">Main</span></div>`,
+    'cantTell',
+    'SKIP_LINK_TARGET_UNUSABLE'
   ]
 ];
 
