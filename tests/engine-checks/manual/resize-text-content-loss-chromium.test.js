@@ -404,6 +404,19 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
     }
   });
 
+  // Overflow does nothing on an inline box: a span with overflow: hidden
+  // inside a box that cuts its text is no clip of 0x0 that hides the text.
+  await t.test('overflow: hidden on an inline span clips nothing', async () => {
+    const box = (inner) =>
+      `<div id="a" style="width:150px;height:20px;line-height:20px;overflow:hidden">${inner}</div>`;
+    const text = 'one two three four five six seven eight nine ten eleven twelve';
+    const inline = await scan(page('', box(`<span style="overflow:hidden">${text}</span>`)));
+    assert.equal(inline.outcome, 'cantTell');
+    assert.deepEqual(findings(inline), [['a', 'cantTell', 'TEXT_CLIPPED_AT_640', 'fail']]);
+    const plain = await scan(page('', box(`<span>${text}</span>`)));
+    assert.deepEqual(findings(plain), findings(inline));
+  });
+
   await t.test('in a frame not named as the page, notApplicable', async () => {
     const p = await browser.newPage(ZOOMED);
     try {

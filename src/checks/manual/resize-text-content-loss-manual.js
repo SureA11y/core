@@ -498,9 +498,16 @@ function runInPage(ctx) {
     ) {
       const cs = a === body && bodyIsViewport ? null : styleOf(a);
       if (!cs) continue;
-      const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || '')) || cvClips(a);
-      const x = !(scrolls & 1) && (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
-      const y = !(scrolls & 2) && (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
+      // Overflow and paint containment do nothing on an inline box or one
+      // with display: contents, though their computed values read as
+      // declared: such a box neither clips nor scrolls.
+      const boxes = !!helpers.overflowClipAxes(a, cs);
+      const paint =
+        boxes && (/\b(paint|strict|content)\b/.test(String(cs.contain || '')) || cvClips(a));
+      const x =
+        boxes && !(scrolls & 1) && (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
+      const y =
+        boxes && !(scrolls & 2) && (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
       let own = x || y ? { el: a, x, y, shape: null, overflowClip: { x, y } } : null;
       const shape = clipShapeOf(a, cs);
       if (shape && (!(scrolls & 1) || !(scrolls & 2))) {
@@ -513,8 +520,8 @@ function runInPage(ctx) {
         };
       }
       if (own) out.push(own);
-      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') scrolls |= 1;
-      if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') scrolls |= 2;
+      if (boxes && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) scrolls |= 1;
+      if (boxes && (cs.overflowY === 'auto' || cs.overflowY === 'scroll')) scrolls |= 2;
       if (scrolls === 3) break;
       if (cs.position === 'fixed' && !containerOf(a)) break;
     }
