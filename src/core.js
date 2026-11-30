@@ -12831,17 +12831,24 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     let changed = null;
     // Whether el or an ancestor walked so far paints an opaque background.
     let opaqueBelow = false;
+    // Whether the walk is past the nearest box in the top layer, which is
+    // painted apart from its ancestors' group effects: they reach only the
+    // page under it, hidden where something opaque lies in front of it.
+    let pastTopLayer = false;
     for (const a of chain) {
       const cs = __contrastComputedStyle(a);
       if (!cs) continue;
+      const hiddenPage = pastTopLayer && opaqueBelow;
+      if (!pastTopLayer && paintsInTopLayer(a)) pastTopLayer = true;
       opaqueBelow = opaqueBelow || (__opaqueBgOf(cs) && __textInOpaqueBox(el, a));
       // A group effect on an ancestor applies to the foreign paint too only
       // when it groups both; that is left to the older checks. A drop shadow
       // under an opaque background is hidden by it.
       if (
-        opacityOf(cs) < 1 ||
-        __hasBlendModeEl(a, cs) ||
-        (__hasFilterEl(a, cs) && !(opaqueBelow && __hidesOwnShadow(cs)))
+        !hiddenPage &&
+        (opacityOf(cs) < 1 ||
+          __hasBlendModeEl(a, cs) ||
+          (__hasFilterEl(a, cs) && !(opaqueBelow && __hidesOwnShadow(cs))))
       )
         return FALLBACK;
       const under = __hasBackgroundImageOrGradientEl(a, cs) ? __bgLayersUnder(a, cs, el) : null;
@@ -151929,17 +151936,24 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     let changed = null;
     // Whether el or an ancestor walked so far paints an opaque background.
     let opaqueBelow = false;
+    // Whether the walk is past the nearest box in the top layer, which is
+    // painted apart from its ancestors' group effects: they reach only the
+    // page under it, hidden where something opaque lies in front of it.
+    let pastTopLayer = false;
     for (const a of chain) {
       const cs = __contrastComputedStyle(a);
       if (!cs) continue;
+      const hiddenPage = pastTopLayer && opaqueBelow;
+      if (!pastTopLayer && paintsInTopLayer(a)) pastTopLayer = true;
       opaqueBelow = opaqueBelow || (__opaqueBgOf(cs) && __textInOpaqueBox(el, a));
       // A group effect on an ancestor applies to the foreign paint too only
       // when it groups both; that is left to the older checks. A drop shadow
       // under an opaque background is hidden by it.
       if (
-        opacityOf(cs) < 1 ||
-        __hasBlendModeEl(a, cs) ||
-        (__hasFilterEl(a, cs) && !(opaqueBelow && __hidesOwnShadow(cs)))
+        !hiddenPage &&
+        (opacityOf(cs) < 1 ||
+          __hasBlendModeEl(a, cs) ||
+          (__hasFilterEl(a, cs) && !(opaqueBelow && __hidesOwnShadow(cs))))
       )
         return FALLBACK;
       const under = __hasBackgroundImageOrGradientEl(a, cs) ? __bgLayersUnder(a, cs, el) : null;
