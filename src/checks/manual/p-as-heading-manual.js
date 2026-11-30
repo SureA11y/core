@@ -345,21 +345,65 @@ function runInPage(ctx) {
   }
 
   // Screen-reader-only: clipped away, at most 1px with its overflow hidden,
-  // or moved off screen, on the element or any ancestor. Not opacity.
-  const srOnlyCache = new Map();
+  // or moved off screen, on the element or a box around it. Not opacity.
+  // A clip or clip-path hides all the box holds; its overflow and its
+  // position reach only what its containing-block chain runs through, so
+  // a fixed heading in an off-screen or 1px box is seen.
+  // How a box hides itself: 'all', 'laidOut' (by its 1px box or its
+  // position), or ''.
+  const srKindCache = new Map();
+  function srOnlyKind(node) {
+    if (srKindCache.has(node)) return srKindCache.get(node);
+    let kind = '';
+    if (
+      typeof helpers.isVisuallyHidden === 'function' &&
+      helpers.isVisuallyHidden(node, { ignoreOpacity: true })
+    ) {
+      kind = 'all';
+      try {
+        const cs = (helpers.computedStyle && helpers.computedStyle(node)) || {};
+        const clipped =
+          typeof helpers.isElementClipHidden === 'function'
+            ? helpers.isElementClipHidden(node, cs)
+            : helpers.isClipHidden(cs);
+        const tiny =
+          /hidden|clip/.test(String(cs.overflow || '')) &&
+          Number.parseFloat(cs.width) <= 1 &&
+          Number.parseFloat(cs.height) <= 1;
+        if (tiny && !clipped) kind = 'laidOut';
+      } catch {}
+    } else if (typeof helpers.getVisibilityHintsInfo === 'function') {
+      const info = helpers.getVisibilityHintsInfo(node, ctx);
+      if (info && info.hints && info.hints.includes('offscreen')) kind = 'laidOut';
+    }
+    srKindCache.set(node, kind);
+    return kind;
+  }
+  // Hidden by itself or a box around it that hides all it holds.
+  const whollyCache = new Map();
+  function whollyHidden(node) {
+    if (!node || dom.nodeType(node) !== 1) return false;
+    if (whollyCache.has(node)) return whollyCache.get(node);
+    const hidden = srOnlyKind(node) === 'all' || whollyHidden(dom.parentElement(node));
+    whollyCache.set(node, hidden);
+    return hidden;
+  }
+  // Hidden by itself or a box its containing-block chain runs through.
+  const laidOutCache = new Map();
+  const blockOf = (node) =>
+    typeof helpers.containingBlockOf === 'function'
+      ? helpers.containingBlockOf(node)
+      : dom.parentElement(node);
+  function laidOutHidden(node) {
+    if (!node || dom.nodeType(node) !== 1) return false;
+    if (laidOutCache.has(node)) return laidOutCache.get(node);
+    const hidden = srOnlyKind(node) !== '' || laidOutHidden(blockOf(node));
+    laidOutCache.set(node, hidden);
+    return hidden;
+  }
   function isScreenReaderOnly(node) {
     if (!node || dom.nodeType(node) !== 1) return false;
-    if (srOnlyCache.has(node)) return srOnlyCache.get(node);
-    let hidden =
-      typeof helpers.isVisuallyHidden === 'function' &&
-      helpers.isVisuallyHidden(node, { ignoreOpacity: true });
-    if (!hidden && typeof helpers.getVisibilityHintsInfo === 'function') {
-      const info = helpers.getVisibilityHintsInfo(node, ctx);
-      hidden = !!(info && info.hints && info.hints.includes('offscreen'));
-    }
-    if (!hidden) hidden = isScreenReaderOnly(dom.parentElement(node));
-    srOnlyCache.set(node, hidden);
-    return hidden;
+    return whollyHidden(node) || laidOutHidden(node);
   }
 
   // Widget roles that make text a control's own label.

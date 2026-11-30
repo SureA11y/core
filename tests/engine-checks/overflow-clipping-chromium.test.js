@@ -258,6 +258,32 @@ const CASES = [
     '<p style="color:#ddd;position:relative">★★★★☆<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><span style="position:fixed;top:30px;left:0">Rated 4 of 5</span></span></p>',
     'cantTell'
   ],
+  // p-as-heading: a screen-reader-only box's position and overflow reach
+  // only what its containing-block chain runs through; a clip hides all.
+  [
+    'p-as-heading',
+    'a fixed bold paragraph escapes a box moved off screen',
+    '<div style="position:absolute;left:-9999px"><p style="position:fixed;top:0;left:0;font-weight:bold;font-size:22px">Opening hours</p></div><p>We open every day from nine.</p>',
+    'cantTell'
+  ],
+  [
+    'p-as-heading',
+    'a fixed bold paragraph escapes a 1px box that hides its overflow',
+    '<div style="position:absolute;width:1px;height:1px;overflow:hidden"><p style="position:fixed;top:0;left:0;font-weight:bold;font-size:22px">Opening hours</p></div><p>We open every day from nine.</p>',
+    'cantTell'
+  ],
+  [
+    'p-as-heading',
+    'a bold paragraph in flow moves off screen with its box',
+    '<div style="position:absolute;left:-9999px"><p style="font-weight:bold;font-size:22px">Opening hours</p></div><p>We open every day from nine.</p>',
+    'notApplicable'
+  ],
+  [
+    'p-as-heading',
+    'a clip hides a fixed bold paragraph in it too',
+    '<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><p style="position:fixed;top:0;left:0;font-weight:bold;font-size:22px">Opening hours</p></div><p>We open every day from nine.</p>',
+    'notApplicable'
+  ],
   // css-hidden-focus: a container's position and overflow reach only what
   // its containing-block chain runs through.
   [
