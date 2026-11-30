@@ -250,6 +250,10 @@ function runInPage(ctx) {
     for (let a = up(el), i = 0; a && a !== root && i < 100000; a = up(a), i++) {
       const cs = styleOf(a);
       if (!cs) continue;
+      // An inline box or one with display: contents clips nothing, though
+      // its computed overflow reads hidden and its client size is 0.
+      if (typeof helpers.overflowClipAxes === 'function' && !helpers.overflowClipAxes(a, cs))
+        continue;
       const r = dom.getBoundingClientRect(a);
       for (const [axis, start, end, size] of [
         [cs.overflowX, 'left', 'right', dom.get(a, 'clientWidth')],

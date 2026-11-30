@@ -75,6 +75,22 @@ const CASES = [
     '<div style="width:150px;height:40px;line-height:20px;overflow:hidden"><span>one two three four five six seven</span></div>',
     'fail',
     'TEXT_CLIPPED'
+  ],
+  // skip-link: an inline box with overflow: hidden, whose client size is
+  // 0, does not clip the target to nothing.
+  [
+    'skip-link',
+    'a target in an inline box with overflow: hidden is usable',
+    '<a href="#main">Skip to main content</a><nav><a href="/a">A</a></nav><div><span style="overflow:hidden"><span id="main">Main content</span></span></div>',
+    'pass',
+    ''
+  ],
+  [
+    'skip-link',
+    'the same target without the overflow',
+    '<a href="#main">Skip to main content</a><nav><a href="/a">A</a></nav><div><span><span id="main">Main content</span></span></div>',
+    'pass',
+    ''
   ]
 ];
 
