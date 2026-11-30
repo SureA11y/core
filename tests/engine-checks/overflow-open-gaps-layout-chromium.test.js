@@ -53,6 +53,13 @@ const NEIGHBOUR =
 const textBox = (css) =>
   `<style>.b{width:300px;${css};font-size:16px;line-height:18px}.b p{margin:0}</style>` +
   '<div class="b"><p>Some words that wrap onto a second line here.</p></div>';
+// A 200px box holding a line of about 400px on one line.
+const lineBox = (css) =>
+  `<style>.l{width:200px;${css};white-space:nowrap;font-size:16px}</style>` +
+  '<div class="l">Some words that run past the right edge of this box</div>';
+// An animation that moves a box for ever.
+const MOVER =
+  '<style>@keyframes move{from{transform:translateX(0)}to{transform:translateX(100px)}}</style>';
 
 // [rule, description, markup, the rule's outcome, and optionally its reason
 // codes, sorted and joined with commas ('' for none), and the viewport width]
@@ -156,6 +163,56 @@ const CASES = [
     'text in a dialog open but not modal is hidden by the ancestor with opacity: 0',
     `<div style="opacity:0"><dialog open>${textBox('height:20px;overflow:hidden')}</dialog></div>`,
     'notApplicable'
+  ],
+  // resize-text-content-loss, at 640px: a line of about 400px in a 200px
+  // box that keeps it on one line.
+  [
+    'resize-text-content-loss',
+    'a line past a box with overflow: clip and a 200px clip margin is drawn whole',
+    lineBox('overflow:clip;overflow-clip-margin:200px'),
+    'pass',
+    '',
+    640
+  ],
+  [
+    'resize-text-content-loss',
+    'with overflow: hidden the line is cut at the box',
+    lineBox('overflow:hidden;overflow-clip-margin:200px'),
+    'cantTell',
+    'TEXT_CLIPPED_AT_640',
+    640
+  ],
+  [
+    'resize-text-content-loss',
+    'text cut in a modal dialog is shown though an ancestor has opacity: 0',
+    `<div style="opacity:0"><dialog id="d">${lineBox('overflow:hidden')}</dialog></div>${MODAL}`,
+    'cantTell',
+    'TEXT_CLIPPED_AT_640',
+    640
+  ],
+  [
+    'resize-text-content-loss',
+    'text in a dialog open but not modal is hidden by the ancestor with opacity: 0',
+    `<div style="opacity:0"><dialog open>${lineBox('overflow:hidden')}</dialog></div>`,
+    'notApplicable',
+    '',
+    640
+  ],
+  [
+    'resize-text-content-loss',
+    'text in a modal dialog is not moved by an animation that moves an ancestor for ever',
+    `${MOVER}<div style="animation:move 2s infinite"><dialog id="d">${lineBox('overflow:hidden')}</dialog></div>${MODAL}`,
+    'cantTell',
+    'TEXT_CLIPPED_AT_640',
+    640
+  ],
+  [
+    'resize-text-content-loss',
+    'text in a dialog open but not modal moves with its ancestor',
+    `${MOVER}<div style="animation:move 2s infinite"><dialog open>${lineBox('overflow:hidden')}</dialog></div>`,
+    'notApplicable',
+    '',
+    640
   ]
 ];
 
