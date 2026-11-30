@@ -176,6 +176,15 @@ const CASES = [
     null,
     30
   ],
+  // Content a target clips with overflow: hidden is not part of what it takes
+  // the pointer for: a tall screenshot in a short button is no reach down
+  // the page, and with it counted the verdict changed with the scroll position.
+  [
+    'a 10×10 button that clips a 30×30 child sticking out of it with overflow: hidden',
+    `<button id="t" style="${BTN}width:10px;height:10px;overflow:hidden;top:100px;left:100px"><span style="position:absolute;top:0;left:0;width:30px;height:30px;display:block"></span></button>${near(115)}`,
+    'fail',
+    10
+  ],
   [
     'a link around a 30×30 box is the box, not the line it sits on',
     `<div style="position:absolute;top:100px;left:100px;font:16px/18px sans-serif"><a id="t" href="#"><span style="display:inline-block;width:30px;height:30px;vertical-align:top;background:#000"></span></a></div>${near(132)}`,
