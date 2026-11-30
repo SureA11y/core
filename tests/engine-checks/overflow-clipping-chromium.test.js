@@ -59,6 +59,22 @@ const CASES = [
     'overflow: hidden on a 1px inline span hides none of its text',
     '<p style="color:#ddd">★★★★☆ <span style="overflow:hidden;width:1px;height:1px">Rated 4 of 5</span></p>',
     'notApplicable'
+  ],
+  // text-spacing-content-loss: an inline span's overflow cuts nothing, so
+  // the text the block around it cuts fails as it does without the span's.
+  [
+    'text-spacing-content-loss',
+    'overflow: hidden on an inline span is no clip of its own',
+    '<div style="width:150px;height:40px;line-height:20px;overflow:hidden"><span style="overflow:hidden">one two three four five six seven</span></div>',
+    'fail',
+    'TEXT_CLIPPED'
+  ],
+  [
+    'text-spacing-content-loss',
+    'the same text without the span overflow',
+    '<div style="width:150px;height:40px;line-height:20px;overflow:hidden"><span>one two three four five six seven</span></div>',
+    'fail',
+    'TEXT_CLIPPED'
   ]
 ];
 
@@ -77,7 +93,9 @@ test('what overflow clips, in Chromium', { skip }, async (t) => {
         const r = await page.evaluate((ruleId) => {
           const res = window.a11ycore.runa11yCoreInPage(location.href, null, {}, [ruleId]);
           const c = res.checksResults.find((x) => x.ruleId === ruleId);
-          const all = (c.occurrences || []).map((o) => o.reasonCode).filter(Boolean);
+          const all = (c.occurrences || [])
+            .map((o) => o.reasonCode || (o.data && o.data.details && o.data.details.reasonCode))
+            .filter(Boolean);
           return { outcome: c.outcome, codes: [...new Set(all)].sort().join(',') };
         }, rule);
         assert.equal(r.outcome, outcome);
