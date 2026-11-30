@@ -7928,7 +7928,8 @@ function createContrastHelpers(opts, shared) {
 
   // How box `a` clips what its containing-block chain runs through: the
   // axes (overflowClipAxes: overflow other than visible, or paint
-  // containment, on a box that isn't inline) and its box, or null.
+  // containment, on a box that isn't inline) and its box, moved out by the
+  // overflow-clip-margin it shows (clipEdgeOf), or null.
   function __clipOfBox(a, clipRects) {
     const cs = __contrastComputedStyle(a);
     const axes = cs ? overflowClipAxes(a, cs) : null;
@@ -7936,7 +7937,7 @@ function createContrastHelpers(opts, shared) {
     let ar = clipRects.get(a);
     if (ar === undefined) {
       try {
-        ar = dom.getBoundingClientRect(a);
+        ar = clipEdgeOf(a, cs, dom.getBoundingClientRect(a));
       } catch {
         ar = null;
       }
