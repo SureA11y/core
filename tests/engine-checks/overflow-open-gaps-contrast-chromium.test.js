@@ -135,6 +135,25 @@ const CASES = [
     'text inside a wrapper with clip-path: inset(50%) outside the top layer is not drawn',
     '<div style="clip-path:inset(50%)"><p style="color:#000">Hidden text</p></div>',
     'notApplicable'
+  ],
+  // An ancestor's transform doesn't reach the top layer.
+  [
+    'contrast-minimum',
+    'text in a modal dialog inside a wrapper at scale(0.01) is drawn at full size',
+    modal('transform:scale(0.01)'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    '16px #888 text in a modal dialog inside a wrapper at scale(2) is not large text',
+    modal('transform:scale(2)', '<p style="color:#888;font-size:16px">Dialog text</p>'),
+    'fail'
+  ],
+  [
+    'contrast-minimum',
+    '16px #888 text inside a wrapper at scale(2) outside the top layer is large text',
+    '<div style="transform:scale(2);transform-origin:0 0"><p style="color:#888;font-size:16px">Scaled text</p></div>',
+    'pass'
   ]
 ];
 

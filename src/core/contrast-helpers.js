@@ -2228,6 +2228,9 @@ function createContrastHelpers(opts, shared) {
         break;
       }
       chain.push(cur);
+      // The top layer lays cur out apart from its ancestors' transforms: a
+      // modal dialog inside a box at scale(0.01) is drawn at full size.
+      if (paintsInTopLayer(cur)) break;
     }
     for (let i = chain.length - 1; i >= 0; i--) {
       const own = known === null ? null : __ownTransformScaleOf(chain[i]);
