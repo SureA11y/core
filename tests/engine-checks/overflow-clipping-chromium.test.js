@@ -226,6 +226,38 @@ const CASES = [
     '<div style="position:relative;background:#000;height:200px"><div style="overflow:hidden;height:20px;background:#fff"><span style="position:absolute;top:60px;color:#777">Tooltip</span></div></div>',
     'pass'
   ],
+  // symbol-graphic-contrast: a box hides by its overflow only what its
+  // containing-block chain runs through; a clip hides all it holds.
+  [
+    'symbol-graphic-contrast',
+    'text set against a box outside a box of no width is seen beside the symbols',
+    '<p style="color:#ddd;position:relative">★★★★☆<span style="display:inline-block;width:0;overflow:hidden"><span style="position:absolute;top:30px">Rated 4 of 5</span></span></p>',
+    'notApplicable'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'text in flow in a box of no width is hidden',
+    '<p style="color:#ddd;position:relative">★★★★☆<span style="display:inline-block;width:0;overflow:hidden"><span>Rated 4 of 5</span></span></p>',
+    'cantTell'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'fixed text escapes a 1px box that hides its overflow',
+    '<p style="color:#ddd;position:relative">★★★★☆<span style="position:absolute;width:1px;height:1px;overflow:hidden"><span style="position:fixed;top:30px;left:0">Rated 4 of 5</span></span></p>',
+    'notApplicable'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'text in flow in a 1px box that hides its overflow is hidden',
+    '<p style="color:#ddd;position:relative">★★★★☆<span style="position:absolute;width:1px;height:1px;overflow:hidden"><span>Rated 4 of 5</span></span></p>',
+    'cantTell'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'a clip hides fixed text in it too',
+    '<p style="color:#ddd;position:relative">★★★★☆<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><span style="position:fixed;top:30px;left:0">Rated 4 of 5</span></span></p>',
+    'cantTell'
+  ],
   // css-hidden-focus: a container's position and overflow reach only what
   // its containing-block chain runs through.
   [
