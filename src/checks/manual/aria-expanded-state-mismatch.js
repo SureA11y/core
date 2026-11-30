@@ -123,14 +123,16 @@ function runInPage(ctx) {
     return layout;
   }
   // A box collapsed to no height or no width that clips its overflow, as
-  // an accordion panel animated with height: 0 is.
+  // an accordion panel animated with height: 0 is. An inline panel clips
+  // nothing, though its computed overflow reads hidden and its client size
+  // is always 0.
   function isCollapsedBox(el) {
     if (!hasLayout()) return false;
     try {
-      const cs = helpers.computedStyle(el);
-      const clips = (v) => !!v && v !== 'visible';
-      if (clips(cs.overflowY) && dom.get(el, 'clientHeight') === 0) return true;
-      if (clips(cs.overflowX) && dom.get(el, 'clientWidth') === 0) return true;
+      const axes = helpers.overflowClipAxes(el, helpers.computedStyle(el));
+      if (!axes) return false;
+      if (axes.y && dom.get(el, 'clientHeight') === 0) return true;
+      if (axes.x && dom.get(el, 'clientWidth') === 0) return true;
     } catch {}
     return false;
   }
@@ -165,10 +167,10 @@ function runInPage(ctx) {
       const cs = helpers.computedStyle(ref) || {};
       const clamp = String(cs.webkitLineClamp || cs.lineClamp || cs['-webkit-line-clamp'] || '');
       if (clamp && clamp !== 'none') return false;
-      const clips = (v) => !!v && v !== 'visible';
+      // Neither max-height nor overflow applies to an inline panel.
       const maxHeight = String(cs.maxHeight || '');
-      if (maxHeight && maxHeight !== 'none' && (clips(cs.overflowY) || clips(cs.overflow)))
-        return false;
+      const axes = helpers.overflowClipAxes(ref, cs);
+      if (maxHeight && maxHeight !== 'none' && axes && axes.y) return false;
       const transform = String(cs.transform || '');
       if (transform && transform !== 'none') return false;
       if (typeof helpers.isVisuallyHidden === 'function' && helpers.isVisuallyHidden(ref))
