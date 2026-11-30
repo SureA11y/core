@@ -60,6 +60,9 @@ const lineBox = (css) =>
 // A line of about 180px, and the same cut by a 100px box.
 const LINE = '<span>Words that run on past here</span>';
 const CUT_LINE = `<div style="width:100px;overflow:hidden;white-space:nowrap">${LINE}</div>`;
+// A colour change, and a 5px slide.
+const KEYFRAMES =
+  '<style>@keyframes colour{from{color:red}to{color:blue}}@keyframes slide{from{translate:0 0}to{translate:5px 0}}</style>';
 // An animation that moves a box for ever.
 const MOVER =
   '<style>@keyframes move{from{transform:translateX(0)}to{transform:translateX(100px)}}</style>';
@@ -289,6 +292,48 @@ const CASES = [
     'pass',
     '',
     320
+  ],
+  // moving-content-pausable: an animation of colour, or a short
+  // translation, on content a box with overflow: clip shows in its clip
+  // margin.
+  [
+    'moving-content-pausable',
+    'a colour animation in a box of no width with a 20px clip margin is drawn',
+    `${KEYFRAMES}<div style="width:0;height:20px;overflow:clip;overflow-clip-margin:20px"><span style="display:inline-block;animation:colour 1s infinite">Hi</span></div>`,
+    'cantTell',
+    'MOVING_CONTENT_LOOPS'
+  ],
+  [
+    'moving-content-pausable',
+    'with overflow: hidden the box of no width shows nothing of it',
+    `${KEYFRAMES}<div style="width:0;height:20px;overflow:hidden;overflow-clip-margin:20px"><span style="display:inline-block;animation:colour 1s infinite">Hi</span></div>`,
+    'notApplicable'
+  ],
+  [
+    'moving-content-pausable',
+    'a sliding element just past a box, in its clip margin, is drawn',
+    `${KEYFRAMES}<div style="width:100px;height:20px;overflow:clip;overflow-clip-margin:20px"><span style="position:relative;left:105px;display:inline-block;animation:slide 1s infinite">x</span></div>`,
+    'cantTell',
+    'MOVING_CONTENT_LOOPS'
+  ],
+  [
+    'moving-content-pausable',
+    'with overflow: hidden the sliding element past the box is never drawn',
+    `${KEYFRAMES}<div style="width:100px;height:20px;overflow:hidden;overflow-clip-margin:20px"><span style="position:relative;left:105px;display:inline-block;animation:slide 1s infinite">x</span></div>`,
+    'notApplicable'
+  ],
+  [
+    'moving-content-pausable',
+    'a box of no width with a 20px clip margin draws its own animated text',
+    `${KEYFRAMES}<div style="width:0;height:20px;overflow:clip;overflow-clip-margin:20px;animation:colour 1s infinite">Hi</div>`,
+    'cantTell',
+    'MOVING_CONTENT_LOOPS'
+  ],
+  [
+    'moving-content-pausable',
+    'with overflow: hidden the box of no width draws none of its text',
+    `${KEYFRAMES}<div style="width:0;height:20px;overflow:hidden;animation:colour 1s infinite">Hi</div>`,
+    'notApplicable'
   ]
 ];
 

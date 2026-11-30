@@ -108924,6 +108924,22 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       !contained(bs);
     return __bodyIsViewport;
   }
+  // The rectangle a box clips what it holds to, as { left, top, right,
+  // bottom, width, height }: its border box, grown by its clip margin where
+  // overflow: clip and overflow-clip-margin draw overflow past it
+  // (helpers.overflowClipOutset). A box of no width with a 20px clip margin
+  // still shows 20px of what it holds on either side.
+  function clipRectOf(a, cs) {
+    const r = dom.getBoundingClientRect(a);
+    const o =
+      typeof helpers.overflowClipOutset === 'function' ? helpers.overflowClipOutset(a, cs) : null;
+    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return r;
+    const left = r.left - o.l;
+    const top = r.top - o.t;
+    const right = r.right + o.r;
+    const bottom = r.bottom + o.b;
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  }
   function notDrawnByGeometry(el, changes) {
     if (!changes) return false;
     const props = Object.keys(changes);
@@ -108937,7 +108953,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         return true;
       const r = dom.getBoundingClientRect(el);
       const own = helpers.overflowClipAxes(el, cs);
-      if ((r.width === 0 || r.height === 0) && own && own.x && own.y) return true;
+      const shows = own ? clipRectOf(el, cs) : r;
+      if ((shows.width === 0 || shows.height === 0) && own && own.x && own.y) return true;
       // The box's reach: where the translation can take it.
       const box = {
         l: r.left - reach.x,
@@ -108966,7 +108983,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         const acs = helpers.computedStyle(a) || {};
         const axes = helpers.overflowClipAxes(a, acs);
         if (axes) {
-          const ar = dom.getBoundingClientRect(a);
+          const ar = clipRectOf(a, acs);
           if ((axes.x && ar.width === 0) || (axes.y && ar.height === 0)) return true;
           const sx = axes.x && scrolls(acs.overflowX);
           const sy = axes.y && scrolls(acs.overflowY);
