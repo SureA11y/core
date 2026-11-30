@@ -8581,10 +8581,12 @@ function createContrastHelpers(opts, shared) {
       if (r && hostRect && axes) {
         const cx = axes.x;
         const cy = axes.y;
-        const left = cx ? Math.max(r.left, hostRect.left) : r.left;
-        const right = cx ? Math.min(r.right, hostRect.right) : r.right;
-        const top = cy ? Math.max(r.top, hostRect.top) : r.top;
-        const bottom = cy ? Math.min(r.bottom, hostRect.bottom) : r.bottom;
+        // Out to the overflow-clip-margin its element shows (clipEdgeOf).
+        const edge = clipEdgeOf(host, hcs, hostRect);
+        const left = cx ? Math.max(r.left, edge.left) : r.left;
+        const right = cx ? Math.min(r.right, edge.right) : r.right;
+        const top = cy ? Math.max(r.top, edge.top) : r.top;
+        const bottom = cy ? Math.min(r.bottom, edge.bottom) : r.bottom;
         r = { left, top, right, bottom, width: right - left, height: bottom - top };
       }
       // A box that clips its element clips it too: its containing block is
@@ -9442,13 +9444,15 @@ function createContrastHelpers(opts, shared) {
       if (!clips) {
         const cs = __contrastComputedStyle(a);
         const axes = cs ? overflowClipAxes(a, cs) : null;
-        clips = { x: !!axes && axes.x, y: !!axes && axes.y };
+        clips = { x: !!axes && axes.x, y: !!axes && axes.y, cs };
         __clipsCache.set(a, clips);
       }
       const clipsX = clips.x;
       const clipsY = clips.y;
       if (!clipsX && !clipsY) continue;
-      const r = boxOf(a);
+      // Text in the overflow-clip-margin a box shows is in view where it
+      // is (clipEdgeOf).
+      const r = clipEdgeOf(a, clips.cs, boxOf(a));
       if (!r) continue;
       if (
         (clipsX && (box.left < r.left - 0.5 || box.right > r.right + 0.5)) ||
