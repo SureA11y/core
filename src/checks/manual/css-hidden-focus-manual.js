@@ -81,7 +81,11 @@
  *   style, which jsdom has too. Only in a browser is the rendered box also
  *   measured, to find a container slid out of view by a transform: focus
  *   scrolls the scroll containers the element is in, so the outermost one
- *   below <body> is what is measured. A container at opacity 0 is not
+ *   below <body> is what is measured. A container's clip, clip-path or
+ *   transform to nothing hides everything in it; its position off screen
+ *   and its overflow reach only what its containing-block chain runs
+ *   through, which an absolutely positioned or fixed box may leave, and
+ *   overflow clips nothing on an inline box. A container at opacity 0 is not
  *   counted, and neither is a container that a :focus-within (or other
  *   focus) rule reaches, since it may come into view with the focus.
  * - The focused style is worked out from the stylesheets, not by focusing the
@@ -189,14 +193,15 @@ function runInPage(ctx) {
   // Returns deterministic "visually hidden but can remain focusable" hints.
   function getVisibilityHints(el) {
     if (!el) return [];
-    return hintsFromStyle(getComputedStyleSafe(el), el);
+    return hintsFromStyle(getComputedStyleSafe(el), el, el);
   }
 
   // The same hints, read off any object carrying the computed-style fields
   // used below (a CSSStyleDeclaration, or the focused-state overlay). With
   // `el`, a clip jsdom's parser dropped (rect(0 0 0 0) reads as auto) is
-  // read as declared (helpers.isElementClipHidden).
-  function hintsFromStyle(cs, el) {
+  // read as declared (helpers.isElementClipHidden). `box` is the element
+  // whose box the styles are for, which says whether its overflow clips.
+  function hintsFromStyle(cs, el, box) {
     const out = [];
 
     // opacity:0
@@ -226,7 +231,8 @@ function runInPage(ctx) {
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
       const hidesOverflow = ov === 'hidden' || ov === 'clip';
-      if ((isZeroW || isZeroH) && hidesOverflow) out.push('zeroSizeOverflowHidden');
+      if ((isZeroW || isZeroH) && hidesOverflow && clipsOverflow(box))
+        out.push('zeroSizeOverflowHidden');
     } catch {}
 
     // off-screen heuristic (absolute/fixed + left/top <= -5000 OR text-indent <= -5000)
@@ -247,6 +253,24 @@ function runInPage(ctx) {
       }
     }
     return uniq;
+  }
+
+  // Whether overflow can clip anything on the element's box: it does nothing
+  // on an inline box or one with display: contents, which still report the
+  // overflow, and a width or height, as declared.
+  function clipsOverflow(el) {
+    if (!el || typeof helpers.overflowClipAxes !== 'function') return true;
+    const cs =
+      (typeof helpers.computedStyle === 'function' && helpers.computedStyle(el)) ||
+      getComputedStyleSafe(el) ||
+      {};
+    return !!helpers.overflowClipAxes(el, {
+      display: cs.display,
+      position: cs.position,
+      float: cs.float,
+      overflowX: 'hidden',
+      overflowY: 'hidden'
+    });
   }
 
   // The first number in a computed length, or null for none or auto.
@@ -693,7 +717,8 @@ function runInPage(ctx) {
     // stands, which jsdom may have dropped from the computed style.
     return hintsFromStyle(
       focused,
-      Object.prototype.hasOwnProperty.call(overlay, 'clip') ? null : el
+      Object.prototype.hasOwnProperty.call(overlay, 'clip') ? null : el,
+      el
     );
   }
 
@@ -899,20 +924,24 @@ function runInPage(ctx) {
     }
     return /\bscale[XY]?\(\s*-?0*\.?0+\s*[,)]/.test(t);
   }
+  // A container's hints, split by what they reach. A clip, a clip-path or
+  // a transform to nothing hides everything inside the container (`all`).
+  // A position off screen moves, and overflow clips, only what the
+  // container's containing-block chain runs through (`laidOut`): an
+  // absolutely positioned box set against a box outside it, or a fixed one,
+  // escapes it (helpers.containingBlockOf).
   function containerStyleHints(c) {
     if (!containerStyleCache.has(c)) {
-      const hs = hintsFromStyle(getComputedStyleSafe(c), c);
-      const out = [];
+      const cs = getComputedStyleSafe(c);
+      const hs = hintsFromStyle(cs, c, c);
+      const all = [];
+      const laidOut = [];
       // A container at opacity 0 is left out: content faded in on scroll
       // is seen by the time a reader gets to it.
-      if (hs.includes('offscreen')) out.push('outOfReach');
-      if (
-        hs.includes('clipped') ||
-        hs.includes('zeroSizeOverflowHidden') ||
-        scaledToNothing(getComputedStyleSafe(c))
-      )
-        out.push('containerClipped');
-      containerStyleCache.set(c, out);
+      if (hs.includes('offscreen')) laidOut.push('outOfReach');
+      if (hs.includes('clipped') || scaledToNothing(cs)) all.push('containerClipped');
+      if (hs.includes('zeroSizeOverflowHidden')) laidOut.push('containerClipped');
+      containerStyleCache.set(c, { all, laidOut });
     }
     return containerStyleCache.get(c);
   }
@@ -933,12 +962,19 @@ function runInPage(ctx) {
   }
 
   // What an element's containers say, worked out once per container and
-  // inherited by everything inside it, so a page costs one pass rather than
-  // one walk up the tree per focusable element: whether one is positioned off
-  // screen (outOfReach) or clipped to nothing (clipped), the outermost scroll
-  // container below <body> (box), and whether one is fixed to the viewport.
-  // outOfReachBy and clippedBy keep the outermost container that does it,
-  // for the message.
+  // inherited by everything that container holds, so a page costs one pass
+  // rather than one walk up the tree per focusable element: whether one is
+  // positioned off screen (outOfReach) or clipped to nothing (clipped), the
+  // outermost scroll container below <body> (box), and whether the chain
+  // ends in a box fixed to the viewport (fixed). outOfReachBy and clippedBy
+  // keep the outermost container that does it, for the message.
+  //
+  // Two chains are walked. What hides everything inside a container is
+  // inherited down the DOM (domChainOf); what moves or clips only the boxes
+  // laid out against a container is inherited down the containing-block
+  // chain (layoutChainOf), which an absolutely positioned or fixed box may
+  // leave: a link at position: absolute in a box of no height with
+  // overflow: hidden, set against a box outside it, is drawn in full.
   const NO_CONTAINER = {
     outOfReach: false,
     clipped: false,
@@ -949,42 +985,82 @@ function runInPage(ctx) {
     clips: []
   };
   const scrolls = (v) => v === 'hidden' || v === 'auto' || v === 'scroll';
-  const chainCache = new Map();
-  function chainOf(c) {
+  // Walks `next` from `c` until a cached entry or the root, then folds the
+  // boxes in outermost first, so an ancestor's container wins over a nearer
+  // one.
+  function chainWalk(c, next, cache, fold) {
     if (!c || c === htmlEl) return NO_CONTAINER;
-    if (chainCache.has(c)) return chainCache.get(c);
+    if (cache.has(c)) return cache.get(c);
     const pending = [];
     let n = c;
-    while (n && n !== htmlEl && !chainCache.has(n) && pending.length < 200) {
+    while (n && n !== htmlEl && !cache.has(n) && pending.length < 200) {
       pending.push(n);
-      n = parentOf(n);
+      n = next(n);
     }
-    let acc = n && chainCache.has(n) ? chainCache.get(n) : NO_CONTAINER;
-    // Outermost first, so an ancestor's scroll container wins over a nearer one.
+    let acc = n && cache.has(n) ? cache.get(n) : NO_CONTAINER;
     for (let k = pending.length - 1; k >= 0; k--) {
       const e = pending[k];
-      if (dom.nodeType(e) !== 1) {
-        chainCache.set(e, acc);
-        continue;
-      }
-      const own = containerStyleHints(e);
+      if (dom.nodeType(e) === 1) acc = fold(acc, e);
+      cache.set(e, acc);
+    }
+    return acc;
+  }
+  const domChainCache = new Map();
+  function domChainOf(c) {
+    return chainWalk(c, parentOf, domChainCache, (acc, e) => {
+      const clipped = containerStyleHints(e).all.includes('containerClipped');
+      if (!clipped || acc.clipped) return acc;
+      return { ...acc, clipped: true, clippedBy: e };
+    });
+  }
+  // containingBlockOf stops at a shadow root, so an element in flow at the
+  // top of a shadow tree, which is laid out in its host's box, is given its
+  // parent in the flat tree.
+  function containingBlockOf(el) {
+    if (typeof helpers.containingBlockOf !== 'function') return parentOf(el);
+    const cb = helpers.containingBlockOf(el);
+    if (cb) return cb;
+    const position = lower((getComputedStyleSafe(el) || {}).position);
+    return position === 'absolute' || position === 'fixed' ? null : parentOf(el);
+  }
+  // Whether a box is position: fixed against the viewport, rather than in
+  // a container that holds fixed boxes (a transform, a filter), which
+  // scrolls with the page.
+  function fixedToViewport(el, cs) {
+    return !!cs && cs.position === 'fixed' && !containingBlockOf(el);
+  }
+  const layoutChainCache = new Map();
+  function layoutChainOf(c) {
+    return chainWalk(c, containingBlockOf, layoutChainCache, (acc, e) => {
+      const own = containerStyleHints(e).laidOut;
       const cs = e === bodyEl ? null : getComputedStyleSafe(e);
+      const clipping = !!cs && clipsOverflow(e);
       // A box with overflow: clip, which focus doesn't scroll: what lies
       // wholly outside it stays out of view.
-      const clipX = !!cs && cs.overflowX === 'clip';
-      const clipY = !!cs && cs.overflowY === 'clip';
-      acc = {
+      const clipX = clipping && cs.overflowX === 'clip';
+      const clipY = clipping && cs.overflowY === 'clip';
+      return {
         outOfReach: acc.outOfReach || own.includes('outOfReach'),
         clipped: acc.clipped || own.includes('containerClipped'),
         outOfReachBy: acc.outOfReachBy || (own.includes('outOfReach') ? e : null),
         clippedBy: acc.clippedBy || (own.includes('containerClipped') ? e : null),
-        box: acc.box || (cs && (scrolls(cs.overflowX) || scrolls(cs.overflowY)) ? e : null),
-        fixed: acc.fixed || (!!cs && cs.position === 'fixed'),
+        box: acc.box || (clipping && (scrolls(cs.overflowX) || scrolls(cs.overflowY)) ? e : null),
+        fixed: acc.fixed || fixedToViewport(e, cs),
         clips: clipX || clipY ? acc.clips.concat([{ el: e, x: clipX, y: clipY }]) : acc.clips
       };
-      chainCache.set(e, acc);
-    }
-    return acc;
+    });
+  }
+  // The element's containers: those that hide what is inside them, down
+  // the DOM, and those its containing-block chain runs through.
+  function chainOf(el) {
+    const all = domChainOf(parentOf(el));
+    const laidOut = layoutChainOf(containingBlockOf(el));
+    if (!all.clipped) return laidOut;
+    return {
+      ...laidOut,
+      clipped: true,
+      clippedBy: laidOut.clippedBy || all.clippedBy
+    };
   }
 
   const view = (() => {
@@ -1034,7 +1110,7 @@ function runInPage(ctx) {
     if (!g.layout) return false;
     const ownCs = getComputedStyleSafe(el);
     const box = chain.box || el;
-    const fixed = chain.fixed || (!!ownCs && ownCs.position === 'fixed');
+    const fixed = chain.fixed || fixedToViewport(el, ownCs);
     let r;
     try {
       r = dom.getBoundingClientRect(box);
@@ -1092,7 +1168,7 @@ function runInPage(ctx) {
   // The hints an element's containers give it; `containers` is listed only
   // when there are some, for containerShownOnFocus.
   function containerHints(el) {
-    const chain = chainOf(parentOf(el));
+    const chain = chainOf(el);
     const outOfReach = chain.outOfReach || outOfReachByLayout(el, chain);
     const hints = [];
     if (outOfReach) hints.push('outOfReach');

@@ -224,6 +224,80 @@ const CASES = [
     'an absolute tooltip escaping a scroller is read on the background it lands on',
     '<div style="position:relative;background:#000;height:200px"><div style="overflow:hidden;height:20px;background:#fff"><span style="position:absolute;top:60px;color:#777">Tooltip</span></div></div>',
     'pass'
+  ],
+  // css-hidden-focus: a container's position and overflow reach only what
+  // its containing-block chain runs through.
+  [
+    'css-hidden-focus',
+    'an absolute link set against a box outside a container of no height escapes its overflow',
+    '<div style="position:relative;height:100px"><div style="height:0;overflow:hidden"><a href="#" style="position:absolute;top:0">Visible link</a></div></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a fixed link escapes the overflow of a container of no height',
+    '<div style="height:0;overflow:hidden"><a href="#" style="position:fixed;top:0">Visible link</a></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a fixed link escapes the position of a container moved off screen',
+    '<div style="position:absolute;left:-9999px"><a href="#" style="position:fixed;left:0;top:0">Link</a></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'overflow: hidden on an inline span of no width clips none of its link',
+    '<p><span style="width:0;overflow:hidden"><a href="#">Link</a></span></p>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a fixed link in a transformed box scrolls with it, so focus reaches it',
+    '<div style="transform:translateZ(0);margin-top:3000px"><a href="#" style="position:fixed;top:0">Link</a></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'an absolute link set against a box outside an overflow: clip box escapes it',
+    '<div style="position:relative;height:100px"><div style="height:20px;overflow:clip"><a href="#" style="position:absolute;top:50px">Link</a></div></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a link in flow past the edge of an overflow: clip box is cut off',
+    '<div style="height:20px;overflow:clip"><div style="height:40px"></div><a href="#">Link</a></div>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'an absolute link set against the container of no height is clipped by it',
+    '<div style="position:relative;height:0;overflow:hidden"><a href="#" style="position:absolute;top:0">Hidden link</a></div>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a fixed link in a transformed container of no height is clipped by it',
+    '<div style="height:0;overflow:hidden;transform:translateZ(0)"><a href="#" style="position:fixed;top:0">Hidden link</a></div>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a fixed link in a transformed container moved off screen moves with it',
+    '<div style="position:absolute;left:-9999px;transform:translateZ(0)"><a href="#" style="position:fixed;left:0;top:0">Link</a></div>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a link at the top of a shadow tree is laid out in its host, in a box of no height',
+    '<div style="height:0;overflow:hidden"><div id="host"></div></div><script>document.getElementById("host").attachShadow({ mode: "open" }).innerHTML = "<a href=\\"#\\">Hidden link</a>"</script>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a clip-path hides a fixed link inside it too',
+    '<div style="clip-path:inset(50%)"><a href="#" style="position:fixed;left:0;top:0">Link</a></div>',
+    'cantTell'
   ]
 ];
 
