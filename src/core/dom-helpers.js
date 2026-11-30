@@ -6456,6 +6456,22 @@ function createDomHelpers(opts) {
           const h = r && Number.isFinite(r.height) ? r.height : 0;
 
           if (w <= 0 || h <= 0) {
+            // A box of no width or height still draws what overflows it,
+            // unless it clips its overflow on that axis: the text of
+            // <div style="height:0"> is drawn below it.
+            const axes = overflowClipAxes(node);
+            const clipped = !!axes && ((w <= 0 && axes.x) || (h <= 0 && axes.y));
+            const drawn = clipped ? null : __contentsDrawn(node, true);
+            if (drawn) {
+              return __cacheAndReturn(
+                out(true, reasons, {
+                  rectCount: drawn.rectCount,
+                  width: drawn.width,
+                  height: drawn.height,
+                  opacity: opacityProduct
+                })
+              );
+            }
             return __cacheAndReturn(out(false, ['zeroArea'], { rectCount, width: w, height: h }));
           }
 
@@ -6479,10 +6495,13 @@ function createDomHelpers(opts) {
   // For an element with display: contents, the rects its content is drawn
   // in, as { rectCount, width, height } of their union, or null when it has
   // another display or nothing of it is drawn.
-  function __contentsDrawn(node) {
+  // What a box's content draws, as { rectCount, width, height }, or null:
+  // for display: contents, or with anyBox for a box of no size whose
+  // content overflows it.
+  function __contentsDrawn(node, anyBox) {
     try {
       const cs = computedStyle(node);
-      if (!cs || trim(cs.display) !== 'contents') return null;
+      if (!cs || (!anyBox && trim(cs.display) !== 'contents')) return null;
       const range = dom.createRange(dom.ownerDocument(node));
       range.selectNodeContents(node);
       const all = dom.getClientRects(range);
@@ -9318,8 +9337,9 @@ function createDomHelpers(opts) {
   // of it"). For a static, relative or sticky box, its parent box; for an
   // absolutely positioned one, the nearest positioned ancestor or one that
   // holds fixed boxes; for a fixed one, the nearest ancestor holding fixed
-  // boxes (a transform, perspective, filter, contain: paint or layout, or a
-  // will-change of those); null for the viewport. A box with display:
+  // boxes (a transform, perspective, filter, contain: paint or layout,
+  // content-visibility: auto, or a will-change of those); null for the
+  // viewport. A box with display:
   // contents has no box and is passed over. The walk follows the flat tree.
   function holdsFixedBoxes(cs) {
     const set = (v) => !!v && String(v) !== 'none';
@@ -9332,7 +9352,8 @@ function createDomHelpers(opts) {
       set(cs.filter) ||
       set(cs.backdropFilter) ||
       /\b(paint|layout|strict|content)\b/.test(String(cs.contain || '')) ||
-      /\b(transform|perspective|filter)\b/.test(String(cs.willChange || ''))
+      String(cs.contentVisibility || '') === 'auto' ||
+      /\b(transform|perspective|filter|contain)\b/.test(String(cs.willChange || ''))
     );
   }
   const __containingBlockCache = new WeakMap();
@@ -9356,6 +9377,36 @@ function createDomHelpers(opts) {
     }
     __containingBlockCache.set(el, found);
     return found;
+  }
+
+  // The axes on which a box clips what its containing-block chain runs
+  // through (containingBlockOf), as { x, y }, or null when it clips neither:
+  // an overflow other than visible, contain: paint (content, strict), or
+  // content-visibility: auto, which implies paint containment. None of
+  // them applies to an inline box or to display: contents, whose computed
+  // values still read as declared and whose clientWidth is 0, so a check
+  // that takes the computed value alone finds a clip that isn't there.
+  // Only what lies on a clipping box's containing-block chain is clipped:
+  // an absolutely positioned box set against a box outside it, or a fixed
+  // one, escapes it.
+  function overflowClipAxes(el, cs) {
+    if (!isElement(el)) return null;
+    const s = cs || computedStyle(el) || {};
+    const display = lower(String(s.display || '').trim());
+    if (!display || display === 'none' || display === 'contents') return null;
+    // Absolute and fixed positioning and floats make a box a block (CSS 2
+    // 9.7), which a browser's computed display shows and jsdom's doesn't.
+    const pos = lower(String(s.position || ''));
+    const blockified =
+      pos === 'absolute' || pos === 'fixed' || (!!s.float && lower(String(s.float)) !== 'none');
+    if (!blockified && (display === 'inline' || display.indexOf('ruby') === 0)) return null;
+    const paint =
+      /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
+      String(s.contentVisibility || '') === 'auto';
+    const on = (v) => !!v && lower(String(v)) !== 'visible';
+    const x = paint || on(s.overflowX);
+    const y = paint || on(s.overflowY);
+    return x || y ? { x, y } : null;
   }
 
   // Whether an element's box is drawn so that nothing in it can be seen,
@@ -9383,7 +9434,7 @@ function createDomHelpers(opts) {
         return true;
     }
     const overflow = lower(cs.overflow || '');
-    if (/hidden|clip/.test(overflow)) {
+    if (/hidden|clip/.test(overflow) && overflowClipAxes(el, cs)) {
       const w = /^-?[\d.]+px$/.test(String(cs.width || '').trim())
         ? Number.parseFloat(cs.width)
         : NaN;
@@ -9479,7 +9530,7 @@ function createDomHelpers(opts) {
 
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
-      const hidesOverflow = ov === 'hidden' || ov === 'clip';
+      const hidesOverflow = (ov === 'hidden' || ov === 'clip') && !!overflowClipAxes(el, cs);
       if ((isZeroW || isZeroH) && hidesOverflow) hints.push('zeroSizeOverflowHidden');
     } catch {
       flags.push('size-parse-failed');
@@ -10931,6 +10982,7 @@ function createDomHelpers(opts) {
     isClipHidden,
     isElementClipHidden,
     containingBlockOf,
+    overflowClipAxes,
     runMemo,
 
     getAttributeInfo,
