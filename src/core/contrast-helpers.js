@@ -1241,6 +1241,10 @@ function createContrastHelpers(opts, shared) {
             break;
           }
           chain.push(cur);
+          // The top layer paints cur apart from its ancestors' clip and
+          // clip-path: a modal dialog inside a box clipped to nothing is
+          // drawn in full.
+          if (paintsInTopLayer(cur)) break;
           cur = composedParent ? composedParent(cur) : dom.parentElement(cur);
         }
         for (let i = chain.length - 1; i >= 0; i--) {

@@ -110,6 +110,31 @@ const CASES = [
     'text inside a wrapper at opacity 0 outside the top layer is not drawn',
     '<div style="opacity:0"><p style="color:#000">Hidden text</p></div>',
     'notApplicable'
+  ],
+  // An ancestor's clip and clip-path don't reach the top layer.
+  [
+    'contrast-minimum',
+    'text in a modal dialog inside a wrapper with clip-path: inset(50%) is drawn',
+    modal('clip-path:inset(50%)'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'text in a modal dialog inside a wrapper clipped by clip: rect(0 0 0 0) is drawn',
+    modal('position:absolute;clip:rect(0 0 0 0)'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'text in an open popover inside a wrapper with clip-path: inset(50%) is drawn',
+    popover('clip-path:inset(50%)'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'text inside a wrapper with clip-path: inset(50%) outside the top layer is not drawn',
+    '<div style="clip-path:inset(50%)"><p style="color:#000">Hidden text</p></div>',
+    'notApplicable'
   ]
 ];
 
