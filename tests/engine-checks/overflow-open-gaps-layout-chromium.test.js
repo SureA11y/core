@@ -48,6 +48,11 @@ const MODAL = '<script>document.getElementById("d").showModal()</script>';
 // A 24px target the undersized one is too close to, at 100,100.
 const NEIGHBOUR =
   '<button style="position:absolute;top:95px;left:115px;width:24px;height:24px;padding:0;border:0">n</button>';
+// A 300px box of one 18px line of text, styled from a style sheet (an
+// inline size near the text's own reads as one a script fitted to it).
+const textBox = (css) =>
+  `<style>.b{width:300px;${css};font-size:16px;line-height:18px}.b p{margin:0}</style>` +
+  '<div class="b"><p>Some words that wrap onto a second line here.</p></div>';
 
 // [rule, description, markup, the rule's outcome, and optionally its reason
 // codes, sorted and joined with commas ('' for none), and the viewport width]
@@ -110,6 +115,47 @@ const CASES = [
       MODAL,
     'fail',
     'undersized-and-too-close'
+  ],
+  // text-spacing-content-loss: one line that wraps onto two of 24px under
+  // the spacing, in a box that clips it.
+  [
+    'text-spacing-content-loss',
+    'a line pushed 8px past a box with overflow: clip and a 20px clip margin is still drawn',
+    textBox('height:40px;overflow:clip;overflow-clip-margin:20px'),
+    'pass'
+  ],
+  [
+    'text-spacing-content-loss',
+    'with overflow: hidden the line pushed 8px past the box is cut',
+    textBox('height:40px;overflow:hidden;overflow-clip-margin:20px'),
+    'cantTell',
+    'TEXT_CLIPPED_PARTLY'
+  ],
+  [
+    'text-spacing-content-loss',
+    'text shown in the clip margin of a 10px box before the spacing is cut after it',
+    textBox('height:10px;overflow:clip;overflow-clip-margin:20px'),
+    'fail',
+    'TEXT_CLIPPED'
+  ],
+  [
+    'text-spacing-content-loss',
+    'with overflow: hidden the text was never shown in the 10px box',
+    textBox('height:10px;overflow:hidden;overflow-clip-margin:20px'),
+    'pass'
+  ],
+  [
+    'text-spacing-content-loss',
+    'text in a modal dialog is shown though an ancestor has opacity: 0',
+    `<div style="opacity:0"><dialog id="d">${textBox('height:20px;overflow:hidden')}</dialog></div>${MODAL}`,
+    'fail',
+    'TEXT_CLIPPED'
+  ],
+  [
+    'text-spacing-content-loss',
+    'text in a dialog open but not modal is hidden by the ancestor with opacity: 0',
+    `<div style="opacity:0"><dialog open>${textBox('height:20px;overflow:hidden')}</dialog></div>`,
+    'notApplicable'
   ]
 ];
 
