@@ -137,6 +137,38 @@ const CASES = [
     '<style>@keyframes x{from{transform:translateX(0)}to{transform:translateX(100px)}}</style><div><div style="animation:x 2s linear infinite">News ticker</div></div>',
     'cantTell',
     'MOVING_CONTENT_LOOPS'
+  ],
+  // avoid-inline-spacing: a box that scrolls only vertically computes
+  // overflow-x: auto but doesn't scroll sideways; an inline box doesn't
+  // scroll at all; an absolutely positioned box set against a box above
+  // the scroller escapes it.
+  [
+    'avoid-inline-spacing',
+    'a fixed-width paragraph in a vertical scroller can wrap',
+    `<div style="overflow-y:auto;max-height:400px"><p style="width:600px;letter-spacing:0.05em !important">${'Long wrapping text that runs well past a single line. '.repeat(4)}</p></div>`,
+    'fail',
+    'INLINE_SPACING_IMPORTANT'
+  ],
+  [
+    'avoid-inline-spacing',
+    'a fixed-width paragraph in an inline box with overflow-x: auto can wrap',
+    `<span style="overflow-x:auto"><p style="width:600px;letter-spacing:0.05em !important">${'Long wrapping text that runs well past a single line. '.repeat(4)}</p></span>`,
+    'fail',
+    'INLINE_SPACING_IMPORTANT'
+  ],
+  [
+    'avoid-inline-spacing',
+    'a fixed-width paragraph positioned against a box above the scroller can wrap',
+    `<div style="position:relative"><div style="overflow-x:auto"><p style="position:absolute;width:600px;letter-spacing:0.05em !important">${'Long wrapping text that runs well past a single line. '.repeat(4)}</p></div></div>`,
+    'fail',
+    'INLINE_SPACING_IMPORTANT'
+  ],
+  [
+    'avoid-inline-spacing',
+    'a fixed-width paragraph in a horizontal scroller may not wrap',
+    `<div style="overflow-x:auto"><p style="width:600px;letter-spacing:0.05em !important">${'Long wrapping text that runs well past a single line. '.repeat(4)}</p></div>`,
+    'cantTell',
+    'INLINE_SPACING_NO_SOFT_WRAP'
   ]
 ];
 

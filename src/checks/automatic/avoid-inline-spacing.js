@@ -215,25 +215,53 @@ function runInPage(ctx) {
 
     if (!/(^|;)\s*width\s*:/i.test(String(dom.getAttribute(el, 'style') || ''))) return null;
 
-    const chain =
-      helpers && typeof helpers.ancestorsIncludingSelf === 'function'
-        ? helpers.ancestorsIncludingSelf(el)
-        : null;
-    const ancestors = chain || [];
-    if (!chain) {
-      // Bounded as a safety net only: a walk up a real tree always ends.
-      for (let a = dom.parentElement(el), i = 0; a && i < 100000; a = dom.parentElement(a), i++)
-        ancestors.push(a);
-    }
-
-    for (const ancestor of ancestors) {
-      if (ancestor === el) continue;
-      const acs = computedStyleOf(ancestor);
+    // The scroller must hold the element on its containing-block chain (an
+    // absolutely positioned element set against a box above it escapes
+    // it), be a box overflow applies to (not inline or display: contents),
+    // and scroll sideways.
+    for (
+      let a = helpers.containingBlockOf(el), i = 0;
+      a && i < 100000;
+      a = helpers.containingBlockOf(a), i++
+    ) {
+      const acs = computedStyleOf(a);
       if (!acs) continue;
-      const overflowX = String(acs.overflowX || acs.overflow || '').toLowerCase();
-      if (overflowX === 'scroll' || overflowX === 'auto') return 'fixed-width-in-scroller';
+      const overflowX = String(acs.overflowX || '').toLowerCase();
+      if (overflowX !== 'scroll' && overflowX !== 'auto') continue;
+      const axes = helpers.overflowClipAxes(a, acs);
+      if (axes && axes.x && scrollsSideways(a)) return 'fixed-width-in-scroller';
     }
     return null;
+  }
+
+  // Whether a box whose computed overflow-x is auto or scroll scrolls
+  // sideways. The computed value alone doesn't say: overflow-x computes to
+  // auto wherever overflow-y is not visible, so a box set to scroll only
+  // vertically reads auto too. It does where the author asks for it, in
+  // overflow-x or the overflow shorthand, or where the page is laid out
+  // and its content is wider than it.
+  function scrollsSideways(a) {
+    const c = helpers.contrast;
+    if (c && typeof c.authorDeclarationOf === 'function') {
+      for (const prop of ['overflow-x', 'overflow']) {
+        let d;
+        try {
+          d = c.authorDeclarationOf(a, prop);
+        } catch {
+          return true;
+        }
+        // A sheet or selector that can't be read: the computed value is all
+        // there is to go on.
+        if (d && d.unknown) return true;
+        const first = d ? String(d.value).trim().toLowerCase().split(/\s+/)[0] : '';
+        if (/^(auto|scroll|overlay)$/.test(first)) return true;
+      }
+    } else {
+      return true;
+    }
+    const sw = Number(dom.get(a, 'scrollWidth')) || 0;
+    const cw = Number(dom.get(a, 'clientWidth')) || 0;
+    return cw > 0 && sw > cw;
   }
 
   // Text with no break opportunity cannot take a soft wrap break: a single
