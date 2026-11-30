@@ -4,6 +4,11 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- **What overflow clips, across rules**: a box that clips its overflow now clips only what its containing-block chain runs through, so an absolutely positioned box set against a box outside it, a fixed box, and the top layer escape it. Overflow on an inline box or `display: contents` clips nothing, an `<svg>` clips what it draws, and a box of no width or height still draws what overflows it. Rules that change: `target-size-minimum` and `-enhanced`, the contrast rules, `css-hidden-focus`, `reflow-horizontal-scroll`, `resize-text-content-loss`, `text-spacing-content-loss`, `symbol-graphic-contrast`, `p-as-heading`, `skip-link`, `aria-expanded-state-mismatch`, `moving-content-pausable`, `avoid-inline-spacing`, `focus-not-obscured-minimum` (metrics only) and `aria-hidden-focus` (metrics only).
+- **Results you may notice**: an icon button whose path is larger than the icon is measured by the icon, so some fail `target-size-minimum` that passed; a stretched link inside a link with `overflow: hidden` keeps its whole card; text overflowing a box of no height, such as a button label in a 0px span, is checked for contrast; a paragraph in a box that only scrolls vertically fails `avoid-inline-spacing` instead of being asked about; and an element at the top of a shadow tree is clipped by the boxes around its host.
+
 ## [1.18.1] - 2026-11-23
 
 ### Changed
