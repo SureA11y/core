@@ -6304,6 +6304,10 @@ function createDomHelpers(opts) {
     }
 
     let opacityProduct = 1;
+    // Set once the walk has passed the nearest box in the top layer, which
+    // is painted apart from its ancestors' opacity: a modal dialog inside a
+    // wrapper at opacity 0 is drawn in full.
+    let pastTopLayer = false;
     for (const a of chain) {
       if (!isElement(a)) continue;
 
@@ -6410,8 +6414,9 @@ function createDomHelpers(opts) {
       }
 
       // opacity handling (visual)
-      const op = cachedOpacity != null ? cachedOpacity : 1;
+      const op = cachedOpacity != null && !pastTopLayer ? cachedOpacity : 1;
       opacityProduct *= op;
+      if (!pastTopLayer && paintsInTopLayer(a)) pastTopLayer = true;
       // Allow callers to ignore opacity-based invisibility (still focusable).
       const ignoreOpacity = !!(opts && opts.ignoreOpacity === true);
 
