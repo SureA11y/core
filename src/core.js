@@ -126950,11 +126950,30 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       return found;
     }
 
+    // checkVisibility takes opacity: 0 on any ancestor for hidden, but a
+    // modal dialog or an open popover is drawn in the top layer, out of
+    // reach of its ancestors' opacity: there only the boxes from el up to
+    // the top-layer element count.
+    const inTopLayer = (a) => typeof helpers.inTopLayer === 'function' && helpers.inTopLayer(a);
     function shown(el) {
       try {
-        return typeof dom.get(el, 'checkVisibility') === 'function'
-          ? dom.checkVisibility(el, { opacityProperty: true, visibilityProperty: true })
-          : true;
+        if (typeof dom.get(el, 'checkVisibility') !== 'function') return true;
+        if (dom.checkVisibility(el, { opacityProperty: true, visibilityProperty: true }))
+          return true;
+        const path = [];
+        let top = null;
+        for (let a = el, i = 0; a && i < 100000; a = upOf(a), i++) {
+          path.push(a);
+          if (inTopLayer(a)) {
+            top = a;
+            break;
+          }
+        }
+        if (!top || !dom.checkVisibility(el, { visibilityProperty: true })) return false;
+        return path.every((a) => {
+          const cs = styleOf(a);
+          return !cs || Number.parseFloat(cs.opacity) !== 0;
+        });
       } catch {
         return true;
       }
@@ -126991,7 +127010,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // rectangles: the bounding rectangle is what the page draws, after CSS
     // zoom and transforms, while the borders and clientWidth/clientHeight
     // are layout sizes, so they are scaled by how much larger el is drawn
-    // than laid out (offsetWidth/offsetHeight).
+    // than laid out (offsetWidth/offsetHeight). With overflow: clip and
+    // overflow-clip-margin, el shows its content out to that margin past
+    // the padding box (helpers.overflowClipOutset gives how far past the
+    // border box): a line pushed 8px out of a box with a 20px clip margin
+    // is still drawn.
     function boxOf(el) {
       const r = dom.getBoundingClientRect(el);
       const cs = styleOf(el);
@@ -127003,12 +127026,23 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const bt = (px(cs && cs.borderTopWidth) || 0) * ky;
       const ox = sx();
       const oy = sy();
-      return {
+      const box = {
         left: r.left + ox + bl,
         top: r.top + oy + bt,
         right: r.left + ox + bl + dom.get(el, 'clientWidth') * kx,
         bottom: r.top + oy + bt + dom.get(el, 'clientHeight') * ky
       };
+      const o =
+        cs && typeof helpers.overflowClipOutset === 'function'
+          ? helpers.overflowClipOutset(el, cs)
+          : null;
+      if (o) {
+        if (o.l > 0) box.left = r.left + ox - o.l * kx;
+        if (o.t > 0) box.top = r.top + oy - o.t * ky;
+        if (o.r > 0) box.right = r.right + ox + o.r * kx;
+        if (o.b > 0) box.bottom = r.bottom + oy + o.b * ky;
+      }
+      return box;
     }
 
     // The box a clipper keeps what it paints in: its padding box, or for a
