@@ -237,18 +237,28 @@ function runInPage(ctx) {
       // one, escapes it. An inline box or one with display: contents clips
       // nothing, though its computed overflow reads hidden and its rect is
       // empty.
+      // A box that scrolls on an axis brings what it holds into view as it
+      // is scrolled, whatever its scroll position at the scan: neither it
+      // nor a box outside it cuts the moving box on that axis by where it
+      // is now (a slide past the edge of a scrolling row of slides).
+      let scrollsX = false;
+      let scrollsY = false;
+      const scrolls = (v) => v === 'auto' || v === 'scroll';
       for (let a = helpers.containingBlockOf(el), i = 0; a && i < 256; i++) {
         // The root's overflow, and the body's where it passes to the
         // viewport, belong to the viewport: what lies past them is scrolled
         // to, or judged off the page below.
         if (a === dom.documentElement(document) || (a === dom.body(document) && bodyIsViewport()))
           break;
-        const axes = helpers.overflowClipAxes(a);
+        const acs = helpers.computedStyle(a) || {};
+        const axes = helpers.overflowClipAxes(a, acs);
         if (axes) {
           const ar = dom.getBoundingClientRect(a);
           if ((axes.x && ar.width === 0) || (axes.y && ar.height === 0)) return true;
-          if (axes.x && (box.r <= ar.left || box.l >= ar.right)) return true;
-          if (axes.y && (box.b <= ar.top || box.t >= ar.bottom)) return true;
+          if (axes.x && scrolls(acs.overflowX)) scrollsX = true;
+          if (axes.y && scrolls(acs.overflowY)) scrollsY = true;
+          if (axes.x && !scrollsX && (box.r <= ar.left || box.l >= ar.right)) return true;
+          if (axes.y && !scrollsY && (box.b <= ar.top || box.t >= ar.bottom)) return true;
         }
         a = helpers.containingBlockOf(a);
       }

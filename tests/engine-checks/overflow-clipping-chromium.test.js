@@ -222,6 +222,14 @@ const CASES = [
     '<style>html,body{margin:0}body{position:relative;overflow-x:hidden;height:100px}@keyframes m{from{transform:translateX(0)}to{transform:translateX(100px)}}</style><div style="position:absolute;top:300px;animation:m 5s infinite linear">Moving news ticker text</div>',
     'cantTell'
   ],
+  // A row of slides that scrolls brings each into view: a slide past its
+  // edge, inside a box that hides its overflow, is drawn once scrolled to.
+  [
+    'moving-content-pausable',
+    'a moving slide past the edge of a scrolling row is drawn when scrolled to',
+    '<style>@keyframes mv{from{transform:translateX(0)}to{transform:translateX(30px)}}</style><div style="overflow-x:hidden;width:320px"><ul style="overflow-x:scroll;display:flex;width:300px;list-style:none;padding:0;margin:0"><li style="flex:0 0 400px"><p>First slide</p></li><li style="flex:0 0 200px"><div style="animation:mv 2s infinite">Second slide</div></li></ul></div>',
+    'cantTell'
+  ],
   // contrast
   [
     'contrast-minimum',
