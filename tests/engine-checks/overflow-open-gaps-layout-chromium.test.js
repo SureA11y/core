@@ -57,6 +57,9 @@ const textBox = (css) =>
 const lineBox = (css) =>
   `<style>.l{width:200px;${css};white-space:nowrap;font-size:16px}</style>` +
   '<div class="l">Some words that run past the right edge of this box</div>';
+// A line of about 180px, and the same cut by a 100px box.
+const LINE = '<span>Words that run on past here</span>';
+const CUT_LINE = `<div style="width:100px;overflow:hidden;white-space:nowrap">${LINE}</div>`;
 // An animation that moves a box for ever.
 const MOVER =
   '<style>@keyframes move{from{transform:translateX(0)}to{transform:translateX(100px)}}</style>';
@@ -213,6 +216,79 @@ const CASES = [
     'notApplicable',
     '',
     640
+  ],
+  // reflow-horizontal-scroll, at 320px: a line of about 180px.
+  [
+    'reflow-horizontal-scroll',
+    'a line past a 100px box with contain: paint and a 150px clip margin is drawn whole',
+    `<div style="width:100px;contain:paint;overflow-clip-margin:150px;white-space:nowrap">${LINE}</div>`,
+    'pass',
+    '',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'a clip margin from the content box ends inside the padding: the line is cut',
+    '<div style="width:100px;padding:0 40px;overflow:clip;overflow-clip-margin:content-box 30px;white-space:nowrap">Words that run on past</div>',
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'the same clip margin from the padding box shows the line whole',
+    '<div style="width:100px;padding:0 40px;overflow:clip;overflow-clip-margin:30px;white-space:nowrap">Words that run on past</div>',
+    'pass',
+    '',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'a line below a 20px box, in its 30px clip margin, is shown and cut sideways',
+    `<div style="width:100px;height:20px;overflow:clip;overflow-clip-margin:30px;white-space:nowrap"><div style="height:25px"></div>${LINE}</div>`,
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'with overflow: hidden the line below the box is hidden on purpose',
+    `<div style="width:100px;height:20px;overflow:hidden;overflow-clip-margin:30px;white-space:nowrap"><div style="height:25px"></div>${LINE}</div>`,
+    'pass',
+    '',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'a line cut in a modal dialog is drawn though an ancestor has opacity: 0',
+    `<div style="opacity:0"><dialog id="d">${CUT_LINE}</dialog></div>${MODAL}`,
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    'a line cut in a dialog open but not modal is not drawn under the ancestor with opacity: 0',
+    `<div style="opacity:0"><dialog open>${CUT_LINE}</dialog></div>`,
+    'pass',
+    '',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    "a line cut in a modal dialog is drawn though an ancestor's clip-path hides all",
+    `<div style="clip-path:inset(50%)"><dialog id="d">${CUT_LINE}</dialog></div>${MODAL}`,
+    'cantTell',
+    'CLIPPED_BY_CONTAINER',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
+    "a line cut in a dialog open but not modal is hidden by the ancestor's clip-path",
+    `<div style="clip-path:inset(50%)"><dialog open>${CUT_LINE}</dialog></div>`,
+    'pass',
+    '',
+    320
   ]
 ];
 
