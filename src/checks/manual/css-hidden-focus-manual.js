@@ -231,7 +231,20 @@ function runInPage(ctx) {
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
       const hidesOverflow = ov === 'hidden' || ov === 'clip';
-      if ((isZeroW || isZeroH) && hidesOverflow && clipsOverflow(box))
+      // With overflow: clip, an overflow-clip-margin shows what overflows
+      // up to that far past the box, so a box of no height still shows
+      // the first line of what it holds.
+      const outset =
+        box && typeof helpers.overflowClipOutset === 'function'
+          ? helpers.overflowClipOutset(box, cs)
+          : null;
+      const showsOverflow = (axis) =>
+        !!outset && (axis === 'x' ? outset.l > 0 || outset.r > 0 : outset.t > 0 || outset.b > 0);
+      if (
+        ((isZeroW && !showsOverflow('x')) || (isZeroH && !showsOverflow('y'))) &&
+        hidesOverflow &&
+        clipsOverflow(box)
+      )
         out.push('zeroSizeOverflowHidden');
     } catch {}
 
@@ -1006,8 +1019,12 @@ function runInPage(ctx) {
     return acc;
   }
   const domChainCache = new Map();
+  // A modal dialog, an open popover or a fullscreen element is drawn in the
+  // top layer, out of reach of what its ancestors clip or scale away: only
+  // its own styles and those of the boxes inside it apply.
   function domChainOf(c) {
     return chainWalk(c, parentOf, domChainCache, (acc, e) => {
+      if (helpers.inTopLayer(e)) acc = NO_CONTAINER;
       const clipped = containerStyleHints(e).all.includes('containerClipped');
       if (!clipped || acc.clipped) return acc;
       return { ...acc, clipped: true, clippedBy: e };
@@ -1046,7 +1063,7 @@ function runInPage(ctx) {
   // The element's containers: those that hide what is inside them, down
   // the DOM, and those its containing-block chain runs through.
   function chainOf(el) {
-    const all = domChainOf(parentOf(el));
+    const all = helpers.inTopLayer(el) ? NO_CONTAINER : domChainOf(parentOf(el));
     const laidOut = layoutChainOf(containingBlockOf(el));
     if (!all.clipped) return laidOut;
     return {
@@ -1151,9 +1168,12 @@ function runInPage(ctx) {
         return false;
       }
       if (!b) return false;
+      // An overflow-clip-margin shows what overflows up to that far past
+      // the box.
+      const o = helpers.overflowClipOutset(c.el);
       return (
-        (c.x && (r.left >= b.right || r.right <= b.left)) ||
-        (c.y && (r.top >= b.bottom || r.bottom <= b.top))
+        (c.x && (r.left >= b.right + o.r || r.right <= b.left - o.l)) ||
+        (c.y && (r.top >= b.bottom + o.b || r.bottom <= b.top - o.t))
       );
     });
   }

@@ -1,0 +1,138 @@
+'use strict';
+
+/**
+ * What the top layer escapes, and what overflow-clip-margin shows, as the
+ * rules that judge whether something is seen read it, in Chromium. A modal
+ * dialog, an open popover or a fullscreen element is drawn in the top
+ * layer, where an ancestor's opacity, clip, clip-path, filter, mask and
+ * transform don't reach it (an ancestor's display: none still hides it).
+ * With overflow: clip, overflow-clip-margin shows the overflow up to that
+ * margin past the padding box; overflow: hidden ignores it.
+ *
+ * Skipped when Playwright or its Chromium build is not installed. Set
+ * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  chromium = null;
+}
+
+function findExecutable() {
+  if (!chromium) return null;
+  const candidates = [];
+  try {
+    candidates.push(chromium.executablePath());
+  } catch {}
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) candidates.push(process.env.CHROMIUM_EXECUTABLE_PATH);
+  return candidates.find((p) => p && fs.existsSync(p)) || null;
+}
+
+const executablePath = findExecutable();
+const skip = !chromium
+  ? 'playwright not installed'
+  : !executablePath
+    ? 'no Chromium build found (set CHROMIUM_EXECUTABLE_PATH)'
+    : false;
+
+const BUNDLE = fs.readFileSync(path.join(__dirname, '../../surea11y.browser.js'), 'utf8');
+
+// [rule, description, markup, the rule's outcome, and optionally its reason
+// codes, sorted and joined with commas ('' for none), and the viewport width]
+const CASES = [
+  // css-hidden-focus
+  [
+    'css-hidden-focus',
+    'a link in a modal dialog is drawn though a container clips the dialog to nothing',
+    '<div style="clip-path:inset(50%)"><dialog id="d"><a href="#x">Link in dialog</a></dialog></div><script>d.showModal()</script>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a modal dialog that takes focus is drawn though a container scales it to nothing',
+    '<div style="transform:scale(0)"><dialog id="d" tabindex="0">Dialog</dialog></div><script>d.showModal()</script>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a link in an open popover is drawn though a container clips the popover to nothing',
+    '<div style="position:absolute;clip:rect(0 0 0 0)"><div id="p" popover><a href="#x">Link in popover</a></div></div><script>p.showPopover()</script>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a link in a dialog that is open but not modal is clipped with its container',
+    '<div style="clip-path:inset(50%)"><dialog open><a href="#x">Link in dialog</a></dialog></div>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a modal dialog clipped to nothing by its own clip-path still hides its link',
+    '<dialog id="d" style="clip-path:inset(50%)"><a href="#x">Link in dialog</a></dialog><script>d.showModal()</script>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a link in a box of no height with overflow: clip shows within its overflow-clip-margin',
+    '<div style="height:0;overflow:clip;overflow-clip-margin:40px"><a href="#x">Link</a></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a link in a box of no height with overflow: hidden is clipped whatever its overflow-clip-margin',
+    '<div style="height:0;overflow:hidden;overflow-clip-margin:40px"><a href="#x">Link</a></div>',
+    'cantTell'
+  ],
+  [
+    'css-hidden-focus',
+    'a link moved past a box with overflow: clip shows within its overflow-clip-margin',
+    '<div style="height:20px;overflow:clip;overflow-clip-margin:40px"><a href="#x" style="display:block;position:relative;top:30px">Link</a></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'a link moved past the overflow-clip-margin of a box with overflow: clip is clipped',
+    '<div style="height:20px;overflow:clip;overflow-clip-margin:5px"><a href="#x" style="display:block;position:relative;top:30px">Link</a></div>',
+    'cantTell'
+  ]
+];
+
+test(
+  'what the top layer escapes and overflow-clip-margin shows, in Chromium',
+  { skip },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+
+    for (const [rule, description, markup, outcome, codes, width = 1280] of CASES) {
+      await t.test(`${rule}: ${description}`, async () => {
+        const page = await browser.newPage({ viewport: { width, height: 720 } });
+        try {
+          await page.setContent(
+            `<!doctype html><html lang="en"><head><title>Top layer</title></head><body><main>${markup}</main></body></html>`
+          );
+          await page.evaluate(BUNDLE);
+          const r = await page.evaluate((ruleId) => {
+            const res = window.a11ycore.runa11yCoreInPage(location.href, null, {}, [ruleId]);
+            const c = res.checksResults.find((x) => x.ruleId === ruleId);
+            const all = (c.occurrences || [])
+              .map((o) => o.reasonCode || (o.data && o.data.details && o.data.details.reasonCode))
+              .filter(Boolean);
+            return { outcome: c.outcome, codes: [...new Set(all)].sort().join(',') };
+          }, rule);
+          assert.equal(r.outcome, outcome);
+          if (codes !== undefined) assert.equal(r.codes, codes);
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  }
+);
