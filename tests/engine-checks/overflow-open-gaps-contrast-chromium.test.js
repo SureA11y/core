@@ -50,6 +50,10 @@ const modal = (wrap, inner = '<p style="color:#000">Dialog text</p>') =>
 const popover = (wrap, inner = '<p style="color:#000">Popover text</p>') =>
   `<div style="${wrap}"><div id="d" popover>${inner}</div></div><script>d.showPopover()</script>`;
 
+// White text over a black box positioned behind it.
+const OVER_BLACK =
+  '<div style="position:relative;width:200px;height:40px"><div style="position:absolute;inset:0;background:#000"></div><p style="position:relative;margin:0;color:#fff">Over black</p></div>';
+
 // [rule, description, markup, the rule's outcome, and optionally its reason
 // codes, sorted and joined with commas ('' for none), and the viewport width]
 const CASES = [
@@ -154,6 +158,26 @@ const CASES = [
     '16px #888 text inside a wrapper at scale(2) outside the top layer is large text',
     '<div style="transform:scale(2);transform-origin:0 0"><p style="color:#888;font-size:16px">Scaled text</p></div>',
     'pass'
+  ],
+  // Nor does an ancestor's opacity or filter reach a box painted behind
+  // the text in the top layer.
+  [
+    'contrast-minimum',
+    'white text over a black box in a modal dialog inside a wrapper at opacity 0.5 passes',
+    modal('opacity:0.5', OVER_BLACK),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'white text over a black box in a modal dialog inside a wrapper with filter: invert(1) passes',
+    modal('filter:invert(1)', OVER_BLACK),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'white text over a black box inside a wrapper at opacity 0.5 outside the top layer fails',
+    `<div style="opacity:0.5">${OVER_BLACK}</div>`,
+    'fail'
   ]
 ];
 
