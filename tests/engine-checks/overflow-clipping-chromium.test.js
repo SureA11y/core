@@ -1,0 +1,90 @@
+'use strict';
+
+/**
+ * What a box's overflow clips, across the rules that ask. A box clips only
+ * what its containing-block chain runs through (CSS Overflow 3): an
+ * absolutely positioned box set against a box outside it, or a fixed one,
+ * escapes it. Overflow and paint containment do nothing on an inline box or
+ * a box with display: contents, though their computed values still read as
+ * declared. And a box of no width or height still draws what overflows it,
+ * unless it clips on that axis. Each case is checked in Chromium, where
+ * these are laid out.
+ *
+ * Skipped when Playwright or its Chromium build is not installed. Set
+ * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  chromium = null;
+}
+
+function findExecutable() {
+  if (!chromium) return null;
+  const candidates = [];
+  try {
+    candidates.push(chromium.executablePath());
+  } catch {}
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) candidates.push(process.env.CHROMIUM_EXECUTABLE_PATH);
+  return candidates.find((p) => p && fs.existsSync(p)) || null;
+}
+
+const executablePath = findExecutable();
+const skip = !chromium
+  ? 'playwright not installed'
+  : !executablePath
+    ? 'no Chromium build found (set CHROMIUM_EXECUTABLE_PATH)'
+    : false;
+
+const BUNDLE = fs.readFileSync(path.join(__dirname, '../../surea11y.browser.js'), 'utf8');
+
+// [rule, description, markup, the rule's outcome, and optionally its
+// reason codes, sorted and joined with commas ('' for none)]
+const CASES = [
+  [
+    'contrast-minimum',
+    'text overflowing a box of no height is drawn',
+    '<div style="height:0;color:#ccc;background:#fff">Low contrast text</div>',
+    'fail'
+  ],
+  [
+    'symbol-graphic-contrast',
+    'overflow: hidden on a 1px inline span hides none of its text',
+    '<p style="color:#ddd">★★★★☆ <span style="overflow:hidden;width:1px;height:1px">Rated 4 of 5</span></p>',
+    'notApplicable'
+  ]
+];
+
+test('what overflow clips, in Chromium', { skip }, async (t) => {
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+
+  for (const [rule, description, markup, outcome, codes] of CASES) {
+    await t.test(`${rule}: ${description}`, async () => {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      try {
+        await page.setContent(
+          `<!doctype html><html lang="en"><head><title>Overflow</title></head><body><main>${markup}</main></body></html>`
+        );
+        await page.evaluate(BUNDLE);
+        const r = await page.evaluate((ruleId) => {
+          const res = window.a11ycore.runa11yCoreInPage(location.href, null, {}, [ruleId]);
+          const c = res.checksResults.find((x) => x.ruleId === ruleId);
+          const all = (c.occurrences || []).map((o) => o.reasonCode).filter(Boolean);
+          return { outcome: c.outcome, codes: [...new Set(all)].sort().join(',') };
+        }, rule);
+        assert.equal(r.outcome, outcome);
+        if (codes !== undefined) assert.equal(r.codes, codes);
+      } finally {
+        await page.close();
+      }
+    });
+  }
+});
