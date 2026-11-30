@@ -776,6 +776,21 @@ test(`${RULE_ID}: visibilityHints includes "zeroSizeOverflowHidden" for a zero-s
   );
 });
 
+// Overflow clips nothing on an inline box, so a zero size declared on an
+// inline link with overflow: hidden hides none of it.
+test(`${RULE_ID}: visibilityHints leaves out "zeroSizeOverflowHidden" for an inline focusable`, () => {
+  const html = `<!doctype html><html><body>
+      <div id="ah_zerosize_inline" aria-hidden="true">
+        <a id="zerosize_inline_link" href="#x" style="width:0px;height:0px;overflow:hidden">Inline link</a>
+      </div>
+    </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  assert.ok(
+    !rule.occurrences[0].data.details.metrics.visibilityHints.includes('zeroSizeOverflowHidden')
+  );
+});
+
 test(`${RULE_ID}: visibilityHints includes "offscreen" for the classic large-negative-text-indent technique`, () => {
   const html = `<!doctype html><html><body>
       <div id="ah_offscreen" aria-hidden="true">
