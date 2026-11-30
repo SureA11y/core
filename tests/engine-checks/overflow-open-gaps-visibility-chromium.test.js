@@ -227,6 +227,32 @@ const CASES = [
     'a bold paragraph in a 1px box with overflow: hidden is screen-reader-only whatever its overflow-clip-margin',
     '<div style="position:absolute;width:1px;height:1px;overflow:hidden;overflow-clip-margin:300px"><p style="font-weight:bold;font-size:22px;margin:0;white-space:nowrap">Opening hours</p></div><p>We open every day from nine.</p>',
     'notApplicable'
+  ],
+  // label-in-name: the text of an open popover in a button is part of its
+  // visible label, as drawn.
+  [
+    'label-in-name',
+    'the text of an open popover in a button is part of its label',
+    '<button aria-label="Save">Save <span id="p" popover>draft now</span></button><script>p.showPopover()</script>',
+    'fail'
+  ],
+  [
+    'label-in-name',
+    'the text of an open popover in a button is part of its label though a box clipped to nothing holds it',
+    '<button aria-label="Save">Save <span style="position:absolute;clip:rect(0 0 0 0)"><span id="p" popover>draft now</span></span></button><script>p.showPopover()</script>',
+    'fail'
+  ],
+  [
+    'label-in-name',
+    'the text of an open popover in a button is part of its label though a box at opacity 0 holds it',
+    '<button aria-label="Save">Save <span style="opacity:0"><span id="p" popover>draft now</span></span></button><script>p.showPopover()</script>',
+    'fail'
+  ],
+  [
+    'label-in-name',
+    'text in a box clipped to nothing is not part of a button label',
+    '<button aria-label="Save">Save <span style="position:absolute;clip:rect(0 0 0 0)"><span>draft now</span></span></button>',
+    'pass'
   ]
 ];
 

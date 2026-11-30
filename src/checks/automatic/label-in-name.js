@@ -553,6 +553,46 @@ function runInPage(ctx) {
   // target, or share a <label>, read its text once. Nothing in the run
   // changes the page, and the result is never modified, only read.
   const visibleTextCache = new Map();
+  // The modal dialogs, open popovers and fullscreen elements in a box that
+  // hides what it holds (a clip, a clip-path, opacity: 0): each is drawn in
+  // the top layer, where that box doesn't reach it, unless a box between
+  // them is not rendered (display: none). Nested ones are found from the
+  // outermost. Looked for only when the page has one.
+  const TOP_LAYER = ':modal, :popover-open, :fullscreen';
+  let pageHasTopLayer = null;
+  function topLayerShownIn(box) {
+    if (pageHasTopLayer === null) {
+      try {
+        pageHasTopLayer = !!dom.querySelector(dom.ownerDocument(box), TOP_LAYER);
+      } catch {
+        pageHasTopLayer = false;
+      }
+    }
+    if (!pageHasTopLayer) return [];
+    const displayed = (n) => {
+      const cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
+      return !cs || String(cs.display) !== 'none';
+    };
+    if (!displayed(box)) return [];
+    let found;
+    try {
+      found = dom.querySelectorAll(box, TOP_LAYER);
+    } catch {
+      return [];
+    }
+    const out = [];
+    for (const t of found) {
+      let shown = true;
+      for (let a = dom.parentElement(t); a && a !== box; a = dom.parentElement(a)) {
+        if (helpers.inTopLayer(a) || !displayed(a)) {
+          shown = false;
+          break;
+        }
+      }
+      if (shown) out.push(t);
+    }
+    return out;
+  }
   function collectVisibleTextUnder(container) {
     if (!container) return { text: '', asShown: '' };
     let known = visibleTextCache.get(container);
@@ -599,30 +639,40 @@ function runInPage(ctx) {
             }
             continue;
           }
-          if (type !== 1 || isNonRenderedTag(n) || hidden(n)) continue;
-          // What a <select> or <textarea> shows is its value (its options,
-          // its text), not label text. A ruby annotation (<rt>, and the <rp>
-          // parentheses around it) is a reading aid for the base text, left
-          // out as the name from content leaves it out: "漢<rt>kan</rt>"
-          // reads "漢".
-          const childTag = String(dom.tagName(n) || '').toLowerCase();
-          if (
-            childTag === 'select' ||
-            childTag === 'textarea' ||
-            childTag === 'rt' ||
-            childTag === 'rp'
-          )
-            continue;
-          const apart = boundaryOf(n) === 'block';
-          if (apart) parts.push(BOX_BREAK);
-          walk(n);
-          if (apart) parts.push(BOX_BREAK);
+          if (type === 1) enter(n);
         } catch {
           // no-throws
         }
       }
     };
+    // An element's text, set apart when it is a block. A box that hides
+    // what it holds still shows what it holds in the top layer.
+    const enter = (n) => {
+      if (isNonRenderedTag(n)) return;
+      if (hidden(n)) {
+        for (const t of topLayerShownIn(n)) enter(t);
+        return;
+      }
+      // What a <select> or <textarea> shows is its value (its options,
+      // its text), not label text. A ruby annotation (<rt>, and the <rp>
+      // parentheses around it) is a reading aid for the base text, left
+      // out as the name from content leaves it out: "漢<rt>kan</rt>"
+      // reads "漢".
+      const childTag = String(dom.tagName(n) || '').toLowerCase();
+      if (
+        childTag === 'select' ||
+        childTag === 'textarea' ||
+        childTag === 'rt' ||
+        childTag === 'rp'
+      )
+        return;
+      const apart = boundaryOf(n) === 'block';
+      if (apart) parts.push(BOX_BREAK);
+      walk(n);
+      if (apart) parts.push(BOX_BREAK);
+    };
     if (!hidden(container)) walk(container);
+    else for (const t of topLayerShownIn(container)) enter(t);
     const tidy = (v) => v.replace(/\s+/g, ' ').trim();
     const text = tidy(parts.map((p) => (p === BOX_BREAK ? ' ' : p.value)).join(''));
     if (!parts.includes(BOX_BREAK) || !hasLayout(container)) return { text, asShown: '' };
