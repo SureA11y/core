@@ -9362,11 +9362,11 @@ function createDomHelpers(opts) {
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
     const position = String((computedStyle(el) || {}).position || 'static');
     let found = null;
-    for (
-      let a = composedParent(el), i = 0;
-      a && isElement(a) && i < 100000;
-      a = composedParent(a), i++
-    ) {
+    for (let a = composedParent(el), i = 0; a && i < 100000; a = composedParent(a), i++) {
+      // A shadow root has no box: what is at the top of its tree is laid
+      // out in its host's.
+      if (dom.nodeType(a) === 11) continue;
+      if (!isElement(a)) break;
       const cs = computedStyle(a) || {};
       if (cs.display === 'contents') continue;
       if (position === 'absolute' && (cs.position || 'static') === 'static' && !holdsFixedBoxes(cs))

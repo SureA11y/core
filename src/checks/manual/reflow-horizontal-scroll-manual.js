@@ -423,16 +423,11 @@ function runInPage(ctx) {
   // positioned box for an absolute one, the viewport (null) for a fixed one
   // nothing holds (helpers.containingBlockOf). An element with display:
   // contents has no box: what is in it is laid out against its parent's.
-  // containingBlockOf stops at a shadow root, so an element in flow at the
-  // top of a shadow tree, which is laid out in its host's box, is given its
-  // parent in the flat tree.
   const blockMemo = new Map();
   function blockOf(el) {
     if (!blockMemo.has(el)) {
       const s = style(el);
-      const position = s ? s.position : 'static';
-      let up = s && s.display === 'contents' ? upOf(el) : helpers.containingBlockOf(el) || null;
-      if (!up && position !== 'absolute' && position !== 'fixed') up = upOf(el);
+      const up = s && s.display === 'contents' ? upOf(el) : helpers.containingBlockOf(el) || null;
       blockMemo.set(el, up);
     }
     return blockMemo.get(el);
