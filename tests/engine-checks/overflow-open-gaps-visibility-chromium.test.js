@@ -192,6 +192,41 @@ const CASES = [
     'stars with a text shown within the overflow-clip-margin of a 1px box are text',
     '<p style="color:#ccc">★★★☆☆ <span style="position:absolute;width:1px;height:1px;overflow:clip;overflow-clip-margin:200px;white-space:nowrap">Rated 3 of 5</span></p>',
     'notApplicable'
+  ],
+  // p-as-heading: a box clipped to nothing hides a bold paragraph in it,
+  // unless the top layer draws the paragraph.
+  [
+    'p-as-heading',
+    'a bold paragraph in a modal dialog is seen though a container clips the dialog to nothing',
+    '<div style="position:absolute;clip:rect(0 0 0 0)"><dialog id="d"><p style="font-weight:bold;font-size:22px">Opening hours</p><p>We open every day from nine.</p></dialog></div><script>d.showModal()</script>',
+    'cantTell',
+    'BOLD_LARGE_PARAGRAPH'
+  ],
+  [
+    'p-as-heading',
+    'a bold paragraph in a modal dialog is seen though a container clip-path hides the dialog',
+    '<div style="clip-path:inset(50%)"><dialog id="d"><p style="font-weight:bold;font-size:22px">Opening hours</p><p>We open every day from nine.</p></dialog></div><script>d.showModal()</script>',
+    'cantTell',
+    'BOLD_LARGE_PARAGRAPH'
+  ],
+  [
+    'p-as-heading',
+    'a bold paragraph in a dialog open but not modal is clipped with its container',
+    '<div style="position:absolute;clip:rect(0 0 0 0)"><dialog open><p style="font-weight:bold;font-size:22px">Opening hours</p><p>We open every day from nine.</p></dialog></div>',
+    'notApplicable'
+  ],
+  [
+    'p-as-heading',
+    'a bold paragraph shown within the overflow-clip-margin of a 1px box is seen',
+    '<div style="position:absolute;width:1px;height:1px;overflow:clip;overflow-clip-margin:300px"><p style="font-weight:bold;font-size:22px;margin:0;white-space:nowrap">Opening hours</p></div><p>We open every day from nine.</p>',
+    'cantTell',
+    'BOLD_LARGE_PARAGRAPH'
+  ],
+  [
+    'p-as-heading',
+    'a bold paragraph in a 1px box with overflow: hidden is screen-reader-only whatever its overflow-clip-margin',
+    '<div style="position:absolute;width:1px;height:1px;overflow:hidden;overflow-clip-margin:300px"><p style="font-weight:bold;font-size:22px;margin:0;white-space:nowrap">Opening hours</p></div><p>We open every day from nine.</p>',
+    'notApplicable'
   ]
 ];
 

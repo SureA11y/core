@@ -352,6 +352,13 @@ function runInPage(ctx) {
   // How a box hides itself: 'all', 'laidOut' (by its 1px box or its
   // position), or ''.
   const srKindCache = new Map();
+  // Whether a box of 1px shows what it holds after all: with overflow:
+  // clip, an overflow-clip-margin on both axes shows the overflow up to
+  // that far past the box.
+  function marginShows(node, cs) {
+    const o = helpers.overflowClipOutset(node, cs);
+    return (o.l > 0 || o.r > 0) && (o.t > 0 || o.b > 0);
+  }
   function srOnlyKind(node) {
     if (srKindCache.has(node)) return srKindCache.get(node);
     let kind = '';
@@ -370,21 +377,26 @@ function runInPage(ctx) {
           /hidden|clip/.test(String(cs.overflow || '')) &&
           Number.parseFloat(cs.width) <= 1 &&
           Number.parseFloat(cs.height) <= 1;
-        if (tiny && !clipped) kind = 'laidOut';
+        if (tiny && !clipped) kind = marginShows(node, cs) ? '' : 'laidOut';
       } catch {}
-    } else if (typeof helpers.getVisibilityHintsInfo === 'function') {
+    }
+    if (!kind && typeof helpers.getVisibilityHintsInfo === 'function') {
       const info = helpers.getVisibilityHintsInfo(node, ctx);
       if (info && info.hints && info.hints.includes('offscreen')) kind = 'laidOut';
     }
     srKindCache.set(node, kind);
     return kind;
   }
-  // Hidden by itself or a box around it that hides all it holds.
+  // Hidden by itself or a box around it that hides all it holds, up to the
+  // top layer: a modal dialog or an open popover is drawn there, where its
+  // ancestors' clip and clip-path don't reach it.
   const whollyCache = new Map();
   function whollyHidden(node) {
     if (!node || dom.nodeType(node) !== 1) return false;
     if (whollyCache.has(node)) return whollyCache.get(node);
-    const hidden = srOnlyKind(node) === 'all' || whollyHidden(dom.parentElement(node));
+    const hidden =
+      srOnlyKind(node) === 'all' ||
+      (!helpers.inTopLayer(node) && whollyHidden(dom.parentElement(node)));
     whollyCache.set(node, hidden);
     return hidden;
   }
