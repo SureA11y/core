@@ -890,12 +890,16 @@ function runInPage(ctx) {
   }
   // Transforms apply to boxes, not to the fragments of an inline box.
   const isInlineFlow = (cs) => !!cs && /^inline$|^ruby/.test(String(cs.display || ''));
+  // An element in the top layer (a modal dialog, an open popover) is drawn
+  // against the viewport: no transform, clip or clip-path of an ancestor
+  // reaches it.
+  const inTopLayer = (el) => typeof helpers.inTopLayer === 'function' && helpers.inTopLayer(el);
   function linearOf(el) {
     if (!el || dom.nodeType(el) !== 1) return IDENTITY;
     if (__linearCache.has(el)) return __linearCache.get(el);
     const cs = getStyle(el);
     const own = isInlineFlow(cs) ? IDENTITY : ownLinear(cs);
-    const m = mul(linearOf(helpers.composedParent(el)), own);
+    const m = mul(inTopLayer(el) ? IDENTITY : linearOf(helpers.composedParent(el)), own);
     __linearCache.set(el, m || null);
     return m || null;
   }
@@ -918,6 +922,36 @@ function runInPage(ctx) {
     const c = cs ? helpers.overflowClipAxes(a, cs) : null;
     return !!c && (axis === 'overflowX' ? c.x : c.y);
   };
+  // How far past each side of a's border box its overflow still shows, in
+  // viewport px: overflow: clip with overflow-clip-margin draws (and lets
+  // the pointer hit) overflow up to that margin past the padding box
+  // (helpers.overflowClipOutset), where overflow: hidden cuts it at the
+  // padding box.
+  const NO_OUTSET = { l: 0, t: 0, r: 0, b: 0 };
+  function clipOutsetOf(a, cs) {
+    const o =
+      cs && typeof helpers.overflowClipOutset === 'function'
+        ? helpers.overflowClipOutset(a, cs)
+        : null;
+    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return NO_OUTSET;
+    const m = linearOf(a);
+    const sx = isAxisAligned(m) ? Math.abs(m.a) : 1;
+    const sy = isAxisAligned(m) ? Math.abs(m.d) : 1;
+    return { l: o.l * sx, t: o.t * sy, r: o.r * sx, b: o.b * sy };
+  }
+  // a's border box grown by its clip outset: the edge its overflow is cut at.
+  function clipBoxOf(a, cs) {
+    const r = boxOf(a);
+    if (!r) return null;
+    const o = clipOutsetOf(a, cs);
+    if (o === NO_OUTSET) return r;
+    return {
+      left: r.left - o.l,
+      top: r.top - o.t,
+      width: r.width + o.l + o.r,
+      height: r.height + o.t + o.b
+    };
+  }
   // What a's overflow (or contain: paint) does to the boxes inside it: the
   // root's and the body's belong to the viewport. A box that clips its
   // overflow doesn't cut a target where its edge is at the scan's scroll
@@ -926,7 +960,11 @@ function runInPage(ctx) {
   // whole once it is scrolled in, as the page's own scrolling shows what
   // lies below the fold. It only bounds the target's size by its padding
   // box's (sw, sh), which regionOf applies at the target, so a 40px button
-  // in a 10px box is still measured as 10px.
+  // in a 10px box is still measured as 10px. With overflow: clip and
+  // overflow-clip-margin the box shows its overflow out to that margin, so
+  // the size grows by it on each side: a 40px button at the start of a
+  // 10px box with a 20px margin shows 30px of itself, and is no longer
+  // measured as 10px.
   function overflowClip(a, cs) {
     const tag = String(dom.localName(a) || '').toLowerCase();
     if (!cs || tag === 'html' || tag === 'body') return null;
@@ -939,8 +977,12 @@ function runInPage(ctx) {
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 0;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 0;
-    const w = r.width - (px(cs.borderLeftWidth) + px(cs.borderRightWidth)) * sx;
-    const h = r.height - (px(cs.borderTopWidth) + px(cs.borderBottomWidth)) * sy;
+    const o = clipOutsetOf(a, cs);
+    // Each side's edge: the padding box's, or the clip margin's past the
+    // border box where there is one.
+    const side = (border, out, scale) => (out > 0 ? out : -px(border) * scale);
+    const w = r.width + side(cs.borderLeftWidth, o.l, sx) + side(cs.borderRightWidth, o.r, sx);
+    const h = r.height + side(cs.borderTopWidth, o.t, sy) + side(cs.borderBottomWidth, o.b, sy);
     const c = { ...NO_CLIP, sw: Infinity, sh: Infinity };
     if (clipX) c.sw = Math.max(0, w);
     if (clipY) c.sh = Math.max(0, h);
@@ -950,7 +992,9 @@ function runInPage(ctx) {
   // and keeps el's box partly or wholly out of view, or null; a target larger
   // than the box never fits in it, and isn't out of view but cut to it. Such a
   // target is seen scrolled into it, where what lies outside it now, the
-  // boxes over it and the targets near it, is not.
+  // boxes over it and the targets near it, is not. A box with overflow: clip
+  // and overflow-clip-margin shows what lies within that margin past it
+  // (clipBoxOf).
   const __scrolledOutCache = new WeakMap();
   function scrolledOutOf(el) {
     if (__scrolledOutCache.has(el)) return __scrolledOutCache.get(el);
@@ -962,7 +1006,7 @@ function runInPage(ctx) {
       const cs = getStyle(a);
       const sx = clipsOn(a, cs, 'overflowX');
       const sy = clipsOn(a, cs, 'overflowY');
-      const ar = sx || sy ? boxOf(a) : null;
+      const ar = sx || sy ? clipBoxOf(a, cs) : null;
       if (
         ar &&
         ((sx &&
@@ -1071,7 +1115,7 @@ function runInPage(ctx) {
     if (!a || dom.nodeType(a) !== 1) return NO_CLIP;
     if (__subtreeClipCache.has(a)) return __subtreeClipCache.get(a);
     const own = subtreeClipOf(a, getStyle(a));
-    const up = inheritedClip(helpers.composedParent(a));
+    const up = inTopLayer(a) ? NO_CLIP : inheritedClip(helpers.composedParent(a));
     const c = own ? meet(own, up) : up;
     __subtreeClipCache.set(a, c);
     return c;
@@ -1218,7 +1262,8 @@ function runInPage(ctx) {
   // against its card, escapes el's overflow and is cut by none of it.
   // (overflowClip keeps the scan's scroll position out of the clip of a box;
   // here the box is the target's own, and what its overflow leaves out is
-  // outside the target at every scroll position.)
+  // outside the target at every scroll position.) A box with overflow: clip
+  // and overflow-clip-margin cuts at that margin past it (clipBoxOf).
   function overflowCutOf(d, el) {
     const cut = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
     for (let a = containingBlockOf(d), i = 0; a && i < 100000; i++) {
@@ -1227,7 +1272,7 @@ function runInPage(ctx) {
       const cs = getStyle(a);
       const clipX = clipsOn(a, cs, 'overflowX');
       const clipY = clipsOn(a, cs, 'overflowY');
-      const r = clipX || clipY ? boxOf(a) : null;
+      const r = clipX || clipY ? clipBoxOf(a, cs) : null;
       if (r) {
         if (clipX) {
           cut.l = Math.max(cut.l, r.left);
@@ -2371,7 +2416,7 @@ function runInPage(ctx) {
       for (let a = containingBlockOf(it.el), i = 0; a && i < 1000; a = containingBlockOf(a), i++) {
         const cs = getStyle(a);
         const oc = overflowClip(a, cs);
-        const ar = oc ? boxOf(a) : null;
+        const ar = oc ? clipBoxOf(a, cs) : null;
         if (!ar) continue;
         const cutX =
           oc.sw < Infinity &&
@@ -2393,7 +2438,8 @@ function runInPage(ctx) {
         const clippedBy = name(a);
         return clippedBy ? { clippedBy, clipProperty: property } : {};
       }
-      for (let a = helpers.composedParent(it.el), i = 0; a && i < 1000; i++) {
+      const top = inTopLayer(it.el);
+      for (let a = top ? null : helpers.composedParent(it.el), i = 0; a && i < 1000; i++) {
         if (dom.nodeType(a) !== 1) break;
         const cs = getStyle(a);
         const c = subtreeClipOf(a, cs);
@@ -2413,6 +2459,7 @@ function runInPage(ctx) {
               }
             : {};
         }
+        if (inTopLayer(a)) break;
         a = helpers.composedParent(a);
       }
       return {};
