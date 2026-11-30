@@ -8503,7 +8503,7 @@ function createContrastHelpers(opts, shared) {
       // against its element, unless it is fixed and its element holds no
       // fixed boxes: then it is set against the viewport, and nothing on
       // the page clips it.
-      const againstHost = !ps.fixed || (!!hcs && holdsFixedBoxes(hcs));
+      const againstHost = !ps.fixed || (!!hcs && holdsFixedBoxes(hcs, host));
       // Its element's overflow clips it, unless its element is inline,
       // where overflow does nothing (overflowClipAxes).
       const axes = againstHost && hcs ? overflowClipAxes(host, hcs) : null;

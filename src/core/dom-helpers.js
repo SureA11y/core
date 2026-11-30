@@ -9339,10 +9339,19 @@ function createDomHelpers(opts) {
   // holds fixed boxes; for a fixed one, the nearest ancestor holding fixed
   // boxes (a transform, perspective, filter, transform-style: preserve-3d,
   // contain: paint or layout, content-visibility: auto, or a will-change
-  // of those); null for the viewport, and for an element in the top layer. A box with display:
-  // contents has no box and is passed over. The walk follows the flat tree.
-  function holdsFixedBoxes(cs) {
+  // of those; on an inline box, only a filter); null for the viewport, and
+  // for an element in the top layer. A box with display: contents has no
+  // box and is passed over. The walk follows the flat tree.
+  function holdsFixedBoxes(cs, el) {
     const set = (v) => !!v && String(v) !== 'none';
+    // On an inline box only a filter holds them: transforms, perspective
+    // and containment don't apply to it, as Chromium lays them out.
+    if (el && isInlineBox(el, cs))
+      return (
+        set(cs.filter) ||
+        set(cs.backdropFilter) ||
+        /\b(filter|backdrop-filter)\b/.test(String(cs.willChange || ''))
+      );
     return (
       set(cs.transform) ||
       set(cs.translate) ||
@@ -9387,9 +9396,13 @@ function createDomHelpers(opts) {
       if (!isElement(a)) break;
       const cs = computedStyle(a) || {};
       if (cs.display === 'contents') continue;
-      if (position === 'absolute' && (cs.position || 'static') === 'static' && !holdsFixedBoxes(cs))
+      if (
+        position === 'absolute' &&
+        (cs.position || 'static') === 'static' &&
+        !holdsFixedBoxes(cs, a)
+      )
         continue;
-      if (position === 'fixed' && !holdsFixedBoxes(cs)) continue;
+      if (position === 'fixed' && !holdsFixedBoxes(cs, a)) continue;
       found = a;
       break;
     }
@@ -9419,42 +9432,54 @@ function createDomHelpers(opts) {
     'textarea',
     'select'
   ]);
+  // Whether el is laid out as a non-atomic inline box (display: inline or
+  // ruby, and not made a block): the box overflow, paint containment and
+  // transforms don't apply to. Absolute and fixed positioning, floats and
+  // being a flex or grid item make a box a block (CSS 2 9.7, CSS Display
+  // 3), which a browser's computed display shows and jsdom's doesn't. A
+  // replaced element is no inline box of its own content.
+  function isInlineBox(el, cs) {
+    if (!isElement(el)) return false;
+    const s = cs || computedStyle(el) || {};
+    const display = lower(String(s.display || '').trim());
+    if (display !== 'inline' && display.indexOf('ruby') !== 0) return false;
+    if (REPLACED_CLIPPING.has(lower(String(dom.localName(el) || '')))) return false;
+    const pos = lower(String(s.position || ''));
+    const float = lower(String(s.cssFloat || s.float || ''));
+    if (pos === 'absolute' || pos === 'fixed' || (!!float && float !== 'none')) return false;
+    // A flex or grid item: the child of a flex or grid container,
+    // display: contents in between passed over.
+    let parent = composedParent(el);
+    for (let i = 0; parent && i < 100; i++) {
+      if (dom.nodeType(parent) === 11) {
+        parent = composedParent(parent);
+        continue;
+      }
+      if (!isElement(parent)) break;
+      const pd = lower(String((computedStyle(parent) || {}).display || ''));
+      if (pd !== 'contents') return !/(^|-)(flex|grid)$/.test(pd);
+      parent = composedParent(parent);
+    }
+    return true;
+  }
+  // The axes on which a box clips what its containing-block chain runs
+  // through (containingBlockOf), as { x, y }, or null when it clips neither:
+  // an overflow other than visible, contain: paint (content, strict), or
+  // content-visibility: auto, which implies paint containment. None of
+  // them applies to an inline box (isInlineBox) or to display: contents,
+  // whose computed values still read as declared and whose clientWidth is
+  // 0, so a check that takes the computed value alone finds a clip that
+  // isn't there. An <svg> clips what it draws to its viewport (overflow:
+  // hidden by default), whatever its display; an <object> showing its
+  // fallback lays its children out as an inline box. Only what lies on a
+  // clipping box's containing-block chain is clipped: an absolutely
+  // positioned box set against a box outside it, or a fixed one, escapes it.
   function overflowClipAxes(el, cs) {
     if (!isElement(el)) return null;
     const s = cs || computedStyle(el) || {};
     const display = lower(String(s.display || '').trim());
     if (!display || display === 'none' || display === 'contents') return null;
-    // Absolute and fixed positioning and floats make a box a block (CSS 2
-    // 9.7, CSS Display 3), which a browser's computed display shows and
-    // jsdom's doesn't.
-    const pos = lower(String(s.position || ''));
-    const float = lower(String(s.cssFloat || s.float || ''));
-    let blockified = pos === 'absolute' || pos === 'fixed' || (!!float && float !== 'none');
-    // So does being a flex or grid item: the child of a flex or grid
-    // container, display: contents in between passed over.
-    if (!blockified && (display === 'inline' || display.indexOf('ruby') === 0)) {
-      let parent = composedParent(el);
-      for (let i = 0; parent && i < 100; i++) {
-        if (dom.nodeType(parent) === 11) {
-          parent = composedParent(parent);
-          continue;
-        }
-        if (!isElement(parent)) break;
-        const pd = lower(String((computedStyle(parent) || {}).display || ''));
-        if (pd !== 'contents') {
-          blockified = /(^|-)(flex|grid)$/.test(pd);
-          break;
-        }
-        parent = composedParent(parent);
-      }
-    }
-    // A replaced element is no inline box of its own content: an <svg>
-    // clips what it draws to its viewport (overflow: hidden by default),
-    // whatever its display. An <object> is left out: showing its fallback,
-    // it lays its children out as an inline box.
-    const replaced = REPLACED_CLIPPING.has(lower(String(dom.localName(el) || '')));
-    if (!blockified && !replaced && (display === 'inline' || display.indexOf('ruby') === 0))
-      return null;
+    if (isInlineBox(el, s)) return null;
     const paint =
       /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
       String(s.contentVisibility || '') === 'auto';
@@ -9462,6 +9487,44 @@ function createDomHelpers(opts) {
     const x = paint || on(s.overflowX);
     const y = paint || on(s.overflowY);
     return x || y ? { x, y } : null;
+  }
+  // How far past each side of its border box a box that clips its overflow
+  // still shows it, as { l, t, r, b } in CSS px (0 where it shows nothing
+  // past it): overflow-clip-margin, on an axis with overflow: clip or under
+  // paint containment, moves the clip edge out from its visual box (the
+  // padding box by default; content-box or border-box when given). With
+  // overflow: hidden, auto or scroll the clip edge is the padding box,
+  // inside the border box, which callers take for the edge.
+  function overflowClipOutset(el, cs) {
+    const none = { l: 0, t: 0, r: 0, b: 0 };
+    const s = cs || computedStyle(el) || {};
+    const axes = overflowClipAxes(el, s);
+    if (!axes) return none;
+    const raw = String(s.overflowClipMargin || '').trim();
+    if (!raw || raw === '0px') return none;
+    const paint =
+      /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
+      String(s.contentVisibility || '') === 'auto';
+    const onX = axes.x && (paint || lower(String(s.overflowX)) === 'clip');
+    const onY = axes.y && (paint || lower(String(s.overflowY)) === 'clip');
+    if (!onX && !onY) return none;
+    const parts = raw.split(/\s+/);
+    const boxWord = parts.find((v) => /^(content|padding|border)-box$/.test(v)) || 'padding-box';
+    const lengthPart = parts.find((v) => /^-?[\d.]+px$/.test(v));
+    const len = lengthPart ? Math.max(0, Number.parseFloat(lengthPart)) : 0;
+    const pxOf = (v) => Number.parseFloat(v) || 0;
+    const inset = (side) => {
+      if (boxWord === 'border-box') return 0;
+      const border = pxOf(s['border' + side + 'Width']);
+      return boxWord === 'padding-box' ? border : border + pxOf(s['padding' + side]);
+    };
+    const out = (side) => Math.max(0, len - inset(side));
+    return {
+      l: onX ? out('Left') : 0,
+      r: onX ? out('Right') : 0,
+      t: onY ? out('Top') : 0,
+      b: onY ? out('Bottom') : 0
+    };
   }
 
   // Whether an element's box is drawn so that nothing in it can be seen,
@@ -11041,6 +11104,9 @@ function createDomHelpers(opts) {
     isElementClipHidden,
     containingBlockOf,
     overflowClipAxes,
+    overflowClipOutset,
+    inTopLayer,
+    isInlineBox,
     runMemo,
 
     getAttributeInfo,
