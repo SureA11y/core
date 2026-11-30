@@ -725,7 +725,11 @@ function runInPage(ctx) {
       const ov = cs && cs.overflow != null ? String(cs.overflow).trim().toLowerCase() : '';
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
-      const hidesOverflow = ov === 'hidden' || ov === 'clip';
+      // Overflow clips nothing on an inline box or one with display:
+      // contents, though its computed value reads as declared.
+      const hidesOverflow =
+        (ov === 'hidden' || ov === 'clip') &&
+        (typeof helpers.overflowClipAxes !== 'function' || !!helpers.overflowClipAxes(el));
       if ((isZeroW || isZeroH) && hidesOverflow) out.push('zeroSizeOverflowHidden');
     } catch {
       // ignore
