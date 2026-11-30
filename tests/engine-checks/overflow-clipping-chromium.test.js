@@ -91,6 +91,29 @@ const CASES = [
     '<a href="#main">Skip to main content</a><nav><a href="/a">A</a></nav><div><span><span id="main">Main content</span></span></div>',
     'pass',
     ''
+  ],
+  // aria-expanded-state-mismatch: an inline panel with overflow: hidden
+  // has a client height of 0 but is not collapsed.
+  [
+    'aria-expanded-state-mismatch',
+    'a collapsed control over an inline panel with overflow: hidden is asked about',
+    '<button aria-expanded="false" aria-controls="p">More</button> <span id="p" style="overflow:hidden">Extra text shown</span>',
+    'cantTell',
+    'EXPANDED_FALSE_CONTROLLED_SHOWN'
+  ],
+  [
+    'aria-expanded-state-mismatch',
+    'the same over a block panel',
+    '<button aria-expanded="false" aria-controls="p">More</button> <div id="p" style="overflow:hidden">Extra text shown</div>',
+    'cantTell',
+    'EXPANDED_FALSE_CONTROLLED_SHOWN'
+  ],
+  [
+    'aria-expanded-state-mismatch',
+    'an expanded control over an inline panel with overflow: hidden shows it',
+    '<button aria-expanded="true" aria-controls="p">More</button> <span id="p" style="overflow:hidden;max-height:0">Extra text shown</span>',
+    'pass',
+    ''
   ]
 ];
 
