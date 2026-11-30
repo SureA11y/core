@@ -44,6 +44,10 @@ const skip = !chromium
 
 const BUNDLE = fs.readFileSync(path.join(__dirname, '../../surea11y.browser.js'), 'utf8');
 
+// A popover pinned over the top 300px of the window, drawn opaque.
+const POPOVER =
+  '<div id="p" popover style="position:fixed;inset:0 0 auto 0;margin:0;padding:0;border:0;width:100%;height:300px;background:#fff">Menu</div>';
+
 // [rule, description, markup, the rule's outcome, and optionally its reason
 // codes, sorted and joined with commas ('' for none), and the viewport width]
 const CASES = [
@@ -101,6 +105,49 @@ const CASES = [
     'a link moved past the overflow-clip-margin of a box with overflow: clip is clipped',
     '<div style="height:20px;overflow:clip;overflow-clip-margin:5px"><a href="#x" style="display:block;position:relative;top:30px">Link</a></div>',
     'cantTell'
+  ],
+  // focus-not-obscured-minimum: a popover pinned over the top of the
+  // window hides a link there.
+  [
+    'focus-not-obscured-minimum',
+    'an open popover over a link hides it',
+    `<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><div>${POPOVER}</div><script>p.showPopover()</script>`,
+    'cantTell',
+    'FOCUS_OBSCURED_ENTIRELY'
+  ],
+  [
+    'focus-not-obscured-minimum',
+    'an open popover over a link hides it though a container is at opacity 0',
+    `<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><div style="opacity:0">${POPOVER}</div><script>p.showPopover()</script>`,
+    'cantTell',
+    'FOCUS_OBSCURED_ENTIRELY'
+  ],
+  [
+    'focus-not-obscured-minimum',
+    'an open popover over a link hides it though a container is at opacity 0.5',
+    `<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><div style="opacity:0.5">${POPOVER}</div><script>p.showPopover()</script>`,
+    'cantTell',
+    'FOCUS_OBSCURED_ENTIRELY'
+  ],
+  [
+    'focus-not-obscured-minimum',
+    'an open popover over a link stays pinned to the window though a container is transformed',
+    `<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><div style="transform:translateX(0)">${POPOVER}</div><script>p.showPopover()</script>`,
+    'cantTell',
+    'FOCUS_OBSCURED_ENTIRELY'
+  ],
+  [
+    'focus-not-obscured-minimum',
+    'a fixed header of no height with overflow: clip draws its content within its overflow-clip-margin',
+    '<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><header style="position:fixed;top:0;left:0;right:0;height:0;overflow:clip;overflow-clip-margin:100px"><div style="height:300px;background:#fff">Menu</div></header>',
+    'cantTell',
+    'FOCUS_OBSCURED_ENTIRELY'
+  ],
+  [
+    'focus-not-obscured-minimum',
+    'a fixed header of no height with overflow: hidden draws nothing whatever its overflow-clip-margin',
+    '<div style="height:3000px"><a href="#x" style="display:block;margin-top:100px">Link</a></div><header style="position:fixed;top:0;left:0;right:0;height:0;overflow:hidden;overflow-clip-margin:100px"><div style="height:300px;background:#fff">Menu</div></header>',
+    'pass'
   ]
 ];
 
