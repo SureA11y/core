@@ -54,6 +54,11 @@ const popover = (wrap, inner = '<p style="color:#000">Popover text</p>') =>
 const OVER_BLACK =
   '<div style="position:relative;width:200px;height:40px"><div style="position:absolute;inset:0;background:#000"></div><p style="position:relative;margin:0;color:#fff">Over black</p></div>';
 
+// A black box set 4px below the top of the overflow-clip-margin of the
+// 40px box that follows it.
+const UNDER_MARGIN =
+  '<div style="position:absolute;top:44px;left:0;width:300px;height:30px;background:#000"></div>';
+
 // [rule, description, markup, the rule's outcome, and optionally its reason
 // codes, sorted and joined with commas ('' for none), and the viewport width]
 const CASES = [
@@ -203,6 +208,24 @@ const CASES = [
     'contrast-minimum',
     'black text where overflow: hidden cuts a black box off is measured on white',
     '<div style="position:relative"><div style="height:40px;overflow:hidden;overflow-clip-margin:40px"><div style="height:80px;background:#000"></div></div><p style="position:absolute;top:50px;left:0;margin:0;color:#000">Black text</p></div>',
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    "white text in its parent's overflow-clip-margin over a black box beside the parent passes",
+    `<div style="position:relative">${UNDER_MARGIN}<div style="position:relative;height:40px;overflow:clip;overflow-clip-margin:40px"><p style="position:relative;margin:0;padding-top:46px;color:#fff">White text</p></div></div>`,
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    "black text in its parent's overflow-clip-margin over a black box beside the parent is not seen",
+    `<div style="position:relative">${UNDER_MARGIN}<div style="position:relative;height:40px;overflow:clip;overflow-clip-margin:40px"><p style="position:relative;margin:0;padding-top:46px;color:#000">Black text</p></div></div>`,
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    "white text in its parent's overflow-clip-margin over the parent's black ::before shown there passes",
+    '<style>#h{position:relative;height:40px;overflow:clip;overflow-clip-margin:40px}#h::before{content:"";position:absolute;left:0;right:0;top:40px;height:40px;background:#000}</style><div id="h"><p style="position:absolute;top:50px;left:0;margin:0;color:#fff">White text</p></div>',
     'pass'
   ]
 ];
