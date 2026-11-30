@@ -1208,6 +1208,38 @@ function runInPage(ctx) {
     return list;
   }
 
+  // Where the boxes from d's parent up to el, el included, that clip their
+  // overflow cut d: a rectangle, unbounded on an axis none of them clips.
+  // What overflow hides, or scrolls out of sight, doesn't take the pointer:
+  // a screenshot taller than the button that clips it is not the button's
+  // reach down the page. (overflowClip keeps the scan's scroll position out
+  // of the clip of a box; here the box is the target's own, and what its
+  // overflow leaves out is outside the target at every scroll position.)
+  function overflowCutOf(d, el) {
+    const cut = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
+    for (let a = helpers.composedParent(d), i = 0; a && i < 100000; i++) {
+      if (dom.nodeType(a) === 1) {
+        const cs = getStyle(a);
+        const clipX = clipsOn(cs, 'overflowX');
+        const clipY = clipsOn(cs, 'overflowY');
+        const r = clipX || clipY ? boxOf(a) : null;
+        if (r) {
+          if (clipX) {
+            cut.l = Math.max(cut.l, r.left);
+            cut.r = Math.min(cut.r, r.left + r.width);
+          }
+          if (clipY) {
+            cut.t = Math.max(cut.t, r.top);
+            cut.b = Math.min(cut.b, r.top + r.height);
+          }
+        }
+      }
+      if (a === el) break;
+      a = helpers.composedParent(a);
+    }
+    return cut;
+  }
+
   // The region of el a pointer can hit, as { pieces, bounds, square,
   // rectangle }, or null when nothing of it is left.
   function regionOf(el) {
@@ -1255,7 +1287,7 @@ function runInPage(ctx) {
         if (own.some((o) => corners.every((p) => inPoly(o.poly, p)))) continue;
         const dcs = getStyle(d);
         if (!dcs || dcs.pointerEvents === 'none' || dcs.visibility !== 'visible') continue;
-        const dclip = clipOf(d);
+        const dclip = meet(clipOf(d), overflowCutOf(d, el));
         for (const q of isInlineFlow(dcs) ? getRects(d) : [dr]) {
           const p = clipToRect(rectPoly(q.left, q.top, q.left + q.width, q.top + q.height), dclip);
           if (p.length >= 3 && Math.abs(area(p)) > EPS)
