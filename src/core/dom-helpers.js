@@ -9389,6 +9389,19 @@ function createDomHelpers(opts) {
   // Only what lies on a clipping box's containing-block chain is clipped:
   // an absolutely positioned box set against a box outside it, or a fixed
   // one, escapes it.
+  const REPLACED_CLIPPING = new Set([
+    'svg',
+    'img',
+    'video',
+    'canvas',
+    'iframe',
+    'embed',
+    'object',
+    'audio',
+    'input',
+    'textarea',
+    'select'
+  ]);
   function overflowClipAxes(el, cs) {
     if (!isElement(el)) return null;
     const s = cs || computedStyle(el) || {};
@@ -9399,7 +9412,12 @@ function createDomHelpers(opts) {
     const pos = lower(String(s.position || ''));
     const blockified =
       pos === 'absolute' || pos === 'fixed' || (!!s.float && lower(String(s.float)) !== 'none');
-    if (!blockified && (display === 'inline' || display.indexOf('ruby') === 0)) return null;
+    // A replaced element is no inline box of its own content: an <svg>
+    // clips what it draws to its viewport (overflow: hidden by default),
+    // whatever its display.
+    const replaced = REPLACED_CLIPPING.has(lower(String(dom.localName(el) || '')));
+    if (!blockified && !replaced && (display === 'inline' || display.indexOf('ruby') === 0))
+      return null;
     const paint =
       /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
       String(s.contentVisibility || '') === 'auto';

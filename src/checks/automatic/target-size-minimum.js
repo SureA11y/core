@@ -912,14 +912,12 @@ function runInPage(ctx) {
     __boxCache.set(el, r);
     return r;
   }
-  // Whether a's overflow clips on an axis: any overflow but visible, or
-  // contain: paint. Neither applies to an inline box, whose computed
-  // overflow still reads as declared.
-  const clipsOn = (cs, axis) =>
-    !!cs &&
-    !isInlineFlow(cs) &&
-    ((!!cs[axis] && cs[axis] !== 'visible') ||
-      /\b(paint|strict|content)\b/.test(String(cs.contain || '')));
+  // Whether a clips its overflow on an axis (helpers.overflowClipAxes): any
+  // overflow but visible, or paint containment, on a box they apply to.
+  const clipsOn = (a, cs, axis) => {
+    const c = cs ? helpers.overflowClipAxes(a, cs) : null;
+    return !!c && (axis === 'overflowX' ? c.x : c.y);
+  };
   // What a's overflow (or contain: paint) does to the boxes inside it: the
   // root's and the body's belong to the viewport. A box that clips its
   // overflow doesn't cut a target where its edge is at the scan's scroll
@@ -931,11 +929,11 @@ function runInPage(ctx) {
   // in a 10px box is still measured as 10px.
   function overflowClip(a, cs) {
     const tag = String(dom.localName(a) || '').toLowerCase();
-    if (!cs || tag === 'html' || tag === 'body' || isInlineFlow(cs)) return null;
-    const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
-    const clipX = paint || (!!cs.overflowX && cs.overflowX !== 'visible');
-    const clipY = paint || (!!cs.overflowY && cs.overflowY !== 'visible');
-    if (!clipX && !clipY) return null;
+    if (!cs || tag === 'html' || tag === 'body') return null;
+    const axes = helpers.overflowClipAxes(a, cs);
+    if (!axes) return null;
+    const clipX = axes.x;
+    const clipY = axes.y;
     const r = boxOf(a);
     if (!r) return null;
     const m = linearOf(a);
@@ -962,8 +960,8 @@ function runInPage(ctx) {
       const tag = String(dom.localName(a) || '').toLowerCase();
       if (tag === 'html' || tag === 'body') break;
       const cs = getStyle(a);
-      const sx = clipsOn(cs, 'overflowX');
-      const sy = clipsOn(cs, 'overflowY');
+      const sx = clipsOn(a, cs, 'overflowX');
+      const sy = clipsOn(a, cs, 'overflowY');
       const ar = sx || sy ? boxOf(a) : null;
       if (
         ar &&
@@ -1227,8 +1225,8 @@ function runInPage(ctx) {
       // Past el without running through it: el doesn't clip d.
       if (a !== el && !isComposedInside(a, el)) break;
       const cs = getStyle(a);
-      const clipX = clipsOn(cs, 'overflowX');
-      const clipY = clipsOn(cs, 'overflowY');
+      const clipX = clipsOn(a, cs, 'overflowX');
+      const clipY = clipsOn(a, cs, 'overflowY');
       const r = clipX || clipY ? boxOf(a) : null;
       if (r) {
         if (clipX) {
