@@ -194,6 +194,27 @@ const CASES = [
     '<div style="background:#fff"><span><svg width="0" height="0" style="display:inline"><path d="M0 0H600V300H0Z"></path></svg></span><p style="color:#000">Plain text</p></div>',
     'pass'
   ],
+  // The top layer (a modal dialog, an open popover) is laid out against the
+  // viewport: no ancestor's overflow, transform or containment clips it.
+  [
+    'contrast-minimum',
+    'a modal dialog in a content-visibility: auto section is not clipped by it',
+    '<section style="content-visibility:auto;contain-intrinsic-size:auto 40px"><p>ok</p><dialog id="d" style="background:#fff"><p style="color:#aaa">Low contrast dialog text</p></dialog></section><script>document.getElementById("d").showModal()</script>',
+    'fail'
+  ],
+  [
+    'contrast-minimum',
+    'an open popover in a contain: paint box is not clipped by it',
+    '<div style="contain:paint;height:20px"><div popover id="d" style="position:fixed;top:200px;color:#aaa;background:#fff">Low contrast popover text</div></div><script>document.getElementById("d").showPopover()</script>',
+    'fail'
+  ],
+  // transform-style: preserve-3d holds fixed boxes, so its overflow clips them.
+  [
+    'css-hidden-focus',
+    'a fixed link held by a preserve-3d box inside a container of no height is clipped by it',
+    '<div style="height:0;overflow:hidden"><div style="transform-style:preserve-3d"><a href="#" style="position:fixed;top:10px;left:10px">Hidden link</a></div></div>',
+    'cantTell'
+  ],
   // contrast
   [
     'contrast-minimum',
