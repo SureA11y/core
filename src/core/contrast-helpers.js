@@ -51,6 +51,11 @@ function createContrastHelpers(opts, shared) {
             out.push(cur);
           return out;
         };
+  // The box an element's position is resolved against, whose overflow can
+  // clip it, and the axes on which a box clips what that chain runs
+  // through (dom-helpers' containingBlockOf and overflowClipAxes).
+  const containingBlockOf = shared.containingBlockOf;
+  const overflowClipAxes = shared.overflowClipAxes;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -1279,43 +1284,40 @@ function createContrastHelpers(opts, shared) {
         let box = clipBoxCache.get(node);
         if (box === undefined) {
           const acs = __contrastComputedStyle(node);
-          const clipsX = !!acs && (acs.overflowX === 'hidden' || acs.overflowX === 'clip');
-          const clipsY = !!acs && (acs.overflowY === 'hidden' || acs.overflowY === 'clip');
+          // hidden and clip cut content off, as paint containment does;
+          // auto and scroll let a reader scroll to it. None of them does
+          // anything on an inline box (overflowClipAxes).
+          const axes = acs ? overflowClipAxes(node, acs) : null;
+          const scrolls = (v) => v === 'auto' || v === 'scroll';
+          const clipsX = !!axes && axes.x && !scrolls(acs.overflowX);
+          const clipsY = !!axes && axes.y && !scrolls(acs.overflowY);
           box = {
             clipsX,
             clipsY,
-            rect: clipsX || clipsY ? dom.getBoundingClientRect(node) : null,
-            stops: !!acs && acs.position === 'fixed',
-            // An absolutely positioned box is clipped by its containing
-            // block and the boxes around that, not by the boxes between
-            // (round 12, C12-3).
-            absolute: !!acs && acs.position === 'absolute'
+            rect: clipsX || clipsY ? dom.getBoundingClientRect(node) : null
           };
           clipBoxCache.set(node, box);
         }
         return box;
       };
-      // The box whose overflow clips next after node: its parent, or for an
-      // absolutely positioned node the nearest positioned ancestor (its
-      // containing block), or null at the root.
+      // The box whose overflow clips next after node: its containing block
+      // (round 12, C12-3). An absolutely positioned box is clipped by the
+      // box it is set against and the boxes around that, not by the boxes
+      // between; a fixed one by nothing but a box holding fixed boxes (a
+      // transform, contain: paint) and the boxes around that. null at the
+      // viewport. An absolutely positioned box with no positioned ancestor
+      // is set against the page, whose overflow the root's stands for.
       const clipParentOf = (node) => {
-        let cur = composedParent(node);
-        if (!clipBoxOf(node).absolute) return cur;
-        for (let depth = 0; cur && dom.nodeType(cur) === 1 && depth < 1000; depth++) {
-          const pcs = __contrastComputedStyle(cur);
-          if (
-            !pcs ||
-            (pcs.position && pcs.position !== 'static') ||
-            (trim(pcs.transform) && trim(pcs.transform) !== 'none') ||
-            __lname(cur) === 'html'
-          )
-            return cur;
-          cur = composedParent(cur);
-        }
-        return cur;
+        const cb = containingBlockOf(node);
+        if (cb) return cb;
+        const ncs = __contrastComputedStyle(node);
+        if (!ncs || ncs.position !== 'absolute') return null;
+        const doc = dom.ownerDocument(node);
+        const root = doc && dom.documentElement(doc);
+        return root && root !== node ? root : null;
       };
-      // The clip of node and the boxes above it, up to the first that stops
-      // the walk (or the root), as one rectangle: an axis no box clips is
+      // The clip of node and the boxes above it on its containing-block
+      // chain, up to the viewport, as one rectangle: an axis no box clips is
       // open. Cutting the text's box by it is cutting it by each box in
       // turn, as isUndrawn does, since an intersection only shrinks. len:
       // how many boxes it spans, for the walk's depth limit.
@@ -1333,7 +1335,6 @@ function createContrastHelpers(opts, shared) {
             break;
           }
           path.push(cur);
-          if (clipBoxOf(cur).stops) break;
           cur = clipParentOf(cur);
         }
         // A walk cut short by the depth limit leaves the rest unknown: too
@@ -1348,31 +1349,14 @@ function createContrastHelpers(opts, shared) {
           len: cut ? Infinity : 0
         };
         for (let i = path.length - 1; i >= 0; i--) {
-          const { clipsX, clipsY, rect: a, stops } = clipBoxOf(path[i]);
-          const above = stops ? null : up;
+          const { clipsX, clipsY, rect: a } = clipBoxOf(path[i]);
           up = {
-            clips: clipsX || clipsY || (!!above && above.clips),
-            left: clipsX
-              ? Math.max(a.left, above ? above.left : -Infinity)
-              : above
-                ? above.left
-                : -Infinity,
-            top: clipsY
-              ? Math.max(a.top, above ? above.top : -Infinity)
-              : above
-                ? above.top
-                : -Infinity,
-            right: clipsX
-              ? Math.min(a.right, above ? above.right : Infinity)
-              : above
-                ? above.right
-                : Infinity,
-            bottom: clipsY
-              ? Math.min(a.bottom, above ? above.bottom : Infinity)
-              : above
-                ? above.bottom
-                : Infinity,
-            len: 1 + (above ? above.len : 0)
+            clips: clipsX || clipsY || up.clips,
+            left: clipsX ? Math.max(a.left, up.left) : up.left,
+            top: clipsY ? Math.max(a.top, up.top) : up.top,
+            right: clipsX ? Math.min(a.right, up.right) : up.right,
+            bottom: clipsY ? Math.min(a.bottom, up.bottom) : up.bottom,
+            len: 1 + up.len
           };
           clipUpCache.set(path[i], up);
         }
@@ -1499,9 +1483,7 @@ function createContrastHelpers(opts, shared) {
           cb = up.bottom;
         } else {
           for (let depth = 0; cur && dom.nodeType(cur) === 1 && depth < 100; depth++) {
-            // hidden and clip cut content off; auto and scroll let a reader
-            // scroll to it.
-            const { clipsX, clipsY, rect: a, stops } = clipBoxOf(cur);
+            const { clipsX, clipsY, rect: a } = clipBoxOf(cur);
             if (clipsX) {
               cl = Math.max(cl, a.left);
               cr = Math.min(cr, a.right);
@@ -1510,7 +1492,6 @@ function createContrastHelpers(opts, shared) {
               ct = Math.max(ct, a.top);
               cb = Math.min(cb, a.bottom);
             }
-            if (stops) break;
             cur = clipParentOf(cur);
           }
         }
