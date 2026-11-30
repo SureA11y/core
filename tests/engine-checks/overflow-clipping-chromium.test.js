@@ -215,6 +215,13 @@ const CASES = [
     '<div style="height:0;overflow:hidden"><div style="transform-style:preserve-3d"><a href="#" style="position:fixed;top:10px;left:10px">Hidden link</a></div></div>',
     'cantTell'
   ],
+  // The body's overflow passes to the viewport: it clips nothing as a box.
+  [
+    'moving-content-pausable',
+    "moving content past the box of a positioned body whose overflow is the viewport's is drawn",
+    '<style>html,body{margin:0}body{position:relative;overflow-x:hidden;height:100px}@keyframes m{from{transform:translateX(0)}to{transform:translateX(100px)}}</style><div style="position:absolute;top:300px;animation:m 5s infinite linear">Moving news ticker text</div>',
+    'cantTell'
+  ],
   // contrast
   [
     'contrast-minimum',
