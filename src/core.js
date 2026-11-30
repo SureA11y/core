@@ -115251,6 +115251,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         found = true;
         break;
       }
+      // A modal dialog or an open popover is laid out against the viewport
+      // in the top layer: what moves the boxes around it doesn't move it.
+      if (inTopLayer(a)) break;
     }
     for (const a of path) movingCache.set(a, found);
     return found;
@@ -115275,11 +115278,31 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
 
   const SKIP = new Set(['script', 'style', 'noscript', 'template', 'textarea', 'select']);
+  // checkVisibility takes opacity: 0 on any ancestor for hidden, but a modal
+  // dialog or an open popover is drawn in the top layer, out of reach of its
+  // ancestors' opacity: there only the boxes from el up to the top-layer
+  // element count.
+  const inTopLayer = (a) => typeof helpers.inTopLayer === 'function' && helpers.inTopLayer(a);
   function shown(el) {
     try {
-      return typeof dom.get(el, 'checkVisibility') === 'function'
-        ? dom.checkVisibility(el, { opacityProperty: true, visibilityProperty: true })
-        : true;
+      if (typeof dom.get(el, 'checkVisibility') !== 'function') return true;
+      if (dom.checkVisibility(el, { opacityProperty: true, visibilityProperty: true })) return true;
+      const path = [];
+      let top = null;
+      for (let a = el, i = 0; a && i < 100000; a = helpers.composedParent(a), i++) {
+        if (dom.nodeType(a) === 11) continue;
+        if (dom.nodeType(a) !== 1) break;
+        path.push(a);
+        if (inTopLayer(a)) {
+          top = a;
+          break;
+        }
+      }
+      if (!top || !dom.checkVisibility(el, { visibilityProperty: true })) return false;
+      return path.every((a) => {
+        const cs = styleOf(a);
+        return !cs || Number.parseFloat(cs.opacity) !== 0;
+      });
     } catch {
       return true;
     }
@@ -115475,6 +115498,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       right: r.left + bl + (Number(dom.get(el, 'clientWidth')) || 0) * kx,
       bottom: r.top + bt + (Number(dom.get(el, 'clientHeight')) || 0) * ky
     };
+    // With overflow: clip and overflow-clip-margin the box shows its
+    // overflow out to that margin past the padding box
+    // (helpers.overflowClipOutset gives how far past the border box): a line
+    // 10px past a box with a 20px clip margin is drawn whole.
+    const o =
+      cs && typeof helpers.overflowClipOutset === 'function'
+        ? helpers.overflowClipOutset(el, cs)
+        : null;
+    if (o) {
+      if (o.l > 0) padding.left = r.left - o.l * kx;
+      if (o.t > 0) padding.top = r.top - o.t * ky;
+      if (o.r > 0) padding.right = r.right + o.r * kx;
+      if (o.b > 0) padding.bottom = r.bottom + o.b * ky;
+    }
     let box = padding;
     if (c.shape) {
       box = {
