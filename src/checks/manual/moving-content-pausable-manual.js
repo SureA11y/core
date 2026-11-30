@@ -237,12 +237,12 @@ function runInPage(ctx) {
       // one, escapes it. An inline box or one with display: contents clips
       // nothing, though its computed overflow reads hidden and its rect is
       // empty.
-      // A box that scrolls on an axis brings what it holds into view as it
-      // is scrolled, whatever its scroll position at the scan: neither it
-      // nor a box outside it cuts the moving box on that axis by where it
-      // is now (a slide past the edge of a scrolling row of slides).
-      let scrollsX = false;
-      let scrollsY = false;
+      // A box that scrolls on an axis brings what it holds into its own box
+      // as it is scrolled, whatever its scroll position at the scan: it
+      // doesn't cut the moving box on that axis, and the boxes outside it
+      // are judged against its box there, which scrolling doesn't move (a
+      // slide past the edge of a scrolling row of slides is drawn; a row a
+      // box outside it hides is not).
       const scrolls = (v) => v === 'auto' || v === 'scroll';
       for (let a = helpers.containingBlockOf(el), i = 0; a && i < 256; i++) {
         // The root's overflow, and the body's where it passes to the
@@ -255,10 +255,18 @@ function runInPage(ctx) {
         if (axes) {
           const ar = dom.getBoundingClientRect(a);
           if ((axes.x && ar.width === 0) || (axes.y && ar.height === 0)) return true;
-          if (axes.x && scrolls(acs.overflowX)) scrollsX = true;
-          if (axes.y && scrolls(acs.overflowY)) scrollsY = true;
-          if (axes.x && !scrollsX && (box.r <= ar.left || box.l >= ar.right)) return true;
-          if (axes.y && !scrollsY && (box.b <= ar.top || box.t >= ar.bottom)) return true;
+          const sx = axes.x && scrolls(acs.overflowX);
+          const sy = axes.y && scrolls(acs.overflowY);
+          if (axes.x && !sx && (box.r <= ar.left || box.l >= ar.right)) return true;
+          if (axes.y && !sy && (box.b <= ar.top || box.t >= ar.bottom)) return true;
+          if (sx) {
+            box.l = ar.left;
+            box.r = ar.right;
+          }
+          if (sy) {
+            box.t = ar.top;
+            box.b = ar.bottom;
+          }
         }
         a = helpers.containingBlockOf(a);
       }
