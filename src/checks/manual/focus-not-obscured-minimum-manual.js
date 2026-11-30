@@ -322,8 +322,11 @@ function runInPage(ctx) {
   }
   // Whether a fixed box is fixed to the window: no box it is in, up to the
   // page, is its containing block. Up the composed tree, as the browser
-  // places it.
+  // places it. A modal dialog or an open popover is placed against the
+  // window from the top layer, whatever holds it, and so is what it holds
+  // unless a box between them holds fixed boxes.
   function fixedToWindow(el) {
+    if (helpers.inTopLayer(el)) return true;
     for (
       let n = typeof helpers.composedParent === 'function' ? helpers.composedParent(el) : null,
         i = 0;
@@ -331,6 +334,7 @@ function runInPage(ctx) {
       n = helpers.composedParent(n), i++
     ) {
       if (holdsFixed(styleOf(n))) return false;
+      if (helpers.inTopLayer(n)) break;
     }
     return true;
   }
@@ -466,13 +470,15 @@ function runInPage(ctx) {
   // background color at full alpha, with no opacity under 1 on it or on
   // anything up to the page. WCAG's Understanding 2.4.11 counts an element
   // under a semi-transparent or dimming overlay as not entirely hidden
-  // (it passes); 2.4.12 counts it as obscured.
+  // (it passes); 2.4.12 counts it as obscured. A modal dialog or an open
+  // popover is drawn in the top layer, where its ancestors' opacity doesn't
+  // reach it.
   const fadedMemo = new Map();
   function faded(el) {
     if (fadedMemo.has(el)) return fadedMemo.get(el);
     const cs = styleOf(el);
     const op = Number.parseFloat(cs && cs.opacity);
-    const up = dom.parentElement(el);
+    const up = helpers.inTopLayer(el) ? null : dom.parentElement(el);
     const value = (Number.isFinite(op) && op < 0.99) || (!!up && faded(up));
     fadedMemo.set(el, value);
     return value;
@@ -602,7 +608,9 @@ function runInPage(ctx) {
     );
   }
 
-  // Whether an element, and everything up to the page, is drawn at all.
+  // Whether an element, and everything up to the page, is drawn at all:
+  // up to the top layer, for a modal dialog or an open popover, which its
+  // ancestors' opacity doesn't reach.
   function shown(el) {
     for (let n = el, i = 0; n && i < 10000; n = dom.parentElement(n), i++) {
       const cs = styleOf(n);
@@ -610,6 +618,7 @@ function runInPage(ctx) {
       const op = Number.parseFloat(cs.opacity);
       if (Number.isFinite(op) && op <= 0.01) return false;
       if (n === el && lower(cs.visibility) === 'hidden') return false;
+      if (helpers.inTopLayer(n)) break;
     }
     return true;
   }
@@ -671,22 +680,28 @@ function runInPage(ctx) {
   // A rect cut by the padding box of each box that clips its overflow, from
   // `from` up the containing-block chain to `root` (inclusive). An inline box
   // or one with display: contents clips nothing (overflowClipAxes); a box
-  // set against one outside a clipping box escapes it.
+  // set against one outside a clipping box escapes it. With overflow: clip,
+  // an overflow-clip-margin shows what overflows up to that far past the
+  // box (overflowClipOutset, from its border box).
   function clippedToChain(r, from, root) {
     let { left, right, top, bottom } = r;
     for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
-      const axes = helpers.overflowClipAxes(a, styleOf(a));
+      const cs = styleOf(a);
+      const axes = helpers.overflowClipAxes(a, cs);
       if (axes) {
         const b = dom.getBoundingClientRect(a);
         const cl = Number(dom.get(a, 'clientLeft')) || 0;
         const ct = Number(dom.get(a, 'clientTop')) || 0;
+        const o = helpers.overflowClipOutset(a, cs);
         if (b && axes.x) {
-          left = Math.max(left, b.left + cl);
-          right = Math.min(right, b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0));
+          const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
+          left = Math.max(left, o.l > 0 ? b.left - o.l : b.left + cl);
+          right = Math.min(right, o.r > 0 ? b.right + o.r : inner);
         }
         if (b && axes.y) {
-          top = Math.max(top, b.top + ct);
-          bottom = Math.min(bottom, b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0));
+          const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
+          top = Math.max(top, o.t > 0 ? b.top - o.t : b.top + ct);
+          bottom = Math.min(bottom, o.b > 0 ? b.bottom + o.b : inner);
         }
       }
       if (a === root) break;
