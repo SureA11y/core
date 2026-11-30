@@ -230,6 +230,18 @@ const CASES = [
     '<style>@keyframes mv{from{transform:translateX(0)}to{transform:translateX(30px)}}</style><div style="overflow-x:hidden;width:320px"><ul style="overflow-x:scroll;display:flex;width:300px;list-style:none;padding:0;margin:0"><li style="flex:0 0 400px"><p>First slide</p></li><li style="flex:0 0 200px"><div style="animation:mv 2s infinite">Second slide</div></li></ul></div>',
     'cantTell'
   ],
+  [
+    'moving-content-pausable',
+    'a scrolling row that a box outside it hides is not drawn',
+    '<style>@keyframes m{from{transform:translateX(0)}to{transform:translateX(20px)}}</style><div style="overflow:hidden;width:100px;height:100px"><div style="margin-left:500px;overflow-x:auto;width:200px"><div style="animation:m 5s infinite linear">Ticker text</div></div></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
+    'an object showing its fallback is an inline box that clips none of its link',
+    '<p>Get <object data="missing.pdf" type="application/pdf" style="width:0;height:0"><a href="#a">the PDF</a></object></p>',
+    'notApplicable'
+  ],
   // contrast
   [
     'contrast-minimum',
