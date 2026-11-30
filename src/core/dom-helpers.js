@@ -9414,7 +9414,6 @@ function createDomHelpers(opts) {
     'canvas',
     'iframe',
     'embed',
-    'object',
     'audio',
     'input',
     'textarea',
@@ -9451,7 +9450,8 @@ function createDomHelpers(opts) {
     }
     // A replaced element is no inline box of its own content: an <svg>
     // clips what it draws to its viewport (overflow: hidden by default),
-    // whatever its display.
+    // whatever its display. An <object> is left out: showing its fallback,
+    // it lays its children out as an inline box.
     const replaced = REPLACED_CLIPPING.has(lower(String(dom.localName(el) || '')));
     if (!blockified && !replaced && (display === 'inline' || display.indexOf('ruby') === 0))
       return null;
