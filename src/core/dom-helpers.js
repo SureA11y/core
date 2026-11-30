@@ -9380,6 +9380,38 @@ function createDomHelpers(opts) {
     }
     return false;
   }
+  // Whether el is in the top layer, asked by the walks that apply the
+  // paint effects of an element's ancestors (opacity, clip, clip-path,
+  // filter, mask, a transform): the top layer paints el apart from them, so
+  // none of theirs above el reaches it or what it holds, while el's own
+  // and those below it still do. Only display: none above it still hides
+  // it. Whether the page has anything in the top layer at all is asked
+  // once per run, so on most pages each step of a walk costs a read.
+  function paintsInTopLayer(el) {
+    let any;
+    try {
+      any = __domSharedCache.topLayerOnPage;
+    } catch {
+      any = undefined;
+    }
+    if (any === undefined) {
+      any = false;
+      for (const root of documentRoots()) {
+        for (const selector of [':modal', ':popover-open', ':fullscreen']) {
+          try {
+            if (dom.querySelector(root, selector)) any = true;
+          } catch {
+            // a selector the engine doesn't know
+          }
+        }
+        if (any) break;
+      }
+      try {
+        __domSharedCache.topLayerOnPage = any;
+      } catch {}
+    }
+    return any && isElement(el) && inTopLayer(el);
+  }
   function containingBlockOf(el) {
     if (!isElement(el)) return null;
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
@@ -10743,6 +10775,8 @@ function createDomHelpers(opts) {
     containingBlockOf,
     holdsFixedBoxes,
     overflowClipAxes,
+    overflowClipOutset,
+    paintsInTopLayer,
     __contrastSharedCache
   };
 
@@ -11106,6 +11140,7 @@ function createDomHelpers(opts) {
     overflowClipAxes,
     overflowClipOutset,
     inTopLayer,
+    paintsInTopLayer,
     isInlineBox,
     runMemo,
 
