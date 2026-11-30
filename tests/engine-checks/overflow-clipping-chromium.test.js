@@ -114,6 +114,29 @@ const CASES = [
     '<button aria-expanded="true" aria-controls="p">More</button> <span id="p" style="overflow:hidden;max-height:0">Extra text shown</span>',
     'pass',
     ''
+  ],
+  // moving-content-pausable: a display: contents or inline ancestor with
+  // overflow: hidden draws its content, so the ticker is asked about.
+  [
+    'moving-content-pausable',
+    'moving content under display: contents with overflow: hidden is drawn',
+    '<style>@keyframes x{from{transform:translateX(0)}to{transform:translateX(100px)}}</style><div style="display:contents;overflow:hidden"><div style="animation:x 2s linear infinite">News ticker</div></div>',
+    'cantTell',
+    'MOVING_CONTENT_LOOPS'
+  ],
+  [
+    'moving-content-pausable',
+    'moving content under an inline box with overflow: hidden is drawn',
+    '<style>@keyframes x{from{transform:translateX(0)}to{transform:translateX(100px)}}</style><span style="overflow:hidden"><span style="display:inline-block;animation:x 2s linear infinite">News ticker</span></span>',
+    'cantTell',
+    'MOVING_CONTENT_LOOPS'
+  ],
+  [
+    'moving-content-pausable',
+    'the same moving content with no clipping ancestor',
+    '<style>@keyframes x{from{transform:translateX(0)}to{transform:translateX(100px)}}</style><div><div style="animation:x 2s linear infinite">News ticker</div></div>',
+    'cantTell',
+    'MOVING_CONTENT_LOOPS'
   ]
 ];
 
