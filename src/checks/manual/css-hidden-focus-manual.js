@@ -1013,15 +1013,8 @@ function runInPage(ctx) {
       return { ...acc, clipped: true, clippedBy: e };
     });
   }
-  // containingBlockOf stops at a shadow root, so an element in flow at the
-  // top of a shadow tree, which is laid out in its host's box, is given its
-  // parent in the flat tree.
   function containingBlockOf(el) {
-    if (typeof helpers.containingBlockOf !== 'function') return parentOf(el);
-    const cb = helpers.containingBlockOf(el);
-    if (cb) return cb;
-    const position = lower((getComputedStyleSafe(el) || {}).position);
-    return position === 'absolute' || position === 'fixed' ? null : parentOf(el);
+    return helpers.containingBlockOf(el);
   }
   // Whether a box is position: fixed against the viewport, rather than in
   // a container that holds fixed boxes (a transform, a filter), which

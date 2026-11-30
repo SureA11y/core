@@ -171,6 +171,14 @@ const CASES = [
     'cantTell',
     'INLINE_SPACING_NO_SOFT_WRAP'
   ],
+  // target-size-minimum: a target at the top of a shadow tree is laid out
+  // in its host's box, and clipped by the boxes around the host.
+  [
+    'target-size-minimum',
+    'a button at the top of a shadow tree is cut by the box that clips its host',
+    '<div style="position:absolute;top:100px;left:100px;width:10px;height:10px;overflow:hidden"><div id="host"></div></div><button style="position:absolute;top:100px;left:115px;width:24px;height:24px;padding:0;border:0">n</button><script>document.getElementById("host").attachShadow({ mode: "open" }).innerHTML = "<button style=\\"display:block;width:40px;height:40px;padding:0;border:0\\">x</button>"</script>',
+    'fail'
+  ],
   // contrast
   [
     'contrast-minimum',

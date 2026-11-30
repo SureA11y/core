@@ -3247,6 +3247,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
             out.push(cur);
           return out;
         };
+  // The box an element's position is resolved against, whose overflow can
+  // clip it, and the axes on which a box clips what that chain runs
+  // through (dom-helpers' containingBlockOf and overflowClipAxes).
+  const containingBlockOf = shared.containingBlockOf;
+  const overflowClipAxes = shared.overflowClipAxes;
+  const holdsFixedBoxes = shared.holdsFixedBoxes;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -4475,43 +4481,40 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         let box = clipBoxCache.get(node);
         if (box === undefined) {
           const acs = __contrastComputedStyle(node);
-          const clipsX = !!acs && (acs.overflowX === 'hidden' || acs.overflowX === 'clip');
-          const clipsY = !!acs && (acs.overflowY === 'hidden' || acs.overflowY === 'clip');
+          // hidden and clip cut content off, as paint containment does;
+          // auto and scroll let a reader scroll to it. None of them does
+          // anything on an inline box (overflowClipAxes).
+          const axes = acs ? overflowClipAxes(node, acs) : null;
+          const scrolls = (v) => v === 'auto' || v === 'scroll';
+          const clipsX = !!axes && axes.x && !scrolls(acs.overflowX);
+          const clipsY = !!axes && axes.y && !scrolls(acs.overflowY);
           box = {
             clipsX,
             clipsY,
-            rect: clipsX || clipsY ? dom.getBoundingClientRect(node) : null,
-            stops: !!acs && acs.position === 'fixed',
-            // An absolutely positioned box is clipped by its containing
-            // block and the boxes around that, not by the boxes between
-            // (round 12, C12-3).
-            absolute: !!acs && acs.position === 'absolute'
+            rect: clipsX || clipsY ? dom.getBoundingClientRect(node) : null
           };
           clipBoxCache.set(node, box);
         }
         return box;
       };
-      // The box whose overflow clips next after node: its parent, or for an
-      // absolutely positioned node the nearest positioned ancestor (its
-      // containing block), or null at the root.
+      // The box whose overflow clips next after node: its containing block
+      // (round 12, C12-3). An absolutely positioned box is clipped by the
+      // box it is set against and the boxes around that, not by the boxes
+      // between; a fixed one by nothing but a box holding fixed boxes (a
+      // transform, contain: paint) and the boxes around that. null at the
+      // viewport. An absolutely positioned box with no positioned ancestor
+      // is set against the page, whose overflow the root's stands for.
       const clipParentOf = (node) => {
-        let cur = composedParent(node);
-        if (!clipBoxOf(node).absolute) return cur;
-        for (let depth = 0; cur && dom.nodeType(cur) === 1 && depth < 1000; depth++) {
-          const pcs = __contrastComputedStyle(cur);
-          if (
-            !pcs ||
-            (pcs.position && pcs.position !== 'static') ||
-            (trim(pcs.transform) && trim(pcs.transform) !== 'none') ||
-            __lname(cur) === 'html'
-          )
-            return cur;
-          cur = composedParent(cur);
-        }
-        return cur;
+        const cb = containingBlockOf(node);
+        if (cb) return cb;
+        const ncs = __contrastComputedStyle(node);
+        if (!ncs || ncs.position !== 'absolute') return null;
+        const doc = dom.ownerDocument(node);
+        const root = doc && dom.documentElement(doc);
+        return root && root !== node ? root : null;
       };
-      // The clip of node and the boxes above it, up to the first that stops
-      // the walk (or the root), as one rectangle: an axis no box clips is
+      // The clip of node and the boxes above it on its containing-block
+      // chain, up to the viewport, as one rectangle: an axis no box clips is
       // open. Cutting the text's box by it is cutting it by each box in
       // turn, as isUndrawn does, since an intersection only shrinks. len:
       // how many boxes it spans, for the walk's depth limit.
@@ -4529,7 +4532,6 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
             break;
           }
           path.push(cur);
-          if (clipBoxOf(cur).stops) break;
           cur = clipParentOf(cur);
         }
         // A walk cut short by the depth limit leaves the rest unknown: too
@@ -4544,31 +4546,14 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           len: cut ? Infinity : 0
         };
         for (let i = path.length - 1; i >= 0; i--) {
-          const { clipsX, clipsY, rect: a, stops } = clipBoxOf(path[i]);
-          const above = stops ? null : up;
+          const { clipsX, clipsY, rect: a } = clipBoxOf(path[i]);
           up = {
-            clips: clipsX || clipsY || (!!above && above.clips),
-            left: clipsX
-              ? Math.max(a.left, above ? above.left : -Infinity)
-              : above
-                ? above.left
-                : -Infinity,
-            top: clipsY
-              ? Math.max(a.top, above ? above.top : -Infinity)
-              : above
-                ? above.top
-                : -Infinity,
-            right: clipsX
-              ? Math.min(a.right, above ? above.right : Infinity)
-              : above
-                ? above.right
-                : Infinity,
-            bottom: clipsY
-              ? Math.min(a.bottom, above ? above.bottom : Infinity)
-              : above
-                ? above.bottom
-                : Infinity,
-            len: 1 + (above ? above.len : 0)
+            clips: clipsX || clipsY || up.clips,
+            left: clipsX ? Math.max(a.left, up.left) : up.left,
+            top: clipsY ? Math.max(a.top, up.top) : up.top,
+            right: clipsX ? Math.min(a.right, up.right) : up.right,
+            bottom: clipsY ? Math.min(a.bottom, up.bottom) : up.bottom,
+            len: 1 + up.len
           };
           clipUpCache.set(path[i], up);
         }
@@ -4695,9 +4680,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           cb = up.bottom;
         } else {
           for (let depth = 0; cur && dom.nodeType(cur) === 1 && depth < 100; depth++) {
-            // hidden and clip cut content off; auto and scroll let a reader
-            // scroll to it.
-            const { clipsX, clipsY, rect: a, stops } = clipBoxOf(cur);
+            const { clipsX, clipsY, rect: a } = clipBoxOf(cur);
             if (clipsX) {
               cl = Math.max(cl, a.left);
               cr = Math.min(cr, a.right);
@@ -4706,7 +4689,6 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
               ct = Math.max(ct, a.top);
               cb = Math.min(cb, a.bottom);
             }
-            if (stops) break;
             cur = clipParentOf(cur);
           }
         }
@@ -11004,28 +10986,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   // Whether a position: fixed box is placed against the viewport: no
   // ancestor holds fixed boxes (a transform, a filter, perspective, contain
   // paint or layout, or a will-change of those), which would make it
-  // scroll with that ancestor.
+  // scroll with that ancestor (containingBlockOf).
   function __fixedToViewport(node) {
-    const set = (v) => !!v && String(v) !== 'none';
-    let guard = 0;
-    for (let cur = composedParent(node); cur && guard++ < 200; cur = composedParent(cur)) {
-      if (dom.nodeType(cur) !== 1) continue;
-      const cs = __contrastComputedStyle(cur);
-      if (!cs) continue;
-      if (
-        set(cs.transform) ||
-        set(cs.translate) ||
-        set(cs.rotate) ||
-        set(cs.scale) ||
-        set(cs.perspective) ||
-        set(cs.filter) ||
-        set(cs.backdropFilter) ||
-        /\b(paint|layout|strict|content)\b/.test(String(cs.contain || '')) ||
-        /\b(transform|perspective|filter)\b/.test(String(cs.willChange || ''))
-      )
-        return false;
-    }
-    return true;
+    return !containingBlockOf(node);
   }
   function __isPinned(node) {
     const path = [];
@@ -11089,56 +11052,50 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return null;
   }
 
-  // The boxes that clip what a box inside `a` paints, from `a` up: the same
-  // walk as __paintedPart's, kept per ancestor and per whether the box is
-  // absolutely positioned, since the painters inside one ancestor share it.
-  // `steps` counts the ancestors walked, so a chain longer than
-  // __paintedPart's guard is left to it.
-  function __clipAbove(a, abs, clipRects, memo) {
+  // How box `a` clips what its containing-block chain runs through: the
+  // axes (overflowClipAxes: overflow other than visible, or paint
+  // containment, on a box that isn't inline) and its box, or null.
+  function __clipOfBox(a, clipRects) {
+    const cs = __contrastComputedStyle(a);
+    const axes = cs ? overflowClipAxes(a, cs) : null;
+    if (!axes) return null;
+    let ar = clipRects.get(a);
+    if (ar === undefined) {
+      try {
+        ar = dom.getBoundingClientRect(a);
+      } catch {
+        ar = null;
+      }
+      clipRects.set(a, ar);
+    }
+    return ar ? { cx: axes.x, cy: axes.y, ar } : null;
+  }
+
+  // The boxes that clip what a box set against `a` paints: `a` and the
+  // containing blocks above it, the same walk as __paintedPart's, kept per
+  // box since the painters set against one box share it. `steps` counts
+  // the boxes walked, so a chain longer than __paintedPart's guard is left
+  // to it.
+  function __clipAbove(a, clipRects, memo) {
     const path = [];
     let base = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity, steps: 0 };
     for (let guard = 0; ; guard++) {
       // Too deep to tell where the walk would end: nothing is kept.
       if (guard >= 1000) return { steps: Infinity };
       if (!a || dom.nodeType(a) !== 1) break;
-      const key = abs ? 'abs' : 'flow';
       const known = memo.get(a);
-      if (known && known[key]) {
-        base = known[key];
+      if (known) {
+        base = known;
         break;
       }
       const name = __lname(a);
       if (name === 'html' || name === 'body') break;
-      const cs = __contrastComputedStyle(a);
-      const positioned = !!cs && !!cs.position && cs.position !== 'static';
-      // Not this box's containing block: it isn't clipped by a.
-      const skip = !cs || (abs && !positioned);
-      let clip = null;
-      if (!skip) {
-        const cx = !!cs.overflowX && cs.overflowX !== 'visible';
-        const cy = !!cs.overflowY && cs.overflowY !== 'visible';
-        if (cx || cy) {
-          let ar = clipRects.get(a);
-          if (ar === undefined) {
-            try {
-              ar = dom.getBoundingClientRect(a);
-            } catch {
-              ar = null;
-            }
-            clipRects.set(a, ar);
-          }
-          if (ar) clip = { cx, cy, ar };
-        }
-      }
-      path.push({ a, key, clip });
-      if (!skip) {
-        if (cs.position === 'fixed') break;
-        abs = cs.position === 'absolute';
-      }
-      a = composedParent(a);
+      path.push(a);
+      a = containingBlockOf(a);
     }
     for (let i = path.length - 1; i >= 0; i--) {
-      const { a, key, clip } = path[i];
+      const a = path[i];
+      const clip = __clipOfBox(a, clipRects);
       const next = {
         left: base.left,
         top: base.top,
@@ -11156,9 +11113,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           next.bottom = Math.min(next.bottom, clip.ar.bottom);
         }
       }
-      const known = memo.get(a) || {};
-      known[key] = next;
-      memo.set(a, known);
+      memo.set(a, next);
       base = next;
     }
     return base;
@@ -11166,16 +11121,15 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
 
   // The part of a painter's box its ancestors don't clip away: what it
   // paints. Boxes a list scrolls out of view, or a track keeps off screen,
-  // paint nothing outside it. Clipping follows the containing block chain
-  // (an absolutely positioned box escapes the boxes between it and its
-  // positioned ancestor, a fixed one all of them); the root's and the
-  // body's overflow belong to the viewport. null when nothing is left.
+  // paint nothing outside it. Clipping follows the containing-block chain
+  // (containingBlockOf): an absolutely positioned box escapes the boxes
+  // between it and the box it is set against, a fixed one every box but
+  // one holding fixed boxes (a transform, contain: paint) and those above
+  // it. The root's and the body's overflow belong to the viewport. null
+  // when nothing is left.
   function __paintedPart(node, r, clipRects, memo) {
-    const own = __contrastComputedStyle(node);
-    const ownPos = own ? own.position : 'static';
-    if (ownPos === 'fixed') return r;
     if (memo) {
-      const c = __clipAbove(composedParent(node), ownPos === 'absolute', clipRects, memo);
+      const c = __clipAbove(containingBlockOf(node), clipRects, memo);
       if (c.steps < 1000) {
         const left = Math.max(r.left, c.left);
         const top = Math.max(r.top, c.top);
@@ -11190,45 +11144,24 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     let top = r.top;
     let right = r.right;
     let bottom = r.bottom;
-    let pos = ownPos;
     for (
-      let a = composedParent(node), guard = 0;
+      let a = containingBlockOf(node), guard = 0;
       a && dom.nodeType(a) === 1 && guard < 1000;
-      a = composedParent(a), guard++
+      a = containingBlockOf(a), guard++
     ) {
       const name = __lname(a);
       if (name === 'html' || name === 'body') break;
-      const cs = __contrastComputedStyle(a);
-      if (!cs) continue;
-      const positioned = !!cs.position && cs.position !== 'static';
-      // Not this box's containing block: it isn't clipped by a.
-      if (pos === 'absolute' && !positioned) continue;
-      const cx = !!cs.overflowX && cs.overflowX !== 'visible';
-      const cy = !!cs.overflowY && cs.overflowY !== 'visible';
-      if (cx || cy) {
-        let ar = clipRects.get(a);
-        if (ar === undefined) {
-          try {
-            ar = dom.getBoundingClientRect(a);
-          } catch {
-            ar = null;
-          }
-          clipRects.set(a, ar);
-        }
-        if (ar) {
-          if (cx) {
-            left = Math.max(left, ar.left);
-            right = Math.min(right, ar.right);
-          }
-          if (cy) {
-            top = Math.max(top, ar.top);
-            bottom = Math.min(bottom, ar.bottom);
-          }
-          if (right - left < 1 || bottom - top < 1) return null;
-        }
+      const clip = __clipOfBox(a, clipRects);
+      if (!clip) continue;
+      if (clip.cx) {
+        left = Math.max(left, clip.ar.left);
+        right = Math.min(right, clip.ar.right);
       }
-      pos = cs.position;
-      if (pos === 'fixed') break;
+      if (clip.cy) {
+        top = Math.max(top, clip.ar.top);
+        bottom = Math.min(bottom, clip.ar.bottom);
+      }
+      if (right - left < 1 || bottom - top < 1) return null;
     }
     if (left === r.left && top === r.top && right === r.right && bottom === r.bottom) return r;
     return { left, top, right, bottom, width: right - left, height: bottom - top };
@@ -11707,6 +11640,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         out.push({
           el: host,
           pseudo: name,
+          fixed: pcs.position === 'fixed',
           // Stands for the pseudo-element in a paint key (__treeOrder).
           ref: { pseudoHost: host, which: name },
           z,
@@ -11761,18 +11695,27 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       const hostRect = boxOf(host);
       let r = ps.box || hostRect;
       const hcs = __contrastComputedStyle(host);
-      if (r && hostRect && hcs) {
-        const cx = !!hcs.overflowX && hcs.overflowX !== 'visible';
-        const cy = !!hcs.overflowY && hcs.overflowY !== 'visible';
+      // Its element is positioned (__positionedPseudos), so it is set
+      // against its element, unless it is fixed and its element holds no
+      // fixed boxes: then it is set against the viewport, and nothing on
+      // the page clips it.
+      const againstHost = !ps.fixed || (!!hcs && holdsFixedBoxes(hcs));
+      // Its element's overflow clips it, unless its element is inline,
+      // where overflow does nothing (overflowClipAxes).
+      const axes = againstHost && hcs ? overflowClipAxes(host, hcs) : null;
+      if (r && hostRect && axes) {
+        const cx = axes.x;
+        const cy = axes.y;
         const left = cx ? Math.max(r.left, hostRect.left) : r.left;
         const right = cx ? Math.min(r.right, hostRect.right) : r.right;
         const top = cy ? Math.max(r.top, hostRect.top) : r.top;
         const bottom = cy ? Math.min(r.bottom, hostRect.bottom) : r.bottom;
         r = { left, top, right, bottom, width: right - left, height: bottom - top };
       }
-      // An ancestor that clips its element clips it too: its containing
-      // block is its element.
-      if (r && r.width >= 1 && r.height >= 1) r = __paintedPart(host, r, new Map(), null);
+      // A box that clips its element clips it too: its containing block is
+      // its element.
+      if (againstHost && r && r.width >= 1 && r.height >= 1)
+        r = __paintedPart(host, r, new Map(), null);
       if (r && r.width >= 1 && r.height >= 1) out = { rect: r, exact: !!ps.box };
     } catch {
       out = null;
@@ -12603,18 +12546,28 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       __rootFactsCache.set(root, rootFacts);
     }
     const rootOverflows = rootFacts.overflows;
+    // Only the boxes on the text's containing-block chain clip it: an
+    // absolutely positioned tooltip set against a box outside a scroller
+    // sticks out of it without being scrolled in it, and lies over what is
+    // where it is now (containingBlockOf).
+    const clippers = new Set();
+    for (
+      let cb = containingBlockOf(el), guard = 0;
+      cb && guard < 1000;
+      cb = containingBlockOf(cb), guard++
+    )
+      clippers.add(cb);
     let scrolledFrom = chain.length;
     for (let i = 1; i < chain.length; i++) {
       const a = chain[i];
       const name = __lname(a);
       if (name === 'html' || (name === 'body' && !rootOverflows)) continue;
+      if (!clippers.has(a)) continue;
       let clips = __clipsCache.get(a);
       if (!clips) {
         const cs = __contrastComputedStyle(a);
-        clips = {
-          x: !!cs && !!cs.overflowX && cs.overflowX !== 'visible',
-          y: !!cs && !!cs.overflowY && cs.overflowY !== 'visible'
-        };
+        const axes = cs ? overflowClipAxes(a, cs) : null;
+        clips = { x: !!axes && axes.x, y: !!axes && axes.y };
         __clipsCache.set(a, clips);
       }
       const clipsX = clips.x;
@@ -24761,11 +24714,11 @@ const createDomHelpers = (function createDomHelpers(opts) {
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
     const position = String((computedStyle(el) || {}).position || 'static');
     let found = null;
-    for (
-      let a = composedParent(el), i = 0;
-      a && isElement(a) && i < 100000;
-      a = composedParent(a), i++
-    ) {
+    for (let a = composedParent(el), i = 0; a && i < 100000; a = composedParent(a), i++) {
+      // A shadow root has no box: what is at the top of its tree is laid
+      // out in its host's.
+      if (dom.nodeType(a) === 11) continue;
+      if (!isElement(a)) break;
       const cs = computedStyle(a) || {};
       if (cs.display === 'contents') continue;
       if (position === 'absolute' && (cs.position || 'static') === 'static' && !holdsFixedBoxes(cs))
@@ -26021,6 +25974,9 @@ const createDomHelpers = (function createDomHelpers(opts) {
     getRoleInfo: (el) => getRoleInfo(el),
     getFocusableInfo: (el) => getFocusableInfo(el),
     selectSizeOf,
+    containingBlockOf,
+    holdsFixedBoxes,
+    overflowClipAxes,
     __contrastSharedCache
   };
 
@@ -70621,14 +70577,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return layout;
   }
   // A box collapsed to no height or no width that clips its overflow, as
-  // an accordion panel animated with height: 0 is.
+  // an accordion panel animated with height: 0 is. An inline panel clips
+  // nothing, though its computed overflow reads hidden and its client size
+  // is always 0.
   function isCollapsedBox(el) {
     if (!hasLayout()) return false;
     try {
-      const cs = helpers.computedStyle(el);
-      const clips = (v) => !!v && v !== 'visible';
-      if (clips(cs.overflowY) && dom.get(el, 'clientHeight') === 0) return true;
-      if (clips(cs.overflowX) && dom.get(el, 'clientWidth') === 0) return true;
+      const axes = helpers.overflowClipAxes(el, helpers.computedStyle(el));
+      if (!axes) return false;
+      if (axes.y && dom.get(el, 'clientHeight') === 0) return true;
+      if (axes.x && dom.get(el, 'clientWidth') === 0) return true;
     } catch {}
     return false;
   }
@@ -70663,10 +70621,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const cs = helpers.computedStyle(ref) || {};
       const clamp = String(cs.webkitLineClamp || cs.lineClamp || cs['-webkit-line-clamp'] || '');
       if (clamp && clamp !== 'none') return false;
-      const clips = (v) => !!v && v !== 'visible';
+      // Neither max-height nor overflow applies to an inline panel.
       const maxHeight = String(cs.maxHeight || '');
-      if (maxHeight && maxHeight !== 'none' && (clips(cs.overflowY) || clips(cs.overflow)))
-        return false;
+      const axes = helpers.overflowClipAxes(ref, cs);
+      if (maxHeight && maxHeight !== 'none' && axes && axes.y) return false;
       const transform = String(cs.transform || '');
       if (transform && transform !== 'none') return false;
       if (typeof helpers.isVisuallyHidden === 'function' && helpers.isVisuallyHidden(ref))
@@ -71513,7 +71471,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const ov = cs && cs.overflow != null ? String(cs.overflow).trim().toLowerCase() : '';
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
-      const hidesOverflow = ov === 'hidden' || ov === 'clip';
+      // Overflow clips nothing on an inline box or one with display:
+      // contents, though its computed value reads as declared.
+      const hidesOverflow =
+        (ov === 'hidden' || ov === 'clip') &&
+        (typeof helpers.overflowClipAxes !== 'function' || !!helpers.overflowClipAxes(el));
       if ((isZeroW || isZeroH) && hidesOverflow) out.push('zeroSizeOverflowHidden');
     } catch {
       // ignore
@@ -76555,25 +76517,53 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
     if (!/(^|;)\s*width\s*:/i.test(String(dom.getAttribute(el, 'style') || ''))) return null;
 
-    const chain =
-      helpers && typeof helpers.ancestorsIncludingSelf === 'function'
-        ? helpers.ancestorsIncludingSelf(el)
-        : null;
-    const ancestors = chain || [];
-    if (!chain) {
-      // Bounded as a safety net only: a walk up a real tree always ends.
-      for (let a = dom.parentElement(el), i = 0; a && i < 100000; a = dom.parentElement(a), i++)
-        ancestors.push(a);
-    }
-
-    for (const ancestor of ancestors) {
-      if (ancestor === el) continue;
-      const acs = computedStyleOf(ancestor);
+    // The scroller must hold the element on its containing-block chain (an
+    // absolutely positioned element set against a box above it escapes
+    // it), be a box overflow applies to (not inline or display: contents),
+    // and scroll sideways.
+    for (
+      let a = helpers.containingBlockOf(el), i = 0;
+      a && i < 100000;
+      a = helpers.containingBlockOf(a), i++
+    ) {
+      const acs = computedStyleOf(a);
       if (!acs) continue;
-      const overflowX = String(acs.overflowX || acs.overflow || '').toLowerCase();
-      if (overflowX === 'scroll' || overflowX === 'auto') return 'fixed-width-in-scroller';
+      const overflowX = String(acs.overflowX || '').toLowerCase();
+      if (overflowX !== 'scroll' && overflowX !== 'auto') continue;
+      const axes = helpers.overflowClipAxes(a, acs);
+      if (axes && axes.x && scrollsSideways(a)) return 'fixed-width-in-scroller';
     }
     return null;
+  }
+
+  // Whether a box whose computed overflow-x is auto or scroll scrolls
+  // sideways. The computed value alone doesn't say: overflow-x computes to
+  // auto wherever overflow-y is not visible, so a box set to scroll only
+  // vertically reads auto too. It does where the author asks for it, in
+  // overflow-x or the overflow shorthand, or where the page is laid out
+  // and its content is wider than it.
+  function scrollsSideways(a) {
+    const c = helpers.contrast;
+    if (c && typeof c.authorDeclarationOf === 'function') {
+      for (const prop of ['overflow-x', 'overflow']) {
+        let d;
+        try {
+          d = c.authorDeclarationOf(a, prop);
+        } catch {
+          return true;
+        }
+        // A sheet or selector that can't be read: the computed value is all
+        // there is to go on.
+        if (d && d.unknown) return true;
+        const first = d ? String(d.value).trim().toLowerCase().split(/\s+/)[0] : '';
+        if (/^(auto|scroll|overlay)$/.test(first)) return true;
+      }
+    } else {
+      return true;
+    }
+    const sw = Number(dom.get(a, 'scrollWidth')) || 0;
+    const cw = Number(dom.get(a, 'clientWidth')) || 0;
+    return cw > 0 && sw > cw;
   }
 
   // Text with no break opportunity cannot take a soft wrap break: a single
@@ -84959,14 +84949,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // Returns deterministic "visually hidden but can remain focusable" hints.
   function getVisibilityHints(el) {
     if (!el) return [];
-    return hintsFromStyle(getComputedStyleSafe(el), el);
+    return hintsFromStyle(getComputedStyleSafe(el), el, el);
   }
 
   // The same hints, read off any object carrying the computed-style fields
   // used below (a CSSStyleDeclaration, or the focused-state overlay). With
   // `el`, a clip jsdom's parser dropped (rect(0 0 0 0) reads as auto) is
-  // read as declared (helpers.isElementClipHidden).
-  function hintsFromStyle(cs, el) {
+  // read as declared (helpers.isElementClipHidden). `box` is the element
+  // whose box the styles are for, which says whether its overflow clips.
+  function hintsFromStyle(cs, el, box) {
     const out = [];
 
     // opacity:0
@@ -84996,7 +84987,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
       const hidesOverflow = ov === 'hidden' || ov === 'clip';
-      if ((isZeroW || isZeroH) && hidesOverflow) out.push('zeroSizeOverflowHidden');
+      if ((isZeroW || isZeroH) && hidesOverflow && clipsOverflow(box))
+        out.push('zeroSizeOverflowHidden');
     } catch {}
 
     // off-screen heuristic (absolute/fixed + left/top <= -5000 OR text-indent <= -5000)
@@ -85017,6 +85009,24 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
     }
     return uniq;
+  }
+
+  // Whether overflow can clip anything on the element's box: it does nothing
+  // on an inline box or one with display: contents, which still report the
+  // overflow, and a width or height, as declared.
+  function clipsOverflow(el) {
+    if (!el || typeof helpers.overflowClipAxes !== 'function') return true;
+    const cs =
+      (typeof helpers.computedStyle === 'function' && helpers.computedStyle(el)) ||
+      getComputedStyleSafe(el) ||
+      {};
+    return !!helpers.overflowClipAxes(el, {
+      display: cs.display,
+      position: cs.position,
+      float: cs.float,
+      overflowX: 'hidden',
+      overflowY: 'hidden'
+    });
   }
 
   // The first number in a computed length, or null for none or auto.
@@ -85463,7 +85473,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // stands, which jsdom may have dropped from the computed style.
     return hintsFromStyle(
       focused,
-      Object.prototype.hasOwnProperty.call(overlay, 'clip') ? null : el
+      Object.prototype.hasOwnProperty.call(overlay, 'clip') ? null : el,
+      el
     );
   }
 
@@ -85669,20 +85680,24 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
     return /\bscale[XY]?\(\s*-?0*\.?0+\s*[,)]/.test(t);
   }
+  // A container's hints, split by what they reach. A clip, a clip-path or
+  // a transform to nothing hides everything inside the container (`all`).
+  // A position off screen moves, and overflow clips, only what the
+  // container's containing-block chain runs through (`laidOut`): an
+  // absolutely positioned box set against a box outside it, or a fixed one,
+  // escapes it (helpers.containingBlockOf).
   function containerStyleHints(c) {
     if (!containerStyleCache.has(c)) {
-      const hs = hintsFromStyle(getComputedStyleSafe(c), c);
-      const out = [];
+      const cs = getComputedStyleSafe(c);
+      const hs = hintsFromStyle(cs, c, c);
+      const all = [];
+      const laidOut = [];
       // A container at opacity 0 is left out: content faded in on scroll
       // is seen by the time a reader gets to it.
-      if (hs.includes('offscreen')) out.push('outOfReach');
-      if (
-        hs.includes('clipped') ||
-        hs.includes('zeroSizeOverflowHidden') ||
-        scaledToNothing(getComputedStyleSafe(c))
-      )
-        out.push('containerClipped');
-      containerStyleCache.set(c, out);
+      if (hs.includes('offscreen')) laidOut.push('outOfReach');
+      if (hs.includes('clipped') || scaledToNothing(cs)) all.push('containerClipped');
+      if (hs.includes('zeroSizeOverflowHidden')) laidOut.push('containerClipped');
+      containerStyleCache.set(c, { all, laidOut });
     }
     return containerStyleCache.get(c);
   }
@@ -85703,12 +85718,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
 
   // What an element's containers say, worked out once per container and
-  // inherited by everything inside it, so a page costs one pass rather than
-  // one walk up the tree per focusable element: whether one is positioned off
-  // screen (outOfReach) or clipped to nothing (clipped), the outermost scroll
-  // container below <body> (box), and whether one is fixed to the viewport.
-  // outOfReachBy and clippedBy keep the outermost container that does it,
-  // for the message.
+  // inherited by everything that container holds, so a page costs one pass
+  // rather than one walk up the tree per focusable element: whether one is
+  // positioned off screen (outOfReach) or clipped to nothing (clipped), the
+  // outermost scroll container below <body> (box), and whether the chain
+  // ends in a box fixed to the viewport (fixed). outOfReachBy and clippedBy
+  // keep the outermost container that does it, for the message.
+  //
+  // Two chains are walked. What hides everything inside a container is
+  // inherited down the DOM (domChainOf); what moves or clips only the boxes
+  // laid out against a container is inherited down the containing-block
+  // chain (layoutChainOf), which an absolutely positioned or fixed box may
+  // leave: a link at position: absolute in a box of no height with
+  // overflow: hidden, set against a box outside it, is drawn in full.
   const NO_CONTAINER = {
     outOfReach: false,
     clipped: false,
@@ -85719,42 +85741,75 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     clips: []
   };
   const scrolls = (v) => v === 'hidden' || v === 'auto' || v === 'scroll';
-  const chainCache = new Map();
-  function chainOf(c) {
+  // Walks `next` from `c` until a cached entry or the root, then folds the
+  // boxes in outermost first, so an ancestor's container wins over a nearer
+  // one.
+  function chainWalk(c, next, cache, fold) {
     if (!c || c === htmlEl) return NO_CONTAINER;
-    if (chainCache.has(c)) return chainCache.get(c);
+    if (cache.has(c)) return cache.get(c);
     const pending = [];
     let n = c;
-    while (n && n !== htmlEl && !chainCache.has(n) && pending.length < 200) {
+    while (n && n !== htmlEl && !cache.has(n) && pending.length < 200) {
       pending.push(n);
-      n = parentOf(n);
+      n = next(n);
     }
-    let acc = n && chainCache.has(n) ? chainCache.get(n) : NO_CONTAINER;
-    // Outermost first, so an ancestor's scroll container wins over a nearer one.
+    let acc = n && cache.has(n) ? cache.get(n) : NO_CONTAINER;
     for (let k = pending.length - 1; k >= 0; k--) {
       const e = pending[k];
-      if (dom.nodeType(e) !== 1) {
-        chainCache.set(e, acc);
-        continue;
-      }
-      const own = containerStyleHints(e);
+      if (dom.nodeType(e) === 1) acc = fold(acc, e);
+      cache.set(e, acc);
+    }
+    return acc;
+  }
+  const domChainCache = new Map();
+  function domChainOf(c) {
+    return chainWalk(c, parentOf, domChainCache, (acc, e) => {
+      const clipped = containerStyleHints(e).all.includes('containerClipped');
+      if (!clipped || acc.clipped) return acc;
+      return { ...acc, clipped: true, clippedBy: e };
+    });
+  }
+  function containingBlockOf(el) {
+    return helpers.containingBlockOf(el);
+  }
+  // Whether a box is position: fixed against the viewport, rather than in
+  // a container that holds fixed boxes (a transform, a filter), which
+  // scrolls with the page.
+  function fixedToViewport(el, cs) {
+    return !!cs && cs.position === 'fixed' && !containingBlockOf(el);
+  }
+  const layoutChainCache = new Map();
+  function layoutChainOf(c) {
+    return chainWalk(c, containingBlockOf, layoutChainCache, (acc, e) => {
+      const own = containerStyleHints(e).laidOut;
       const cs = e === bodyEl ? null : getComputedStyleSafe(e);
+      const clipping = !!cs && clipsOverflow(e);
       // A box with overflow: clip, which focus doesn't scroll: what lies
       // wholly outside it stays out of view.
-      const clipX = !!cs && cs.overflowX === 'clip';
-      const clipY = !!cs && cs.overflowY === 'clip';
-      acc = {
+      const clipX = clipping && cs.overflowX === 'clip';
+      const clipY = clipping && cs.overflowY === 'clip';
+      return {
         outOfReach: acc.outOfReach || own.includes('outOfReach'),
         clipped: acc.clipped || own.includes('containerClipped'),
         outOfReachBy: acc.outOfReachBy || (own.includes('outOfReach') ? e : null),
         clippedBy: acc.clippedBy || (own.includes('containerClipped') ? e : null),
-        box: acc.box || (cs && (scrolls(cs.overflowX) || scrolls(cs.overflowY)) ? e : null),
-        fixed: acc.fixed || (!!cs && cs.position === 'fixed'),
+        box: acc.box || (clipping && (scrolls(cs.overflowX) || scrolls(cs.overflowY)) ? e : null),
+        fixed: acc.fixed || fixedToViewport(e, cs),
         clips: clipX || clipY ? acc.clips.concat([{ el: e, x: clipX, y: clipY }]) : acc.clips
       };
-      chainCache.set(e, acc);
-    }
-    return acc;
+    });
+  }
+  // The element's containers: those that hide what is inside them, down
+  // the DOM, and those its containing-block chain runs through.
+  function chainOf(el) {
+    const all = domChainOf(parentOf(el));
+    const laidOut = layoutChainOf(containingBlockOf(el));
+    if (!all.clipped) return laidOut;
+    return {
+      ...laidOut,
+      clipped: true,
+      clippedBy: laidOut.clippedBy || all.clippedBy
+    };
   }
 
   const view = (() => {
@@ -85804,7 +85859,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (!g.layout) return false;
     const ownCs = getComputedStyleSafe(el);
     const box = chain.box || el;
-    const fixed = chain.fixed || (!!ownCs && ownCs.position === 'fixed');
+    const fixed = chain.fixed || fixedToViewport(el, ownCs);
     let r;
     try {
       r = dom.getBoundingClientRect(box);
@@ -85862,7 +85917,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // The hints an element's containers give it; `containers` is listed only
   // when there are some, for containerShownOnFocus.
   function containerHints(el) {
-    const chain = chainOf(parentOf(el));
+    const chain = chainOf(el);
     const outOfReach = chain.outOfReach || outOfReachByLayout(el, chain);
     const hints = [];
     if (outOfReach) hints.push('outOfReach');
@@ -89725,6 +89780,33 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return found;
   }
 
+  // A rect cut by the padding box of each box that clips its overflow, from
+  // `from` up the containing-block chain to `root` (inclusive). An inline box
+  // or one with display: contents clips nothing (overflowClipAxes); a box
+  // set against one outside a clipping box escapes it.
+  function clippedToChain(r, from, root) {
+    let { left, right, top, bottom } = r;
+    for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
+      const axes = helpers.overflowClipAxes(a, styleOf(a));
+      if (axes) {
+        const b = dom.getBoundingClientRect(a);
+        const cl = Number(dom.get(a, 'clientLeft')) || 0;
+        const ct = Number(dom.get(a, 'clientTop')) || 0;
+        if (b && axes.x) {
+          left = Math.max(left, b.left + cl);
+          right = Math.min(right, b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0));
+        }
+        if (b && axes.y) {
+          top = Math.max(top, b.top + ct);
+          bottom = Math.min(bottom, b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0));
+        }
+      }
+      if (a === root) break;
+    }
+    if (right <= left || bottom <= top) return null;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
   // Each box: its root (the fixed or sticky element), the strip of the
   // window it covers, and its horizontal extent. A sticky one also carries
   // its containing block (block) and the edge of the window it sticks to
@@ -89750,6 +89832,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         isOpaque = fill === 'opaque' && !faded(el);
       }
     }
+    let ownPaint = !!r;
     if (!r || !isOpaque) {
       const pseudos = pseudoPaint(el, cs);
       const p = pseudos.find((x) => x.opaque) || (r ? null : pseudos[0]);
@@ -89763,8 +89846,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           height: p.box.bottom - p.box.top
         };
         isOpaque = p.opaque && !faded(el);
+        ownPaint = false;
       }
     }
+    // What it draws is cut by the boxes that clip on its containing-block
+    // chain up to the root: a header with overflow: hidden draws no more of
+    // a tall child than its own height. A pseudo-element is cut by its
+    // element's own overflow too.
+    if (r && (el !== root || !ownPaint))
+      r = clippedToChain(r, ownPaint ? helpers.containingBlockOf(el) : el, root);
     if (!r || r.width <= 0 || r.height <= 0) return null;
     if (!shown(el)) return null;
     const rootCs = el === root ? cs : styleOf(root);
@@ -90720,6 +90810,33 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return found;
   }
 
+  // A rect cut by the padding box of each box that clips its overflow, from
+  // `from` up the containing-block chain to `root` (inclusive). An inline box
+  // or one with display: contents clips nothing (overflowClipAxes); a box
+  // set against one outside a clipping box escapes it.
+  function clippedToChain(r, from, root) {
+    let { left, right, top, bottom } = r;
+    for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
+      const axes = helpers.overflowClipAxes(a, styleOf(a));
+      if (axes) {
+        const b = dom.getBoundingClientRect(a);
+        const cl = Number(dom.get(a, 'clientLeft')) || 0;
+        const ct = Number(dom.get(a, 'clientTop')) || 0;
+        if (b && axes.x) {
+          left = Math.max(left, b.left + cl);
+          right = Math.min(right, b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0));
+        }
+        if (b && axes.y) {
+          top = Math.max(top, b.top + ct);
+          bottom = Math.min(bottom, b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0));
+        }
+      }
+      if (a === root) break;
+    }
+    if (right <= left || bottom <= top) return null;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
   // Each box: its root (the fixed or sticky element), the strip of the
   // window it covers, and its horizontal extent. A sticky one also carries
   // its containing block (block) and the edge of the window it sticks to
@@ -90745,6 +90862,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         isOpaque = fill === 'opaque' && !faded(el);
       }
     }
+    let ownPaint = !!r;
     if (!r || !isOpaque) {
       const pseudos = pseudoPaint(el, cs);
       const p = pseudos.find((x) => x.opaque) || (r ? null : pseudos[0]);
@@ -90758,8 +90876,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           height: p.box.bottom - p.box.top
         };
         isOpaque = p.opaque && !faded(el);
+        ownPaint = false;
       }
     }
+    // What it draws is cut by the boxes that clip on its containing-block
+    // chain up to the root: a header with overflow: hidden draws no more of
+    // a tall child than its own height. A pseudo-element is cut by its
+    // element's own overflow too.
+    if (r && (el !== root || !ownPaint))
+      r = clippedToChain(r, ownPaint ? helpers.containingBlockOf(el) : el, root);
     if (!r || r.width <= 0 || r.height <= 0) return null;
     if (!shown(el)) return null;
     const rootCs = el === root ? cs : styleOf(root);
@@ -108344,12 +108469,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       if (typeof helpers.isElementClipHidden === 'function' && helpers.isElementClipHidden(el, cs))
         return true;
       const r = dom.getBoundingClientRect(el);
-      if (
-        (r.width === 0 || r.height === 0) &&
-        clipsOverflow(cs.overflowX) &&
-        clipsOverflow(cs.overflowY)
-      )
-        return true;
+      const own = helpers.overflowClipAxes(el, cs);
+      if ((r.width === 0 || r.height === 0) && own && own.x && own.y) return true;
       // The box's reach: where the translation can take it.
       const box = {
         l: r.left - reach.x,
@@ -108357,21 +108478,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         t: r.top - reach.y,
         b: r.bottom + reach.y
       };
-      // An ancestor's overflow clip, up to a box that leaves it (fixed or
-      // absolute: what clips it then is not simply above it).
-      let escapes = cs.position === 'fixed' || cs.position === 'absolute';
-      for (let a = helpers.flatParentElement(el), i = 0; a && !escapes && i < 256; i++) {
-        const acs = helpers.computedStyle(a) || {};
-        const cx = clipsOverflow(acs.overflowX);
-        const cy = clipsOverflow(acs.overflowY);
-        if (cx || cy) {
+      // An overflow clip on the box's containing-block chain: an absolutely
+      // positioned box set against a box outside a clipping one, or a fixed
+      // one, escapes it. An inline box or one with display: contents clips
+      // nothing, though its computed overflow reads hidden and its rect is
+      // empty.
+      for (let a = helpers.containingBlockOf(el), i = 0; a && i < 256; i++) {
+        const axes = helpers.overflowClipAxes(a);
+        if (axes) {
           const ar = dom.getBoundingClientRect(a);
-          if ((cx && ar.width === 0) || (cy && ar.height === 0)) return true;
-          if (cx && (box.r <= ar.left || box.l >= ar.right)) return true;
-          if (cy && (box.b <= ar.top || box.t >= ar.bottom)) return true;
+          if ((axes.x && ar.width === 0) || (axes.y && ar.height === 0)) return true;
+          if (axes.x && (box.r <= ar.left || box.l >= ar.right)) return true;
+          if (axes.y && (box.b <= ar.top || box.t >= ar.bottom)) return true;
         }
-        if (acs.position === 'fixed' || acs.position === 'absolute') escapes = true;
-        a = helpers.flatParentElement(a);
+        a = helpers.containingBlockOf(a);
       }
       // Off the page: wholly before its start, which no scrolling reaches
       // (left of it on a left-to-right page, or above it), or past its
@@ -110054,21 +110174,65 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
 
   // Screen-reader-only: clipped away, at most 1px with its overflow hidden,
-  // or moved off screen, on the element or any ancestor. Not opacity.
-  const srOnlyCache = new Map();
+  // or moved off screen, on the element or a box around it. Not opacity.
+  // A clip or clip-path hides all the box holds; its overflow and its
+  // position reach only what its containing-block chain runs through, so
+  // a fixed heading in an off-screen or 1px box is seen.
+  // How a box hides itself: 'all', 'laidOut' (by its 1px box or its
+  // position), or ''.
+  const srKindCache = new Map();
+  function srOnlyKind(node) {
+    if (srKindCache.has(node)) return srKindCache.get(node);
+    let kind = '';
+    if (
+      typeof helpers.isVisuallyHidden === 'function' &&
+      helpers.isVisuallyHidden(node, { ignoreOpacity: true })
+    ) {
+      kind = 'all';
+      try {
+        const cs = (helpers.computedStyle && helpers.computedStyle(node)) || {};
+        const clipped =
+          typeof helpers.isElementClipHidden === 'function'
+            ? helpers.isElementClipHidden(node, cs)
+            : helpers.isClipHidden(cs);
+        const tiny =
+          /hidden|clip/.test(String(cs.overflow || '')) &&
+          Number.parseFloat(cs.width) <= 1 &&
+          Number.parseFloat(cs.height) <= 1;
+        if (tiny && !clipped) kind = 'laidOut';
+      } catch {}
+    } else if (typeof helpers.getVisibilityHintsInfo === 'function') {
+      const info = helpers.getVisibilityHintsInfo(node, ctx);
+      if (info && info.hints && info.hints.includes('offscreen')) kind = 'laidOut';
+    }
+    srKindCache.set(node, kind);
+    return kind;
+  }
+  // Hidden by itself or a box around it that hides all it holds.
+  const whollyCache = new Map();
+  function whollyHidden(node) {
+    if (!node || dom.nodeType(node) !== 1) return false;
+    if (whollyCache.has(node)) return whollyCache.get(node);
+    const hidden = srOnlyKind(node) === 'all' || whollyHidden(dom.parentElement(node));
+    whollyCache.set(node, hidden);
+    return hidden;
+  }
+  // Hidden by itself or a box its containing-block chain runs through.
+  const laidOutCache = new Map();
+  const blockOf = (node) =>
+    typeof helpers.containingBlockOf === 'function'
+      ? helpers.containingBlockOf(node)
+      : dom.parentElement(node);
+  function laidOutHidden(node) {
+    if (!node || dom.nodeType(node) !== 1) return false;
+    if (laidOutCache.has(node)) return laidOutCache.get(node);
+    const hidden = srOnlyKind(node) !== '' || laidOutHidden(blockOf(node));
+    laidOutCache.set(node, hidden);
+    return hidden;
+  }
   function isScreenReaderOnly(node) {
     if (!node || dom.nodeType(node) !== 1) return false;
-    if (srOnlyCache.has(node)) return srOnlyCache.get(node);
-    let hidden =
-      typeof helpers.isVisuallyHidden === 'function' &&
-      helpers.isVisuallyHidden(node, { ignoreOpacity: true });
-    if (!hidden && typeof helpers.getVisibilityHintsInfo === 'function') {
-      const info = helpers.getVisibilityHintsInfo(node, ctx);
-      hidden = !!(info && info.hints && info.hints.includes('offscreen'));
-    }
-    if (!hidden) hidden = isScreenReaderOnly(dom.parentElement(node));
-    srOnlyCache.set(node, hidden);
-    return hidden;
+    return whollyHidden(node) || laidOutHidden(node);
   }
 
   // Widget roles that make text a control's own label.
@@ -113007,28 +113171,36 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const cv = s.contentVisibility;
     return cv === 'auto' || cv === 'hidden';
   }
-  // Whether a box sets overflow sideways: it scrolls or clips.
-  const setsOverflow = (s) => !!s && (s.overflowX !== 'visible' || containsPaint(s));
+  // Whether a box sets overflow sideways: it scrolls or clips. Overflow does
+  // nothing on an inline box or one with display: contents, though their
+  // computed style still reports it (helpers.overflowClipAxes).
+  const setsOverflow = (el, s) =>
+    !!s && (s.overflowX !== 'visible' || containsPaint(s)) && !!helpers.overflowClipAxes(el, s);
   // The same, per element and once: every walk up reads the same boxes.
   const setsMemo = new Map();
   const boxSetsOverflow = (el) => {
-    if (!setsMemo.has(el)) setsMemo.set(el, setsOverflow(style(el)));
+    if (!setsMemo.has(el)) setsMemo.set(el, setsOverflow(el, style(el)));
     return setsMemo.get(el);
   };
-  // Whether a box makes itself the containing block of what is fixed in it
-  // (CSS Transforms, Filter Effects, Containment, Will Change).
-  function holdsFixed(s) {
-    if (!s) return false;
-    if (s.transform && s.transform !== 'none') return true;
-    if (s.perspective && s.perspective !== 'none') return true;
-    if (s.filter && s.filter !== 'none') return true;
-    if (s.backdropFilter && s.backdropFilter !== 'none') return true;
-    if (/\b(transform|perspective|filter)\b/.test(String(s.willChange || ''))) return true;
-    return /\b(paint|layout|content|strict)\b/.test(String(s.contain || ''));
+  // The box an element is laid out against, which clips it when it clips
+  // its overflow: the parent's box for an element in flow, the nearest
+  // positioned box for an absolute one, the viewport (null) for a fixed one
+  // nothing holds (helpers.containingBlockOf). An element with display:
+  // contents has no box: what is in it is laid out against its parent's.
+  const blockMemo = new Map();
+  function blockOf(el) {
+    if (!blockMemo.has(el)) {
+      const s = style(el);
+      const up = s && s.display === 'contents' ? upOf(el) : helpers.containingBlockOf(el) || null;
+      blockMemo.set(el, up);
+    }
+    return blockMemo.get(el);
   }
-  // The element, or the ancestor, that is fixed to the viewport: it stays put
-  // as the page scrolls, so what of it lies past the edge is never reached.
-  // Null when none is, or when a box around it holds what is fixed in it.
+  // The element, or the box its containing block runs through, that is
+  // fixed to the viewport: it stays put as the page scrolls, so what of it
+  // lies past the edge is never reached. Null when none is, or when a box
+  // holds what is fixed in it (a transform, a filter, containment), which
+  // scrolls with the page.
   const fixedMemo = new Map();
   function fixedOf(el) {
     if (fixedMemo.has(el)) return fixedMemo.get(el);
@@ -113041,21 +113213,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         break;
       }
       path.push(node);
+      const up = blockOf(node);
       const s = style(node);
-      if (s && s.position === 'fixed') {
-        let up = upOf(node);
-        let held = false;
-        while (up && up !== html) {
-          if (holdsFixed(style(up))) {
-            held = true;
-            break;
-          }
-          up = upOf(up);
-        }
-        if (!held) value = node;
+      if (!up && s && s.position === 'fixed') {
+        value = node;
         break;
       }
-      node = upOf(node);
+      node = up;
     }
     for (const n of path) fixedMemo.set(n, value);
     return value;
@@ -113101,46 +113265,32 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
   // Boxes that keep their content from widening the page: they scroll or
   // clip sideways. Their own box is measured; what is inside them is not.
-  // The nearest such box around an element, or null: one it escapes
-  // (fixed, or absolute from outside it) doesn't keep it in, and it widens
-  // the page like anything else.
-  const containerOf = new Map();
-  function insideSidewaysBox(el) {
-    let node = upOf(el);
-    const path = [];
-    let box = null;
-    while (!top(node)) {
-      if (containerOf.has(node)) {
-        box = containerOf.get(node);
-        break;
-      }
-      path.push(node);
-      if (boxSetsOverflow(node)) {
-        box = node;
-        break;
-      }
-      node = upOf(node);
-    }
-    for (const n of path) containerOf.set(n, box);
-    return !!box && !escapes(el, box);
-  }
+  // Whether such a box is on the element's containing-block chain: one it
+  // escapes (fixed, or absolute against a box outside it) doesn't keep it
+  // in, though a box further out may.
+  const insideSidewaysBox = (el) => !!cutterOf(el, false);
 
   // Boxes that hide what overflows them (not the root: the viewport's own
   // clipping is judged above). What sticks out of one is cut off, and the
   // page doesn't scroll to it.
-  const cuts = (s) =>
-    !!s && (s.overflowX === 'hidden' || s.overflowX === 'clip' || containsPaint(s));
+  const cuts = (el, s) =>
+    !!s &&
+    (s.overflowX === 'hidden' || s.overflowX === 'clip' || containsPaint(s)) &&
+    !!helpers.overflowClipAxes(el, s);
   const cutsMemo = new Map();
   const boxCuts = (box) => {
-    if (!cutsMemo.has(box)) cutsMemo.set(box, cuts(style(box)));
+    if (!cutsMemo.has(box)) cutsMemo.set(box, cuts(box, style(box)));
     return cutsMemo.get(box);
   };
-  // The nearest box around `start` (itself included when `self`) that sets
-  // overflow sideways, whether it hides what overflows or scrolls it; null
-  // when there is none.
+  // The nearest box that sets overflow sideways, whether it hides what
+  // overflows or scrolls it, along the containing-block chain of `start`
+  // (itself included when `self`); null when there is none. A box clips
+  // only what its containing-block chain runs through: an absolutely
+  // positioned element set against a box outside a nearer one, or a fixed
+  // one, escapes the nearer one, and is judged by the next one out.
   const cutterMemo = new Map();
   function cutterOf(start, self) {
-    let node = self ? start : upOf(start);
+    let node = self ? start : blockOf(start);
     const path = [];
     let found = null;
     while (!top(node)) {
@@ -113155,44 +113305,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         cutterMemo.set(node, found);
         break;
       }
-      node = upOf(node);
+      node = blockOf(node);
     }
     for (const n of path) cutterMemo.set(n, found);
     return found;
-  }
-  // Whether the element is placed out of the box: fixed, or absolute with no
-  // positioned box between it and the cutter.
-  // A box between them, or the cutter itself, that holds what is fixed in
-  // it (a transform, a filter, containment) keeps a fixed element in.
-  const escapesMemo = new Map();
-  function escapes(el, box) {
-    let byBox = escapesMemo.get(el);
-    if (!byBox) escapesMemo.set(el, (byBox = new Map()));
-    if (!byBox.has(box)) byBox.set(box, escapesFrom(el, box));
-    return byBox.get(box);
-  }
-  function escapesFrom(el, box) {
-    let node = el;
-    while (node && node !== box) {
-      const s = style(node);
-      const position = s ? s.position : 'static';
-      if (position === 'fixed' || position === 'absolute') {
-        let up = upOf(node);
-        let held = false;
-        while (up) {
-          const us = style(up);
-          if (us && (holdsFixed(us) || (position === 'absolute' && us.position !== 'static'))) {
-            held = true;
-            break;
-          }
-          if (up === box) break;
-          up = upOf(up);
-        }
-        if (!held) return true;
-      }
-      node = upOf(node);
-    }
-    return false;
   }
   // How far a rect reaches past the end edge of a box's visible area, and how
   // much of it starts inside.
@@ -113292,7 +113408,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           hit.inside > TOLERANCE &&
           !undrawn(el) &&
           !(!scrolls && ellipsisCovers(el, bs)) &&
-          !escapes(el, box) &&
           !(scrolls && exemptInScrollBox(el, box))
         ) {
           value = { box, over: hit.over, rect, scrolls, shell: scrolls && isShell(box) };
@@ -113583,13 +113698,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // past the edge waits there on purpose (an off-canvas menu).
     const fixed = fixedOf(start);
     if (fixed) {
-      // A box between them, or the fixed element itself, that scrolls or
-      // clips: what is in it is judged against that box (below).
-      let n = start === fixed ? null : upOf(start);
-      while (n) {
+      // A box its containing block runs through up to the fixed element,
+      // or the fixed element itself, that scrolls or clips: what is in it
+      // is judged against that box (below).
+      for (
+        let n = start === fixed ? null : blockOf(start);
+        n;
+        n = n === fixed ? null : blockOf(n)
+      ) {
         if (boxSetsOverflow(n)) return;
-        if (n === fixed) break;
-        n = upOf(n);
       }
       if (!own) {
         if (boxSetsOverflow(start)) return;
@@ -113778,7 +113895,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             if (
               box &&
               !(!scrolls && bs && bs.textOverflow === 'ellipsis') &&
-              !escapes(owner, box) &&
               !(scrolls && exemptInScrollBox(owner, box))
             ) {
               const hit = pastBox(rect, box);
@@ -114814,9 +114930,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ) {
       const cs = a === body && bodyIsViewport ? null : styleOf(a);
       if (!cs) continue;
-      const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || '')) || cvClips(a);
-      const x = !(scrolls & 1) && (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
-      const y = !(scrolls & 2) && (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
+      // Overflow and paint containment do nothing on an inline box or one
+      // with display: contents, though their computed values read as
+      // declared: such a box neither clips nor scrolls.
+      const boxes = !!helpers.overflowClipAxes(a, cs);
+      const paint =
+        boxes && (/\b(paint|strict|content)\b/.test(String(cs.contain || '')) || cvClips(a));
+      const x =
+        boxes && !(scrolls & 1) && (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
+      const y =
+        boxes && !(scrolls & 2) && (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
       let own = x || y ? { el: a, x, y, shape: null, overflowClip: { x, y } } : null;
       const shape = clipShapeOf(a, cs);
       if (shape && (!(scrolls & 1) || !(scrolls & 2))) {
@@ -114829,8 +114952,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         };
       }
       if (own) out.push(own);
-      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') scrolls |= 1;
-      if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') scrolls |= 2;
+      if (boxes && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) scrolls |= 1;
+      if (boxes && (cs.overflowY === 'auto' || cs.overflowY === 'scroll')) scrolls |= 2;
       if (scrolls === 3) break;
       if (cs.position === 'fixed' && !containerOf(a)) break;
     }
@@ -116371,6 +116494,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     for (let a = up(el), i = 0; a && a !== root && i < 100000; a = up(a), i++) {
       const cs = styleOf(a);
       if (!cs) continue;
+      // An inline box or one with display: contents clips nothing, though
+      // its computed overflow reads hidden and its client size is 0.
+      if (typeof helpers.overflowClipAxes === 'function' && !helpers.overflowClipAxes(a, cs))
+        continue;
       const r = dom.getBoundingClientRect(a);
       for (const [axis, start, end, size] of [
         [cs.overflowX, 'left', 'right', dom.get(a, 'clientWidth')],
@@ -118406,27 +118533,75 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return true;
   }
 
-  // An element whose content is not seen though it is drawn (round 12,
-  // C12-11): fully transparent (opacity: 0), or a box of no width that
-  // hides its overflow (width: 0; overflow: hidden, with text-indent:
-  // -9999px or not).
-  function unseen(n) {
+  // How an element keeps its content from being seen though it is drawn
+  // (round 12, C12-11): 'all' when nothing in it is seen, as when it is not
+  // rendered, fully transparent (opacity: 0) or clipped away (a clip or
+  // clip-path, which reach what is fixed in it too); 'overflow' when only
+  // what its containing-block chain runs through is hidden, as by a box of
+  // no width (width: 0; overflow: hidden, with text-indent: -9999px or
+  // not) or a screen-reader-only box of at most 1px that hides its
+  // overflow, whose content positioned against a box outside it is drawn
+  // in full; '' when it hides nothing.
+  function hiding(n) {
+    if (!shown(n)) {
+      let cs = null;
+      try {
+        cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
+      } catch {}
+      if (!cs || !overflowHides(n, cs, 1)) return 'all';
+      // Visually hidden by its 1px box alone, not by a clip.
+      try {
+        const eligible =
+          typeof helpers.isDomVisibleEligible !== 'function' ||
+          helpers.isDomVisibleEligible(n, null, RENDER_OPTS).eligible !== false;
+        const clipped =
+          typeof helpers.isElementClipHidden === 'function'
+            ? helpers.isElementClipHidden(n, cs)
+            : helpers.isClipHidden(cs);
+        return eligible && !clipped ? 'overflow' : 'all';
+      } catch {
+        return 'all';
+      }
+    }
     let cs = null;
     try {
       cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
     } catch {}
-    if (!cs) return false;
-    if (trim(cs.opacity) && Number.parseFloat(cs.opacity) === 0) return true;
-    const clips = /^(hidden|clip)$/.test(trim(cs.overflowX || cs.overflow));
-    const inline = trim(cs.display) === 'inline' || trim(cs.display) === 'contents';
-    return clips && !inline && Number.parseFloat(cs.width) === 0;
+    if (!cs) return '';
+    if (trim(cs.opacity) && Number.parseFloat(cs.opacity) === 0) return 'all';
+    return overflowHides(n, cs, 0) ? 'overflow' : '';
+  }
+  // Whether a box hides its overflow, on a box that can (not inline:
+  // helpers.overflowClipAxes), and is at most `max` px wide, and as high
+  // when `max` is 1.
+  function overflowHides(n, cs, max) {
+    if (!/^(hidden|clip)$/.test(trim(cs.overflowX || cs.overflow))) return false;
+    if (typeof helpers.overflowClipAxes === 'function' && !helpers.overflowClipAxes(n, cs))
+      return false;
+    const w = Number.parseFloat(cs.width);
+    if (!(w <= max)) return false;
+    return max === 0 || Number.parseFloat(cs.height) <= max;
+  }
+  // Whether a box that hides its overflow clips `n`: whether n's
+  // containing-block chain runs through it before leaving it.
+  function clipsThrough(n, box) {
+    if (typeof helpers.containingBlockOf !== 'function') return true;
+    for (let a = helpers.containingBlockOf(n), i = 0; a && i < 1000; i++) {
+      if (a === box) return true;
+      if (!dom.contains(box, a)) return false;
+      a = helpers.containingBlockOf(a);
+    }
+    return false;
   }
 
   // The text el shows: its text nodes, less those in an element that is not
-  // drawn (display:none, a closed <details>), not seen (unseen, or a font
+  // drawn (display:none, a closed <details>), not seen (hiding, or a font
   // size of 0), hidden (visibility:hidden) or
   // visually hidden (a screen-reader-only clip or 1px box). aria-hidden
-  // doesn't matter to sight. Read through at most 400 nodes.
+  // doesn't matter to sight. What a box hides by its overflow is what its
+  // containing-block chain runs through: an element positioned against a
+  // box outside it is seen, with what it holds. Read through at most 400
+  // nodes.
   // Null as soon as the text holds a letter, a digit or an emoji: the
   // whole of it would too, and symbolTextOf leaves such text out, so the
   // rest is not read (round 12, F12-6).
@@ -118434,7 +118609,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     let out = '';
     let budget = 400;
     let worded = false;
-    const walk = (node) => {
+    // `cutters`: the boxes around `node` that hide its content by their
+    // overflow; its text shows when there are none.
+    const walk = (node, cutters) => {
       for (let n = dom.firstChild(node); n && budget > 0 && !worded; n = dom.nextSibling(n)) {
         budget -= 1;
         const type = dom.nodeType(n);
@@ -118446,17 +118623,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           const vis = trim(cs && cs.visibility);
           // Text at a font size of 0 draws nothing (round 12, C12-11).
           const drawn = !cs || !cs.fontSize || Number.parseFloat(cs.fontSize) !== 0;
-          if ((!vis || vis === 'visible') && drawn) {
+          if ((!vis || vis === 'visible') && drawn && !cutters.length) {
             const piece = String(dom.nodeValue(n) || '');
             out += piece;
             if (LETTER_OR_DIGIT.test(piece) || EMOJI.test(piece)) worded = true;
           }
-        } else if (type === 1 && shown(n) && !unseen(n)) {
-          walk(n);
+        } else if (type === 1) {
+          const hides = hiding(n);
+          if (hides === 'all') continue;
+          const still = cutters.filter((box) => clipsThrough(n, box));
+          walk(n, hides === 'overflow' ? still.concat([n]) : still);
         }
       }
     };
-    walk(el);
+    walk(el, []);
     return worded ? null : out;
   }
 
@@ -126014,12 +126194,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         const cs = a === bodyEl && bodyIsViewport ? null : styleOf(a);
         let own = null;
         let after = scrolls;
+        // Overflow and paint containment do nothing on an inline box or one
+        // with display: contents, though their computed values read as
+        // declared: such a box neither clips nor scrolls.
+        const boxes = !!cs && !!helpers.overflowClipAxes(a, cs);
         if (cs) {
-          const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
+          const paint = boxes && /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
           const x =
-            !(scrolls & 1) && (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
+            boxes &&
+            !(scrolls & 1) &&
+            (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
           const y =
-            !(scrolls & 2) && (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
+            boxes &&
+            !(scrolls & 2) &&
+            (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
           if (x || y) own = { el: a, x, y, contentVisibility: byContentVisibility(a, cs, x, y) };
           // A clip-path: inset() or clip: rect() cuts off what is painted
           // past it on both axes, as overflow: hidden does at the padding box.
@@ -126034,8 +126222,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               shape
             };
           }
-          if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') after |= 1;
-          if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') after |= 2;
+          if (boxes && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) after |= 1;
+          if (boxes && (cs.overflowY === 'auto' || cs.overflowY === 'scroll')) after |= 2;
         }
         path.push({ a, scrolls, own });
         scrolls = after;
@@ -126085,10 +126273,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         const cs = styleOf(a);
         let own = null;
         if (cs && dom.localName(a) !== 'body') {
-          const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
-          const x = paint || (!!cs.overflowX && cs.overflowX !== 'visible');
-          const y = paint || (!!cs.overflowY && cs.overflowY !== 'visible');
-          if (x || y) own = { el: a, x, y };
+          // overflowClipAxes leaves out inline and display: contents boxes,
+          // which clip nothing whatever their computed overflow reads.
+          const axes = helpers.overflowClipAxes(a, cs);
+          if (axes) own = { el: a, x: axes.x, y: axes.y };
         }
         path.push({ a, own });
       }
@@ -141745,6 +141933,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
             out.push(cur);
           return out;
         };
+  // The box an element's position is resolved against, whose overflow can
+  // clip it, and the axes on which a box clips what that chain runs
+  // through (dom-helpers' containingBlockOf and overflowClipAxes).
+  const containingBlockOf = shared.containingBlockOf;
+  const overflowClipAxes = shared.overflowClipAxes;
+  const holdsFixedBoxes = shared.holdsFixedBoxes;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -142973,43 +143167,40 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         let box = clipBoxCache.get(node);
         if (box === undefined) {
           const acs = __contrastComputedStyle(node);
-          const clipsX = !!acs && (acs.overflowX === 'hidden' || acs.overflowX === 'clip');
-          const clipsY = !!acs && (acs.overflowY === 'hidden' || acs.overflowY === 'clip');
+          // hidden and clip cut content off, as paint containment does;
+          // auto and scroll let a reader scroll to it. None of them does
+          // anything on an inline box (overflowClipAxes).
+          const axes = acs ? overflowClipAxes(node, acs) : null;
+          const scrolls = (v) => v === 'auto' || v === 'scroll';
+          const clipsX = !!axes && axes.x && !scrolls(acs.overflowX);
+          const clipsY = !!axes && axes.y && !scrolls(acs.overflowY);
           box = {
             clipsX,
             clipsY,
-            rect: clipsX || clipsY ? dom.getBoundingClientRect(node) : null,
-            stops: !!acs && acs.position === 'fixed',
-            // An absolutely positioned box is clipped by its containing
-            // block and the boxes around that, not by the boxes between
-            // (round 12, C12-3).
-            absolute: !!acs && acs.position === 'absolute'
+            rect: clipsX || clipsY ? dom.getBoundingClientRect(node) : null
           };
           clipBoxCache.set(node, box);
         }
         return box;
       };
-      // The box whose overflow clips next after node: its parent, or for an
-      // absolutely positioned node the nearest positioned ancestor (its
-      // containing block), or null at the root.
+      // The box whose overflow clips next after node: its containing block
+      // (round 12, C12-3). An absolutely positioned box is clipped by the
+      // box it is set against and the boxes around that, not by the boxes
+      // between; a fixed one by nothing but a box holding fixed boxes (a
+      // transform, contain: paint) and the boxes around that. null at the
+      // viewport. An absolutely positioned box with no positioned ancestor
+      // is set against the page, whose overflow the root's stands for.
       const clipParentOf = (node) => {
-        let cur = composedParent(node);
-        if (!clipBoxOf(node).absolute) return cur;
-        for (let depth = 0; cur && dom.nodeType(cur) === 1 && depth < 1000; depth++) {
-          const pcs = __contrastComputedStyle(cur);
-          if (
-            !pcs ||
-            (pcs.position && pcs.position !== 'static') ||
-            (trim(pcs.transform) && trim(pcs.transform) !== 'none') ||
-            __lname(cur) === 'html'
-          )
-            return cur;
-          cur = composedParent(cur);
-        }
-        return cur;
+        const cb = containingBlockOf(node);
+        if (cb) return cb;
+        const ncs = __contrastComputedStyle(node);
+        if (!ncs || ncs.position !== 'absolute') return null;
+        const doc = dom.ownerDocument(node);
+        const root = doc && dom.documentElement(doc);
+        return root && root !== node ? root : null;
       };
-      // The clip of node and the boxes above it, up to the first that stops
-      // the walk (or the root), as one rectangle: an axis no box clips is
+      // The clip of node and the boxes above it on its containing-block
+      // chain, up to the viewport, as one rectangle: an axis no box clips is
       // open. Cutting the text's box by it is cutting it by each box in
       // turn, as isUndrawn does, since an intersection only shrinks. len:
       // how many boxes it spans, for the walk's depth limit.
@@ -143027,7 +143218,6 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
             break;
           }
           path.push(cur);
-          if (clipBoxOf(cur).stops) break;
           cur = clipParentOf(cur);
         }
         // A walk cut short by the depth limit leaves the rest unknown: too
@@ -143042,31 +143232,14 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           len: cut ? Infinity : 0
         };
         for (let i = path.length - 1; i >= 0; i--) {
-          const { clipsX, clipsY, rect: a, stops } = clipBoxOf(path[i]);
-          const above = stops ? null : up;
+          const { clipsX, clipsY, rect: a } = clipBoxOf(path[i]);
           up = {
-            clips: clipsX || clipsY || (!!above && above.clips),
-            left: clipsX
-              ? Math.max(a.left, above ? above.left : -Infinity)
-              : above
-                ? above.left
-                : -Infinity,
-            top: clipsY
-              ? Math.max(a.top, above ? above.top : -Infinity)
-              : above
-                ? above.top
-                : -Infinity,
-            right: clipsX
-              ? Math.min(a.right, above ? above.right : Infinity)
-              : above
-                ? above.right
-                : Infinity,
-            bottom: clipsY
-              ? Math.min(a.bottom, above ? above.bottom : Infinity)
-              : above
-                ? above.bottom
-                : Infinity,
-            len: 1 + (above ? above.len : 0)
+            clips: clipsX || clipsY || up.clips,
+            left: clipsX ? Math.max(a.left, up.left) : up.left,
+            top: clipsY ? Math.max(a.top, up.top) : up.top,
+            right: clipsX ? Math.min(a.right, up.right) : up.right,
+            bottom: clipsY ? Math.min(a.bottom, up.bottom) : up.bottom,
+            len: 1 + up.len
           };
           clipUpCache.set(path[i], up);
         }
@@ -143193,9 +143366,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           cb = up.bottom;
         } else {
           for (let depth = 0; cur && dom.nodeType(cur) === 1 && depth < 100; depth++) {
-            // hidden and clip cut content off; auto and scroll let a reader
-            // scroll to it.
-            const { clipsX, clipsY, rect: a, stops } = clipBoxOf(cur);
+            const { clipsX, clipsY, rect: a } = clipBoxOf(cur);
             if (clipsX) {
               cl = Math.max(cl, a.left);
               cr = Math.min(cr, a.right);
@@ -143204,7 +143375,6 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
               ct = Math.max(ct, a.top);
               cb = Math.min(cb, a.bottom);
             }
-            if (stops) break;
             cur = clipParentOf(cur);
           }
         }
@@ -149502,28 +149672,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   // Whether a position: fixed box is placed against the viewport: no
   // ancestor holds fixed boxes (a transform, a filter, perspective, contain
   // paint or layout, or a will-change of those), which would make it
-  // scroll with that ancestor.
+  // scroll with that ancestor (containingBlockOf).
   function __fixedToViewport(node) {
-    const set = (v) => !!v && String(v) !== 'none';
-    let guard = 0;
-    for (let cur = composedParent(node); cur && guard++ < 200; cur = composedParent(cur)) {
-      if (dom.nodeType(cur) !== 1) continue;
-      const cs = __contrastComputedStyle(cur);
-      if (!cs) continue;
-      if (
-        set(cs.transform) ||
-        set(cs.translate) ||
-        set(cs.rotate) ||
-        set(cs.scale) ||
-        set(cs.perspective) ||
-        set(cs.filter) ||
-        set(cs.backdropFilter) ||
-        /\b(paint|layout|strict|content)\b/.test(String(cs.contain || '')) ||
-        /\b(transform|perspective|filter)\b/.test(String(cs.willChange || ''))
-      )
-        return false;
-    }
-    return true;
+    return !containingBlockOf(node);
   }
   function __isPinned(node) {
     const path = [];
@@ -149587,56 +149738,50 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return null;
   }
 
-  // The boxes that clip what a box inside `a` paints, from `a` up: the same
-  // walk as __paintedPart's, kept per ancestor and per whether the box is
-  // absolutely positioned, since the painters inside one ancestor share it.
-  // `steps` counts the ancestors walked, so a chain longer than
-  // __paintedPart's guard is left to it.
-  function __clipAbove(a, abs, clipRects, memo) {
+  // How box `a` clips what its containing-block chain runs through: the
+  // axes (overflowClipAxes: overflow other than visible, or paint
+  // containment, on a box that isn't inline) and its box, or null.
+  function __clipOfBox(a, clipRects) {
+    const cs = __contrastComputedStyle(a);
+    const axes = cs ? overflowClipAxes(a, cs) : null;
+    if (!axes) return null;
+    let ar = clipRects.get(a);
+    if (ar === undefined) {
+      try {
+        ar = dom.getBoundingClientRect(a);
+      } catch {
+        ar = null;
+      }
+      clipRects.set(a, ar);
+    }
+    return ar ? { cx: axes.x, cy: axes.y, ar } : null;
+  }
+
+  // The boxes that clip what a box set against `a` paints: `a` and the
+  // containing blocks above it, the same walk as __paintedPart's, kept per
+  // box since the painters set against one box share it. `steps` counts
+  // the boxes walked, so a chain longer than __paintedPart's guard is left
+  // to it.
+  function __clipAbove(a, clipRects, memo) {
     const path = [];
     let base = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity, steps: 0 };
     for (let guard = 0; ; guard++) {
       // Too deep to tell where the walk would end: nothing is kept.
       if (guard >= 1000) return { steps: Infinity };
       if (!a || dom.nodeType(a) !== 1) break;
-      const key = abs ? 'abs' : 'flow';
       const known = memo.get(a);
-      if (known && known[key]) {
-        base = known[key];
+      if (known) {
+        base = known;
         break;
       }
       const name = __lname(a);
       if (name === 'html' || name === 'body') break;
-      const cs = __contrastComputedStyle(a);
-      const positioned = !!cs && !!cs.position && cs.position !== 'static';
-      // Not this box's containing block: it isn't clipped by a.
-      const skip = !cs || (abs && !positioned);
-      let clip = null;
-      if (!skip) {
-        const cx = !!cs.overflowX && cs.overflowX !== 'visible';
-        const cy = !!cs.overflowY && cs.overflowY !== 'visible';
-        if (cx || cy) {
-          let ar = clipRects.get(a);
-          if (ar === undefined) {
-            try {
-              ar = dom.getBoundingClientRect(a);
-            } catch {
-              ar = null;
-            }
-            clipRects.set(a, ar);
-          }
-          if (ar) clip = { cx, cy, ar };
-        }
-      }
-      path.push({ a, key, clip });
-      if (!skip) {
-        if (cs.position === 'fixed') break;
-        abs = cs.position === 'absolute';
-      }
-      a = composedParent(a);
+      path.push(a);
+      a = containingBlockOf(a);
     }
     for (let i = path.length - 1; i >= 0; i--) {
-      const { a, key, clip } = path[i];
+      const a = path[i];
+      const clip = __clipOfBox(a, clipRects);
       const next = {
         left: base.left,
         top: base.top,
@@ -149654,9 +149799,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           next.bottom = Math.min(next.bottom, clip.ar.bottom);
         }
       }
-      const known = memo.get(a) || {};
-      known[key] = next;
-      memo.set(a, known);
+      memo.set(a, next);
       base = next;
     }
     return base;
@@ -149664,16 +149807,15 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
 
   // The part of a painter's box its ancestors don't clip away: what it
   // paints. Boxes a list scrolls out of view, or a track keeps off screen,
-  // paint nothing outside it. Clipping follows the containing block chain
-  // (an absolutely positioned box escapes the boxes between it and its
-  // positioned ancestor, a fixed one all of them); the root's and the
-  // body's overflow belong to the viewport. null when nothing is left.
+  // paint nothing outside it. Clipping follows the containing-block chain
+  // (containingBlockOf): an absolutely positioned box escapes the boxes
+  // between it and the box it is set against, a fixed one every box but
+  // one holding fixed boxes (a transform, contain: paint) and those above
+  // it. The root's and the body's overflow belong to the viewport. null
+  // when nothing is left.
   function __paintedPart(node, r, clipRects, memo) {
-    const own = __contrastComputedStyle(node);
-    const ownPos = own ? own.position : 'static';
-    if (ownPos === 'fixed') return r;
     if (memo) {
-      const c = __clipAbove(composedParent(node), ownPos === 'absolute', clipRects, memo);
+      const c = __clipAbove(containingBlockOf(node), clipRects, memo);
       if (c.steps < 1000) {
         const left = Math.max(r.left, c.left);
         const top = Math.max(r.top, c.top);
@@ -149688,45 +149830,24 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     let top = r.top;
     let right = r.right;
     let bottom = r.bottom;
-    let pos = ownPos;
     for (
-      let a = composedParent(node), guard = 0;
+      let a = containingBlockOf(node), guard = 0;
       a && dom.nodeType(a) === 1 && guard < 1000;
-      a = composedParent(a), guard++
+      a = containingBlockOf(a), guard++
     ) {
       const name = __lname(a);
       if (name === 'html' || name === 'body') break;
-      const cs = __contrastComputedStyle(a);
-      if (!cs) continue;
-      const positioned = !!cs.position && cs.position !== 'static';
-      // Not this box's containing block: it isn't clipped by a.
-      if (pos === 'absolute' && !positioned) continue;
-      const cx = !!cs.overflowX && cs.overflowX !== 'visible';
-      const cy = !!cs.overflowY && cs.overflowY !== 'visible';
-      if (cx || cy) {
-        let ar = clipRects.get(a);
-        if (ar === undefined) {
-          try {
-            ar = dom.getBoundingClientRect(a);
-          } catch {
-            ar = null;
-          }
-          clipRects.set(a, ar);
-        }
-        if (ar) {
-          if (cx) {
-            left = Math.max(left, ar.left);
-            right = Math.min(right, ar.right);
-          }
-          if (cy) {
-            top = Math.max(top, ar.top);
-            bottom = Math.min(bottom, ar.bottom);
-          }
-          if (right - left < 1 || bottom - top < 1) return null;
-        }
+      const clip = __clipOfBox(a, clipRects);
+      if (!clip) continue;
+      if (clip.cx) {
+        left = Math.max(left, clip.ar.left);
+        right = Math.min(right, clip.ar.right);
       }
-      pos = cs.position;
-      if (pos === 'fixed') break;
+      if (clip.cy) {
+        top = Math.max(top, clip.ar.top);
+        bottom = Math.min(bottom, clip.ar.bottom);
+      }
+      if (right - left < 1 || bottom - top < 1) return null;
     }
     if (left === r.left && top === r.top && right === r.right && bottom === r.bottom) return r;
     return { left, top, right, bottom, width: right - left, height: bottom - top };
@@ -150205,6 +150326,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         out.push({
           el: host,
           pseudo: name,
+          fixed: pcs.position === 'fixed',
           // Stands for the pseudo-element in a paint key (__treeOrder).
           ref: { pseudoHost: host, which: name },
           z,
@@ -150259,18 +150381,27 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       const hostRect = boxOf(host);
       let r = ps.box || hostRect;
       const hcs = __contrastComputedStyle(host);
-      if (r && hostRect && hcs) {
-        const cx = !!hcs.overflowX && hcs.overflowX !== 'visible';
-        const cy = !!hcs.overflowY && hcs.overflowY !== 'visible';
+      // Its element is positioned (__positionedPseudos), so it is set
+      // against its element, unless it is fixed and its element holds no
+      // fixed boxes: then it is set against the viewport, and nothing on
+      // the page clips it.
+      const againstHost = !ps.fixed || (!!hcs && holdsFixedBoxes(hcs));
+      // Its element's overflow clips it, unless its element is inline,
+      // where overflow does nothing (overflowClipAxes).
+      const axes = againstHost && hcs ? overflowClipAxes(host, hcs) : null;
+      if (r && hostRect && axes) {
+        const cx = axes.x;
+        const cy = axes.y;
         const left = cx ? Math.max(r.left, hostRect.left) : r.left;
         const right = cx ? Math.min(r.right, hostRect.right) : r.right;
         const top = cy ? Math.max(r.top, hostRect.top) : r.top;
         const bottom = cy ? Math.min(r.bottom, hostRect.bottom) : r.bottom;
         r = { left, top, right, bottom, width: right - left, height: bottom - top };
       }
-      // An ancestor that clips its element clips it too: its containing
-      // block is its element.
-      if (r && r.width >= 1 && r.height >= 1) r = __paintedPart(host, r, new Map(), null);
+      // A box that clips its element clips it too: its containing block is
+      // its element.
+      if (againstHost && r && r.width >= 1 && r.height >= 1)
+        r = __paintedPart(host, r, new Map(), null);
       if (r && r.width >= 1 && r.height >= 1) out = { rect: r, exact: !!ps.box };
     } catch {
       out = null;
@@ -151101,18 +151232,28 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       __rootFactsCache.set(root, rootFacts);
     }
     const rootOverflows = rootFacts.overflows;
+    // Only the boxes on the text's containing-block chain clip it: an
+    // absolutely positioned tooltip set against a box outside a scroller
+    // sticks out of it without being scrolled in it, and lies over what is
+    // where it is now (containingBlockOf).
+    const clippers = new Set();
+    for (
+      let cb = containingBlockOf(el), guard = 0;
+      cb && guard < 1000;
+      cb = containingBlockOf(cb), guard++
+    )
+      clippers.add(cb);
     let scrolledFrom = chain.length;
     for (let i = 1; i < chain.length; i++) {
       const a = chain[i];
       const name = __lname(a);
       if (name === 'html' || (name === 'body' && !rootOverflows)) continue;
+      if (!clippers.has(a)) continue;
       let clips = __clipsCache.get(a);
       if (!clips) {
         const cs = __contrastComputedStyle(a);
-        clips = {
-          x: !!cs && !!cs.overflowX && cs.overflowX !== 'visible',
-          y: !!cs && !!cs.overflowY && cs.overflowY !== 'visible'
-        };
+        const axes = cs ? overflowClipAxes(a, cs) : null;
+        clips = { x: !!axes && axes.x, y: !!axes && axes.y };
         __clipsCache.set(a, clips);
       }
       const clipsX = clips.x;
@@ -163259,11 +163400,11 @@ const createDomHelpers = (function createDomHelpers(opts) {
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
     const position = String((computedStyle(el) || {}).position || 'static');
     let found = null;
-    for (
-      let a = composedParent(el), i = 0;
-      a && isElement(a) && i < 100000;
-      a = composedParent(a), i++
-    ) {
+    for (let a = composedParent(el), i = 0; a && i < 100000; a = composedParent(a), i++) {
+      // A shadow root has no box: what is at the top of its tree is laid
+      // out in its host's.
+      if (dom.nodeType(a) === 11) continue;
+      if (!isElement(a)) break;
       const cs = computedStyle(a) || {};
       if (cs.display === 'contents') continue;
       if (position === 'absolute' && (cs.position || 'static') === 'static' && !holdsFixedBoxes(cs))
@@ -164519,6 +164660,9 @@ const createDomHelpers = (function createDomHelpers(opts) {
     getRoleInfo: (el) => getRoleInfo(el),
     getFocusableInfo: (el) => getFocusableInfo(el),
     selectSizeOf,
+    containingBlockOf,
+    holdsFixedBoxes,
+    overflowClipAxes,
     __contrastSharedCache
   };
 
