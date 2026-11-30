@@ -3253,6 +3253,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   const containingBlockOf = shared.containingBlockOf;
   const overflowClipAxes = shared.overflowClipAxes;
   const holdsFixedBoxes = shared.holdsFixedBoxes;
+  // Whether an element is in the top layer (a modal dialog, an open
+  // popover, a fullscreen element): its ancestors' opacity, filter, mask,
+  // blend mode, clip and transform stop at it (dom-helpers'
+  // paintsInTopLayer).
+  const paintsInTopLayer =
+    typeof shared.paintsInTopLayer === 'function' ? shared.paintsInTopLayer : () => false;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -6859,6 +6865,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         if (dom.nodeType(cur) !== 1) continue;
         const o = opacityOf(__contrastComputedStyle(cur));
         if (o < 1) faders.push({ element: cur, description: describeElement(cur), opacity: o });
+        // The top layer paints cur apart from its ancestors' opacity.
+        if (paintsInTopLayer(cur)) break;
       }
       const alpha = declared.a == null ? 1 : clamp01(declared.a);
       const declaredColor =
@@ -6918,6 +6926,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         const o = opacityOf(cs);
         prod *= o;
         if (prod <= 0) break;
+        // The top layer paints cur apart from its ancestors' opacity: a
+        // modal dialog inside a wrapper at opacity 0.2 is drawn in full.
+        if (paintsInTopLayer(cur)) break;
       }
 
       const out = clamp01(prod);
@@ -8555,6 +8566,11 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     // The element whose background the text is drawn in (background-clip:
     // text): that background is the text's color, not behind it.
     const clipOwner = __clipTextOwner(el);
+    // What the nearest box in the top layer, its ::backdrop and what they
+    // hold paint, once the walk is past it: the top layer paints it apart
+    // from its ancestors, whose opacity then fades only their own
+    // backgrounds, painted under it with the rest of the page.
+    let topGroup = null;
 
     // A host's own text slotted into its shadow tree is drawn there, over
     // the backgrounds of the slot's flat-tree ancestors, the host's among
@@ -8573,7 +8589,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       const bg = parseCssColorToRgba(bgColor);
       const op = opacityOf(cs);
 
-      if (!bg && acc.a < 1 && trim(bgColor)) {
+      if (!bg && acc.a < 1 && (!topGroup || topGroup.a < 1) && trim(bgColor)) {
         unparsable = {
           selector: __getSimpleSelectorCached(
             cur,
@@ -8672,7 +8688,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
         acc = compositeRgba(acc, top.color);
       }
+      if (!topGroup && paintsInTopLayer(cur)) {
+        topGroup = acc;
+        acc = { r: 0, g: 0, b: 0, a: 0 };
+      }
     }
+    if (topGroup) acc = compositeRgba(topGroup, acc);
 
     let out;
     let canvas;
@@ -8879,6 +8900,10 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
 
       let bgAcc = { r: 0, g: 0, b: 0, a: 0 };
       let fgAcc = { r: 0, g: 0, b: 0, a: 0 };
+      // Both colors as the nearest box in the top layer paints them, once
+      // the walk is past it: the top layer paints it apart from its
+      // ancestors, and the page they paint lies under both colors.
+      let topGroup = null;
       let cur = el;
       let guard = 0;
 
@@ -8926,7 +8951,17 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           fgAcc = { r: fgAcc.r, g: fgAcc.g, b: fgAcc.b, a: clamp01(fgAcc.a * op) };
         }
 
+        if (!topGroup && paintsInTopLayer(cur)) {
+          topGroup = { bg: bgAcc, fg: fgAcc };
+          bgAcc = { r: 0, g: 0, b: 0, a: 0 };
+          fgAcc = { r: 0, g: 0, b: 0, a: 0 };
+        }
+
         cur = composedParent(cur);
+      }
+      if (topGroup) {
+        bgAcc = compositeRgba(topGroup.bg, bgAcc);
+        fgAcc = compositeRgba(topGroup.fg, fgAcc);
       }
 
       // The browser's canvas, where it was read, lies under the root and
@@ -10373,12 +10408,21 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       }
     }
 
+    // Whether the walk is past the nearest box in the top layer. The top
+    // layer paints that box apart from its ancestors: their blend mode,
+    // filter, mask and opacity reach only the page under it, which shows
+    // only where nothing in front of it is opaque.
+    let pastTopLayer = false;
+
     for (const cur of ancestorsOf(el)) {
       if (dom.nodeType(cur) !== 1) continue;
       const own = __ancestorEffectsOf(cur);
       const cs = own.cs;
+      const outside = pastTopLayer;
+      if (!pastTopLayer && paintsInTopLayer(cur)) pastTopLayer = true;
+      const groupHidden = outside && paintOccluded;
 
-      if (own.blend) {
+      if (own.blend && !groupHidden) {
         const out = {
           ok: false,
           reasonCode: 'MIX_BLEND_MODE',
@@ -10397,7 +10441,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         return out;
       }
 
-      if (own.filter) {
+      if (own.filter && !groupHidden) {
         const isFilter = cs && cs.filter && String(cs.filter).trim().toLowerCase() !== 'none';
         // __hasFilterEl's OR means: if it's not plain `filter`, it must be
         // `backdrop-filter` that's set. Unlike `filter` (unconditional
@@ -10439,7 +10483,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       // A mask fades cur and all it holds, text and background together,
       // by amounts that vary across it, over what is behind: like a filter,
       // a closer opaque background does not shield the text from it.
-      const mask = own.mask;
+      const mask = groupHidden ? '' : own.mask;
       if (mask) {
         const out = {
           ok: false,
@@ -10706,7 +10750,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       // per-element foreground and ancestor-aware background would
       // produce for the general case. (el's own opacity is handled just
       // above.)
-      if (cur !== el) {
+      // Past the top layer, an ancestor's opacity fades only the page under
+      // it, as computeEffectiveBackground composites it.
+      if (cur !== el && !outside) {
         const ancestorOpacity = own.opacity;
         if (ancestorOpacity < 1 && resolveGroupOpacityColors(el)) {
           const out = {
@@ -24732,6 +24778,38 @@ const createDomHelpers = (function createDomHelpers(opts) {
     }
     return false;
   }
+  // Whether el is in the top layer, asked by the walks that apply the
+  // paint effects of an element's ancestors (opacity, clip, clip-path,
+  // filter, mask, a transform): the top layer paints el apart from them, so
+  // none of theirs above el reaches it or what it holds, while el's own
+  // and those below it still do. Only display: none above it still hides
+  // it. Whether the page has anything in the top layer at all is asked
+  // once per run, so on most pages each step of a walk costs a read.
+  function paintsInTopLayer(el) {
+    let any;
+    try {
+      any = __domSharedCache.topLayerOnPage;
+    } catch {
+      any = undefined;
+    }
+    if (any === undefined) {
+      any = false;
+      for (const root of documentRoots()) {
+        for (const selector of [':modal', ':popover-open', ':fullscreen']) {
+          try {
+            if (dom.querySelector(root, selector)) any = true;
+          } catch {
+            // a selector the engine doesn't know
+          }
+        }
+        if (any) break;
+      }
+      try {
+        __domSharedCache.topLayerOnPage = any;
+      } catch {}
+    }
+    return any && isElement(el) && inTopLayer(el);
+  }
   function containingBlockOf(el) {
     if (!isElement(el)) return null;
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
@@ -26095,6 +26173,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
     containingBlockOf,
     holdsFixedBoxes,
     overflowClipAxes,
+    overflowClipOutset,
+    paintsInTopLayer,
     __contrastSharedCache
   };
 
@@ -26458,6 +26538,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     overflowClipAxes,
     overflowClipOutset,
     inTopLayer,
+    paintsInTopLayer,
     isInlineBox,
     runMemo,
 
@@ -142258,6 +142339,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   const containingBlockOf = shared.containingBlockOf;
   const overflowClipAxes = shared.overflowClipAxes;
   const holdsFixedBoxes = shared.holdsFixedBoxes;
+  // Whether an element is in the top layer (a modal dialog, an open
+  // popover, a fullscreen element): its ancestors' opacity, filter, mask,
+  // blend mode, clip and transform stop at it (dom-helpers'
+  // paintsInTopLayer).
+  const paintsInTopLayer =
+    typeof shared.paintsInTopLayer === 'function' ? shared.paintsInTopLayer : () => false;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -145864,6 +145951,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         if (dom.nodeType(cur) !== 1) continue;
         const o = opacityOf(__contrastComputedStyle(cur));
         if (o < 1) faders.push({ element: cur, description: describeElement(cur), opacity: o });
+        // The top layer paints cur apart from its ancestors' opacity.
+        if (paintsInTopLayer(cur)) break;
       }
       const alpha = declared.a == null ? 1 : clamp01(declared.a);
       const declaredColor =
@@ -145923,6 +146012,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         const o = opacityOf(cs);
         prod *= o;
         if (prod <= 0) break;
+        // The top layer paints cur apart from its ancestors' opacity: a
+        // modal dialog inside a wrapper at opacity 0.2 is drawn in full.
+        if (paintsInTopLayer(cur)) break;
       }
 
       const out = clamp01(prod);
@@ -147560,6 +147652,11 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     // The element whose background the text is drawn in (background-clip:
     // text): that background is the text's color, not behind it.
     const clipOwner = __clipTextOwner(el);
+    // What the nearest box in the top layer, its ::backdrop and what they
+    // hold paint, once the walk is past it: the top layer paints it apart
+    // from its ancestors, whose opacity then fades only their own
+    // backgrounds, painted under it with the rest of the page.
+    let topGroup = null;
 
     // A host's own text slotted into its shadow tree is drawn there, over
     // the backgrounds of the slot's flat-tree ancestors, the host's among
@@ -147578,7 +147675,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       const bg = parseCssColorToRgba(bgColor);
       const op = opacityOf(cs);
 
-      if (!bg && acc.a < 1 && trim(bgColor)) {
+      if (!bg && acc.a < 1 && (!topGroup || topGroup.a < 1) && trim(bgColor)) {
         unparsable = {
           selector: __getSimpleSelectorCached(
             cur,
@@ -147677,7 +147774,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
         acc = compositeRgba(acc, top.color);
       }
+      if (!topGroup && paintsInTopLayer(cur)) {
+        topGroup = acc;
+        acc = { r: 0, g: 0, b: 0, a: 0 };
+      }
     }
+    if (topGroup) acc = compositeRgba(topGroup, acc);
 
     let out;
     let canvas;
@@ -147884,6 +147986,10 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
 
       let bgAcc = { r: 0, g: 0, b: 0, a: 0 };
       let fgAcc = { r: 0, g: 0, b: 0, a: 0 };
+      // Both colors as the nearest box in the top layer paints them, once
+      // the walk is past it: the top layer paints it apart from its
+      // ancestors, and the page they paint lies under both colors.
+      let topGroup = null;
       let cur = el;
       let guard = 0;
 
@@ -147931,7 +148037,17 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           fgAcc = { r: fgAcc.r, g: fgAcc.g, b: fgAcc.b, a: clamp01(fgAcc.a * op) };
         }
 
+        if (!topGroup && paintsInTopLayer(cur)) {
+          topGroup = { bg: bgAcc, fg: fgAcc };
+          bgAcc = { r: 0, g: 0, b: 0, a: 0 };
+          fgAcc = { r: 0, g: 0, b: 0, a: 0 };
+        }
+
         cur = composedParent(cur);
+      }
+      if (topGroup) {
+        bgAcc = compositeRgba(topGroup.bg, bgAcc);
+        fgAcc = compositeRgba(topGroup.fg, fgAcc);
       }
 
       // The browser's canvas, where it was read, lies under the root and
@@ -149378,12 +149494,21 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       }
     }
 
+    // Whether the walk is past the nearest box in the top layer. The top
+    // layer paints that box apart from its ancestors: their blend mode,
+    // filter, mask and opacity reach only the page under it, which shows
+    // only where nothing in front of it is opaque.
+    let pastTopLayer = false;
+
     for (const cur of ancestorsOf(el)) {
       if (dom.nodeType(cur) !== 1) continue;
       const own = __ancestorEffectsOf(cur);
       const cs = own.cs;
+      const outside = pastTopLayer;
+      if (!pastTopLayer && paintsInTopLayer(cur)) pastTopLayer = true;
+      const groupHidden = outside && paintOccluded;
 
-      if (own.blend) {
+      if (own.blend && !groupHidden) {
         const out = {
           ok: false,
           reasonCode: 'MIX_BLEND_MODE',
@@ -149402,7 +149527,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         return out;
       }
 
-      if (own.filter) {
+      if (own.filter && !groupHidden) {
         const isFilter = cs && cs.filter && String(cs.filter).trim().toLowerCase() !== 'none';
         // __hasFilterEl's OR means: if it's not plain `filter`, it must be
         // `backdrop-filter` that's set. Unlike `filter` (unconditional
@@ -149444,7 +149569,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       // A mask fades cur and all it holds, text and background together,
       // by amounts that vary across it, over what is behind: like a filter,
       // a closer opaque background does not shield the text from it.
-      const mask = own.mask;
+      const mask = groupHidden ? '' : own.mask;
       if (mask) {
         const out = {
           ok: false,
@@ -149711,7 +149836,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       // per-element foreground and ancestor-aware background would
       // produce for the general case. (el's own opacity is handled just
       // above.)
-      if (cur !== el) {
+      // Past the top layer, an ancestor's opacity fades only the page under
+      // it, as computeEffectiveBackground composites it.
+      if (cur !== el && !outside) {
         const ancestorOpacity = own.opacity;
         if (ancestorOpacity < 1 && resolveGroupOpacityColors(el)) {
           const out = {
@@ -163737,6 +163864,38 @@ const createDomHelpers = (function createDomHelpers(opts) {
     }
     return false;
   }
+  // Whether el is in the top layer, asked by the walks that apply the
+  // paint effects of an element's ancestors (opacity, clip, clip-path,
+  // filter, mask, a transform): the top layer paints el apart from them, so
+  // none of theirs above el reaches it or what it holds, while el's own
+  // and those below it still do. Only display: none above it still hides
+  // it. Whether the page has anything in the top layer at all is asked
+  // once per run, so on most pages each step of a walk costs a read.
+  function paintsInTopLayer(el) {
+    let any;
+    try {
+      any = __domSharedCache.topLayerOnPage;
+    } catch {
+      any = undefined;
+    }
+    if (any === undefined) {
+      any = false;
+      for (const root of documentRoots()) {
+        for (const selector of [':modal', ':popover-open', ':fullscreen']) {
+          try {
+            if (dom.querySelector(root, selector)) any = true;
+          } catch {
+            // a selector the engine doesn't know
+          }
+        }
+        if (any) break;
+      }
+      try {
+        __domSharedCache.topLayerOnPage = any;
+      } catch {}
+    }
+    return any && isElement(el) && inTopLayer(el);
+  }
   function containingBlockOf(el) {
     if (!isElement(el)) return null;
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
@@ -165100,6 +165259,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
     containingBlockOf,
     holdsFixedBoxes,
     overflowClipAxes,
+    overflowClipOutset,
+    paintsInTopLayer,
     __contrastSharedCache
   };
 
@@ -165463,6 +165624,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     overflowClipAxes,
     overflowClipOutset,
     inTopLayer,
+    paintsInTopLayer,
     isInlineBox,
     runMemo,
 

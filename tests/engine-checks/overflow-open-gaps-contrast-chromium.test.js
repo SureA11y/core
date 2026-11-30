@@ -1,0 +1,134 @@
+'use strict';
+
+/**
+ * The gaps the overflow-clipping work of 1.18.2 left open in what the
+ * contrast rules measure, in Chromium: what the top layer escapes (an
+ * ancestor's opacity, clip, clip-path, filter, mask, blend mode and
+ * transform don't reach a modal dialog or an open popover, which Chromium
+ * draws in full) and overflow-clip-margin (with overflow: clip, a box
+ * shows its overflow up to that margin past its padding box).
+ *
+ * Skipped when Playwright or its Chromium build is not installed. Set
+ * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  chromium = null;
+}
+
+function findExecutable() {
+  if (!chromium) return null;
+  const candidates = [];
+  try {
+    candidates.push(chromium.executablePath());
+  } catch {}
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) candidates.push(process.env.CHROMIUM_EXECUTABLE_PATH);
+  return candidates.find((p) => p && fs.existsSync(p)) || null;
+}
+
+const executablePath = findExecutable();
+const skip = !chromium
+  ? 'playwright not installed'
+  : !executablePath
+    ? 'no Chromium build found (set CHROMIUM_EXECUTABLE_PATH)'
+    : false;
+
+const BUNDLE = fs.readFileSync(path.join(__dirname, '../../surea11y.browser.js'), 'utf8');
+
+// Markup that opens the element with id "d" in the top layer: a modal
+// dialog inside a wrapper with the given style, or an open popover.
+const modal = (wrap, inner = '<p style="color:#000">Dialog text</p>') =>
+  `<div style="${wrap}"><dialog id="d">${inner}</dialog></div><script>d.showModal()</script>`;
+const popover = (wrap, inner = '<p style="color:#000">Popover text</p>') =>
+  `<div style="${wrap}"><div id="d" popover>${inner}</div></div><script>d.showPopover()</script>`;
+
+// [rule, description, markup, the rule's outcome, and optionally its reason
+// codes, sorted and joined with commas ('' for none), and the viewport width]
+const CASES = [
+  // An ancestor's opacity, filter, mask and blend mode don't reach the top
+  // layer.
+  [
+    'contrast-minimum',
+    'black text in a modal dialog inside a wrapper at opacity 0.2 is drawn in full',
+    modal('opacity:0.2'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'black text in an open popover inside a wrapper at opacity 0.2 is drawn in full',
+    popover('opacity:0.2'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'black text faded by a wrapper at opacity 0.2 outside the top layer fails',
+    '<div style="opacity:0.2"><p style="color:#000">Faded text</p></div>',
+    'fail'
+  ],
+  [
+    'contrast-computable',
+    'text in a modal dialog inside a wrapper with filter: invert(1) is not filtered',
+    modal('filter:invert(1)'),
+    'pass'
+  ],
+  [
+    'contrast-computable',
+    'text in a modal dialog inside a fully transparent mask is not masked',
+    modal('mask-image:linear-gradient(transparent,transparent)'),
+    'pass'
+  ],
+  [
+    'contrast-computable',
+    'text in a modal dialog inside a wrapper with a blend mode is not blended',
+    modal('mix-blend-mode:difference;background:#fff'),
+    'pass'
+  ],
+  [
+    'contrast-computable',
+    'text inside a wrapper with filter: invert(1) outside the top layer is filtered',
+    '<div style="filter:invert(1)"><p style="color:#000">Inverted text</p></div>',
+    'cantTell',
+    'BACKGROUND_FILTER_OR_BACKDROP_FILTER'
+  ]
+];
+
+test(
+  'the gaps left open in what overflow clips, for the contrast rules, in Chromium',
+  { skip },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+
+    for (const [rule, description, markup, outcome, codes, width = 1280] of CASES) {
+      await t.test(`${rule}: ${description}`, async () => {
+        const page = await browser.newPage({ viewport: { width, height: 720 } });
+        try {
+          await page.setContent(
+            `<!doctype html><html lang="en"><head><title>Overflow</title></head><body><main>${markup}</main></body></html>`
+          );
+          await page.evaluate(BUNDLE);
+          const r = await page.evaluate((ruleId) => {
+            const res = window.a11ycore.runa11yCoreInPage(location.href, null, {}, [ruleId]);
+            const c = res.checksResults.find((x) => x.ruleId === ruleId);
+            const all = (c.occurrences || [])
+              .map((o) => o.reasonCode || (o.data && o.data.details && o.data.details.reasonCode))
+              .filter(Boolean);
+            return { outcome: c.outcome, codes: [...new Set(all)].sort().join(',') };
+          }, rule);
+          assert.equal(r.outcome, outcome);
+          if (codes !== undefined) assert.equal(r.codes, codes);
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  }
+);
