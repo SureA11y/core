@@ -120512,9 +120512,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return r;
   }
   // Whether a's overflow clips on an axis: any overflow but visible, or
-  // contain: paint.
+  // contain: paint. Neither applies to an inline box, whose computed
+  // overflow still reads as declared.
   const clipsOn = (cs, axis) =>
     !!cs &&
+    !isInlineFlow(cs) &&
     ((!!cs[axis] && cs[axis] !== 'visible') ||
       /\b(paint|strict|content)\b/.test(String(cs.contain || '')));
   // What a's overflow (or contain: paint) does to the boxes inside it: the
@@ -120528,7 +120530,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // in a 10px box is still measured as 10px.
   function overflowClip(a, cs) {
     const tag = String(dom.localName(a) || '').toLowerCase();
-    if (!cs || tag === 'html' || tag === 'body') return null;
+    if (!cs || tag === 'html' || tag === 'body' || isInlineFlow(cs)) return null;
     const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
     const clipX = paint || (!!cs.overflowX && cs.overflowX !== 'visible');
     const clipY = paint || (!!cs.overflowY && cs.overflowY !== 'visible');
@@ -120807,34 +120809,38 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return list;
   }
 
-  // Where the boxes from d's parent up to el, el included, that clip their
-  // overflow cut d: a rectangle, unbounded on an axis none of them clips.
-  // What overflow hides, or scrolls out of sight, doesn't take the pointer:
-  // a screenshot taller than the button that clips it is not the button's
-  // reach down the page. (overflowClip keeps the scan's scroll position out
-  // of the clip of a box; here the box is the target's own, and what its
-  // overflow leaves out is outside the target at every scroll position.)
+  // Where the boxes on d's containing-block chain up to el, el included,
+  // that clip their overflow cut d: a rectangle, unbounded on an axis none
+  // of them clips. What overflow hides, or scrolls out of sight, doesn't
+  // take the pointer: a screenshot taller than the button that clips it is
+  // not the button's reach down the page. A box clips only what its
+  // containing-block chain runs through (CSS Overflow 3), so content
+  // positioned against a box outside el, as a stretched link's cover is
+  // against its card, escapes el's overflow and is cut by none of it.
+  // (overflowClip keeps the scan's scroll position out of the clip of a box;
+  // here the box is the target's own, and what its overflow leaves out is
+  // outside the target at every scroll position.)
   function overflowCutOf(d, el) {
     const cut = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
-    for (let a = helpers.composedParent(d), i = 0; a && i < 100000; i++) {
-      if (dom.nodeType(a) === 1) {
-        const cs = getStyle(a);
-        const clipX = clipsOn(cs, 'overflowX');
-        const clipY = clipsOn(cs, 'overflowY');
-        const r = clipX || clipY ? boxOf(a) : null;
-        if (r) {
-          if (clipX) {
-            cut.l = Math.max(cut.l, r.left);
-            cut.r = Math.min(cut.r, r.left + r.width);
-          }
-          if (clipY) {
-            cut.t = Math.max(cut.t, r.top);
-            cut.b = Math.min(cut.b, r.top + r.height);
-          }
+    for (let a = containingBlockOf(d), i = 0; a && i < 100000; i++) {
+      // Past el without running through it: el doesn't clip d.
+      if (a !== el && !isComposedInside(a, el)) break;
+      const cs = getStyle(a);
+      const clipX = clipsOn(cs, 'overflowX');
+      const clipY = clipsOn(cs, 'overflowY');
+      const r = clipX || clipY ? boxOf(a) : null;
+      if (r) {
+        if (clipX) {
+          cut.l = Math.max(cut.l, r.left);
+          cut.r = Math.min(cut.r, r.left + r.width);
+        }
+        if (clipY) {
+          cut.t = Math.max(cut.t, r.top);
+          cut.b = Math.min(cut.b, r.top + r.height);
         }
       }
       if (a === el) break;
-      a = helpers.composedParent(a);
+      a = containingBlockOf(a);
     }
     return cut;
   }
@@ -122996,9 +123002,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return r;
   }
   // Whether a's overflow clips on an axis: any overflow but visible, or
-  // contain: paint.
+  // contain: paint. Neither applies to an inline box, whose computed
+  // overflow still reads as declared.
   const clipsOn = (cs, axis) =>
     !!cs &&
+    !isInlineFlow(cs) &&
     ((!!cs[axis] && cs[axis] !== 'visible') ||
       /\b(paint|strict|content)\b/.test(String(cs.contain || '')));
   // What a's overflow (or contain: paint) does to the boxes inside it: the
@@ -123012,7 +123020,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // in a 10px box is still measured as 10px.
   function overflowClip(a, cs) {
     const tag = String(dom.localName(a) || '').toLowerCase();
-    if (!cs || tag === 'html' || tag === 'body') return null;
+    if (!cs || tag === 'html' || tag === 'body' || isInlineFlow(cs)) return null;
     const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
     const clipX = paint || (!!cs.overflowX && cs.overflowX !== 'visible');
     const clipY = paint || (!!cs.overflowY && cs.overflowY !== 'visible');
@@ -123291,34 +123299,38 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return list;
   }
 
-  // Where the boxes from d's parent up to el, el included, that clip their
-  // overflow cut d: a rectangle, unbounded on an axis none of them clips.
-  // What overflow hides, or scrolls out of sight, doesn't take the pointer:
-  // a screenshot taller than the button that clips it is not the button's
-  // reach down the page. (overflowClip keeps the scan's scroll position out
-  // of the clip of a box; here the box is the target's own, and what its
-  // overflow leaves out is outside the target at every scroll position.)
+  // Where the boxes on d's containing-block chain up to el, el included,
+  // that clip their overflow cut d: a rectangle, unbounded on an axis none
+  // of them clips. What overflow hides, or scrolls out of sight, doesn't
+  // take the pointer: a screenshot taller than the button that clips it is
+  // not the button's reach down the page. A box clips only what its
+  // containing-block chain runs through (CSS Overflow 3), so content
+  // positioned against a box outside el, as a stretched link's cover is
+  // against its card, escapes el's overflow and is cut by none of it.
+  // (overflowClip keeps the scan's scroll position out of the clip of a box;
+  // here the box is the target's own, and what its overflow leaves out is
+  // outside the target at every scroll position.)
   function overflowCutOf(d, el) {
     const cut = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
-    for (let a = helpers.composedParent(d), i = 0; a && i < 100000; i++) {
-      if (dom.nodeType(a) === 1) {
-        const cs = getStyle(a);
-        const clipX = clipsOn(cs, 'overflowX');
-        const clipY = clipsOn(cs, 'overflowY');
-        const r = clipX || clipY ? boxOf(a) : null;
-        if (r) {
-          if (clipX) {
-            cut.l = Math.max(cut.l, r.left);
-            cut.r = Math.min(cut.r, r.left + r.width);
-          }
-          if (clipY) {
-            cut.t = Math.max(cut.t, r.top);
-            cut.b = Math.min(cut.b, r.top + r.height);
-          }
+    for (let a = containingBlockOf(d), i = 0; a && i < 100000; i++) {
+      // Past el without running through it: el doesn't clip d.
+      if (a !== el && !isComposedInside(a, el)) break;
+      const cs = getStyle(a);
+      const clipX = clipsOn(cs, 'overflowX');
+      const clipY = clipsOn(cs, 'overflowY');
+      const r = clipX || clipY ? boxOf(a) : null;
+      if (r) {
+        if (clipX) {
+          cut.l = Math.max(cut.l, r.left);
+          cut.r = Math.min(cut.r, r.left + r.width);
+        }
+        if (clipY) {
+          cut.t = Math.max(cut.t, r.top);
+          cut.b = Math.min(cut.b, r.top + r.height);
         }
       }
       if (a === el) break;
-      a = helpers.composedParent(a);
+      a = containingBlockOf(a);
     }
     return cut;
   }
