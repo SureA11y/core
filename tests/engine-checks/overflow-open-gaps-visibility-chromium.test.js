@@ -253,6 +253,26 @@ const CASES = [
     'text in a box clipped to nothing is not part of a button label',
     '<button aria-label="Save">Save <span style="position:absolute;clip:rect(0 0 0 0)"><span>draft now</span></span></button>',
     'pass'
+  ],
+  // form-control-programmatic-label-quality: a control clipped away has
+  // no visible label to judge, unless the top layer draws it.
+  [
+    'form-control-programmatic-label-quality',
+    'a field in a modal dialog is drawn though a container clips the dialog to nothing',
+    '<div style="position:absolute;clip:rect(0 0 0 0)"><dialog id="d"><input type="text" aria-label="Email address"></dialog></div><script>d.showModal()</script>',
+    'cantTell'
+  ],
+  [
+    'form-control-programmatic-label-quality',
+    'a field in a modal dialog is drawn though a container clip-path hides the dialog',
+    '<div style="clip-path:inset(50%)"><dialog id="d"><input type="text" aria-label="Email address"></dialog></div><script>d.showModal()</script>',
+    'cantTell'
+  ],
+  [
+    'form-control-programmatic-label-quality',
+    'a field in a dialog open but not modal is clipped with its container',
+    '<div style="clip-path:inset(50%)"><dialog open><input type="text" aria-label="Email address"></dialog></div>',
+    'notApplicable'
   ]
 ];
 

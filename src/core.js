@@ -85108,7 +85108,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const isZeroW = wv === '0px' || wv === '0';
       const isZeroH = hv === '0px' || hv === '0';
       const hidesOverflow = ov === 'hidden' || ov === 'clip';
-      if ((isZeroW || isZeroH) && hidesOverflow && clipsOverflow(box))
+      // With overflow: clip, an overflow-clip-margin shows what overflows
+      // up to that far past the box, so a box of no height still shows
+      // the first line of what it holds.
+      const outset =
+        box && typeof helpers.overflowClipOutset === 'function'
+          ? helpers.overflowClipOutset(box, cs)
+          : null;
+      const showsOverflow = (axis) =>
+        !!outset && (axis === 'x' ? outset.l > 0 || outset.r > 0 : outset.t > 0 || outset.b > 0);
+      if (
+        ((isZeroW && !showsOverflow('x')) || (isZeroH && !showsOverflow('y'))) &&
+        hidesOverflow &&
+        clipsOverflow(box)
+      )
         out.push('zeroSizeOverflowHidden');
     } catch {}
 
@@ -85883,8 +85896,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return acc;
   }
   const domChainCache = new Map();
+  // A modal dialog, an open popover or a fullscreen element is drawn in the
+  // top layer, out of reach of what its ancestors clip or scale away: only
+  // its own styles and those of the boxes inside it apply.
   function domChainOf(c) {
     return chainWalk(c, parentOf, domChainCache, (acc, e) => {
+      if (helpers.inTopLayer(e)) acc = NO_CONTAINER;
       const clipped = containerStyleHints(e).all.includes('containerClipped');
       if (!clipped || acc.clipped) return acc;
       return { ...acc, clipped: true, clippedBy: e };
@@ -85923,7 +85940,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // The element's containers: those that hide what is inside them, down
   // the DOM, and those its containing-block chain runs through.
   function chainOf(el) {
-    const all = domChainOf(parentOf(el));
+    const all = helpers.inTopLayer(el) ? NO_CONTAINER : domChainOf(parentOf(el));
     const laidOut = layoutChainOf(containingBlockOf(el));
     if (!all.clipped) return laidOut;
     return {
@@ -86028,9 +86045,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         return false;
       }
       if (!b) return false;
+      // An overflow-clip-margin shows what overflows up to that far past
+      // the box.
+      const o = helpers.overflowClipOutset(c.el);
       return (
-        (c.x && (r.left >= b.right || r.right <= b.left)) ||
-        (c.y && (r.top >= b.bottom || r.bottom <= b.top))
+        (c.x && (r.left >= b.right + o.r || r.right <= b.left - o.l)) ||
+        (c.y && (r.top >= b.bottom + o.b || r.bottom <= b.top - o.t))
       );
     });
   }
@@ -89555,8 +89575,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
   // Whether a fixed box is fixed to the window: no box it is in, up to the
   // page, is its containing block. Up the composed tree, as the browser
-  // places it.
+  // places it. A modal dialog or an open popover is placed against the
+  // window from the top layer, whatever holds it, and so is what it holds
+  // unless a box between them holds fixed boxes.
   function fixedToWindow(el) {
+    if (helpers.inTopLayer(el)) return true;
     for (
       let n = typeof helpers.composedParent === 'function' ? helpers.composedParent(el) : null,
         i = 0;
@@ -89564,6 +89587,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       n = helpers.composedParent(n), i++
     ) {
       if (holdsFixed(styleOf(n))) return false;
+      if (helpers.inTopLayer(n)) break;
     }
     return true;
   }
@@ -89699,13 +89723,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // background color at full alpha, with no opacity under 1 on it or on
   // anything up to the page. WCAG's Understanding 2.4.11 counts an element
   // under a semi-transparent or dimming overlay as not entirely hidden
-  // (it passes); 2.4.12 counts it as obscured.
+  // (it passes); 2.4.12 counts it as obscured. A modal dialog or an open
+  // popover is drawn in the top layer, where its ancestors' opacity doesn't
+  // reach it.
   const fadedMemo = new Map();
   function faded(el) {
     if (fadedMemo.has(el)) return fadedMemo.get(el);
     const cs = styleOf(el);
     const op = Number.parseFloat(cs && cs.opacity);
-    const up = dom.parentElement(el);
+    const up = helpers.inTopLayer(el) ? null : dom.parentElement(el);
     const value = (Number.isFinite(op) && op < 0.99) || (!!up && faded(up));
     fadedMemo.set(el, value);
     return value;
@@ -89835,7 +89861,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     );
   }
 
-  // Whether an element, and everything up to the page, is drawn at all.
+  // Whether an element, and everything up to the page, is drawn at all:
+  // up to the top layer, for a modal dialog or an open popover, which its
+  // ancestors' opacity doesn't reach.
   function shown(el) {
     for (let n = el, i = 0; n && i < 10000; n = dom.parentElement(n), i++) {
       const cs = styleOf(n);
@@ -89843,6 +89871,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const op = Number.parseFloat(cs.opacity);
       if (Number.isFinite(op) && op <= 0.01) return false;
       if (n === el && lower(cs.visibility) === 'hidden') return false;
+      if (helpers.inTopLayer(n)) break;
     }
     return true;
   }
@@ -89904,22 +89933,28 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // A rect cut by the padding box of each box that clips its overflow, from
   // `from` up the containing-block chain to `root` (inclusive). An inline box
   // or one with display: contents clips nothing (overflowClipAxes); a box
-  // set against one outside a clipping box escapes it.
+  // set against one outside a clipping box escapes it. With overflow: clip,
+  // an overflow-clip-margin shows what overflows up to that far past the
+  // box (overflowClipOutset, from its border box).
   function clippedToChain(r, from, root) {
     let { left, right, top, bottom } = r;
     for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
-      const axes = helpers.overflowClipAxes(a, styleOf(a));
+      const cs = styleOf(a);
+      const axes = helpers.overflowClipAxes(a, cs);
       if (axes) {
         const b = dom.getBoundingClientRect(a);
         const cl = Number(dom.get(a, 'clientLeft')) || 0;
         const ct = Number(dom.get(a, 'clientTop')) || 0;
+        const o = helpers.overflowClipOutset(a, cs);
         if (b && axes.x) {
-          left = Math.max(left, b.left + cl);
-          right = Math.min(right, b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0));
+          const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
+          left = Math.max(left, o.l > 0 ? b.left - o.l : b.left + cl);
+          right = Math.min(right, o.r > 0 ? b.right + o.r : inner);
         }
         if (b && axes.y) {
-          top = Math.max(top, b.top + ct);
-          bottom = Math.min(bottom, b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0));
+          const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
+          top = Math.max(top, o.t > 0 ? b.top - o.t : b.top + ct);
+          bottom = Math.min(bottom, o.b > 0 ? b.bottom + o.b : inner);
         }
       }
       if (a === root) break;
@@ -90585,8 +90620,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
   // Whether a fixed box is fixed to the window: no box it is in, up to the
   // page, is its containing block. Up the composed tree, as the browser
-  // places it.
+  // places it. A modal dialog or an open popover is placed against the
+  // window from the top layer, whatever holds it, and so is what it holds
+  // unless a box between them holds fixed boxes.
   function fixedToWindow(el) {
+    if (helpers.inTopLayer(el)) return true;
     for (
       let n = typeof helpers.composedParent === 'function' ? helpers.composedParent(el) : null,
         i = 0;
@@ -90594,6 +90632,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       n = helpers.composedParent(n), i++
     ) {
       if (holdsFixed(styleOf(n))) return false;
+      if (helpers.inTopLayer(n)) break;
     }
     return true;
   }
@@ -90729,13 +90768,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // background color at full alpha, with no opacity under 1 on it or on
   // anything up to the page. WCAG's Understanding 2.4.11 counts an element
   // under a semi-transparent or dimming overlay as not entirely hidden
-  // (it passes); 2.4.12 counts it as obscured.
+  // (it passes); 2.4.12 counts it as obscured. A modal dialog or an open
+  // popover is drawn in the top layer, where its ancestors' opacity doesn't
+  // reach it.
   const fadedMemo = new Map();
   function faded(el) {
     if (fadedMemo.has(el)) return fadedMemo.get(el);
     const cs = styleOf(el);
     const op = Number.parseFloat(cs && cs.opacity);
-    const up = dom.parentElement(el);
+    const up = helpers.inTopLayer(el) ? null : dom.parentElement(el);
     const value = (Number.isFinite(op) && op < 0.99) || (!!up && faded(up));
     fadedMemo.set(el, value);
     return value;
@@ -90865,7 +90906,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     );
   }
 
-  // Whether an element, and everything up to the page, is drawn at all.
+  // Whether an element, and everything up to the page, is drawn at all:
+  // up to the top layer, for a modal dialog or an open popover, which its
+  // ancestors' opacity doesn't reach.
   function shown(el) {
     for (let n = el, i = 0; n && i < 10000; n = dom.parentElement(n), i++) {
       const cs = styleOf(n);
@@ -90873,6 +90916,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const op = Number.parseFloat(cs.opacity);
       if (Number.isFinite(op) && op <= 0.01) return false;
       if (n === el && lower(cs.visibility) === 'hidden') return false;
+      if (helpers.inTopLayer(n)) break;
     }
     return true;
   }
@@ -90934,22 +90978,28 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // A rect cut by the padding box of each box that clips its overflow, from
   // `from` up the containing-block chain to `root` (inclusive). An inline box
   // or one with display: contents clips nothing (overflowClipAxes); a box
-  // set against one outside a clipping box escapes it.
+  // set against one outside a clipping box escapes it. With overflow: clip,
+  // an overflow-clip-margin shows what overflows up to that far past the
+  // box (overflowClipOutset, from its border box).
   function clippedToChain(r, from, root) {
     let { left, right, top, bottom } = r;
     for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
-      const axes = helpers.overflowClipAxes(a, styleOf(a));
+      const cs = styleOf(a);
+      const axes = helpers.overflowClipAxes(a, cs);
       if (axes) {
         const b = dom.getBoundingClientRect(a);
         const cl = Number(dom.get(a, 'clientLeft')) || 0;
         const ct = Number(dom.get(a, 'clientTop')) || 0;
+        const o = helpers.overflowClipOutset(a, cs);
         if (b && axes.x) {
-          left = Math.max(left, b.left + cl);
-          right = Math.min(right, b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0));
+          const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
+          left = Math.max(left, o.l > 0 ? b.left - o.l : b.left + cl);
+          right = Math.min(right, o.r > 0 ? b.right + o.r : inner);
         }
         if (b && axes.y) {
-          top = Math.max(top, b.top + ct);
-          bottom = Math.min(bottom, b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0));
+          const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
+          top = Math.max(top, o.t > 0 ? b.top - o.t : b.top + ct);
+          bottom = Math.min(bottom, o.b > 0 ? b.bottom + o.b : inner);
         }
       }
       if (a === root) break;
@@ -93516,6 +93566,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             })
           )
             return false;
+          // A modal dialog or an open popover is drawn in the top layer,
+          // where its ancestors' clip and clip-path don't reach it.
+          if (helpers.inTopLayer(n)) break;
         }
       }
     } catch {
@@ -99663,6 +99716,46 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // target, or share a <label>, read its text once. Nothing in the run
   // changes the page, and the result is never modified, only read.
   const visibleTextCache = new Map();
+  // The modal dialogs, open popovers and fullscreen elements in a box that
+  // hides what it holds (a clip, a clip-path, opacity: 0): each is drawn in
+  // the top layer, where that box doesn't reach it, unless a box between
+  // them is not rendered (display: none). Nested ones are found from the
+  // outermost. Looked for only when the page has one.
+  const TOP_LAYER = ':modal, :popover-open, :fullscreen';
+  let pageHasTopLayer = null;
+  function topLayerShownIn(box) {
+    if (pageHasTopLayer === null) {
+      try {
+        pageHasTopLayer = !!dom.querySelector(dom.ownerDocument(box), TOP_LAYER);
+      } catch {
+        pageHasTopLayer = false;
+      }
+    }
+    if (!pageHasTopLayer) return [];
+    const displayed = (n) => {
+      const cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
+      return !cs || String(cs.display) !== 'none';
+    };
+    if (!displayed(box)) return [];
+    let found;
+    try {
+      found = dom.querySelectorAll(box, TOP_LAYER);
+    } catch {
+      return [];
+    }
+    const out = [];
+    for (const t of found) {
+      let shown = true;
+      for (let a = dom.parentElement(t); a && a !== box; a = dom.parentElement(a)) {
+        if (helpers.inTopLayer(a) || !displayed(a)) {
+          shown = false;
+          break;
+        }
+      }
+      if (shown) out.push(t);
+    }
+    return out;
+  }
   function collectVisibleTextUnder(container) {
     if (!container) return { text: '', asShown: '' };
     let known = visibleTextCache.get(container);
@@ -99709,30 +99802,40 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             }
             continue;
           }
-          if (type !== 1 || isNonRenderedTag(n) || hidden(n)) continue;
-          // What a <select> or <textarea> shows is its value (its options,
-          // its text), not label text. A ruby annotation (<rt>, and the <rp>
-          // parentheses around it) is a reading aid for the base text, left
-          // out as the name from content leaves it out: "漢<rt>kan</rt>"
-          // reads "漢".
-          const childTag = String(dom.tagName(n) || '').toLowerCase();
-          if (
-            childTag === 'select' ||
-            childTag === 'textarea' ||
-            childTag === 'rt' ||
-            childTag === 'rp'
-          )
-            continue;
-          const apart = boundaryOf(n) === 'block';
-          if (apart) parts.push(BOX_BREAK);
-          walk(n);
-          if (apart) parts.push(BOX_BREAK);
+          if (type === 1) enter(n);
         } catch {
           // no-throws
         }
       }
     };
+    // An element's text, set apart when it is a block. A box that hides
+    // what it holds still shows what it holds in the top layer.
+    const enter = (n) => {
+      if (isNonRenderedTag(n)) return;
+      if (hidden(n)) {
+        for (const t of topLayerShownIn(n)) enter(t);
+        return;
+      }
+      // What a <select> or <textarea> shows is its value (its options,
+      // its text), not label text. A ruby annotation (<rt>, and the <rp>
+      // parentheses around it) is a reading aid for the base text, left
+      // out as the name from content leaves it out: "漢<rt>kan</rt>"
+      // reads "漢".
+      const childTag = String(dom.tagName(n) || '').toLowerCase();
+      if (
+        childTag === 'select' ||
+        childTag === 'textarea' ||
+        childTag === 'rt' ||
+        childTag === 'rp'
+      )
+        return;
+      const apart = boundaryOf(n) === 'block';
+      if (apart) parts.push(BOX_BREAK);
+      walk(n);
+      if (apart) parts.push(BOX_BREAK);
+    };
     if (!hidden(container)) walk(container);
+    else for (const t of topLayerShownIn(container)) enter(t);
     const tidy = (v) => v.replace(/\s+/g, ' ').trim();
     const text = tidy(parts.map((p) => (p === BOX_BREAK ? ' ' : p.value)).join(''));
     if (!parts.includes(BOX_BREAK) || !hasLayout(container)) return { text, asShown: '' };
@@ -110347,6 +110450,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // How a box hides itself: 'all', 'laidOut' (by its 1px box or its
   // position), or ''.
   const srKindCache = new Map();
+  // Whether a box of 1px shows what it holds after all: with overflow:
+  // clip, an overflow-clip-margin on both axes shows the overflow up to
+  // that far past the box.
+  function marginShows(node, cs) {
+    const o = helpers.overflowClipOutset(node, cs);
+    return (o.l > 0 || o.r > 0) && (o.t > 0 || o.b > 0);
+  }
   function srOnlyKind(node) {
     if (srKindCache.has(node)) return srKindCache.get(node);
     let kind = '';
@@ -110365,21 +110475,26 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           /hidden|clip/.test(String(cs.overflow || '')) &&
           Number.parseFloat(cs.width) <= 1 &&
           Number.parseFloat(cs.height) <= 1;
-        if (tiny && !clipped) kind = 'laidOut';
+        if (tiny && !clipped) kind = marginShows(node, cs) ? '' : 'laidOut';
       } catch {}
-    } else if (typeof helpers.getVisibilityHintsInfo === 'function') {
+    }
+    if (!kind && typeof helpers.getVisibilityHintsInfo === 'function') {
       const info = helpers.getVisibilityHintsInfo(node, ctx);
       if (info && info.hints && info.hints.includes('offscreen')) kind = 'laidOut';
     }
     srKindCache.set(node, kind);
     return kind;
   }
-  // Hidden by itself or a box around it that hides all it holds.
+  // Hidden by itself or a box around it that hides all it holds, up to the
+  // top layer: a modal dialog or an open popover is drawn there, where its
+  // ancestors' clip and clip-path don't reach it.
   const whollyCache = new Map();
   function whollyHidden(node) {
     if (!node || dom.nodeType(node) !== 1) return false;
     if (whollyCache.has(node)) return whollyCache.get(node);
-    const hidden = srOnlyKind(node) === 'all' || whollyHidden(dom.parentElement(node));
+    const hidden =
+      srOnlyKind(node) === 'all' ||
+      (!helpers.inTopLayer(node) && whollyHidden(dom.parentElement(node)));
     whollyCache.set(node, hidden);
     return hidden;
   }
@@ -118711,7 +118826,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           typeof helpers.isElementClipHidden === 'function'
             ? helpers.isElementClipHidden(n, cs)
             : helpers.isClipHidden(cs);
-        return eligible && !clipped ? 'overflow' : 'all';
+        if (!eligible || clipped) return 'all';
+        return marginShows(n, cs, 1) ? '' : 'overflow';
       } catch {
         return 'all';
       }
@@ -118722,7 +118838,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     } catch {}
     if (!cs) return '';
     if (trim(cs.opacity) && Number.parseFloat(cs.opacity) === 0) return 'all';
-    return overflowHides(n, cs, 0) ? 'overflow' : '';
+    return overflowHides(n, cs, 0) && !marginShows(n, cs, 0) ? 'overflow' : '';
   }
   // Whether a box hides its overflow, on a box that can (not inline:
   // helpers.overflowClipAxes), and is at most `max` px wide, and as high
@@ -118734,6 +118850,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const w = Number.parseFloat(cs.width);
     if (!(w <= max)) return false;
     return max === 0 || Number.parseFloat(cs.height) <= max;
+  }
+  // Whether such a box shows what it holds past it after all: with
+  // overflow: clip, an overflow-clip-margin shows the overflow up to that
+  // far past the box, on its width (`max` 0) or on both axes (`max` 1).
+  function marginShows(n, cs, max) {
+    if (typeof helpers.overflowClipOutset !== 'function') return false;
+    const o = helpers.overflowClipOutset(n, cs);
+    const x = o.l > 0 || o.r > 0;
+    return max === 0 ? x : x && (o.t > 0 || o.b > 0);
   }
   // Whether a box that hides its overflow clips `n`: whether n's
   // containing-block chain runs through it before leaving it.
@@ -118758,6 +118883,42 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // Null as soon as the text holds a letter, a digit or an emoji: the
   // whole of it would too, and symbolTextOf leaves such text out, so the
   // rest is not read (round 12, F12-6).
+  // A modal dialog, an open popover or a fullscreen element is drawn in the
+  // top layer, where what hides a box around it (opacity: 0, a clip or a
+  // clip-path) doesn't reach it: its text shows unless a box between them
+  // is not rendered (display: none). Looked for only when the page has one.
+  const TOP_LAYER = ':modal, :popover-open, :fullscreen';
+  let pageHasTopLayer = null;
+  function topLayerShownIn(n) {
+    if (pageHasTopLayer === null) {
+      try {
+        pageHasTopLayer = !!dom.querySelector(dom.ownerDocument(n), TOP_LAYER);
+      } catch {
+        pageHasTopLayer = false;
+      }
+    }
+    if (!pageHasTopLayer) return [];
+    let found;
+    try {
+      found = dom.querySelectorAll(n, TOP_LAYER);
+    } catch {
+      return [];
+    }
+    const out = [];
+    for (const t of found) {
+      let rendered = true;
+      for (let a = dom.parentElement(t); a && a !== n; a = dom.parentElement(a)) {
+        // A nearer top-layer element is walked, with what it holds, from there.
+        const cs = helpers.computedStyle ? helpers.computedStyle(a) : null;
+        if (helpers.inTopLayer(a) || (cs && trim(cs.display) === 'none')) {
+          rendered = false;
+          break;
+        }
+      }
+      if (rendered) out.push(t);
+    }
+    return out;
+  }
   function visibleTextOf(el) {
     let out = '';
     let budget = 400;
@@ -118782,12 +118943,21 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             if (LETTER_OR_DIGIT.test(piece) || EMOJI.test(piece)) worded = true;
           }
         } else if (type === 1) {
-          const hides = hiding(n);
-          if (hides === 'all') continue;
-          const still = cutters.filter((box) => clipsThrough(n, box));
-          walk(n, hides === 'overflow' ? still.concat([n]) : still);
+          enter(n, cutters);
         }
       }
+    };
+    const enter = (n, cutters) => {
+      const hides = hiding(n);
+      if (hides === 'all') {
+        const cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
+        if (trim(cs && cs.display) !== 'none') {
+          for (const t of topLayerShownIn(n)) if (budget > 0 && !worded) enter(t, []);
+        }
+        return;
+      }
+      const still = cutters.filter((box) => clipsThrough(n, box));
+      walk(n, hides === 'overflow' ? still.concat([n]) : still);
     };
     walk(el, []);
     return worded ? null : out;
