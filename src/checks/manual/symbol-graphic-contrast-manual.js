@@ -157,27 +157,75 @@ function runInPage(ctx) {
     return true;
   }
 
-  // An element whose content is not seen though it is drawn (round 12,
-  // C12-11): fully transparent (opacity: 0), or a box of no width that
-  // hides its overflow (width: 0; overflow: hidden, with text-indent:
-  // -9999px or not).
-  function unseen(n) {
+  // How an element keeps its content from being seen though it is drawn
+  // (round 12, C12-11): 'all' when nothing in it is seen, as when it is not
+  // rendered, fully transparent (opacity: 0) or clipped away (a clip or
+  // clip-path, which reach what is fixed in it too); 'overflow' when only
+  // what its containing-block chain runs through is hidden, as by a box of
+  // no width (width: 0; overflow: hidden, with text-indent: -9999px or
+  // not) or a screen-reader-only box of at most 1px that hides its
+  // overflow, whose content positioned against a box outside it is drawn
+  // in full; '' when it hides nothing.
+  function hiding(n) {
+    if (!shown(n)) {
+      let cs = null;
+      try {
+        cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
+      } catch {}
+      if (!cs || !overflowHides(n, cs, 1)) return 'all';
+      // Visually hidden by its 1px box alone, not by a clip.
+      try {
+        const eligible =
+          typeof helpers.isDomVisibleEligible !== 'function' ||
+          helpers.isDomVisibleEligible(n, null, RENDER_OPTS).eligible !== false;
+        const clipped =
+          typeof helpers.isElementClipHidden === 'function'
+            ? helpers.isElementClipHidden(n, cs)
+            : helpers.isClipHidden(cs);
+        return eligible && !clipped ? 'overflow' : 'all';
+      } catch {
+        return 'all';
+      }
+    }
     let cs = null;
     try {
       cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
     } catch {}
-    if (!cs) return false;
-    if (trim(cs.opacity) && Number.parseFloat(cs.opacity) === 0) return true;
-    const clips = /^(hidden|clip)$/.test(trim(cs.overflowX || cs.overflow));
-    const inline = trim(cs.display) === 'inline' || trim(cs.display) === 'contents';
-    return clips && !inline && Number.parseFloat(cs.width) === 0;
+    if (!cs) return '';
+    if (trim(cs.opacity) && Number.parseFloat(cs.opacity) === 0) return 'all';
+    return overflowHides(n, cs, 0) ? 'overflow' : '';
+  }
+  // Whether a box hides its overflow, on a box that can (not inline:
+  // helpers.overflowClipAxes), and is at most `max` px wide, and as high
+  // when `max` is 1.
+  function overflowHides(n, cs, max) {
+    if (!/^(hidden|clip)$/.test(trim(cs.overflowX || cs.overflow))) return false;
+    if (typeof helpers.overflowClipAxes === 'function' && !helpers.overflowClipAxes(n, cs))
+      return false;
+    const w = Number.parseFloat(cs.width);
+    if (!(w <= max)) return false;
+    return max === 0 || Number.parseFloat(cs.height) <= max;
+  }
+  // Whether a box that hides its overflow clips `n`: whether n's
+  // containing-block chain runs through it before leaving it.
+  function clipsThrough(n, box) {
+    if (typeof helpers.containingBlockOf !== 'function') return true;
+    for (let a = helpers.containingBlockOf(n), i = 0; a && i < 1000; i++) {
+      if (a === box) return true;
+      if (!dom.contains(box, a)) return false;
+      a = helpers.containingBlockOf(a);
+    }
+    return false;
   }
 
   // The text el shows: its text nodes, less those in an element that is not
-  // drawn (display:none, a closed <details>), not seen (unseen, or a font
+  // drawn (display:none, a closed <details>), not seen (hiding, or a font
   // size of 0), hidden (visibility:hidden) or
   // visually hidden (a screen-reader-only clip or 1px box). aria-hidden
-  // doesn't matter to sight. Read through at most 400 nodes.
+  // doesn't matter to sight. What a box hides by its overflow is what its
+  // containing-block chain runs through: an element positioned against a
+  // box outside it is seen, with what it holds. Read through at most 400
+  // nodes.
   // Null as soon as the text holds a letter, a digit or an emoji: the
   // whole of it would too, and symbolTextOf leaves such text out, so the
   // rest is not read (round 12, F12-6).
@@ -185,7 +233,9 @@ function runInPage(ctx) {
     let out = '';
     let budget = 400;
     let worded = false;
-    const walk = (node) => {
+    // `cutters`: the boxes around `node` that hide its content by their
+    // overflow; its text shows when there are none.
+    const walk = (node, cutters) => {
       for (let n = dom.firstChild(node); n && budget > 0 && !worded; n = dom.nextSibling(n)) {
         budget -= 1;
         const type = dom.nodeType(n);
@@ -197,17 +247,20 @@ function runInPage(ctx) {
           const vis = trim(cs && cs.visibility);
           // Text at a font size of 0 draws nothing (round 12, C12-11).
           const drawn = !cs || !cs.fontSize || Number.parseFloat(cs.fontSize) !== 0;
-          if ((!vis || vis === 'visible') && drawn) {
+          if ((!vis || vis === 'visible') && drawn && !cutters.length) {
             const piece = String(dom.nodeValue(n) || '');
             out += piece;
             if (LETTER_OR_DIGIT.test(piece) || EMOJI.test(piece)) worded = true;
           }
-        } else if (type === 1 && shown(n) && !unseen(n)) {
-          walk(n);
+        } else if (type === 1) {
+          const hides = hiding(n);
+          if (hides === 'all') continue;
+          const still = cutters.filter((box) => clipsThrough(n, box));
+          walk(n, hides === 'overflow' ? still.concat([n]) : still);
         }
       }
     };
-    walk(el);
+    walk(el, []);
     return worded ? null : out;
   }
 
