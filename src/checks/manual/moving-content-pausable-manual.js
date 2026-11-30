@@ -201,12 +201,8 @@ function runInPage(ctx) {
       if (typeof helpers.isElementClipHidden === 'function' && helpers.isElementClipHidden(el, cs))
         return true;
       const r = dom.getBoundingClientRect(el);
-      if (
-        (r.width === 0 || r.height === 0) &&
-        clipsOverflow(cs.overflowX) &&
-        clipsOverflow(cs.overflowY)
-      )
-        return true;
+      const own = helpers.overflowClipAxes(el, cs);
+      if ((r.width === 0 || r.height === 0) && own && own.x && own.y) return true;
       // The box's reach: where the translation can take it.
       const box = {
         l: r.left - reach.x,
@@ -214,21 +210,20 @@ function runInPage(ctx) {
         t: r.top - reach.y,
         b: r.bottom + reach.y
       };
-      // An ancestor's overflow clip, up to a box that leaves it (fixed or
-      // absolute: what clips it then is not simply above it).
-      let escapes = cs.position === 'fixed' || cs.position === 'absolute';
-      for (let a = helpers.flatParentElement(el), i = 0; a && !escapes && i < 256; i++) {
-        const acs = helpers.computedStyle(a) || {};
-        const cx = clipsOverflow(acs.overflowX);
-        const cy = clipsOverflow(acs.overflowY);
-        if (cx || cy) {
+      // An overflow clip on the box's containing-block chain: an absolutely
+      // positioned box set against a box outside a clipping one, or a fixed
+      // one, escapes it. An inline box or one with display: contents clips
+      // nothing, though its computed overflow reads hidden and its rect is
+      // empty.
+      for (let a = helpers.containingBlockOf(el), i = 0; a && i < 256; i++) {
+        const axes = helpers.overflowClipAxes(a);
+        if (axes) {
           const ar = dom.getBoundingClientRect(a);
-          if ((cx && ar.width === 0) || (cy && ar.height === 0)) return true;
-          if (cx && (box.r <= ar.left || box.l >= ar.right)) return true;
-          if (cy && (box.b <= ar.top || box.t >= ar.bottom)) return true;
+          if ((axes.x && ar.width === 0) || (axes.y && ar.height === 0)) return true;
+          if (axes.x && (box.r <= ar.left || box.l >= ar.right)) return true;
+          if (axes.y && (box.b <= ar.top || box.t >= ar.bottom)) return true;
         }
-        if (acs.position === 'fixed' || acs.position === 'absolute') escapes = true;
-        a = helpers.flatParentElement(a);
+        a = helpers.containingBlockOf(a);
       }
       // Off the page: wholly before its start, which no scrolling reaches
       // (left of it on a left-to-right page, or above it), or past its
