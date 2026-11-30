@@ -239,6 +239,31 @@ const CASES = [
     'a #ccc outside marker of an item with overflow: hidden is not drawn',
     '<style>li::marker{color:#ccc}</style><ol><li style="overflow:hidden;overflow-clip-margin:40px;color:#000">Item text</li></ol>',
     'pass'
+  ],
+  // Nor does an ancestor's transform keep the boxes in the top layer from
+  // being placed under the text.
+  [
+    'contrast-computable',
+    'a black gradient layer under white text in a modal dialog inside a wrapper at scale(0.5) is placed',
+    modal(
+      'transform:scale(0.5)',
+      '<p style="margin:0;padding-bottom:18px;line-height:18px;color:#fff;background:#fff linear-gradient(#000,#000) no-repeat;background-size:100% 50%">White text</p>'
+    ),
+    'pass'
+  ],
+  [
+    'contrast-computable',
+    'a black ::before under white text in a modal dialog inside a wrapper at scale(0.5) is placed',
+    '<style>#p{position:relative;z-index:0;margin:0;padding-bottom:18px;line-height:18px;color:#fff;background:#fff}#p::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:#000;z-index:-1}</style>' +
+      modal('transform:scale(0.5)', '<p id="p">White text</p>'),
+    'pass'
+  ],
+  [
+    'contrast-computable',
+    'a black ::before under white text inside a wrapper at scale(0.5) outside the top layer is not',
+    '<style>#p{position:relative;z-index:0;margin:0;padding-bottom:18px;line-height:18px;color:#fff;background:#fff}#p::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:#000;z-index:-1}</style><div style="transform:scale(0.5)"><p id="p">White text</p></div>',
+    'cantTell',
+    'BACKGROUND_OVERLAP'
   ]
 ];
 
