@@ -6165,9 +6165,16 @@ function createContrastHelpers(opts, shared) {
           // list-style-type, unless an image takes its place.
           if (/\blist-item\b/.test(String(cs.display || ''))) {
             outside = String(cs.listStylePosition || '').trim() !== 'inside';
-            // An outside marker is drawn outside the item's box, and an
-            // item that clips its overflow hides it.
-            const clips = String(cs.overflowX || cs.overflow || 'visible') !== 'visible';
+            // An outside marker is drawn outside the item's box, at its
+            // inline start, and an item that clips its overflow hides it,
+            // unless overflow-clip-margin shows overflow on that side: the
+            // marker sits beside the box, so the margin shows it, or what
+            // of it lies within the margin.
+            let clips = String(cs.overflowX || cs.overflow || 'visible') !== 'visible';
+            if (clips && outside && typeof shared.overflowClipOutset === 'function') {
+              const o = shared.overflowClipOutset(el, cs);
+              if ((String(cs.direction || '') === 'rtl' ? o.r : o.l) > 0) clips = false;
+            }
             if (!(outside && clips)) {
               ps = view.getComputedStyle(el, '::marker');
               const content = String((ps && ps.content) || '').trim();

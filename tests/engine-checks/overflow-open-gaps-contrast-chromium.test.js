@@ -227,6 +227,18 @@ const CASES = [
     "white text in its parent's overflow-clip-margin over the parent's black ::before shown there passes",
     '<style>#h{position:relative;height:40px;overflow:clip;overflow-clip-margin:40px}#h::before{content:"";position:absolute;left:0;right:0;top:40px;height:40px;background:#000}</style><div id="h"><p style="position:absolute;top:50px;left:0;margin:0;color:#fff">White text</p></div>',
     'pass'
+  ],
+  [
+    'contrast-minimum',
+    "a #ccc outside marker shown in its item's overflow-clip-margin fails",
+    '<style>li::marker{color:#ccc}</style><ol><li style="overflow:clip;overflow-clip-margin:40px;color:#000">Item text</li></ol>',
+    'fail'
+  ],
+  [
+    'contrast-minimum',
+    'a #ccc outside marker of an item with overflow: hidden is not drawn',
+    '<style>li::marker{color:#ccc}</style><ol><li style="overflow:hidden;overflow-clip-margin:40px;color:#000">Item text</li></ol>',
+    'pass'
   ]
 ];
 
