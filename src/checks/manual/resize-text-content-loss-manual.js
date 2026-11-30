@@ -467,23 +467,10 @@ function runInPage(ctx) {
   // Ancestors that clip on an axis, up the containing block chain: past one
   // that scrolls on an axis, outer ones no longer clip on it, and a box fixed
   // to the viewport ends the walk (the viewport's own overflow is left out).
-  // The next box up the containing block chain. From the top of a shadow
-  // tree the chain goes on from its host: the host, or for an absolutely
-  // positioned box the first positioned element from the host up.
+  // The next box up the containing block chain (helpers.containingBlockOf,
+  // which goes on from the top of a shadow tree to its host).
   function containerOf(a) {
-    const cb = helpers.containingBlockOf(a);
-    if (cb) return cb;
-    const parent = dom.parentNode(a);
-    if (!parent || dom.nodeType(parent) !== 11) return null;
-    const position = String((styleOf(a) || {}).position || 'static');
-    if (position === 'fixed') return null;
-    for (let h = upOf(a), i = 0; h && i < 100000; h = upOf(h), i++) {
-      const cs = styleOf(h) || {};
-      if (cs.display === 'contents') continue;
-      if (position === 'absolute' && (cs.position || 'static') === 'static') continue;
-      return h;
-    }
-    return null;
+    return helpers.containingBlockOf(a);
   }
 
   const clipCache = new Map();
