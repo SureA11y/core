@@ -182,7 +182,8 @@ function runInPage(ctx) {
           typeof helpers.isElementClipHidden === 'function'
             ? helpers.isElementClipHidden(n, cs)
             : helpers.isClipHidden(cs);
-        return eligible && !clipped ? 'overflow' : 'all';
+        if (!eligible || clipped) return 'all';
+        return marginShows(n, cs, 1) ? '' : 'overflow';
       } catch {
         return 'all';
       }
@@ -193,7 +194,7 @@ function runInPage(ctx) {
     } catch {}
     if (!cs) return '';
     if (trim(cs.opacity) && Number.parseFloat(cs.opacity) === 0) return 'all';
-    return overflowHides(n, cs, 0) ? 'overflow' : '';
+    return overflowHides(n, cs, 0) && !marginShows(n, cs, 0) ? 'overflow' : '';
   }
   // Whether a box hides its overflow, on a box that can (not inline:
   // helpers.overflowClipAxes), and is at most `max` px wide, and as high
@@ -205,6 +206,15 @@ function runInPage(ctx) {
     const w = Number.parseFloat(cs.width);
     if (!(w <= max)) return false;
     return max === 0 || Number.parseFloat(cs.height) <= max;
+  }
+  // Whether such a box shows what it holds past it after all: with
+  // overflow: clip, an overflow-clip-margin shows the overflow up to that
+  // far past the box, on its width (`max` 0) or on both axes (`max` 1).
+  function marginShows(n, cs, max) {
+    if (typeof helpers.overflowClipOutset !== 'function') return false;
+    const o = helpers.overflowClipOutset(n, cs);
+    const x = o.l > 0 || o.r > 0;
+    return max === 0 ? x : x && (o.t > 0 || o.b > 0);
   }
   // Whether a box that hides its overflow clips `n`: whether n's
   // containing-block chain runs through it before leaving it.
@@ -229,6 +239,42 @@ function runInPage(ctx) {
   // Null as soon as the text holds a letter, a digit or an emoji: the
   // whole of it would too, and symbolTextOf leaves such text out, so the
   // rest is not read (round 12, F12-6).
+  // A modal dialog, an open popover or a fullscreen element is drawn in the
+  // top layer, where what hides a box around it (opacity: 0, a clip or a
+  // clip-path) doesn't reach it: its text shows unless a box between them
+  // is not rendered (display: none). Looked for only when the page has one.
+  const TOP_LAYER = ':modal, :popover-open, :fullscreen';
+  let pageHasTopLayer = null;
+  function topLayerShownIn(n) {
+    if (pageHasTopLayer === null) {
+      try {
+        pageHasTopLayer = !!dom.querySelector(dom.ownerDocument(n), TOP_LAYER);
+      } catch {
+        pageHasTopLayer = false;
+      }
+    }
+    if (!pageHasTopLayer) return [];
+    let found;
+    try {
+      found = dom.querySelectorAll(n, TOP_LAYER);
+    } catch {
+      return [];
+    }
+    const out = [];
+    for (const t of found) {
+      let rendered = true;
+      for (let a = dom.parentElement(t); a && a !== n; a = dom.parentElement(a)) {
+        // A nearer top-layer element is walked, with what it holds, from there.
+        const cs = helpers.computedStyle ? helpers.computedStyle(a) : null;
+        if (helpers.inTopLayer(a) || (cs && trim(cs.display) === 'none')) {
+          rendered = false;
+          break;
+        }
+      }
+      if (rendered) out.push(t);
+    }
+    return out;
+  }
   function visibleTextOf(el) {
     let out = '';
     let budget = 400;
@@ -253,12 +299,21 @@ function runInPage(ctx) {
             if (LETTER_OR_DIGIT.test(piece) || EMOJI.test(piece)) worded = true;
           }
         } else if (type === 1) {
-          const hides = hiding(n);
-          if (hides === 'all') continue;
-          const still = cutters.filter((box) => clipsThrough(n, box));
-          walk(n, hides === 'overflow' ? still.concat([n]) : still);
+          enter(n, cutters);
         }
       }
+    };
+    const enter = (n, cutters) => {
+      const hides = hiding(n);
+      if (hides === 'all') {
+        const cs = helpers.computedStyle ? helpers.computedStyle(n) : null;
+        if (trim(cs && cs.display) !== 'none') {
+          for (const t of topLayerShownIn(n)) if (budget > 0 && !worded) enter(t, []);
+        }
+        return;
+      }
+      const still = cutters.filter((box) => clipsThrough(n, box));
+      walk(n, hides === 'overflow' ? still.concat([n]) : still);
     };
     walk(el, []);
     return worded ? null : out;
