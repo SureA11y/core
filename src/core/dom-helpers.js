@@ -9337,9 +9337,9 @@ function createDomHelpers(opts) {
   // of it"). For a static, relative or sticky box, its parent box; for an
   // absolutely positioned one, the nearest positioned ancestor or one that
   // holds fixed boxes; for a fixed one, the nearest ancestor holding fixed
-  // boxes (a transform, perspective, filter, contain: paint or layout,
-  // content-visibility: auto, or a will-change of those); null for the
-  // viewport. A box with display:
+  // boxes (a transform, perspective, filter, transform-style: preserve-3d,
+  // contain: paint or layout, content-visibility: auto, or a will-change
+  // of those); null for the viewport, and for an element in the top layer. A box with display:
   // contents has no box and is passed over. The walk follows the flat tree.
   function holdsFixedBoxes(cs) {
     const set = (v) => !!v && String(v) !== 'none';
@@ -9351,17 +9351,35 @@ function createDomHelpers(opts) {
       set(cs.perspective) ||
       set(cs.filter) ||
       set(cs.backdropFilter) ||
+      String(cs.transformStyle || '') === 'preserve-3d' ||
       /\b(paint|layout|strict|content)\b/.test(String(cs.contain || '')) ||
       String(cs.contentVisibility || '') === 'auto' ||
       /\b(transform|perspective|filter|contain)\b/.test(String(cs.willChange || ''))
     );
   }
   const __containingBlockCache = new WeakMap();
+  // Whether el is in the top layer (a modal dialog, an open popover, a
+  // fullscreen element), laid out against the viewport whatever is around
+  // it: no ancestor's overflow, transform or containment holds or clips it.
+  function inTopLayer(el) {
+    for (const selector of [':modal', ':popover-open', ':fullscreen']) {
+      try {
+        if (dom.matches(el, selector)) return true;
+      } catch {
+        // a selector the engine doesn't know
+      }
+    }
+    return false;
+  }
   function containingBlockOf(el) {
     if (!isElement(el)) return null;
     if (__containingBlockCache.has(el)) return __containingBlockCache.get(el);
     const position = String((computedStyle(el) || {}).position || 'static');
     let found = null;
+    if (inTopLayer(el)) {
+      __containingBlockCache.set(el, null);
+      return null;
+    }
     for (let a = composedParent(el), i = 0; a && i < 100000; a = composedParent(a), i++) {
       // A shadow root has no box: what is at the top of its tree is laid
       // out in its host's.
@@ -9408,10 +9426,29 @@ function createDomHelpers(opts) {
     const display = lower(String(s.display || '').trim());
     if (!display || display === 'none' || display === 'contents') return null;
     // Absolute and fixed positioning and floats make a box a block (CSS 2
-    // 9.7), which a browser's computed display shows and jsdom's doesn't.
+    // 9.7, CSS Display 3), which a browser's computed display shows and
+    // jsdom's doesn't.
     const pos = lower(String(s.position || ''));
-    const blockified =
-      pos === 'absolute' || pos === 'fixed' || (!!s.float && lower(String(s.float)) !== 'none');
+    const float = lower(String(s.cssFloat || s.float || ''));
+    let blockified = pos === 'absolute' || pos === 'fixed' || (!!float && float !== 'none');
+    // So does being a flex or grid item: the child of a flex or grid
+    // container, display: contents in between passed over.
+    if (!blockified && (display === 'inline' || display.indexOf('ruby') === 0)) {
+      let parent = composedParent(el);
+      for (let i = 0; parent && i < 100; i++) {
+        if (dom.nodeType(parent) === 11) {
+          parent = composedParent(parent);
+          continue;
+        }
+        if (!isElement(parent)) break;
+        const pd = lower(String((computedStyle(parent) || {}).display || ''));
+        if (pd !== 'contents') {
+          blockified = /(^|-)(flex|grid)$/.test(pd);
+          break;
+        }
+        parent = composedParent(parent);
+      }
+    }
     // A replaced element is no inline box of its own content: an <svg>
     // clips what it draws to its viewport (overflow: hidden by default),
     // whatever its display.
