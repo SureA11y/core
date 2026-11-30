@@ -178,6 +178,20 @@ const CASES = [
     'white text over a black box inside a wrapper at opacity 0.5 outside the top layer fails',
     `<div style="opacity:0.5">${OVER_BLACK}</div>`,
     'fail'
+  ],
+  // With overflow: clip, overflow-clip-margin shows the overflow up to
+  // that margin past the padding box.
+  [
+    'contrast-minimum',
+    'text overflowing a box with overflow: clip into its overflow-clip-margin is drawn',
+    '<div style="height:20px;overflow:clip;overflow-clip-margin:40px"><p style="margin:0;padding-top:24px;color:#000">Clip margin text</p></div>',
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'text overflowing a box with overflow: hidden is clipped, whatever its overflow-clip-margin',
+    '<div style="height:20px;overflow:hidden;overflow-clip-margin:40px"><p style="margin:0;padding-top:24px;color:#000">Clip margin text</p></div>',
+    'notApplicable'
   ]
 ];
 
