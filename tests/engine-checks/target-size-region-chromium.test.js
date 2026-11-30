@@ -185,6 +185,33 @@ const CASES = [
     'fail',
     10
   ],
+  // A box clips only what its containing-block chain runs through: content
+  // positioned against a box outside the target escapes the target's
+  // overflow, and the pointer still takes it for the target.
+  [
+    "a stretched link's cover, positioned against its card, escapes the link's overflow: hidden",
+    `<div style="position:absolute;top:100px;left:100px;width:200px;height:120px"><a id="t" href="#" style="display:inline-block;width:10px;height:10px;overflow:hidden;white-space:nowrap"><span style="position:absolute;inset:0"></span>Read</a></div>${near(115)}`,
+    null,
+    null
+  ],
+  [
+    'a fixed box escapes the overflow: hidden of the button around it',
+    `<button id="t" style="display:inline-block;padding:0;border:0;margin:100px 0 0 100px;width:10px;height:10px;overflow:hidden"><span style="position:fixed;top:300px;left:300px;width:40px;height:40px;display:block"></span></button>${near(115)}`,
+    null,
+    null
+  ],
+  [
+    'overflow: hidden on an inline link clips nothing',
+    `<div style="position:absolute;top:100px;left:100px;font:10px/10px sans-serif"><a id="t" href="#" style="position:relative;overflow:hidden">x<span style="position:absolute;top:0;left:0;width:40px;height:40px;display:block"></span></a></div>${near(115)}`,
+    null,
+    null
+  ],
+  [
+    'a box inside the target still clips what escapes the target itself',
+    `<div style="position:absolute;top:100px;left:100px"><a id="t" href="#" style="display:inline-block;width:10px;height:10px;overflow:hidden"><span style="position:absolute;top:0;left:0;width:10px;height:10px;overflow:hidden;display:block"><span style="display:block;width:40px;height:40px"></span></span></a></div>${near(115)}`,
+    'fail',
+    10
+  ],
   [
     'a link around a 30×30 box is the box, not the line it sits on',
     `<div style="position:absolute;top:100px;left:100px;font:16px/18px sans-serif"><a id="t" href="#"><span style="display:inline-block;width:30px;height:30px;vertical-align:top;background:#000"></span></a></div>${near(132)}`,
