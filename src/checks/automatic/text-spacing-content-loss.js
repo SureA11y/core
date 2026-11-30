@@ -895,12 +895,20 @@ function runInPage(ctx) {
         const cs = a === bodyEl && bodyIsViewport ? null : styleOf(a);
         let own = null;
         let after = scrolls;
+        // Overflow and paint containment do nothing on an inline box or one
+        // with display: contents, though their computed values read as
+        // declared: such a box neither clips nor scrolls.
+        const boxes = !!cs && !!helpers.overflowClipAxes(a, cs);
         if (cs) {
-          const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
+          const paint = boxes && /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
           const x =
-            !(scrolls & 1) && (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
+            boxes &&
+            !(scrolls & 1) &&
+            (paint || cs.overflowX === 'hidden' || cs.overflowX === 'clip');
           const y =
-            !(scrolls & 2) && (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
+            boxes &&
+            !(scrolls & 2) &&
+            (paint || cs.overflowY === 'hidden' || cs.overflowY === 'clip');
           if (x || y) own = { el: a, x, y, contentVisibility: byContentVisibility(a, cs, x, y) };
           // A clip-path: inset() or clip: rect() cuts off what is painted
           // past it on both axes, as overflow: hidden does at the padding box.
@@ -915,8 +923,8 @@ function runInPage(ctx) {
               shape
             };
           }
-          if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') after |= 1;
-          if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') after |= 2;
+          if (boxes && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) after |= 1;
+          if (boxes && (cs.overflowY === 'auto' || cs.overflowY === 'scroll')) after |= 2;
         }
         path.push({ a, scrolls, own });
         scrolls = after;
@@ -966,10 +974,10 @@ function runInPage(ctx) {
         const cs = styleOf(a);
         let own = null;
         if (cs && dom.localName(a) !== 'body') {
-          const paint = /\b(paint|strict|content)\b/.test(String(cs.contain || ''));
-          const x = paint || (!!cs.overflowX && cs.overflowX !== 'visible');
-          const y = paint || (!!cs.overflowY && cs.overflowY !== 'visible');
-          if (x || y) own = { el: a, x, y };
+          // overflowClipAxes leaves out inline and display: contents boxes,
+          // which clip nothing whatever their computed overflow reads.
+          const axes = helpers.overflowClipAxes(a, cs);
+          if (axes) own = { el: a, x: axes.x, y: axes.y };
         }
         path.push({ a, own });
       }
