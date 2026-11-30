@@ -241,6 +241,10 @@ function runInPage(ctx) {
   // Whether a box with area is cut to nothing by an ancestor: one with
   // overflow hidden that has collapsed to no size (a fragment link scrolls a
   // hidden box, not one of no size), or overflow clip, which never scrolls.
+  // overflow: clip with overflow-clip-margin draws what overflows out to
+  // that margin (helpers.overflowClipOutset gives how far past the border
+  // box): a box of no height with a 20px clip margin still shows a line.
+  const NO_OUTSET = { l: 0, t: 0, r: 0, b: 0 };
   function clippedAway(el, box) {
     const up = (a) =>
       typeof helpers.containingBlockOf === 'function'
@@ -254,15 +258,25 @@ function runInPage(ctx) {
       // its computed overflow reads hidden and its client size is 0.
       if (typeof helpers.overflowClipAxes === 'function' && !helpers.overflowClipAxes(a, cs))
         continue;
-      const r = dom.getBoundingClientRect(a);
-      for (const [axis, start, end, size] of [
-        [cs.overflowX, 'left', 'right', dom.get(a, 'clientWidth')],
-        [cs.overflowY, 'top', 'bottom', dom.get(a, 'clientHeight')]
+      const b = dom.getBoundingClientRect(a);
+      const o =
+        typeof helpers.overflowClipOutset === 'function'
+          ? helpers.overflowClipOutset(a, cs)
+          : NO_OUTSET;
+      const r = {
+        left: b.left - o.l,
+        top: b.top - o.t,
+        right: b.right + o.r,
+        bottom: b.bottom + o.b
+      };
+      for (const [axis, start, end, size, out] of [
+        [cs.overflowX, 'left', 'right', dom.get(a, 'clientWidth'), o.l + o.r],
+        [cs.overflowY, 'top', 'bottom', dom.get(a, 'clientHeight'), o.t + o.b]
       ]) {
         if (axis === 'hidden' && !(size > 0)) return true;
         if (
           axis === 'clip' &&
-          (Math.min(box[end], r[end]) <= Math.max(box[start], r[start]) || !(size > 0))
+          (Math.min(box[end], r[end]) <= Math.max(box[start], r[start]) || !(size > 0 || out > 0))
         )
           return true;
       }
