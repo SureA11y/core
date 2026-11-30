@@ -206,6 +206,18 @@ const CASES = [
     'contain: paint clips like overflow: hidden',
     '<div style="contain:paint;height:0"><p style="color:#ccc">Hidden text</p></div>',
     'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    'a box positioned against a clipping transformed box is clipped away behind other text',
+    '<div style="position:relative;height:200px"><div style="transform:translateZ(0);overflow:hidden;height:0"><div style="position:absolute;width:400px;height:100px;background:#000"></div></div><p style="position:relative;color:#333">Dark text</p></div>',
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'a fixed box held by a clipping transformed box is clipped away behind other text',
+    '<div style="position:relative;height:200px"><div style="transform:translateZ(0);overflow:hidden;height:0"><div style="position:fixed;width:400px;height:100px;background:#000"></div></div><p style="position:relative;color:#333">Dark text</p></div>',
+    'pass'
   ]
 ];
 

@@ -7789,28 +7789,9 @@ function createContrastHelpers(opts, shared) {
   // Whether a position: fixed box is placed against the viewport: no
   // ancestor holds fixed boxes (a transform, a filter, perspective, contain
   // paint or layout, or a will-change of those), which would make it
-  // scroll with that ancestor.
+  // scroll with that ancestor (containingBlockOf).
   function __fixedToViewport(node) {
-    const set = (v) => !!v && String(v) !== 'none';
-    let guard = 0;
-    for (let cur = composedParent(node); cur && guard++ < 200; cur = composedParent(cur)) {
-      if (dom.nodeType(cur) !== 1) continue;
-      const cs = __contrastComputedStyle(cur);
-      if (!cs) continue;
-      if (
-        set(cs.transform) ||
-        set(cs.translate) ||
-        set(cs.rotate) ||
-        set(cs.scale) ||
-        set(cs.perspective) ||
-        set(cs.filter) ||
-        set(cs.backdropFilter) ||
-        /\b(paint|layout|strict|content)\b/.test(String(cs.contain || '')) ||
-        /\b(transform|perspective|filter)\b/.test(String(cs.willChange || ''))
-      )
-        return false;
-    }
-    return true;
+    return !containingBlockOf(node);
   }
   function __isPinned(node) {
     const path = [];
@@ -7874,56 +7855,50 @@ function createContrastHelpers(opts, shared) {
     return null;
   }
 
-  // The boxes that clip what a box inside `a` paints, from `a` up: the same
-  // walk as __paintedPart's, kept per ancestor and per whether the box is
-  // absolutely positioned, since the painters inside one ancestor share it.
-  // `steps` counts the ancestors walked, so a chain longer than
-  // __paintedPart's guard is left to it.
-  function __clipAbove(a, abs, clipRects, memo) {
+  // How box `a` clips what its containing-block chain runs through: the
+  // axes (overflowClipAxes: overflow other than visible, or paint
+  // containment, on a box that isn't inline) and its box, or null.
+  function __clipOfBox(a, clipRects) {
+    const cs = __contrastComputedStyle(a);
+    const axes = cs ? overflowClipAxes(a, cs) : null;
+    if (!axes) return null;
+    let ar = clipRects.get(a);
+    if (ar === undefined) {
+      try {
+        ar = dom.getBoundingClientRect(a);
+      } catch {
+        ar = null;
+      }
+      clipRects.set(a, ar);
+    }
+    return ar ? { cx: axes.x, cy: axes.y, ar } : null;
+  }
+
+  // The boxes that clip what a box set against `a` paints: `a` and the
+  // containing blocks above it, the same walk as __paintedPart's, kept per
+  // box since the painters set against one box share it. `steps` counts
+  // the boxes walked, so a chain longer than __paintedPart's guard is left
+  // to it.
+  function __clipAbove(a, clipRects, memo) {
     const path = [];
     let base = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity, steps: 0 };
     for (let guard = 0; ; guard++) {
       // Too deep to tell where the walk would end: nothing is kept.
       if (guard >= 1000) return { steps: Infinity };
       if (!a || dom.nodeType(a) !== 1) break;
-      const key = abs ? 'abs' : 'flow';
       const known = memo.get(a);
-      if (known && known[key]) {
-        base = known[key];
+      if (known) {
+        base = known;
         break;
       }
       const name = __lname(a);
       if (name === 'html' || name === 'body') break;
-      const cs = __contrastComputedStyle(a);
-      const positioned = !!cs && !!cs.position && cs.position !== 'static';
-      // Not this box's containing block: it isn't clipped by a.
-      const skip = !cs || (abs && !positioned);
-      let clip = null;
-      if (!skip) {
-        const cx = !!cs.overflowX && cs.overflowX !== 'visible';
-        const cy = !!cs.overflowY && cs.overflowY !== 'visible';
-        if (cx || cy) {
-          let ar = clipRects.get(a);
-          if (ar === undefined) {
-            try {
-              ar = dom.getBoundingClientRect(a);
-            } catch {
-              ar = null;
-            }
-            clipRects.set(a, ar);
-          }
-          if (ar) clip = { cx, cy, ar };
-        }
-      }
-      path.push({ a, key, clip });
-      if (!skip) {
-        if (cs.position === 'fixed') break;
-        abs = cs.position === 'absolute';
-      }
-      a = composedParent(a);
+      path.push(a);
+      a = containingBlockOf(a);
     }
     for (let i = path.length - 1; i >= 0; i--) {
-      const { a, key, clip } = path[i];
+      const a = path[i];
+      const clip = __clipOfBox(a, clipRects);
       const next = {
         left: base.left,
         top: base.top,
@@ -7941,9 +7916,7 @@ function createContrastHelpers(opts, shared) {
           next.bottom = Math.min(next.bottom, clip.ar.bottom);
         }
       }
-      const known = memo.get(a) || {};
-      known[key] = next;
-      memo.set(a, known);
+      memo.set(a, next);
       base = next;
     }
     return base;
@@ -7951,16 +7924,15 @@ function createContrastHelpers(opts, shared) {
 
   // The part of a painter's box its ancestors don't clip away: what it
   // paints. Boxes a list scrolls out of view, or a track keeps off screen,
-  // paint nothing outside it. Clipping follows the containing block chain
-  // (an absolutely positioned box escapes the boxes between it and its
-  // positioned ancestor, a fixed one all of them); the root's and the
-  // body's overflow belong to the viewport. null when nothing is left.
+  // paint nothing outside it. Clipping follows the containing-block chain
+  // (containingBlockOf): an absolutely positioned box escapes the boxes
+  // between it and the box it is set against, a fixed one every box but
+  // one holding fixed boxes (a transform, contain: paint) and those above
+  // it. The root's and the body's overflow belong to the viewport. null
+  // when nothing is left.
   function __paintedPart(node, r, clipRects, memo) {
-    const own = __contrastComputedStyle(node);
-    const ownPos = own ? own.position : 'static';
-    if (ownPos === 'fixed') return r;
     if (memo) {
-      const c = __clipAbove(composedParent(node), ownPos === 'absolute', clipRects, memo);
+      const c = __clipAbove(containingBlockOf(node), clipRects, memo);
       if (c.steps < 1000) {
         const left = Math.max(r.left, c.left);
         const top = Math.max(r.top, c.top);
@@ -7975,45 +7947,24 @@ function createContrastHelpers(opts, shared) {
     let top = r.top;
     let right = r.right;
     let bottom = r.bottom;
-    let pos = ownPos;
     for (
-      let a = composedParent(node), guard = 0;
+      let a = containingBlockOf(node), guard = 0;
       a && dom.nodeType(a) === 1 && guard < 1000;
-      a = composedParent(a), guard++
+      a = containingBlockOf(a), guard++
     ) {
       const name = __lname(a);
       if (name === 'html' || name === 'body') break;
-      const cs = __contrastComputedStyle(a);
-      if (!cs) continue;
-      const positioned = !!cs.position && cs.position !== 'static';
-      // Not this box's containing block: it isn't clipped by a.
-      if (pos === 'absolute' && !positioned) continue;
-      const cx = !!cs.overflowX && cs.overflowX !== 'visible';
-      const cy = !!cs.overflowY && cs.overflowY !== 'visible';
-      if (cx || cy) {
-        let ar = clipRects.get(a);
-        if (ar === undefined) {
-          try {
-            ar = dom.getBoundingClientRect(a);
-          } catch {
-            ar = null;
-          }
-          clipRects.set(a, ar);
-        }
-        if (ar) {
-          if (cx) {
-            left = Math.max(left, ar.left);
-            right = Math.min(right, ar.right);
-          }
-          if (cy) {
-            top = Math.max(top, ar.top);
-            bottom = Math.min(bottom, ar.bottom);
-          }
-          if (right - left < 1 || bottom - top < 1) return null;
-        }
+      const clip = __clipOfBox(a, clipRects);
+      if (!clip) continue;
+      if (clip.cx) {
+        left = Math.max(left, clip.ar.left);
+        right = Math.min(right, clip.ar.right);
       }
-      pos = cs.position;
-      if (pos === 'fixed') break;
+      if (clip.cy) {
+        top = Math.max(top, clip.ar.top);
+        bottom = Math.min(bottom, clip.ar.bottom);
+      }
+      if (right - left < 1 || bottom - top < 1) return null;
     }
     if (left === r.left && top === r.top && right === r.right && bottom === r.bottom) return r;
     return { left, top, right, bottom, width: right - left, height: bottom - top };
