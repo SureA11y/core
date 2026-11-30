@@ -1,0 +1,147 @@
+'use strict';
+
+/**
+ * The gaps the overflow-clipping work of 1.18.2 left open, in the rules
+ * that measure layout (target size, text spacing, reflow and the like), in
+ * Chromium: overflow-clip-margin (with overflow: clip, a box shows its
+ * overflow up to that margin past its padding box, where overflow: hidden
+ * ignores it) and the top layer (an ancestor's opacity, clip, clip-path,
+ * filter, mask and transform don't reach a modal dialog or an open
+ * popover).
+ *
+ * Skipped when Playwright or its Chromium build is not installed. Set
+ * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  chromium = null;
+}
+
+function findExecutable() {
+  if (!chromium) return null;
+  const candidates = [];
+  try {
+    candidates.push(chromium.executablePath());
+  } catch {}
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) candidates.push(process.env.CHROMIUM_EXECUTABLE_PATH);
+  return candidates.find((p) => p && fs.existsSync(p)) || null;
+}
+
+const executablePath = findExecutable();
+const skip = !chromium
+  ? 'playwright not installed'
+  : !executablePath
+    ? 'no Chromium build found (set CHROMIUM_EXECUTABLE_PATH)'
+    : false;
+
+const BUNDLE = fs.readFileSync(path.join(__dirname, '../../surea11y.browser.js'), 'utf8');
+
+const MODAL = '<script>document.getElementById("d").showModal()</script>';
+// A 24px target the undersized one is too close to, at 100,100.
+const NEIGHBOUR =
+  '<button style="position:absolute;top:95px;left:115px;width:24px;height:24px;padding:0;border:0">n</button>';
+
+// [rule, description, markup, the rule's outcome, and optionally its reason
+// codes, sorted and joined with commas ('' for none), and the viewport width]
+const CASES = [
+  // target-size-minimum: overflow-clip-margin.
+  [
+    'target-size-minimum',
+    'a 10px link with overflow: clip and a 20px clip margin lets its 30px content take the pointer',
+    '<a href="#" style="position:absolute;top:100px;left:100px;display:block;width:10px;height:10px;overflow:clip;overflow-clip-margin:20px"><span style="display:block;width:30px;height:30px;margin:-10px 0 0 -10px"></span></a>' +
+      NEIGHBOUR,
+    'pass'
+  ],
+  [
+    'target-size-minimum',
+    'with overflow: hidden the clip margin is ignored and the link is 10px',
+    '<a href="#" style="position:absolute;top:100px;left:100px;display:block;width:10px;height:10px;overflow:hidden;overflow-clip-margin:20px"><span style="display:block;width:30px;height:30px;margin:-10px 0 0 -10px"></span></a>' +
+      NEIGHBOUR,
+    'fail',
+    'undersized-and-too-close'
+  ],
+  [
+    'target-size-minimum',
+    'a 40px button in a 10px box with overflow: clip and a 20px clip margin shows more than 10px of itself',
+    '<div style="position:absolute;top:100px;left:100px;width:10px;height:40px;overflow:clip;overflow-clip-margin:20px"><button style="display:block;width:40px;height:40px;padding:0;border:0">x</button></div>' +
+      NEIGHBOUR,
+    'pass'
+  ],
+  [
+    'target-size-minimum',
+    'a button drawn in the clip margin of its box is seen beside the button next to it',
+    '<div style="position:absolute;top:10px;left:10px;width:100px;height:20px;overflow:clip;overflow-clip-margin:20px"><button style="position:relative;left:105px;display:block;width:10px;height:10px;padding:0;border:0">x</button></div><button style="position:absolute;top:10px;left:128px;width:10px;height:10px;padding:0;border:0">y</button>',
+    'fail',
+    'undersized-and-too-close'
+  ],
+  [
+    'target-size-minimum',
+    'with overflow: hidden the button past its box is scrolled out of it, not beside the other',
+    '<div style="position:absolute;top:10px;left:10px;width:100px;height:20px;overflow:hidden;overflow-clip-margin:20px"><button style="position:relative;left:105px;display:block;width:10px;height:10px;padding:0;border:0">x</button></div><button style="position:absolute;top:10px;left:128px;width:10px;height:10px;padding:0;border:0">y</button>',
+    'pass'
+  ],
+  // target-size-minimum: the top layer.
+  [
+    'target-size-minimum',
+    "a modal dialog's buttons escape an ancestor's clip-path",
+    '<div style="height:10px;clip-path:inset(0)"><dialog id="d"><button style="width:16px;height:16px;padding:0;border:0">x</button><button style="width:16px;height:16px;padding:0;border:0">y</button></dialog></div>' +
+      MODAL,
+    'fail',
+    'undersized-and-too-close'
+  ],
+  [
+    'target-size-minimum',
+    "a dialog open but not modal is cut by its ancestor's clip-path",
+    '<div style="height:10px;clip-path:inset(0)"><dialog open><button style="width:16px;height:16px;padding:0;border:0">x</button><button style="width:16px;height:16px;padding:0;border:0">y</button></dialog></div>',
+    'notApplicable'
+  ],
+  [
+    'target-size-minimum',
+    "a round button in a modal dialog is measured without an ancestor's scale",
+    '<div style="transform:scale(0.5)"><dialog id="d"><button style="width:30px;height:30px;border-radius:15px;padding:0;border:0">x</button><button style="width:24px;height:24px;margin-left:-6px;padding:0;border:0">y</button></dialog></div>' +
+      MODAL,
+    'fail',
+    'undersized-and-too-close'
+  ]
+];
+
+test(
+  'the gaps left open in what overflow clips, in the layout rules, in Chromium',
+  { skip },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+
+    for (const [rule, description, markup, outcome, codes, width = 1280] of CASES) {
+      await t.test(`${rule}: ${description}`, async () => {
+        const page = await browser.newPage({ viewport: { width, height: 720 } });
+        try {
+          await page.setContent(
+            `<!doctype html><html lang="en"><head><title>Overflow</title></head><body><main>${markup}</main></body></html>`
+          );
+          await page.evaluate(BUNDLE);
+          const r = await page.evaluate((ruleId) => {
+            const res = window.a11ycore.runa11yCoreInPage(location.href, null, {}, [ruleId]);
+            const c = res.checksResults.find((x) => x.ruleId === ruleId);
+            const all = (c.occurrences || [])
+              .map((o) => o.reasonCode || (o.data && o.data.details && o.data.details.reasonCode))
+              .filter(Boolean);
+            return { outcome: c.outcome, codes: [...new Set(all)].sort().join(',') };
+          }, rule);
+          assert.equal(r.outcome, outcome);
+          if (codes !== undefined) assert.equal(r.codes, codes);
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  }
+);
