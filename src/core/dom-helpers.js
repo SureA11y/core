@@ -10622,6 +10622,8 @@ function createDomHelpers(opts) {
     getRoleInfo: (el) => getRoleInfo(el),
     getFocusableInfo: (el) => getFocusableInfo(el),
     selectSizeOf,
+    containingBlockOf,
+    overflowClipAxes,
     __contrastSharedCache
   };
 

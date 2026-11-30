@@ -169,6 +169,43 @@ const CASES = [
     `<div style="overflow-x:auto"><p style="width:600px;letter-spacing:0.05em !important">${'Long wrapping text that runs well past a single line. '.repeat(4)}</p></div>`,
     'cantTell',
     'INLINE_SPACING_NO_SOFT_WRAP'
+  ],
+  // contrast
+  [
+    'contrast-minimum',
+    'a fixed box escapes the overflow of the boxes around it',
+    '<div style="height:0;overflow:hidden"><span style="position:fixed;top:10px;color:#ccc;background:#fff">Low</span></div>',
+    'fail'
+  ],
+  [
+    'contrast-minimum',
+    'an absolute box set against a contain: layout box inside a clip is clipped',
+    '<div style="position:relative;height:100px"><div style="overflow:hidden;height:0"><div style="contain:layout"><span style="position:absolute;color:#ccc">Hidden text</span></div></div></div>',
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    'an absolute box set against a translated box inside a clip is clipped',
+    '<div style="position:relative;height:100px"><div style="overflow:hidden;height:0"><div style="translate:1px"><span style="position:absolute;color:#ccc">Hidden text</span></div></div></div>',
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    'an absolute box set against a will-change: transform box inside a clip is clipped',
+    '<div style="position:relative;height:100px"><div style="overflow:hidden;height:0"><div style="will-change:transform"><span style="position:absolute;color:#ccc">Hidden text</span></div></div></div>',
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    'a fixed box held by a transformed box inside a clip is clipped',
+    '<div style="overflow:hidden;height:0"><div style="transform:translateZ(0)"><div style="position:fixed"><p style="color:#ccc">Hidden text</p></div></div></div>',
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    'contain: paint clips like overflow: hidden',
+    '<div style="contain:paint;height:0"><p style="color:#ccc">Hidden text</p></div>',
+    'notApplicable'
   ]
 ];
 
