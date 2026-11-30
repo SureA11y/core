@@ -97,6 +97,19 @@ const CASES = [
     '<div style="filter:invert(1)"><p style="color:#000">Inverted text</p></div>',
     'cantTell',
     'BACKGROUND_FILTER_OR_BACKDROP_FILTER'
+  ],
+  // Nor does an ancestor's opacity of 0 hide it.
+  [
+    'contrast-minimum',
+    'text in a modal dialog inside a wrapper at opacity 0 is drawn',
+    modal('opacity:0'),
+    'pass'
+  ],
+  [
+    'contrast-minimum',
+    'text inside a wrapper at opacity 0 outside the top layer is not drawn',
+    '<div style="opacity:0"><p style="color:#000">Hidden text</p></div>',
+    'notApplicable'
   ]
 ];
 
