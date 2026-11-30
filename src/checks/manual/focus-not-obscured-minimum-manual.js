@@ -668,6 +668,33 @@ function runInPage(ctx) {
     return found;
   }
 
+  // A rect cut by the padding box of each box that clips its overflow, from
+  // `from` up the containing-block chain to `root` (inclusive). An inline box
+  // or one with display: contents clips nothing (overflowClipAxes); a box
+  // set against one outside a clipping box escapes it.
+  function clippedToChain(r, from, root) {
+    let { left, right, top, bottom } = r;
+    for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
+      const axes = helpers.overflowClipAxes(a, styleOf(a));
+      if (axes) {
+        const b = dom.getBoundingClientRect(a);
+        const cl = Number(dom.get(a, 'clientLeft')) || 0;
+        const ct = Number(dom.get(a, 'clientTop')) || 0;
+        if (b && axes.x) {
+          left = Math.max(left, b.left + cl);
+          right = Math.min(right, b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0));
+        }
+        if (b && axes.y) {
+          top = Math.max(top, b.top + ct);
+          bottom = Math.min(bottom, b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0));
+        }
+      }
+      if (a === root) break;
+    }
+    if (right <= left || bottom <= top) return null;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
   // Each box: its root (the fixed or sticky element), the strip of the
   // window it covers, and its horizontal extent. A sticky one also carries
   // its containing block (block) and the edge of the window it sticks to
@@ -693,6 +720,7 @@ function runInPage(ctx) {
         isOpaque = fill === 'opaque' && !faded(el);
       }
     }
+    let ownPaint = !!r;
     if (!r || !isOpaque) {
       const pseudos = pseudoPaint(el, cs);
       const p = pseudos.find((x) => x.opaque) || (r ? null : pseudos[0]);
@@ -706,8 +734,15 @@ function runInPage(ctx) {
           height: p.box.bottom - p.box.top
         };
         isOpaque = p.opaque && !faded(el);
+        ownPaint = false;
       }
     }
+    // What it draws is cut by the boxes that clip on its containing-block
+    // chain up to the root: a header with overflow: hidden draws no more of
+    // a tall child than its own height. A pseudo-element is cut by its
+    // element's own overflow too.
+    if (r && (el !== root || !ownPaint))
+      r = clippedToChain(r, ownPaint ? helpers.containingBlockOf(el) : el, root);
     if (!r || r.width <= 0 || r.height <= 0) return null;
     if (!shown(el)) return null;
     const rootCs = el === root ? cs : styleOf(root);

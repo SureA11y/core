@@ -151,6 +151,19 @@ test(`${RULE_ID} and ${ENHANCED} in Chromium`, { skip }, async (t) => {
     }
   );
 
+  // What a box inside the header draws is cut by the header's overflow: the
+  // header covers its own 50px, not its child's 400px.
+  await t.test('a sticky header clipping a taller child covers its own height', async () => {
+    const header =
+      '<header id="head" style="position:sticky;top:0;height:50px;overflow:hidden"><div style="background:#fff;height:400px">Header</div></header>';
+    const res = await scan(doc(header + LINKS(20)), { scrollY: 600 });
+    assert.deepEqual(brief(res, RULE_ID), ['#head FOCUS_OBSCURED_ENTIRELY lean fail']);
+    const m = res[RULE_ID].findings[0].metrics;
+    assert.equal(m.side, 'top');
+    assert.equal(m.coverPx, 50);
+    assert.equal(m.paddingNeededPx, 50);
+  });
+
   await t.test('stacked sticky bars: the padding asked for covers both', async () => {
     const bars =
       '<header id="head" style="position:sticky;top:0;height:56px;background:#fff;z-index:2">Site</header>' +
