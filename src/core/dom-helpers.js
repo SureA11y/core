@@ -9596,7 +9596,10 @@ function createDomHelpers(opts) {
       const h = /^-?[\d.]+px$/.test(String(cs.height || '').trim())
         ? Number.parseFloat(cs.height)
         : NaN;
-      if (w <= 1 && h <= 1) return true;
+      // With overflow: clip, overflow-clip-margin shows the content past
+      // the box, so a 1px box with a 200px margin hides none of it.
+      const o = overflowClipOutset(el, cs);
+      if (w + o.l + o.r <= 1 && h + o.t + o.b <= 1) return true;
     }
     return false;
   }
