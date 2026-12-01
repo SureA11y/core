@@ -254,6 +254,20 @@ const CASES = [
     '<button aria-label="Save">Save <span style="position:absolute;clip:rect(0 0 0 0)"><span>draft now</span></span></button>',
     'pass'
   ],
+  // A 1px box with overflow: clip shows its text in its overflow-clip-margin;
+  // with overflow: hidden the margin does nothing and the text is hidden.
+  [
+    'label-in-name',
+    'text a 1px box shows in its overflow-clip-margin is part of a button label',
+    '<button aria-label="Save">Save <span style="position:absolute;width:1px;height:1px;overflow:clip;overflow-clip-margin:200px;white-space:nowrap">draft now</span></button>',
+    'fail'
+  ],
+  [
+    'label-in-name',
+    'text in a 1px box with overflow: hidden is not part of a button label, whatever its overflow-clip-margin',
+    '<button aria-label="Save">Save <span style="position:absolute;width:1px;height:1px;overflow:hidden;overflow-clip-margin:200px;white-space:nowrap">draft now</span></button>',
+    'pass'
+  ],
   // form-control-programmatic-label-quality: a control clipped away has
   // no visible label to judge, unless the top layer draws it.
   [
