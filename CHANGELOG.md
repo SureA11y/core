@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.18.3] - 2026-12-02
+
 ### Changed
 
 - **Docs**: `OUTPUT_SCHEMA.md`'s `selector` row says `shadowHostSelectors` leads to an element in a shadow root, where it said `structuralPath` places it; `structuralPath` is `null` for every such element.
