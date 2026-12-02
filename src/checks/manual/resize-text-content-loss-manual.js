@@ -569,11 +569,15 @@ function runInPage(ctx) {
       cs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(el, cs)
         : null;
+    // Where a clip margin shows, the edge lies where overflowClipOutset puts
+    // it from the border box, even inside the padding (content-box);
+    // elsewhere it is the padding box above, which leaves out a scrollbar.
     if (o) {
-      if (o.l > 0) padding.left = r.left - o.l * kx;
-      if (o.t > 0) padding.top = r.top - o.t * ky;
-      if (o.r > 0) padding.right = r.right + o.r * kx;
-      if (o.b > 0) padding.bottom = r.bottom + o.b * ky;
+      const shows = (out, border) => Math.abs(out + (px(border) || 0)) > 0.01;
+      if (shows(o.l, cs.borderLeftWidth)) padding.left = r.left - o.l * kx;
+      if (shows(o.t, cs.borderTopWidth)) padding.top = r.top - o.t * ky;
+      if (shows(o.r, cs.borderRightWidth)) padding.right = r.right + o.r * kx;
+      if (shows(o.b, cs.borderBottomWidth)) padding.bottom = r.bottom + o.b * ky;
     }
     let box = padding;
     if (c.shape) {

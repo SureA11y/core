@@ -108952,20 +108952,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return __bodyIsViewport;
   }
   // The rectangle a box clips what it holds to, as { left, top, right,
-  // bottom, width, height }: its border box, grown by its clip margin where
-  // overflow: clip and overflow-clip-margin draw overflow past it
-  // (helpers.overflowClipOutset). A box of no width with a 20px clip margin
+  // bottom, width, height }: its padding box, or out to its clip margin
+  // where overflow: clip and overflow-clip-margin draw overflow past it
+  // (helpers.overflowClipRect). A box of no width with a 20px clip margin
   // still shows 20px of what it holds on either side.
   function clipRectOf(a, cs) {
     const r = dom.getBoundingClientRect(a);
-    const o =
-      typeof helpers.overflowClipOutset === 'function' ? helpers.overflowClipOutset(a, cs) : null;
-    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return r;
-    const left = r.left - o.l;
-    const top = r.top - o.t;
-    const right = r.right + o.r;
-    const bottom = r.bottom + o.b;
-    return { left, top, right, bottom, width: right - left, height: bottom - top };
+    return typeof helpers.overflowClipRect === 'function' ? helpers.overflowClipRect(a, cs, r) : r;
   }
   function notDrawnByGeometry(el, changes) {
     if (!changes) return false;
@@ -113875,10 +113868,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (cw < 2 || ch < 2) return null;
     const bs = style(box);
     // overflow: clip (or paint containment) with overflow-clip-margin paints
-    // what overflows out to that margin past the padding box, where
-    // overflow: hidden cuts it at the padding box: how far past the border
-    // box it reaches on each side (helpers.overflowClipOutset), or the
-    // padding box's edge where it doesn't reach past the border box.
+    // what overflows out to that margin, where overflow: hidden cuts it at
+    // the padding box: where each side's edge lies from the border box
+    // (helpers.overflowClipOutset).
     const out =
       bs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(box, bs)
@@ -113887,10 +113879,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // hides what lies above or below it on purpose: only what shows in its
     // height, out to its clip margin, can be cut off sideways. One that
     // scrolls downwards shows it.
+    // Where a clip margin shows, the edge lies where overflowClipOutset
+    // puts it from the border box, even inside the padding (content-box);
+    // elsewhere it is the padding box, which leaves out a scrollbar.
+    const pxOf = (v) => Number.parseFloat(v) || 0;
+    const shows = (o, border) => !!bs && Math.abs(o + pxOf(border)) > 0.01;
     if (bs && (bs.overflowY === 'hidden' || bs.overflowY === 'clip' || containsPaint(bs))) {
-      const topEdge = out.t > 0 ? b.top - out.t : b.top + (Number(dom.get(box, 'clientTop')) || 0);
-      const bottomEdge =
-        out.b > 0 ? b.bottom + out.b : b.top + (Number(dom.get(box, 'clientTop')) || 0) + ch;
+      const topEdge = shows(out.t, bs.borderTopWidth)
+        ? b.top - out.t
+        : b.top + (Number(dom.get(box, 'clientTop')) || 0);
+      const bottomEdge = shows(out.b, bs.borderBottomWidth)
+        ? b.bottom + out.b
+        : b.top + (Number(dom.get(box, 'clientTop')) || 0) + ch;
       if (rect.bottom <= topEdge + TOLERANCE || rect.top >= bottomEdge - TOLERANCE) return null;
     }
     // Where the element lies with the box scrolled to its start, so the
@@ -113903,10 +113903,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // The end edge of the visible area: the right, or the left in
     // right-to-left text.
     const edge = rtl
-      ? out.l > 0
+      ? shows(out.l, bs && bs.borderLeftWidth)
         ? b.left - out.l
         : left
-      : out.r > 0
+      : shows(out.r, bs && bs.borderRightWidth)
         ? b.right + out.r
         : left + cw;
     return rtl ? { over: edge - l, inside: r - edge } : { over: r - edge, inside: edge - l };
@@ -115568,11 +115568,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       cs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(el, cs)
         : null;
+    // Where a clip margin shows, the edge lies where overflowClipOutset puts
+    // it from the border box, even inside the padding (content-box);
+    // elsewhere it is the padding box above, which leaves out a scrollbar.
     if (o) {
-      if (o.l > 0) padding.left = r.left - o.l * kx;
-      if (o.t > 0) padding.top = r.top - o.t * ky;
-      if (o.r > 0) padding.right = r.right + o.r * kx;
-      if (o.b > 0) padding.bottom = r.bottom + o.b * ky;
+      const shows = (out, border) => Math.abs(out + (px(border) || 0)) > 0.01;
+      if (shows(o.l, cs.borderLeftWidth)) padding.left = r.left - o.l * kx;
+      if (shows(o.t, cs.borderTopWidth)) padding.top = r.top - o.t * ky;
+      if (shows(o.r, cs.borderRightWidth)) padding.right = r.right + o.r * kx;
+      if (shows(o.b, cs.borderBottomWidth)) padding.bottom = r.bottom + o.b * ky;
     }
     let box = padding;
     if (c.shape) {
@@ -117104,14 +117108,30 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         right: b.right + o.r,
         bottom: b.bottom + o.b
       };
+      // The clip window's size on each axis: the padding box, plus the
+      // borders, plus where the edge lies from the border box.
+      const pxOf = (v) => Number.parseFloat(v) || 0;
       for (const [axis, start, end, size, out] of [
-        [cs.overflowX, 'left', 'right', dom.get(a, 'clientWidth'), o.l + o.r],
-        [cs.overflowY, 'top', 'bottom', dom.get(a, 'clientHeight'), o.t + o.b]
+        [
+          cs.overflowX,
+          'left',
+          'right',
+          dom.get(a, 'clientWidth'),
+          pxOf(cs.borderLeftWidth) + pxOf(cs.borderRightWidth) + o.l + o.r
+        ],
+        [
+          cs.overflowY,
+          'top',
+          'bottom',
+          dom.get(a, 'clientHeight'),
+          pxOf(cs.borderTopWidth) + pxOf(cs.borderBottomWidth) + o.t + o.b
+        ]
       ]) {
         if (axis === 'hidden' && !(size > 0)) return true;
         if (
           axis === 'clip' &&
-          (Math.min(box[end], r[end]) <= Math.max(box[start], r[start]) || !(size > 0 || out > 0))
+          (Math.min(box[end], r[end]) <= Math.max(box[start], r[start]) ||
+            !((Number(size) || 0) + out > 0))
         )
           return true;
       }
@@ -121415,24 +121435,24 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const c = cs ? helpers.overflowClipAxes(a, cs) : null;
     return !!c && (axis === 'overflowX' ? c.x : c.y);
   };
-  // How far past each side of a's border box its overflow still shows, in
-  // viewport px: overflow: clip with overflow-clip-margin draws (and lets
-  // the pointer hit) overflow up to that margin past the padding box
-  // (helpers.overflowClipOutset), where overflow: hidden cuts it at the
-  // padding box.
+  // Where each side of a's clip edge lies from its border box, in viewport
+  // px (helpers.overflowClipOutset): the padding box, minus the border, or
+  // with overflow: clip and overflow-clip-margin, out to that margin, which
+  // draws (and lets the pointer hit) the overflow there. 0 on a side that
+  // clips nothing.
   const NO_OUTSET = { l: 0, t: 0, r: 0, b: 0 };
   function clipOutsetOf(a, cs) {
     const o =
       cs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(a, cs)
         : null;
-    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return NO_OUTSET;
+    if (!o || !(o.l || o.t || o.r || o.b)) return NO_OUTSET;
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 1;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 1;
     return { l: o.l * sx, t: o.t * sy, r: o.r * sx, b: o.b * sy };
   }
-  // a's border box grown by its clip outset: the edge its overflow is cut at.
+  // a's border box moved to its clip edge: where its overflow is cut.
   function clipBoxOf(a, cs) {
     const r = boxOf(a);
     if (!r) return null;
@@ -121470,12 +121490,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 0;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 0;
-    const o = clipOutsetOf(a, cs);
-    // Each side's edge: the padding box's, or the clip margin's past the
-    // border box where there is one.
-    const side = (border, out, scale) => (out > 0 ? out : -px(border) * scale);
-    const w = r.width + side(cs.borderLeftWidth, o.l, sx) + side(cs.borderRightWidth, o.r, sx);
-    const h = r.height + side(cs.borderTopWidth, o.t, sy) + side(cs.borderBottomWidth, o.b, sy);
+    // Each side's edge, from the border box: the padding box's, or the clip
+    // margin's where there is one (clipOutsetOf, scaled as the box is drawn).
+    const raw =
+      typeof helpers.overflowClipOutset === 'function'
+        ? helpers.overflowClipOutset(a, cs)
+        : {
+            l: -px(cs.borderLeftWidth),
+            t: -px(cs.borderTopWidth),
+            r: -px(cs.borderRightWidth),
+            b: -px(cs.borderBottomWidth)
+          };
+    const w = r.width + (raw.l + raw.r) * sx;
+    const h = r.height + (raw.t + raw.b) * sy;
     const c = { ...NO_CLIP, sw: Infinity, sh: Infinity };
     if (clipX) c.sw = Math.max(0, w);
     if (clipY) c.sh = Math.max(0, h);
@@ -123950,24 +123977,24 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const c = cs ? helpers.overflowClipAxes(a, cs) : null;
     return !!c && (axis === 'overflowX' ? c.x : c.y);
   };
-  // How far past each side of a's border box its overflow still shows, in
-  // viewport px: overflow: clip with overflow-clip-margin draws (and lets
-  // the pointer hit) overflow up to that margin past the padding box
-  // (helpers.overflowClipOutset), where overflow: hidden cuts it at the
-  // padding box.
+  // Where each side of a's clip edge lies from its border box, in viewport
+  // px (helpers.overflowClipOutset): the padding box, minus the border, or
+  // with overflow: clip and overflow-clip-margin, out to that margin, which
+  // draws (and lets the pointer hit) the overflow there. 0 on a side that
+  // clips nothing.
   const NO_OUTSET = { l: 0, t: 0, r: 0, b: 0 };
   function clipOutsetOf(a, cs) {
     const o =
       cs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(a, cs)
         : null;
-    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return NO_OUTSET;
+    if (!o || !(o.l || o.t || o.r || o.b)) return NO_OUTSET;
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 1;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 1;
     return { l: o.l * sx, t: o.t * sy, r: o.r * sx, b: o.b * sy };
   }
-  // a's border box grown by its clip outset: the edge its overflow is cut at.
+  // a's border box moved to its clip edge: where its overflow is cut.
   function clipBoxOf(a, cs) {
     const r = boxOf(a);
     if (!r) return null;
@@ -124005,12 +124032,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 0;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 0;
-    const o = clipOutsetOf(a, cs);
-    // Each side's edge: the padding box's, or the clip margin's past the
-    // border box where there is one.
-    const side = (border, out, scale) => (out > 0 ? out : -px(border) * scale);
-    const w = r.width + side(cs.borderLeftWidth, o.l, sx) + side(cs.borderRightWidth, o.r, sx);
-    const h = r.height + side(cs.borderTopWidth, o.t, sy) + side(cs.borderBottomWidth, o.b, sy);
+    // Each side's edge, from the border box: the padding box's, or the clip
+    // margin's where there is one (clipOutsetOf, scaled as the box is drawn).
+    const raw =
+      typeof helpers.overflowClipOutset === 'function'
+        ? helpers.overflowClipOutset(a, cs)
+        : {
+            l: -px(cs.borderLeftWidth),
+            t: -px(cs.borderTopWidth),
+            r: -px(cs.borderRightWidth),
+            b: -px(cs.borderBottomWidth)
+          };
+    const w = r.width + (raw.l + raw.r) * sx;
+    const h = r.height + (raw.t + raw.b) * sy;
     const c = { ...NO_CLIP, sw: Infinity, sh: Infinity };
     if (clipX) c.sw = Math.max(0, w);
     if (clipY) c.sh = Math.max(0, h);
@@ -127149,11 +127183,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         cs && typeof helpers.overflowClipOutset === 'function'
           ? helpers.overflowClipOutset(el, cs)
           : null;
+      // Where a clip margin shows, the edge lies where overflowClipOutset
+      // puts it from the border box, even inside the padding (content-box);
+      // elsewhere it is the padding box above, which leaves out a scrollbar.
       if (o) {
-        if (o.l > 0) box.left = r.left + ox - o.l * kx;
-        if (o.t > 0) box.top = r.top + oy - o.t * ky;
-        if (o.r > 0) box.right = r.right + ox + o.r * kx;
-        if (o.b > 0) box.bottom = r.bottom + oy + o.b * ky;
+        const shows = (out, border) => Math.abs(out + (px(border) || 0)) > 0.01;
+        if (shows(o.l, cs.borderLeftWidth)) box.left = r.left + ox - o.l * kx;
+        if (shows(o.t, cs.borderTopWidth)) box.top = r.top + oy - o.t * ky;
+        if (shows(o.r, cs.borderRightWidth)) box.right = r.right + ox + o.r * kx;
+        if (shows(o.b, cs.borderBottomWidth)) box.bottom = r.bottom + oy + o.b * ky;
       }
       return box;
     }

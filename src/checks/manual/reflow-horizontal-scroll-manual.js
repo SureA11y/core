@@ -562,10 +562,9 @@ function runInPage(ctx) {
     if (cw < 2 || ch < 2) return null;
     const bs = style(box);
     // overflow: clip (or paint containment) with overflow-clip-margin paints
-    // what overflows out to that margin past the padding box, where
-    // overflow: hidden cuts it at the padding box: how far past the border
-    // box it reaches on each side (helpers.overflowClipOutset), or the
-    // padding box's edge where it doesn't reach past the border box.
+    // what overflows out to that margin, where overflow: hidden cuts it at
+    // the padding box: where each side's edge lies from the border box
+    // (helpers.overflowClipOutset).
     const out =
       bs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(box, bs)
@@ -574,10 +573,18 @@ function runInPage(ctx) {
     // hides what lies above or below it on purpose: only what shows in its
     // height, out to its clip margin, can be cut off sideways. One that
     // scrolls downwards shows it.
+    // Where a clip margin shows, the edge lies where overflowClipOutset
+    // puts it from the border box, even inside the padding (content-box);
+    // elsewhere it is the padding box, which leaves out a scrollbar.
+    const pxOf = (v) => Number.parseFloat(v) || 0;
+    const shows = (o, border) => !!bs && Math.abs(o + pxOf(border)) > 0.01;
     if (bs && (bs.overflowY === 'hidden' || bs.overflowY === 'clip' || containsPaint(bs))) {
-      const topEdge = out.t > 0 ? b.top - out.t : b.top + (Number(dom.get(box, 'clientTop')) || 0);
-      const bottomEdge =
-        out.b > 0 ? b.bottom + out.b : b.top + (Number(dom.get(box, 'clientTop')) || 0) + ch;
+      const topEdge = shows(out.t, bs.borderTopWidth)
+        ? b.top - out.t
+        : b.top + (Number(dom.get(box, 'clientTop')) || 0);
+      const bottomEdge = shows(out.b, bs.borderBottomWidth)
+        ? b.bottom + out.b
+        : b.top + (Number(dom.get(box, 'clientTop')) || 0) + ch;
       if (rect.bottom <= topEdge + TOLERANCE || rect.top >= bottomEdge - TOLERANCE) return null;
     }
     // Where the element lies with the box scrolled to its start, so the
@@ -590,10 +597,10 @@ function runInPage(ctx) {
     // The end edge of the visible area: the right, or the left in
     // right-to-left text.
     const edge = rtl
-      ? out.l > 0
+      ? shows(out.l, bs && bs.borderLeftWidth)
         ? b.left - out.l
         : left
-      : out.r > 0
+      : shows(out.r, bs && bs.borderRightWidth)
         ? b.right + out.r
         : left + cw;
     return rtl ? { over: edge - l, inside: r - edge } : { over: r - edge, inside: edge - l };

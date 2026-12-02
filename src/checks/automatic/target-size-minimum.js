@@ -922,24 +922,24 @@ function runInPage(ctx) {
     const c = cs ? helpers.overflowClipAxes(a, cs) : null;
     return !!c && (axis === 'overflowX' ? c.x : c.y);
   };
-  // How far past each side of a's border box its overflow still shows, in
-  // viewport px: overflow: clip with overflow-clip-margin draws (and lets
-  // the pointer hit) overflow up to that margin past the padding box
-  // (helpers.overflowClipOutset), where overflow: hidden cuts it at the
-  // padding box.
+  // Where each side of a's clip edge lies from its border box, in viewport
+  // px (helpers.overflowClipOutset): the padding box, minus the border, or
+  // with overflow: clip and overflow-clip-margin, out to that margin, which
+  // draws (and lets the pointer hit) the overflow there. 0 on a side that
+  // clips nothing.
   const NO_OUTSET = { l: 0, t: 0, r: 0, b: 0 };
   function clipOutsetOf(a, cs) {
     const o =
       cs && typeof helpers.overflowClipOutset === 'function'
         ? helpers.overflowClipOutset(a, cs)
         : null;
-    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return NO_OUTSET;
+    if (!o || !(o.l || o.t || o.r || o.b)) return NO_OUTSET;
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 1;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 1;
     return { l: o.l * sx, t: o.t * sy, r: o.r * sx, b: o.b * sy };
   }
-  // a's border box grown by its clip outset: the edge its overflow is cut at.
+  // a's border box moved to its clip edge: where its overflow is cut.
   function clipBoxOf(a, cs) {
     const r = boxOf(a);
     if (!r) return null;
@@ -977,12 +977,19 @@ function runInPage(ctx) {
     const m = linearOf(a);
     const sx = isAxisAligned(m) ? Math.abs(m.a) : 0;
     const sy = isAxisAligned(m) ? Math.abs(m.d) : 0;
-    const o = clipOutsetOf(a, cs);
-    // Each side's edge: the padding box's, or the clip margin's past the
-    // border box where there is one.
-    const side = (border, out, scale) => (out > 0 ? out : -px(border) * scale);
-    const w = r.width + side(cs.borderLeftWidth, o.l, sx) + side(cs.borderRightWidth, o.r, sx);
-    const h = r.height + side(cs.borderTopWidth, o.t, sy) + side(cs.borderBottomWidth, o.b, sy);
+    // Each side's edge, from the border box: the padding box's, or the clip
+    // margin's where there is one (clipOutsetOf, scaled as the box is drawn).
+    const raw =
+      typeof helpers.overflowClipOutset === 'function'
+        ? helpers.overflowClipOutset(a, cs)
+        : {
+            l: -px(cs.borderLeftWidth),
+            t: -px(cs.borderTopWidth),
+            r: -px(cs.borderRightWidth),
+            b: -px(cs.borderBottomWidth)
+          };
+    const w = r.width + (raw.l + raw.r) * sx;
+    const h = r.height + (raw.t + raw.b) * sy;
     const c = { ...NO_CLIP, sw: Infinity, sh: Infinity };
     if (clipX) c.sw = Math.max(0, w);
     if (clipY) c.sh = Math.max(0, h);
