@@ -9527,8 +9527,8 @@ function createDomHelpers(opts) {
   }
   // How far past each side of its border box a box that clips its overflow
   // still shows it, as { l, t, r, b } in CSS px (0 where it shows nothing
-  // past it): overflow-clip-margin, on an axis with overflow: clip or under
-  // paint containment, moves the clip edge out from its visual box (the
+  // past it): overflow-clip-margin, with overflow: clip on both axes or
+  // under paint containment, moves the clip edge out from its visual box (the
   // padding box by default; content-box or border-box when given). With
   // overflow: hidden, auto or scroll the clip edge is the padding box,
   // inside the border box, which callers take for the edge.
@@ -9542,8 +9542,13 @@ function createDomHelpers(opts) {
     const paint =
       /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
       String(s.contentVisibility || '') === 'auto';
-    const onX = axes.x && (paint || lower(String(s.overflowX)) === 'clip');
-    const onY = axes.y && (paint || lower(String(s.overflowY)) === 'clip');
+    // Chromium shows the margin only where overflow is clip on both axes, or
+    // under paint containment: with overflow-x: clip and overflow-y: visible,
+    // text 10px past the right edge of a box with a 20px margin is cut.
+    const clipsBoth =
+      lower(String(s.overflowX)) === 'clip' && lower(String(s.overflowY)) === 'clip';
+    const onX = axes.x && (paint || clipsBoth);
+    const onY = axes.y && (paint || clipsBoth);
     if (!onX && !onY) return none;
     const parts = raw.split(/\s+/);
     const boxWord = parts.find((v) => /^(content|padding|border)-box$/.test(v)) || 'padding-box';

@@ -268,6 +268,14 @@ const CASES = [
     '<button aria-label="Save">Save <span style="position:absolute;width:1px;height:1px;overflow:hidden;overflow-clip-margin:200px;white-space:nowrap">draft now</span></button>',
     'pass'
   ],
+  // The margin shows only with overflow: clip on both axes (or paint
+  // containment): with overflow-y: clip alone, the 1px box cuts its text.
+  [
+    'label-in-name',
+    'text in a 1px box with overflow: clip on one axis only is not part of a button label, whatever its overflow-clip-margin',
+    '<button aria-label="Save">Save <span style="position:absolute;width:1px;height:1px;overflow-x:visible;overflow-y:clip;overflow-clip-margin:200px;white-space:nowrap">draft now</span></button>',
+    'pass'
+  ],
   // form-control-programmatic-label-quality: a control clipped away has
   // no visible label to judge, unless the top layer draws it.
   [

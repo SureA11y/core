@@ -204,6 +204,12 @@ const CASES = [
   ],
   [
     'contrast-minimum',
+    'text overflowing a box with overflow: clip on one axis only is clipped, whatever its overflow-clip-margin',
+    '<div style="height:20px;overflow-x:visible;overflow-y:clip;overflow-clip-margin:40px"><p style="margin:0;padding-top:24px;color:#000">Clip margin text</p></div>',
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
     "white text over a black box shown in its parent's overflow-clip-margin passes",
     '<div style="position:relative"><div style="height:40px;overflow:clip;overflow-clip-margin:40px"><div style="height:80px;background:#000"></div></div><p style="position:absolute;top:50px;left:0;margin:0;color:#fff">White text</p></div>',
     'pass'
