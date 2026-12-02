@@ -25046,10 +25046,15 @@ const createDomHelpers = (function createDomHelpers(opts) {
       const h = /^-?[\d.]+px$/.test(String(cs.height || '').trim())
         ? Number.parseFloat(cs.height)
         : NaN;
-      // With overflow: clip, overflow-clip-margin shows the content past
-      // the box, so a 1px box with a 200px margin hides none of it.
-      const o = overflowClipOutset(el, cs);
-      if (w + o.l + o.r <= 1 && h + o.t + o.b <= 1) return true;
+      if (w <= 1 && h <= 1) {
+        // With overflow: clip, overflow-clip-margin shows the content past
+        // the box, so a 1px box with a 200px margin hides none of it. A
+        // window smaller than a line of text shows nothing readable: a 3px
+        // margin leaves 7px, where Chromium draws no glyph of 16px text.
+        const o = overflowClipOutset(el, cs);
+        const line = Number.parseFloat(cs.fontSize) || 16;
+        if (w + o.l + o.r < line || h + o.t + o.b < line) return true;
+      }
     }
     return false;
   }
@@ -164192,10 +164197,15 @@ const createDomHelpers = (function createDomHelpers(opts) {
       const h = /^-?[\d.]+px$/.test(String(cs.height || '').trim())
         ? Number.parseFloat(cs.height)
         : NaN;
-      // With overflow: clip, overflow-clip-margin shows the content past
-      // the box, so a 1px box with a 200px margin hides none of it.
-      const o = overflowClipOutset(el, cs);
-      if (w + o.l + o.r <= 1 && h + o.t + o.b <= 1) return true;
+      if (w <= 1 && h <= 1) {
+        // With overflow: clip, overflow-clip-margin shows the content past
+        // the box, so a 1px box with a 200px margin hides none of it. A
+        // window smaller than a line of text shows nothing readable: a 3px
+        // margin leaves 7px, where Chromium draws no glyph of 16px text.
+        const o = overflowClipOutset(el, cs);
+        const line = Number.parseFloat(cs.fontSize) || 16;
+        if (w + o.l + o.r < line || h + o.t + o.b < line) return true;
+      }
     }
     return false;
   }

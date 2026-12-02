@@ -276,6 +276,14 @@ const CASES = [
     '<button aria-label="Save">Save <span style="position:absolute;width:1px;height:1px;overflow-x:visible;overflow-y:clip;overflow-clip-margin:200px;white-space:nowrap">draft now</span></button>',
     'pass'
   ],
+  // A margin too small to show a line of text shows nothing readable: a 1px
+  // box with a 3px margin shows a 7px window, where Chromium draws no glyph.
+  [
+    'label-in-name',
+    'text in a 1px box whose overflow-clip-margin is too small for a line of text is not part of a button label',
+    '<button aria-label="Save">Save <span style="position:absolute;width:1px;height:1px;overflow:clip;overflow-clip-margin:3px;white-space:nowrap">draft now</span></button>',
+    'pass'
+  ],
   // form-control-programmatic-label-quality: a control clipped away has
   // no visible label to judge, unless the top layer draws it.
   [
