@@ -121504,8 +121504,31 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const w = r.width + (raw.l + raw.r) * sx;
     const h = r.height + (raw.t + raw.b) * sy;
     const c = { ...NO_CLIP, sw: Infinity, sh: Infinity };
-    if (clipX) c.sw = Math.max(0, w);
-    if (clipY) c.sh = Math.max(0, h);
+    // An axis that scrolls (hidden, auto, scroll) bounds the target's size
+    // by its window, wherever the target lies now. One that never scrolls
+    // (overflow: clip, or paint containment with overflow visible) cuts it
+    // where it is, at the clip edge: a 40px button 25px into a 30px box
+    // with overflow: clip shows 30px of itself, not the box's 30px from its
+    // start wherever that is.
+    const scrolls = (v) => /^(hidden|auto|scroll)$/.test(String(v || '').trim());
+    const edge =
+      (clipX && !scrolls(cs.overflowX)) || (clipY && !scrolls(cs.overflowY))
+        ? clipBoxOf(a, cs)
+        : null;
+    if (clipX) {
+      if (scrolls(cs.overflowX) || !edge) c.sw = Math.max(0, w);
+      else {
+        c.l = edge.left;
+        c.r = edge.left + Math.max(0, edge.width);
+      }
+    }
+    if (clipY) {
+      if (scrolls(cs.overflowY) || !edge) c.sh = Math.max(0, h);
+      else {
+        c.t = edge.top;
+        c.b = edge.top + Math.max(0, edge.height);
+      }
+    }
     return c;
   }
   // The innermost box on el's containing-block chain that clips its overflow
@@ -122938,13 +122961,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         const oc = overflowClip(a, cs);
         const ar = oc ? clipBoxOf(a, cs) : null;
         if (!ar) continue;
+        // Cut by the window it scrolls in (sw, sh) or, on an axis that
+        // never scrolls, by its clip edge (l, r, t, b).
         const cutX =
-          oc.sw < Infinity &&
+          (oc.sw < Infinity || oc.l > -Infinity) &&
           (oc.sw < r.width - 0.5 ||
             r.left < ar.left - 0.5 ||
             r.left + r.width > ar.left + ar.width + 0.5);
         const cutY =
-          oc.sh < Infinity &&
+          (oc.sh < Infinity || oc.t > -Infinity) &&
           (oc.sh < r.height - 0.5 ||
             r.top < ar.top - 0.5 ||
             r.top + r.height > ar.top + ar.height + 0.5);
@@ -124046,8 +124071,31 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const w = r.width + (raw.l + raw.r) * sx;
     const h = r.height + (raw.t + raw.b) * sy;
     const c = { ...NO_CLIP, sw: Infinity, sh: Infinity };
-    if (clipX) c.sw = Math.max(0, w);
-    if (clipY) c.sh = Math.max(0, h);
+    // An axis that scrolls (hidden, auto, scroll) bounds the target's size
+    // by its window, wherever the target lies now. One that never scrolls
+    // (overflow: clip, or paint containment with overflow visible) cuts it
+    // where it is, at the clip edge: a 40px button 25px into a 30px box
+    // with overflow: clip shows 30px of itself, not the box's 30px from its
+    // start wherever that is.
+    const scrolls = (v) => /^(hidden|auto|scroll)$/.test(String(v || '').trim());
+    const edge =
+      (clipX && !scrolls(cs.overflowX)) || (clipY && !scrolls(cs.overflowY))
+        ? clipBoxOf(a, cs)
+        : null;
+    if (clipX) {
+      if (scrolls(cs.overflowX) || !edge) c.sw = Math.max(0, w);
+      else {
+        c.l = edge.left;
+        c.r = edge.left + Math.max(0, edge.width);
+      }
+    }
+    if (clipY) {
+      if (scrolls(cs.overflowY) || !edge) c.sh = Math.max(0, h);
+      else {
+        c.t = edge.top;
+        c.b = edge.top + Math.max(0, edge.height);
+      }
+    }
     return c;
   }
   // The innermost box on el's containing-block chain that clips its overflow
@@ -125480,13 +125528,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         const oc = overflowClip(a, cs);
         const ar = oc ? clipBoxOf(a, cs) : null;
         if (!ar) continue;
+        // Cut by the window it scrolls in (sw, sh) or, on an axis that
+        // never scrolls, by its clip edge (l, r, t, b).
         const cutX =
-          oc.sw < Infinity &&
+          (oc.sw < Infinity || oc.l > -Infinity) &&
           (oc.sw < r.width - 0.5 ||
             r.left < ar.left - 0.5 ||
             r.left + r.width > ar.left + ar.width + 0.5);
         const cutY =
-          oc.sh < Infinity &&
+          (oc.sh < Infinity || oc.t > -Infinity) &&
           (oc.sh < r.height - 0.5 ||
             r.top < ar.top - 0.5 ||
             r.top + r.height > ar.top + ar.height + 0.5);

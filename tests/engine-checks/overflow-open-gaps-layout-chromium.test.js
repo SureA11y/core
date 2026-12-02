@@ -88,6 +88,21 @@ const CASES = [
     'fail',
     'undersized-and-too-close'
   ],
+  // A box with overflow: clip never scrolls: it cuts a target where the
+  // target is, not to the box's size from wherever the target starts.
+  [
+    'target-size-minimum',
+    'a 40px button 15px into a 30px box with overflow: clip shows 15px of itself, too close to the next',
+    '<div style="position:relative;height:40px"><div style="position:absolute;left:0;top:0;width:30px;height:30px;overflow:clip"><button style="position:relative;left:15px;top:15px;display:block;width:40px;height:40px;padding:0;border:0">A</button></div><button style="position:absolute;left:34px;top:4px;width:24px;height:24px;padding:0;border:0">B</button></div>',
+    'fail',
+    'undersized-and-too-close'
+  ],
+  [
+    'target-size-minimum',
+    'with overflow: hidden the box scrolls: the button is judged scrolled in, 30px of it',
+    '<div style="position:relative;height:40px"><div style="position:absolute;left:0;top:0;width:30px;height:30px;overflow:hidden"><button style="position:relative;left:15px;top:15px;display:block;width:40px;height:40px;padding:0;border:0">A</button></div><button style="position:absolute;left:34px;top:4px;width:24px;height:24px;padding:0;border:0">B</button></div>',
+    'pass'
+  ],
   [
     'target-size-minimum',
     'a 40px button in a 10px box with overflow: clip and a 20px clip margin shows more than 10px of itself',
