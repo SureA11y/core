@@ -8,6 +8,19 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 - **Docs**: `OUTPUT_SCHEMA.md`'s `selector` row says `shadowHostSelectors` leads to an element in a shadow root, where it said `structuralPath` places it; `structuralPath` is `null` for every such element.
 
+### Fixed
+
+- **The top layer, across rules**: a modal dialog or an open popover is judged as drawn apart from its ancestors' opacity, filter, mask, blend mode, clip, clip-path and transform, as browsers draw it; only `display: none` still hides it. Affects contrast, target size, text spacing, resize text, reflow, label in name, hidden focus and the other rules that ask what is drawn.
+- **`overflow-clip-margin`**: with `overflow: clip` on both axes, or paint containment, content in a box's clip margin is drawn and judged; with `overflow: clip` on one axis only, or `hidden`, the margin shows nothing.
+- **The overflow clip edge**: a box clips its overflow at its padding box, inside its border, not at its border box. A box with `overflow: clip` never scrolls, so text and targets it cuts are judged where they are, not as if scrolled into it.
+- **Contrast**: white text on white inside a faded wrapper is left out as invisible instead of failing at 1:1; a small button's text whose line box reaches a pixel past the button is measured; and text reaching into a box's visible border is asked about (`BACKGROUND_OVERLAP`, blocker `border-color`).
+- **`link-in-text-block`**: a link that has focus when the page is scanned (a modal dialog's first focus) no longer passes for its focus ring.
+- **Results you may notice**: content in modal dialogs inside faded, filtered or clipped wrappers is now judged, so it can fail; a target cut by an `overflow: clip` box is measured as the part that shows, so some fail `target-size-minimum`; and text over a border gets `cantTell` from `contrast-computable`.
+
+### Security
+
+- **Development dependency**: the `minimatch` override starts at 11.0.7, out of a high-severity advisory's range (11.0.0 to 11.0.6); it is used by eslint only.
+
 ## [1.18.2] - 2026-11-30
 
 ### Fixed
