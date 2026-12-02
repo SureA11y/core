@@ -134,6 +134,22 @@ const CASES = [
   ],
   [
     'target-size-minimum',
+    "a modal dialog's buttons are targets though an ancestor's clip-path hides all",
+    '<div style="clip-path:inset(50%)"><dialog id="d"><button style="width:16px;height:16px;padding:0;border:0">x</button><button style="width:16px;height:16px;padding:0;border:0">y</button></dialog></div>' +
+      MODAL,
+    'fail',
+    'undersized-and-too-close'
+  ],
+  [
+    'target-size-minimum',
+    "a modal dialog's buttons are targets inside a screen-reader-only box",
+    '<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"><dialog id="d"><button style="width:16px;height:16px;padding:0;border:0">x</button><button style="width:16px;height:16px;padding:0;border:0">y</button></dialog></div>' +
+      MODAL,
+    'fail',
+    'undersized-and-too-close'
+  ],
+  [
+    'target-size-minimum',
     "a dialog open but not modal is cut by its ancestor's clip-path",
     '<div style="height:10px;clip-path:inset(0)"><dialog open><button style="width:16px;height:16px;padding:0;border:0">x</button><button style="width:16px;height:16px;padding:0;border:0">y</button></dialog></div>',
     'notApplicable'

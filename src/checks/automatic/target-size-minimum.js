@@ -627,6 +627,8 @@ function runInPage(ctx) {
   // Visually hidden: the element, or an ancestor, is clipped to nothing, as
   // the usual screen-reader-only pattern does. A pointer cannot hit any of
   // it, so it is not a target, however small its box (helpers.isClipHidden).
+  // The top layer draws a modal dialog or an open popover apart from its
+  // ancestors' clip: the walk stops at it, whose own clip still counts.
   function isClippedAway(el) {
     // Bounded as a safety net only: a walk up a real tree always ends.
     for (
@@ -636,6 +638,7 @@ function runInPage(ctx) {
     ) {
       const cs = getStyle(a);
       if (cs && helpers.isClipHidden(cs)) return true;
+      if (inTopLayer(a)) break;
     }
     return false;
   }
