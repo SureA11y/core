@@ -70906,16 +70906,43 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return layout;
   }
   // A box collapsed to no height or no width that clips its overflow, as
-  // an accordion panel animated with height: 0 is. An inline panel clips
-  // nothing, though its computed overflow reads hidden and its client size
-  // is always 0.
+  // an accordion panel animated with height: 0 is: its clip rect, the
+  // padding box or out to its overflow-clip-margin (helpers.overflowClipOutset),
+  // has no size on that axis. An inline panel clips nothing, though its
+  // computed overflow reads hidden and its client size is always 0. A panel
+  // of no height with overflow: clip and a 20px clip margin still shows a
+  // line.
   function isCollapsedBox(el) {
     if (!hasLayout()) return false;
     try {
-      const axes = helpers.overflowClipAxes(el, helpers.computedStyle(el));
+      const cs = helpers.computedStyle(el);
+      const axes = helpers.overflowClipAxes(el, cs);
       if (!axes) return false;
-      if (axes.y && dom.get(el, 'clientHeight') === 0) return true;
-      if (axes.x && dom.get(el, 'clientWidth') === 0) return true;
+      // The clip rect's size, untransformed as the client size is: the
+      // padding box, plus the borders, plus where the clip edge lies from
+      // the border box (helpers.overflowClipOutset, negative by the border
+      // where no margin shows).
+      const o =
+        typeof helpers.overflowClipOutset === 'function'
+          ? helpers.overflowClipOutset(el, cs)
+          : null;
+      const px = (v) => Number.parseFloat(v) || 0;
+      const h = o
+        ? (Number(dom.get(el, 'clientHeight')) || 0) +
+          px(cs.borderTopWidth) +
+          px(cs.borderBottomWidth) +
+          o.t +
+          o.b
+        : Number(dom.get(el, 'clientHeight')) || 0;
+      const w = o
+        ? (Number(dom.get(el, 'clientWidth')) || 0) +
+          px(cs.borderLeftWidth) +
+          px(cs.borderRightWidth) +
+          o.l +
+          o.r
+        : Number(dom.get(el, 'clientWidth')) || 0;
+      if (axes.y && h <= 0) return true;
+      if (axes.x && w <= 0) return true;
     } catch {}
     return false;
   }

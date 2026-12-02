@@ -365,6 +365,29 @@ const CASES = [
     `${SKIP}<div style="width:100px;overflow:clip"><span id="main" style="position:relative;left:105px">Main</span></div>`,
     'cantTell',
     'SKIP_LINK_TARGET_UNUSABLE'
+  ],
+  // aria-expanded-state-mismatch: a panel of no height that shows a line
+  // in its clip margin is not collapsed.
+  [
+    'aria-expanded-state-mismatch',
+    'a collapsed control over a panel of no height with a 20px clip margin is asked about',
+    '<button aria-expanded="false" aria-controls="p">Toggle</button><div id="p" style="height:0;overflow:clip;overflow-clip-margin:20px">Panel text</div>',
+    'cantTell',
+    'EXPANDED_FALSE_CONTROLLED_SHOWN'
+  ],
+  [
+    'aria-expanded-state-mismatch',
+    'with overflow: hidden the panel of no height is collapsed',
+    '<button aria-expanded="false" aria-controls="p">Toggle</button><div id="p" style="height:0;overflow:hidden;overflow-clip-margin:20px">Panel text</div>',
+    'pass',
+    ''
+  ],
+  [
+    'aria-expanded-state-mismatch',
+    'an expanded control over a panel of no height with a 20px clip margin passes',
+    '<button aria-expanded="true" aria-controls="p">Toggle</button><div id="p" style="height:0;overflow:clip;overflow-clip-margin:20px">Panel text</div>',
+    'pass',
+    ''
   ]
 ];
 
