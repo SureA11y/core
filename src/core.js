@@ -12651,15 +12651,23 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       if (!clips) {
         const cs = __contrastComputedStyle(a);
         const axes = cs ? overflowClipAxes(a, cs) : null;
-        clips = { x: !!axes && axes.x, y: !!axes && axes.y, cs };
+        // Only a scroll container (overflow: hidden, auto or scroll on
+        // that axis) can bring text it keeps out of view into view. Text
+        // that overflow: clip or paint containment cuts stays where it is,
+        // over what lies there: #777 text cut partly at a 10px clip margin
+        // is drawn over the black box beside the box, not over the box.
+        const scrolls = (v) => /^(hidden|auto|scroll)$/.test(String(v || '').trim());
+        clips = {
+          x: !!axes && axes.x && scrolls(cs.overflowX),
+          y: !!axes && axes.y && scrolls(cs.overflowY)
+        };
         __clipsCache.set(a, clips);
       }
       const clipsX = clips.x;
       const clipsY = clips.y;
       if (!clipsX && !clipsY) continue;
-      // Text in the overflow-clip-margin a box shows is in view where it
-      // is (clipEdgeOf).
-      const r = clipEdgeOf(a, clips.cs, boxOf(a));
+      // A scroll container shows no overflow-clip-margin: its edge is its box.
+      const r = boxOf(a);
       if (!r) continue;
       if (
         (clipsX && (box.left < r.left - 0.5 || box.right > r.right + 0.5)) ||
@@ -151802,15 +151810,23 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       if (!clips) {
         const cs = __contrastComputedStyle(a);
         const axes = cs ? overflowClipAxes(a, cs) : null;
-        clips = { x: !!axes && axes.x, y: !!axes && axes.y, cs };
+        // Only a scroll container (overflow: hidden, auto or scroll on
+        // that axis) can bring text it keeps out of view into view. Text
+        // that overflow: clip or paint containment cuts stays where it is,
+        // over what lies there: #777 text cut partly at a 10px clip margin
+        // is drawn over the black box beside the box, not over the box.
+        const scrolls = (v) => /^(hidden|auto|scroll)$/.test(String(v || '').trim());
+        clips = {
+          x: !!axes && axes.x && scrolls(cs.overflowX),
+          y: !!axes && axes.y && scrolls(cs.overflowY)
+        };
         __clipsCache.set(a, clips);
       }
       const clipsX = clips.x;
       const clipsY = clips.y;
       if (!clipsX && !clipsY) continue;
-      // Text in the overflow-clip-margin a box shows is in view where it
-      // is (clipEdgeOf).
-      const r = clipEdgeOf(a, clips.cs, boxOf(a));
+      // A scroll container shows no overflow-clip-margin: its edge is its box.
+      const r = boxOf(a);
       if (!r) continue;
       if (
         (clipsX && (box.left < r.left - 0.5 || box.right > r.right + 0.5)) ||

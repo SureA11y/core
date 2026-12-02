@@ -202,6 +202,14 @@ const CASES = [
     '<div style="height:20px;overflow:hidden;overflow-clip-margin:40px"><p style="margin:0;padding-top:24px;color:#000">Clip margin text</p></div>',
     'notApplicable'
   ],
+  // A box with overflow: clip doesn't scroll: text it cuts partly stays
+  // where it is, over what lies there.
+  [
+    'contrast-minimum',
+    "#777 text cut partly at its parent's overflow-clip-margin, over a black box beside the parent, passes",
+    `<div style="position:relative">${UNDER_MARGIN}<div style="position:relative;height:40px;overflow:clip;overflow-clip-margin:10px"><p style="position:absolute;top:46px;left:0;margin:0;font:14px/16px sans-serif;color:#777">Grey text</p></div></div>`,
+    'pass'
+  ],
   [
     'contrast-minimum',
     'text overflowing a box with overflow: clip on one axis only is clipped, whatever its overflow-clip-margin',
