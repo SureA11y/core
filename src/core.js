@@ -102863,11 +102863,100 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     });
   }
 
+  // Whether el has focus now: its outline may then be the focus ring, the
+  // browser's or a :focus rule's, not how it looks at rest. A link that
+  // takes a dialog's first focus shows a ring only while it holds it; one
+  // with an outline at rest (hasRestingOutline) keeps it as its cue.
+  function focusedNow(el) {
+    try {
+      return dom.matches(el, ':focus');
+    } catch {
+      return false;
+    }
+  }
+
+  // Style rules that give an element an outline at rest, by selector: a
+  // rule with a state (:focus, :hover...) or for a pseudo-element doesn't.
+  // `unknown` where a sheet can't be read (another origin's): it may.
+  let restingOutlineRules = null;
+  function getRestingOutlineRules(doc) {
+    if (restingOutlineRules) return restingOutlineRules;
+    restingOutlineRules = { parts: [], unknown: false };
+    const setsOutline = (style) => {
+      if (!style || typeof style.getPropertyValue !== 'function') return false;
+      const st = String(style.getPropertyValue('outline-style') || '').trim();
+      const sh = String(style.getPropertyValue('outline') || '').trim();
+      const v = (st || sh).toLowerCase();
+      return !!v && !/^(none|hidden|0|0px|initial|unset)$/.test(v);
+    };
+    function walk(rules, depth) {
+      if (!rules || depth > MAX_NESTED_DEPTH) return;
+      for (const cssRule of rules) {
+        if (!cssRule || !cssConditionApplies(cssRule)) continue;
+        if (cssRule.type === CSS_STYLE_RULE && cssRule.selectorText) {
+          if (setsOutline(cssRule.style)) {
+            for (const part of splitSelectorList(cssRule.selectorText)) {
+              if (/::[a-z-]+/i.test(part)) continue;
+              if (/:(hover|focus|focus-visible|focus-within|active|target|visited)\b/i.test(part))
+                continue;
+              restingOutlineRules.parts.push(part);
+            }
+          }
+        }
+        let nested;
+        try {
+          nested = cssRule.cssRules || null;
+        } catch {
+          nested = null;
+        }
+        if (nested && nested.length) walk(nested, depth + 1);
+      }
+    }
+    for (const sheet of (doc && dom.styleSheets(doc)) || []) {
+      let rules;
+      try {
+        rules = sheet.cssRules;
+      } catch {
+        restingOutlineRules.unknown = true;
+        continue;
+      }
+      walk(rules, 0);
+    }
+    return restingOutlineRules;
+  }
+  // Whether el has an outline at rest: in its style attribute, or from a
+  // rule without a state that matches it.
+  function hasRestingOutline(el) {
+    try {
+      const inline = dom.get(el, 'style');
+      if (inline && typeof inline.getPropertyValue === 'function') {
+        const v = String(
+          inline.getPropertyValue('outline-style') || inline.getPropertyValue('outline') || ''
+        )
+          .trim()
+          .toLowerCase();
+        if (v && !/^(none|hidden|0|0px)$/.test(v)) return true;
+      }
+      const rules = getRestingOutlineRules(dom.ownerDocument(el));
+      if (rules.unknown) return true;
+      return rules.parts.some((part) => {
+        try {
+          return dom.matches(el, part);
+        } catch {
+          return false;
+        }
+      });
+    } catch {
+      return true;
+    }
+  }
+
   function hasNonColorMark(el, cs) {
     if (
       cs &&
       (hasBorder(cs, el) ||
         (hasOutline(cs) &&
+          !(focusedNow(el) && !hasRestingOutline(el)) &&
           !isTransparentColor(outlineColorOf(cs)) &&
           !faintOn(el, outlineColorOf(cs))) ||
         hasBoxShadow(cs) ||
