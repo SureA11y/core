@@ -166,6 +166,36 @@ test(`${RULE_ID}: text whose color exactly matches its background is not visible
   assertRule(result, RULE_ID, 'notApplicable', { minOccurrences: 0, maxOccurrences: 0 });
 });
 
+test(`${RULE_ID}: text matching its background inside a faded wrapper stays invisible => notApplicable`, () => {
+  // The wrapper's opacity fades the text and what lies under it together:
+  // white on white at opacity 0.5 is still white on white.
+  const html = `
+<!doctype html>
+<html><head><style>
+  html, body { background: #fff; }
+</style></head>
+<body>
+  <div style="opacity: 0.5"><p style="color: white;">Hidden text</p></div>
+</body></html>`;
+
+  const result = run(html);
+  assertRule(result, RULE_ID, 'notApplicable', { minOccurrences: 0, maxOccurrences: 0 });
+});
+
+test(`${RULE_ID}: grey text inside a faded wrapper still fails`, () => {
+  const html = `
+<!doctype html>
+<html><head><style>
+  html, body { background: #fff; }
+</style></head>
+<body>
+  <div style="opacity: 0.5"><p style="color: #777;">Faded grey text</p></div>
+</body></html>`;
+
+  const result = run(html);
+  assertRule(result, RULE_ID, 'fail', { minOccurrences: 1 });
+});
+
 test(`${RULE_ID}: a low but non-matching contrast still fails (the same-color exemption doesn't swallow a real near-invisible defect)`, () => {
   const html = `
 <!doctype html>
