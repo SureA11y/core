@@ -4,6 +4,12 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.18.4] - 2026-12-02
+
+### Fixed
+
+- **Scan time**: 1.18.3's check for text reaching into a box's border read every ancestor's border for every text, making scans 6–50% slower than 1.18.2 with the same results. It is cheap again; results are unchanged. See [PERFORMANCE.md](docs/PERFORMANCE.md).
+
 ## [1.18.3] - 2026-12-02
 
 ### Fixed
