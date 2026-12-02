@@ -4802,6 +4802,29 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
             if (bg && bg.ok && bg.rgba && bg.alpha === 1) {
               same = fg.rgba.r === bg.rgba.r && fg.rgba.g === bg.rgba.g && fg.rgba.b === bg.rgba.b;
             }
+          } else if (
+            fg &&
+            fg.rgba &&
+            (() => {
+              // Faded by opacity, not by its own color's alpha alone: only
+              // then are text and background drawn as one group. (Asking
+              // resolveGroupOpacityColors of other text sets state the
+              // measurement then reads.)
+              const fade = describeFade(el);
+              return !!fade && fade.faders.length > 0;
+            })()
+          ) {
+            // Faded by an ancestor's opacity, the text and what lies under
+            // it are faded together: compared as drawn (the colors the
+            // rules measure, resolveGroupOpacityColors), white text on
+            // white in a wrapper at opacity 0.5 stays white on white. Those
+            // colors are the text's ancestors' alone, so only where nothing
+            // else paints under the text (__paintBackdropOf finds nothing),
+            // or white text over a black box would be taken for white on
+            // white.
+            const pair = __paintBackdropOf(el) === null ? resolveGroupOpacityColors(el) : null;
+            if (pair)
+              same = pair.fg.r === pair.bg.r && pair.fg.g === pair.bg.g && pair.fg.b === pair.bg.b;
           }
         } catch {
           same = false;
@@ -144362,6 +144385,29 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
             if (bg && bg.ok && bg.rgba && bg.alpha === 1) {
               same = fg.rgba.r === bg.rgba.r && fg.rgba.g === bg.rgba.g && fg.rgba.b === bg.rgba.b;
             }
+          } else if (
+            fg &&
+            fg.rgba &&
+            (() => {
+              // Faded by opacity, not by its own color's alpha alone: only
+              // then are text and background drawn as one group. (Asking
+              // resolveGroupOpacityColors of other text sets state the
+              // measurement then reads.)
+              const fade = describeFade(el);
+              return !!fade && fade.faders.length > 0;
+            })()
+          ) {
+            // Faded by an ancestor's opacity, the text and what lies under
+            // it are faded together: compared as drawn (the colors the
+            // rules measure, resolveGroupOpacityColors), white text on
+            // white in a wrapper at opacity 0.5 stays white on white. Those
+            // colors are the text's ancestors' alone, so only where nothing
+            // else paints under the text (__paintBackdropOf finds nothing),
+            // or white text over a black box would be taken for white on
+            // white.
+            const pair = __paintBackdropOf(el) === null ? resolveGroupOpacityColors(el) : null;
+            if (pair)
+              same = pair.fg.r === pair.bg.r && pair.fg.g === pair.bg.g && pair.fg.b === pair.bg.b;
           }
         } catch {
           same = false;
