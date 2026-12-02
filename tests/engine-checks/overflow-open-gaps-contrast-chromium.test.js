@@ -224,10 +224,21 @@ const CASES = [
     '<div style="position:relative;width:200px;height:40px;border:8px solid #ccc;overflow:clip"><p style="position:absolute;top:4px;left:202px;margin:0;color:#000;white-space:nowrap">Over the border</p></div>',
     'notApplicable'
   ],
+  // With overflow-clip-margin: border-box what shows of it lies over the
+  // #ccc border, which the rules don't measure against: they ask.
+  [
+    'contrast-computable',
+    "text over a clipping box's border is drawn with overflow-clip-margin: border-box, over the border",
+    '<div style="position:relative;width:200px;height:40px;border:8px solid #ccc;overflow:clip;overflow-clip-margin:border-box"><p style="position:absolute;top:4px;left:202px;margin:0;color:#000;white-space:nowrap">Over the border</p></div>',
+    'cantTell',
+    'BACKGROUND_OVERLAP'
+  ],
+  // A line that starts 2px inside an 8px side border has its glyphs past it,
+  // over the black box there: it is measured, not asked about.
   [
     'contrast-minimum',
-    "text over a clipping box's border is drawn with overflow-clip-margin: border-box",
-    '<div style="position:relative;width:200px;height:40px;border:8px solid #ccc;overflow:clip;overflow-clip-margin:border-box"><p style="position:absolute;top:4px;left:202px;margin:0;color:#000;white-space:nowrap">Over the border</p></div>',
+    "#777 text starting 2px inside a box's right border, over a black box past it, passes",
+    "<style>body{margin:0}#t{position:absolute;top:4px;left:206px;margin:0;font:14px/16px sans-serif;white-space:nowrap;color:#777777}</style><div id='c' style='position:absolute;left:100px;top:100px;width:200px;height:40px;box-sizing:content-box;border:8px solid #ccc;overflow-x:visible;overflow-y:clip;overflow-clip-margin:10px'><div style='position:absolute;left:-150px;top:-150px;width:600px;height:400px;background:#000'></div><p id='t'>Clip margin text</p></div>",
     'pass'
   ],
   [

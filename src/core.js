@@ -10832,6 +10832,33 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
       }
 
+      // A border is painted over the box's background: text reaching into
+      // `cur`'s border, past its padding box, lies over the border's color
+      // there and the background elsewhere, and was measured on the
+      // background alone (white text over a #ccc border, on white, was left
+      // out as white on white). Unless something closer paints over it.
+      if (!paintOccluded) {
+        const border = __textOverBorder(el, cur, cs);
+        if (border) {
+          const out = {
+            ok: false,
+            reasonCode: 'BACKGROUND_OVERLAP',
+            blockerSelector: __getSimpleSelectorCached(
+              cur,
+              (dom.tagName(cur) || '').toLowerCase() || 'html'
+            ),
+            blockerElement: describeElement(cur),
+            blockerIsAncestor: cur !== el,
+            blockerProperty: 'border-color',
+            blockerValue: truncateCssValue(border, 80)
+          };
+          try {
+            if (el) __computabilityBlockerCache.set(el, out);
+          } catch {}
+          return out;
+        }
+      }
+
       // `cur` cleared every check above (no blend-mode/filter/
       // background-image/gradient of its own, and no reduced
       // opacity) -- if its own background-color also happens to be
@@ -11139,6 +11166,113 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   function __firstSummaryChild(details) {
     for (let c = dom.firstElementChild(details); c; c = dom.nextElementSibling(c)) {
       if (String(dom.localName(c) || '').toLowerCase() === 'summary') return c;
+    }
+    return null;
+  }
+
+  // The color of a border of `a` that el's text reaches into, past a's
+  // padding box, or null: a border is painted over the box's background,
+  // so such text lies over two colors. Only a side drawn in a visible
+  // color counts. A line box runs past its glyphs above and below, so a
+  // line may stick out by a third of its height. Where `a`
+  // clips its overflow, only what its clip edge leaves of a line is drawn
+  // (clipEdgeOf): text past the padding box of a box with overflow: clip is
+  // cut there, out of reach of the border.
+  function __textOverBorder(el, a, cs) {
+    if (!cs || !el || dom.nodeType(a) !== 1 || __lname(a) === 'html') return null;
+    const px = (v) => Number.parseFloat(v) || 0;
+    const side = (s) => {
+      const width = px(cs['border' + s + 'Width']);
+      const style = String(cs['border' + s + 'Style'] || '').trim();
+      const color = parseCssColorToRgba(cs['border' + s + 'Color']);
+      const shown = width > 0 && style !== 'none' && style !== 'hidden' && !!color && color.a > 0;
+      return { width, shown, value: String(cs['border' + s + 'Color'] || '') };
+    };
+    const T = side('Top');
+    const R = side('Right');
+    const B = side('Bottom');
+    const L = side('Left');
+    if (!T.shown && !R.shown && !B.shown && !L.shown) return null;
+    // An inline box's own text lies in its content area, line by line,
+    // inside its border; its bounding rect spans all its lines, so a
+    // wrapped <code> with a border looks as if its second line ran into
+    // the left border. Not asked.
+    const display = String(cs.display || '').trim();
+    if (/^inline\b/.test(display) && !/\b(block|flex|grid|table)\b/.test(display)) return null;
+    let r;
+    try {
+      r = dom.getBoundingClientRect(a);
+    } catch {
+      return null;
+    }
+    if (!r) return null;
+    // The padding box from the border widths layout uses (clientLeft,
+    // clientTop, and the rest of offset size past the client size), scaled
+    // as the box is drawn: a table cell with collapsed borders uses half
+    // its computed border width.
+    const ow = Number(dom.get(a, 'offsetWidth')) || 0;
+    const oh = Number(dom.get(a, 'offsetHeight')) || 0;
+    const cl = Number(dom.get(a, 'clientLeft')) || 0;
+    const ct = Number(dom.get(a, 'clientTop')) || 0;
+    const cw = Number(dom.get(a, 'clientWidth')) || 0;
+    const ch = Number(dom.get(a, 'clientHeight')) || 0;
+    if (!(ow > 0 && oh > 0)) return null;
+    const kx = r.width / ow;
+    const ky = r.height / oh;
+    const pad = {
+      left: r.left + cl * kx,
+      top: r.top + ct * ky,
+      right: r.right - Math.max(0, ow - cl - cw) * kx,
+      bottom: r.bottom - Math.max(0, oh - ct - ch) * ky
+    };
+    // Most text lies inside its ancestors' padding boxes: el's box tells.
+    let eb = null;
+    try {
+      eb = dom.getBoundingClientRect(el);
+    } catch {}
+    if (
+      eb &&
+      eb.left >= pad.left - 0.5 &&
+      eb.right <= pad.right + 0.5 &&
+      eb.top >= pad.top - 0.5 &&
+      eb.bottom <= pad.bottom + 0.5
+    )
+      return null;
+    const axes = overflowClipAxes(a, cs);
+    const clip = axes ? clipEdgeOf(a, cs, r) : null;
+    for (const line of __ownTextRects(el)) {
+      let t = line;
+      if (clip) {
+        t = {
+          left: axes.x ? Math.max(t.left, clip.left) : t.left,
+          right: axes.x ? Math.min(t.right, clip.right) : t.right,
+          top: axes.y ? Math.max(t.top, clip.top) : t.top,
+          bottom: axes.y ? Math.min(t.bottom, clip.bottom) : t.bottom
+        };
+        if (t.right - t.left < 1 || t.bottom - t.top < 1) continue;
+      }
+      // Not over a's border box at all: past it, over what lies there.
+      if (t.right <= r.left || t.left >= r.right || t.bottom <= r.top || t.top >= r.bottom)
+        continue;
+      // How much of the line lies over each border band. A border is a thin
+      // band where a line box's empty top and bottom lie: a 16px button's
+      // 'x', whose line sticks 3px into its 2px border, has its ink inside,
+      // and a line that only crosses an 8px bottom border by 2px on its way
+      // past it has its ink beyond. Only a line over a top or bottom border
+      // by more than a third of its height counts; over a side border, by
+      // more than a fifth, past a glyph's side bearing: text that starts 2px
+      // inside an 8px right border has its ink past it, and text over 6px of
+      // it has ink on it.
+      const slack = Math.max(0.5, 0.35 * (line.bottom - line.top));
+      const across = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+      const rows = across(t.top, t.bottom, r.top, r.bottom);
+      const cols = across(t.left, t.right, r.left, r.right);
+      const side = Math.max(0.5, 0.2 * (line.bottom - line.top));
+      if (L.shown && rows > 0 && across(t.left, t.right, r.left, pad.left) > side) return L.value;
+      if (R.shown && rows > 0 && across(t.left, t.right, pad.right, r.right) > side) return R.value;
+      if (T.shown && cols > 0 && across(t.top, t.bottom, r.top, pad.top) > slack) return T.value;
+      if (B.shown && cols > 0 && across(t.top, t.bottom, pad.bottom, r.bottom) > slack)
+        return B.value;
     }
     return null;
   }
@@ -150435,6 +150569,33 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
       }
 
+      // A border is painted over the box's background: text reaching into
+      // `cur`'s border, past its padding box, lies over the border's color
+      // there and the background elsewhere, and was measured on the
+      // background alone (white text over a #ccc border, on white, was left
+      // out as white on white). Unless something closer paints over it.
+      if (!paintOccluded) {
+        const border = __textOverBorder(el, cur, cs);
+        if (border) {
+          const out = {
+            ok: false,
+            reasonCode: 'BACKGROUND_OVERLAP',
+            blockerSelector: __getSimpleSelectorCached(
+              cur,
+              (dom.tagName(cur) || '').toLowerCase() || 'html'
+            ),
+            blockerElement: describeElement(cur),
+            blockerIsAncestor: cur !== el,
+            blockerProperty: 'border-color',
+            blockerValue: truncateCssValue(border, 80)
+          };
+          try {
+            if (el) __computabilityBlockerCache.set(el, out);
+          } catch {}
+          return out;
+        }
+      }
+
       // `cur` cleared every check above (no blend-mode/filter/
       // background-image/gradient of its own, and no reduced
       // opacity) -- if its own background-color also happens to be
@@ -150742,6 +150903,113 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   function __firstSummaryChild(details) {
     for (let c = dom.firstElementChild(details); c; c = dom.nextElementSibling(c)) {
       if (String(dom.localName(c) || '').toLowerCase() === 'summary') return c;
+    }
+    return null;
+  }
+
+  // The color of a border of `a` that el's text reaches into, past a's
+  // padding box, or null: a border is painted over the box's background,
+  // so such text lies over two colors. Only a side drawn in a visible
+  // color counts. A line box runs past its glyphs above and below, so a
+  // line may stick out by a third of its height. Where `a`
+  // clips its overflow, only what its clip edge leaves of a line is drawn
+  // (clipEdgeOf): text past the padding box of a box with overflow: clip is
+  // cut there, out of reach of the border.
+  function __textOverBorder(el, a, cs) {
+    if (!cs || !el || dom.nodeType(a) !== 1 || __lname(a) === 'html') return null;
+    const px = (v) => Number.parseFloat(v) || 0;
+    const side = (s) => {
+      const width = px(cs['border' + s + 'Width']);
+      const style = String(cs['border' + s + 'Style'] || '').trim();
+      const color = parseCssColorToRgba(cs['border' + s + 'Color']);
+      const shown = width > 0 && style !== 'none' && style !== 'hidden' && !!color && color.a > 0;
+      return { width, shown, value: String(cs['border' + s + 'Color'] || '') };
+    };
+    const T = side('Top');
+    const R = side('Right');
+    const B = side('Bottom');
+    const L = side('Left');
+    if (!T.shown && !R.shown && !B.shown && !L.shown) return null;
+    // An inline box's own text lies in its content area, line by line,
+    // inside its border; its bounding rect spans all its lines, so a
+    // wrapped <code> with a border looks as if its second line ran into
+    // the left border. Not asked.
+    const display = String(cs.display || '').trim();
+    if (/^inline\b/.test(display) && !/\b(block|flex|grid|table)\b/.test(display)) return null;
+    let r;
+    try {
+      r = dom.getBoundingClientRect(a);
+    } catch {
+      return null;
+    }
+    if (!r) return null;
+    // The padding box from the border widths layout uses (clientLeft,
+    // clientTop, and the rest of offset size past the client size), scaled
+    // as the box is drawn: a table cell with collapsed borders uses half
+    // its computed border width.
+    const ow = Number(dom.get(a, 'offsetWidth')) || 0;
+    const oh = Number(dom.get(a, 'offsetHeight')) || 0;
+    const cl = Number(dom.get(a, 'clientLeft')) || 0;
+    const ct = Number(dom.get(a, 'clientTop')) || 0;
+    const cw = Number(dom.get(a, 'clientWidth')) || 0;
+    const ch = Number(dom.get(a, 'clientHeight')) || 0;
+    if (!(ow > 0 && oh > 0)) return null;
+    const kx = r.width / ow;
+    const ky = r.height / oh;
+    const pad = {
+      left: r.left + cl * kx,
+      top: r.top + ct * ky,
+      right: r.right - Math.max(0, ow - cl - cw) * kx,
+      bottom: r.bottom - Math.max(0, oh - ct - ch) * ky
+    };
+    // Most text lies inside its ancestors' padding boxes: el's box tells.
+    let eb = null;
+    try {
+      eb = dom.getBoundingClientRect(el);
+    } catch {}
+    if (
+      eb &&
+      eb.left >= pad.left - 0.5 &&
+      eb.right <= pad.right + 0.5 &&
+      eb.top >= pad.top - 0.5 &&
+      eb.bottom <= pad.bottom + 0.5
+    )
+      return null;
+    const axes = overflowClipAxes(a, cs);
+    const clip = axes ? clipEdgeOf(a, cs, r) : null;
+    for (const line of __ownTextRects(el)) {
+      let t = line;
+      if (clip) {
+        t = {
+          left: axes.x ? Math.max(t.left, clip.left) : t.left,
+          right: axes.x ? Math.min(t.right, clip.right) : t.right,
+          top: axes.y ? Math.max(t.top, clip.top) : t.top,
+          bottom: axes.y ? Math.min(t.bottom, clip.bottom) : t.bottom
+        };
+        if (t.right - t.left < 1 || t.bottom - t.top < 1) continue;
+      }
+      // Not over a's border box at all: past it, over what lies there.
+      if (t.right <= r.left || t.left >= r.right || t.bottom <= r.top || t.top >= r.bottom)
+        continue;
+      // How much of the line lies over each border band. A border is a thin
+      // band where a line box's empty top and bottom lie: a 16px button's
+      // 'x', whose line sticks 3px into its 2px border, has its ink inside,
+      // and a line that only crosses an 8px bottom border by 2px on its way
+      // past it has its ink beyond. Only a line over a top or bottom border
+      // by more than a third of its height counts; over a side border, by
+      // more than a fifth, past a glyph's side bearing: text that starts 2px
+      // inside an 8px right border has its ink past it, and text over 6px of
+      // it has ink on it.
+      const slack = Math.max(0.5, 0.35 * (line.bottom - line.top));
+      const across = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+      const rows = across(t.top, t.bottom, r.top, r.bottom);
+      const cols = across(t.left, t.right, r.left, r.right);
+      const side = Math.max(0.5, 0.2 * (line.bottom - line.top));
+      if (L.shown && rows > 0 && across(t.left, t.right, r.left, pad.left) > side) return L.value;
+      if (R.shown && rows > 0 && across(t.left, t.right, pad.right, r.right) > side) return R.value;
+      if (T.shown && cols > 0 && across(t.top, t.bottom, r.top, pad.top) > slack) return T.value;
+      if (B.shown && cols > 0 && across(t.top, t.bottom, pad.bottom, r.bottom) > slack)
+        return B.value;
     }
     return null;
   }

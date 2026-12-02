@@ -340,6 +340,41 @@ const CASES = [
     'text half out of its dark box lies over two backgrounds',
     `<div style="background:#fff"><div id="t" style="position:absolute; top:100px; height:8px; width:200px; background:#000; color:#fff; font-size:16px; line-height:20px">Half out</div></div>`,
     'BACKGROUND_OVERLAP'
+  ],
+  // A border is painted over the box's background: text reaching into it
+  // lies over two colors.
+  [
+    "text reaching into a box's #ccc border lies over two colors",
+    `<div style="position:absolute; left:100px; top:100px; width:200px; height:40px; border:8px solid #ccc"><p id="t" style="position:absolute; top:4px; left:202px; margin:0; color:#fff; white-space:nowrap">Over the border</p></div>`,
+    'BACKGROUND_OVERLAP'
+  ],
+  [
+    'a box with overflow: clip cuts the text at its padding box, out of reach of its border',
+    `<div style="position:absolute; left:100px; top:100px; width:200px; height:40px; border:8px solid #ccc; overflow:clip; background:#fff"><p id="t" style="position:absolute; top:4px; left:150px; margin:0; color:#000; white-space:nowrap">Cut at the padding</p></div>`,
+    '#ffffff'
+  ],
+  [
+    "a small bordered button's text line inside its border is over the button",
+    `<div style="background:#fff"><button id="t" style="position:absolute; top:100px; width:16px; height:16px; padding:0; border:2px solid #767676">x</button></div>`,
+    '#efefef'
+  ],
+  // An inline box's own text lies inside its border, line by line, though
+  // its bounding rect spans all its lines; and a table cell with collapsed
+  // borders uses half its computed border width.
+  [
+    'the wrapped text of an inline box with a border is inside the border',
+    `<p style="width:300px">Some text then <code id="t" style="border:1px solid #999; color:#222; background:#fff">a fairly long piece of inline code that wraps onto the next line</code> after.</p>`,
+    '#ffffff'
+  ],
+  [
+    "a line that only crosses a box's bottom border on its way past it is over what lies past it",
+    `<div style="position:absolute; left:100px; top:100px; width:200px; height:40px; border:8px solid #ccc; overflow:clip; overflow-clip-margin:10px"><p id="t" style="position:absolute; top:46px; left:0; margin:0; font:14px/16px sans-serif; color:#777; white-space:nowrap">Past the border</p></div>`,
+    '#ffffff'
+  ],
+  [
+    "a table cell's text beside a collapsed border is inside it",
+    `<table style="border-collapse:collapse"><tr><td id="t" style="border:2px solid #000; padding:0; color:#222">Cell text</td><td style="border:2px solid #000; padding:0">Other cell</td></tr></table>`,
+    '#ffffff'
   ]
 ];
 
