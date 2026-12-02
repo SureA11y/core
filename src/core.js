@@ -11316,7 +11316,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
       }
     }
-    return { painters, cells };
+    // The clip caches go with it: a text's lines are cut by the same boxes.
+    return { painters, cells, clipRects, clipMemo };
   }
 
   function __getOverlapIndex() {
@@ -12791,7 +12792,16 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       sunk = up;
     }
     if (!near && !nearPseudo && !outside && !sunk) return null;
-    const rects = __ownTextRects(el);
+    // Where the text isn't scrolled, only what its clipping boxes leave of
+    // each line is drawn, and only that part is measured, as painters are
+    // cut by the same boxes: 4px of a 16px line shown in an
+    // overflow-clip-margin lie over the 4px of a black box shown there,
+    // which covers too little of the whole line to be taken for under it.
+    const rects = scroller
+      ? __ownTextRects(el)
+      : __ownTextRects(el)
+          .map((r) => __paintedPart(el, r, index.clipRects, index.clipMemo))
+          .filter(Boolean);
     if (!rects.length) return null;
     const textKey = __paintKey(el, 'content');
     if (!textKey) return FALLBACK;
@@ -150475,7 +150485,8 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
       }
     }
-    return { painters, cells };
+    // The clip caches go with it: a text's lines are cut by the same boxes.
+    return { painters, cells, clipRects, clipMemo };
   }
 
   function __getOverlapIndex() {
@@ -151950,7 +151961,16 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       sunk = up;
     }
     if (!near && !nearPseudo && !outside && !sunk) return null;
-    const rects = __ownTextRects(el);
+    // Where the text isn't scrolled, only what its clipping boxes leave of
+    // each line is drawn, and only that part is measured, as painters are
+    // cut by the same boxes: 4px of a 16px line shown in an
+    // overflow-clip-margin lie over the 4px of a black box shown there,
+    // which covers too little of the whole line to be taken for under it.
+    const rects = scroller
+      ? __ownTextRects(el)
+      : __ownTextRects(el)
+          .map((r) => __paintedPart(el, r, index.clipRects, index.clipMemo))
+          .filter(Boolean);
     if (!rects.length) return null;
     const textKey = __paintKey(el, 'content');
     if (!textKey) return FALLBACK;
