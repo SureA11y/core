@@ -372,6 +372,11 @@ const CASES = [
     '#ffffff'
   ],
   [
+    'text a negative indent pushes into its own left border lies over two colors',
+    `<p id="t" style="margin:40px; padding:0; border-left:12px solid #ccc; text-indent:-10px; color:#222; background:#fff; white-space:nowrap">Indented into the border</p>`,
+    'BACKGROUND_OVERLAP'
+  ],
+  [
     "a table cell's text beside a collapsed border is inside it",
     `<table style="border-collapse:collapse"><tr><td id="t" style="border:2px solid #000; padding:0; color:#222">Cell text</td><td style="border:2px solid #000; padding:0">Other cell</td></tr></table>`,
     '#ffffff'

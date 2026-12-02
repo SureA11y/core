@@ -7982,58 +7982,126 @@ function createContrastHelpers(opts, shared) {
   // clips its overflow, only what its clip edge leaves of a line is drawn
   // (clipEdgeOf): text past the padding box of a box with overflow: clip is
   // cut there, out of reach of the border.
-  function __textOverBorder(el, a, cs) {
-    if (!cs || !el || dom.nodeType(a) !== 1 || __lname(a) === 'html') return null;
-    const px = (v) => Number.parseFloat(v) || 0;
-    const side = (s) => {
-      const width = px(cs['border' + s + 'Width']);
-      const style = String(cs['border' + s + 'Style'] || '').trim();
-      const color = parseCssColorToRgba(cs['border' + s + 'Color']);
-      const shown = width > 0 && style !== 'none' && style !== 'hidden' && !!color && color.a > 0;
-      return { width, shown, value: String(cs['border' + s + 'Color'] || '') };
-    };
-    const T = side('Top');
-    const R = side('Right');
-    const B = side('Bottom');
-    const L = side('Left');
-    if (!T.shown && !R.shown && !B.shown && !L.shown) return null;
-    // An inline box's own text lies in its content area, line by line,
-    // inside its border; its bounding rect spans all its lines, so a
-    // wrapped <code> with a border looks as if its second line ran into
-    // the left border. Not asked.
-    const display = String(cs.display || '').trim();
-    if (/^inline\b/.test(display) && !/\b(block|flex|grid|table)\b/.test(display)) return null;
-    let r;
-    try {
-      r = dom.getBoundingClientRect(a);
-    } catch {
+  // What __textOverBorder asks of a box, kept per box for the run: every
+  // text inside it asks the same. null where no side is drawn in a visible
+  // color, for an inline box, or for a box of no size.
+  const __borderFactsCache = new WeakMap();
+  const __elBoxCache = new WeakMap();
+  function __borderFacts(a, cs) {
+    if (__borderFactsCache.has(a)) return __borderFactsCache.get(a);
+    let out = null;
+    // Most boxes have no border at all: the computed shorthand reads 0px
+    // then, one read for all four sides (empty where it isn't computed, as
+    // in jsdom: each side is read then).
+    if (String(cs.borderWidth || '') === '0px') {
+      __borderFactsCache.set(a, null);
       return null;
     }
-    if (!r) return null;
-    // The padding box from the border widths layout uses (clientLeft,
-    // clientTop, and the rest of offset size past the client size), scaled
-    // as the box is drawn: a table cell with collapsed borders uses half
-    // its computed border width.
-    const ow = Number(dom.get(a, 'offsetWidth')) || 0;
-    const oh = Number(dom.get(a, 'offsetHeight')) || 0;
-    const cl = Number(dom.get(a, 'clientLeft')) || 0;
-    const ct = Number(dom.get(a, 'clientTop')) || 0;
-    const cw = Number(dom.get(a, 'clientWidth')) || 0;
-    const ch = Number(dom.get(a, 'clientHeight')) || 0;
-    if (!(ow > 0 && oh > 0)) return null;
-    const kx = r.width / ow;
-    const ky = r.height / oh;
-    const pad = {
-      left: r.left + cl * kx,
-      top: r.top + ct * ky,
-      right: r.right - Math.max(0, ow - cl - cw) * kx,
-      bottom: r.bottom - Math.max(0, oh - ct - ch) * ky
-    };
-    // Most text lies inside its ancestors' padding boxes: el's box tells.
-    let eb = null;
     try {
-      eb = dom.getBoundingClientRect(el);
-    } catch {}
+      const px = (v) => Number.parseFloat(v) || 0;
+      // Most boxes have no border: its width and style, plain strings, tell
+      // before any color is parsed.
+      const none = { width: 0, shown: false, value: '' };
+      const side = (s) => {
+        const w = cs['border' + s + 'Width'];
+        if (!w || w === '0px') return none;
+        const style = String(cs['border' + s + 'Style'] || '').trim();
+        if (style === 'none' || style === 'hidden' || !style)
+          return { width: px(w), shown: false, value: '' };
+        const value = String(cs['border' + s + 'Color'] || '');
+        const color = parseCssColorToRgba(value);
+        return { width: px(w), shown: !!color && color.a > 0, value };
+      };
+      const T = side('Top');
+      const R = side('Right');
+      const B = side('Bottom');
+      const L = side('Left');
+      // An inline box's own text lies in its content area, line by line,
+      // inside its border; its bounding rect spans all its lines, so a
+      // wrapped <code> with a border looks as if its second line ran into
+      // the left border. Not asked.
+      const display = String(cs.display || '').trim();
+      const inline = /^inline\b/.test(display) && !/\b(block|flex|grid|table)\b/.test(display);
+      if ((T.shown || R.shown || B.shown || L.shown) && !inline) {
+        // Its geometry is read only when a text needs it (geometryOf).
+        out = { T, R, B, L, geometry: undefined, holdsOwnText: undefined };
+      }
+    } catch {
+      out = null;
+    }
+    __borderFactsCache.set(a, out);
+    return out;
+  }
+  // Whether text of a's own lies inside its padding box: a box that doesn't
+  // overflow it, with no negative indent pushing a line out to the left.
+  // Read from scroll and client sizes alone.
+  function __holdsOwnText(a, cs, f) {
+    if (f.holdsOwnText === undefined) {
+      const sw = Number(dom.get(a, 'scrollWidth')) || 0;
+      const sh = Number(dom.get(a, 'scrollHeight')) || 0;
+      const cw = Number(dom.get(a, 'clientWidth')) || 0;
+      const ch = Number(dom.get(a, 'clientHeight')) || 0;
+      f.holdsOwnText = sw <= cw + 1 && sh <= ch + 1 && (Number.parseFloat(cs.textIndent) || 0) >= 0;
+    }
+    return f.holdsOwnText;
+  }
+  // a's border box, padding box and clip, or null for a box of no size.
+  function __borderGeometry(a, cs, f) {
+    if (f.geometry !== undefined) return f.geometry;
+    let g = null;
+    try {
+      const r = dom.getBoundingClientRect(a);
+      // The padding box from the border widths layout uses (clientLeft,
+      // clientTop, and the rest of offset size past the client size),
+      // scaled as the box is drawn: a table cell with collapsed borders
+      // uses half its computed border width.
+      const ow = Number(dom.get(a, 'offsetWidth')) || 0;
+      const oh = Number(dom.get(a, 'offsetHeight')) || 0;
+      const cl = Number(dom.get(a, 'clientLeft')) || 0;
+      const ct = Number(dom.get(a, 'clientTop')) || 0;
+      const cw = Number(dom.get(a, 'clientWidth')) || 0;
+      const ch = Number(dom.get(a, 'clientHeight')) || 0;
+      if (r && ow > 0 && oh > 0) {
+        const kx = r.width / ow;
+        const ky = r.height / oh;
+        const axes = overflowClipAxes(a, cs);
+        g = {
+          r,
+          pad: {
+            left: r.left + cl * kx,
+            top: r.top + ct * ky,
+            right: r.right - Math.max(0, ow - cl - cw) * kx,
+            bottom: r.bottom - Math.max(0, oh - ct - ch) * ky
+          },
+          axes,
+          clip: axes ? clipEdgeOf(a, cs, r) : null
+        };
+      }
+    } catch {
+      g = null;
+    }
+    f.geometry = g;
+    return g;
+  }
+  function __textOverBorder(el, a, cs) {
+    if (!cs || !el) return null;
+    const f = __borderFactsCache.has(a) ? __borderFactsCache.get(a) : __borderFacts(a, cs);
+    if (!f || dom.nodeType(a) !== 1 || __lname(a) === 'html') return null;
+    if (a === el && __holdsOwnText(a, cs, f)) return null;
+    const g = __borderGeometry(a, cs, f);
+    if (!g) return null;
+    const { T, R, B, L } = f;
+    const { r, pad, axes, clip } = g;
+    // Most text lies inside its ancestors' padding boxes: el's box tells.
+    let eb = __elBoxCache.get(el);
+    if (eb === undefined) {
+      try {
+        eb = dom.getBoundingClientRect(el);
+      } catch {
+        eb = null;
+      }
+      __elBoxCache.set(el, eb);
+    }
     if (
       eb &&
       eb.left >= pad.left - 0.5 &&
@@ -8042,8 +8110,6 @@ function createContrastHelpers(opts, shared) {
       eb.bottom <= pad.bottom + 0.5
     )
       return null;
-    const axes = overflowClipAxes(a, cs);
-    const clip = axes ? clipEdgeOf(a, cs, r) : null;
     for (const line of __ownTextRects(el)) {
       let t = line;
       if (clip) {
