@@ -59,6 +59,10 @@ const OVER_BLACK =
 const UNDER_MARGIN =
   '<div style="position:absolute;top:44px;left:0;width:300px;height:30px;background:#000"></div>';
 
+// A #333 link without an underline in #000 text: told apart by color alone.
+const COLOR_LINK =
+  '<p style="color:#000">Read the <a href="#x" style="color:#333;text-decoration:none">policy link</a> in this paragraph text which is long enough.</p>';
+
 // [rule, description, markup, the rule's outcome, and optionally its reason
 // codes, sorted and joined with commas ('' for none), and the viewport width]
 const CASES = [
@@ -264,6 +268,38 @@ const CASES = [
     '<style>#p{position:relative;z-index:0;margin:0;padding-bottom:18px;line-height:18px;color:#fff;background:#fff}#p::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:#000;z-index:-1}</style><div style="transform:scale(0.5)"><p id="p">White text</p></div>',
     'cantTell',
     'BACKGROUND_OVERLAP'
+  ],
+  // link-in-text-block compares the colors the link and the text are drawn
+  // in, which an ancestor's filter, blend mode or mask outside the top layer
+  // doesn't change. The button takes the dialog's first focus, so the link
+  // shows no focus ring.
+  [
+    'link-in-text-block',
+    'a link told apart by color alone in a modal dialog inside a wrapper with filter: invert(1) fails',
+    modal('filter:invert(1)', `<button autofocus>Close</button>${COLOR_LINK}`),
+    'fail',
+    'COLOR_ONLY_DIFFERENTIATION'
+  ],
+  [
+    'link-in-text-block',
+    'a link told apart by color alone in a modal dialog inside a wrapper with a blend mode fails',
+    modal('mix-blend-mode:difference', `<button autofocus>Close</button>${COLOR_LINK}`),
+    'fail',
+    'COLOR_ONLY_DIFFERENTIATION'
+  ],
+  [
+    'link-in-text-block',
+    'a link told apart by color alone in a modal dialog inside a masked wrapper fails',
+    modal('mask-image:linear-gradient(#000,#000)', `<button autofocus>Close</button>${COLOR_LINK}`),
+    'fail',
+    'COLOR_ONLY_DIFFERENTIATION'
+  ],
+  [
+    'link-in-text-block',
+    'a link inside a wrapper with filter: invert(1) outside the top layer is filtered',
+    `<div style="filter:invert(1)">${COLOR_LINK}</div>`,
+    'cantTell',
+    'BACKGROUND_FILTER_OR_BACKDROP_FILTER'
   ]
 ];
 
