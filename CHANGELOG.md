@@ -6,22 +6,21 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [1.18.3] - 2026-12-02
 
-### Changed
-
-- **Docs**: `OUTPUT_SCHEMA.md`'s `selector` row says `shadowHostSelectors` leads to an element in a shadow root, where it said `structuralPath` places it; `structuralPath` is `null` for every such element.
-
 ### Fixed
 
-- **The top layer, across rules**: a modal dialog or an open popover is judged as drawn apart from its ancestors' opacity, filter, mask, blend mode, clip, clip-path and transform, as browsers draw it; only `display: none` still hides it. Affects contrast, target size, text spacing, resize text, reflow, label in name, hidden focus and the other rules that ask what is drawn.
-- **`overflow-clip-margin`**: with `overflow: clip` on both axes, or paint containment, content in a box's clip margin is drawn and judged; with `overflow: clip` on one axis only, or `hidden`, the margin shows nothing.
-- **The overflow clip edge**: a box clips its overflow at its padding box, inside its border, not at its border box. A box with `overflow: clip` never scrolls, so text and targets it cuts are judged where they are, not as if scrolled into it.
-- **Contrast**: white text on white inside a faded wrapper is left out as invisible instead of failing at 1:1; a small button's text whose line box reaches a pixel past the button is measured; and text reaching into a box's visible border is asked about (`BACKGROUND_OVERLAP`, blocker `border-color`).
-- **`link-in-text-block`**: a link that has focus when the page is scanned (a modal dialog's first focus) no longer passes for its focus ring.
-- **Results you may notice**: content in modal dialogs inside faded, filtered or clipped wrappers is now judged, so it can fail; a target cut by an `overflow: clip` box is measured as the part that shows, so some fail `target-size-minimum`; and text over a border gets `cantTell` from `contrast-computable`.
+- **The top layer, across rules**: a modal dialog or an open popover is judged apart from its ancestors' opacity, filter, mask, blend mode, clip, clip-path and transform, as browsers draw it; only `display: none` still hides it.
+- **Overflow clipping**: a box clips at its padding box, not its border box; `overflow-clip-margin` shows content only with `overflow: clip` on both axes or paint containment; and what `overflow: clip` cuts is judged where it is, as such a box never scrolls.
+- **Contrast**: faded white-on-white text is left out as invisible instead of failing at 1:1, and text reaching into a box's border is asked about (`BACKGROUND_OVERLAP`, blocker `border-color`).
+- **`link-in-text-block`**: a focus ring held at scan time, as on a modal dialog's first focus, is no longer taken for a cue.
+- **Results you may notice**: content of modal dialogs in faded, filtered or clipped wrappers is now judged and can fail; a target an `overflow: clip` box cuts is measured as the part that shows, so some fail `target-size-minimum`.
+
+### Changed
+
+- **Docs**: `OUTPUT_SCHEMA.md` says `shadowHostSelectors`, not `structuralPath`, leads to an element in a shadow root.
 
 ### Security
 
-- **Development dependency**: the `minimatch` override starts at 11.0.7, out of a high-severity advisory's range (11.0.0 to 11.0.6); it is used by eslint only.
+- **Development dependency**: the `minimatch` override starts at 11.0.7, outside a high-severity advisory (eslint only).
 
 ## [1.18.2] - 2026-11-30
 
