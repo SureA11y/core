@@ -351,6 +351,23 @@ const CASES = [
     `${KEYFRAMES}<div style="width:0;height:20px;overflow:hidden;animation:colour 1s infinite">Hi</div>`,
     'notApplicable'
   ],
+  // avoid-inline-spacing: a modal dialog is laid out apart from a box that
+  // scrolls sideways around it, so its text is judged as on its own.
+  [
+    'avoid-inline-spacing',
+    'a paragraph in a modal dialog inside a sideways scroller is not taken for scrolled',
+    '<div style="overflow-x:auto;width:300px"><dialog id="d"><p style="width:600px;letter-spacing:0 !important">Some paragraph text here that is long enough to wrap.</p></dialog></div>' +
+      MODAL,
+    'fail',
+    'INLINE_SPACING_IMPORTANT'
+  ],
+  [
+    'avoid-inline-spacing',
+    'the same paragraph in the sideways scroller is asked about',
+    '<div style="overflow-x:auto;width:300px"><p style="width:600px;letter-spacing:0 !important">Some paragraph text here that is long enough to wrap.</p></div>',
+    'cantTell',
+    'INLINE_SPACING_NO_SOFT_WRAP'
+  ],
   // skip-link: a target a box with overflow: clip shows in its clip margin.
   [
     'skip-link',
