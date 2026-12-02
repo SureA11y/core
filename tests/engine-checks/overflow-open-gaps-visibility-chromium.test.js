@@ -90,6 +90,12 @@ const CASES = [
   ],
   [
     'css-hidden-focus',
+    'a clip margin smaller than the border still opens a window in a box of no height',
+    '<div style="height:0;border:10px solid transparent;overflow:clip;overflow-clip-margin:4px"><a href="#x">Link</a></div>',
+    'notApplicable'
+  ],
+  [
+    'css-hidden-focus',
     'a link in a box of no height with overflow: hidden is clipped whatever its overflow-clip-margin',
     '<div style="height:0;overflow:hidden;overflow-clip-margin:40px"><a href="#x">Link</a></div>',
     'cantTell'

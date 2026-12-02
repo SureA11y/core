@@ -63,23 +63,12 @@ function createContrastHelpers(opts, shared) {
   // paintsInTopLayer).
   const paintsInTopLayer =
     typeof shared.paintsInTopLayer === 'function' ? shared.paintsInTopLayer : () => false;
-  // A clipping box's border box moved out to where it clips: with overflow:
-  // clip, overflow-clip-margin shows its overflow up to that margin past
-  // its padding box (dom-helpers' overflowClipOutset). r itself where it
-  // shows nothing past it.
-  const clipEdgeOf = (node, cs, r) => {
-    if (!r || typeof shared.overflowClipOutset !== 'function') return r;
-    // Most boxes set no margin: their rect is kept as it is.
-    const margin = String((cs && cs.overflowClipMargin) || '').trim();
-    if (!margin || margin === '0px') return r;
-    const o = shared.overflowClipOutset(node, cs);
-    if (!o.l && !o.t && !o.r && !o.b) return r;
-    const left = r.left - o.l;
-    const top = r.top - o.t;
-    const right = r.right + o.r;
-    const bottom = r.bottom + o.b;
-    return { left, top, right, bottom, width: right - left, height: bottom - top };
-  };
+  // A clipping box's border box moved to where it clips: its padding box,
+  // or with overflow: clip on both axes or paint containment, its
+  // overflow-clip-margin past it (dom-helpers' overflowClipRect). r itself
+  // where the box clips nothing.
+  const clipEdgeOf = (node, cs, r) =>
+    r && typeof shared.overflowClipRect === 'function' ? shared.overflowClipRect(node, cs, r) : r;
   // el.closest(selector), kept per element for the run where dom-helpers
   // gives it (closestCached).
   const closestOf =
@@ -9471,8 +9460,8 @@ function createContrastHelpers(opts, shared) {
       const clipsX = clips.x;
       const clipsY = clips.y;
       if (!clipsX && !clipsY) continue;
-      // A scroll container shows no overflow-clip-margin: its edge is its box.
-      const r = boxOf(a);
+      // A scroll container clips at its padding box (clipEdgeOf).
+      const r = clipEdgeOf(a, __contrastComputedStyle(a), boxOf(a));
       if (!r) continue;
       if (
         (clipsX && (box.left < r.left - 0.5 || box.right > r.right + 0.5)) ||

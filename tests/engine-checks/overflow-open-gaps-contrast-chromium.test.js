@@ -216,6 +216,20 @@ const CASES = [
     '<div style="position:relative;height:40px;overflow:clip;overflow-clip-margin:10px"><div style="position:absolute;inset:-150px;background:#000"></div><p style="position:absolute;top:46px;left:0;margin:0;font:14px/16px sans-serif;color:#777">Grey text</p></div>',
     'pass'
   ],
+  // A box clips its overflow at its padding box, inside its border; only
+  // overflow-clip-margin: border-box moves the edge out to the border box.
+  [
+    'contrast-minimum',
+    "text over a clipping box's 8px border, past its padding box, is clipped",
+    '<div style="position:relative;width:200px;height:40px;border:8px solid #ccc;overflow:clip"><p style="position:absolute;top:4px;left:202px;margin:0;color:#000;white-space:nowrap">Over the border</p></div>',
+    'notApplicable'
+  ],
+  [
+    'contrast-minimum',
+    "text over a clipping box's border is drawn with overflow-clip-margin: border-box",
+    '<div style="position:relative;width:200px;height:40px;border:8px solid #ccc;overflow:clip;overflow-clip-margin:border-box"><p style="position:absolute;top:4px;left:202px;margin:0;color:#000;white-space:nowrap">Over the border</p></div>',
+    'pass'
+  ],
   [
     'contrast-minimum',
     'text overflowing a box with overflow: clip on one axis only is clipped, whatever its overflow-clip-margin',

@@ -693,15 +693,21 @@ function runInPage(ctx) {
         const cl = Number(dom.get(a, 'clientLeft')) || 0;
         const ct = Number(dom.get(a, 'clientTop')) || 0;
         const o = helpers.overflowClipOutset(a, cs);
+        // Where a clip margin shows, the edge lies where overflowClipOutset
+        // puts it from the border box, even inside the padding or the
+        // border; elsewhere it is the padding box, read from the client
+        // size, which leaves out a scrollbar.
+        const px = (v) => Number.parseFloat(v) || 0;
+        const shows = (out, side) => Math.abs(out + px(cs && cs['border' + side + 'Width'])) > 0.01;
         if (b && axes.x) {
           const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
-          left = Math.max(left, o.l > 0 ? b.left - o.l : b.left + cl);
-          right = Math.min(right, o.r > 0 ? b.right + o.r : inner);
+          left = Math.max(left, shows(o.l, 'Left') ? b.left - o.l : b.left + cl);
+          right = Math.min(right, shows(o.r, 'Right') ? b.right + o.r : inner);
         }
         if (b && axes.y) {
           const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
-          top = Math.max(top, o.t > 0 ? b.top - o.t : b.top + ct);
-          bottom = Math.min(bottom, o.b > 0 ? b.bottom + o.b : inner);
+          top = Math.max(top, shows(o.t, 'Top') ? b.top - o.t : b.top + ct);
+          bottom = Math.min(bottom, shows(o.b, 'Bottom') ? b.bottom + o.b : inner);
         }
       }
       if (a === root) break;

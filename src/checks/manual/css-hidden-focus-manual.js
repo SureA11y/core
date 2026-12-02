@@ -234,12 +234,13 @@ function runInPage(ctx) {
       // With overflow: clip, an overflow-clip-margin shows what overflows
       // up to that far past the box, so a box of no height still shows
       // the first line of what it holds.
-      const outset =
-        box && typeof helpers.overflowClipOutset === 'function'
-          ? helpers.overflowClipOutset(box, cs)
+      // (helpers.overflowClipWindow: the window the margin opens, null
+      // where none shows).
+      const win =
+        box && typeof helpers.overflowClipWindow === 'function'
+          ? helpers.overflowClipWindow(box, cs)
           : null;
-      const showsOverflow = (axis) =>
-        !!outset && (axis === 'x' ? outset.l > 0 || outset.r > 0 : outset.t > 0 || outset.b > 0);
+      const showsOverflow = (axis) => !!win && (axis === 'x' ? win.w > 0 : win.h > 0);
       if (
         ((isZeroW && !showsOverflow('x')) || (isZeroH && !showsOverflow('y'))) &&
         hidesOverflow &&
