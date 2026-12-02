@@ -212,6 +212,12 @@ const CASES = [
   ],
   [
     'contrast-minimum',
+    "#777 text cut partly at its box's overflow-clip-margin, over a black child the box shows there, passes",
+    '<div style="position:relative;height:40px;overflow:clip;overflow-clip-margin:10px"><div style="position:absolute;inset:-150px;background:#000"></div><p style="position:absolute;top:46px;left:0;margin:0;font:14px/16px sans-serif;color:#777">Grey text</p></div>',
+    'pass'
+  ],
+  [
+    'contrast-minimum',
     'text overflowing a box with overflow: clip on one axis only is clipped, whatever its overflow-clip-margin',
     '<div style="height:20px;overflow-x:visible;overflow-y:clip;overflow-clip-margin:40px"><p style="margin:0;padding-top:24px;color:#000">Clip margin text</p></div>',
     'notApplicable'
