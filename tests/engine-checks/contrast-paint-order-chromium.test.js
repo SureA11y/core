@@ -328,6 +328,18 @@ const CASES = [
     "a modal dialog's own background hides its ::backdrop",
     `<style>#d::backdrop{background:linear-gradient(#000, #fff)}</style><dialog id="d" style="background:#fff; border:0"><p id="t" style="color:#999; margin:0">Caption text</p></dialog><script>document.getElementById('d').showModal()</script>`,
     '#ffffff'
+  ],
+  // A line box runs past its glyphs above and below: a 16px button's text
+  // line 1px past its bottom edge is still over the button.
+  [
+    "a small button's text line a pixel past its edge is over the button",
+    `<div style="background:#fff"><button id="t" style="position:absolute; top:100px; width:16px; height:16px; padding:0">x</button></div>`,
+    '#efefef'
+  ],
+  [
+    'text half out of its dark box lies over two backgrounds',
+    `<div style="background:#fff"><div id="t" style="position:absolute; top:100px; height:8px; width:200px; background:#000; color:#fff; font-size:16px; line-height:20px">Half out</div></div>`,
+    'BACKGROUND_OVERLAP'
   ]
 ];
 

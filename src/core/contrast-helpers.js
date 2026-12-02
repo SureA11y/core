@@ -9737,7 +9737,21 @@ function createContrastHelpers(opts, shared) {
       let partial = null;
       if (!underAll(a)) {
         const r = boxOf(a);
-        const under = rects.filter((t) => contains(r, t)).length;
+        // A line box runs past its glyphs above and below (half-leading,
+        // room for accents and descenders): text whose line sticks out of
+        // a box by a little of its height has its ink inside it. A 16px
+        // button's text line 1px past its bottom edge is over the button.
+        const holds = (t) => {
+          if (!r) return false;
+          const slack = Math.max(0.5, 0.15 * (t.bottom - t.top));
+          return (
+            t.left >= r.left - 0.5 &&
+            t.right <= r.right + 0.5 &&
+            t.top >= r.top - slack &&
+            t.bottom <= r.bottom + slack
+          );
+        };
+        const under = rects.filter(holds).length;
         // Text that overflows the box isn't over its background.
         if (!under && !rects.some((t) => !!r && __intersects(r, t))) {
           changed = changed || own;
