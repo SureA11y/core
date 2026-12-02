@@ -269,14 +269,30 @@ function runInPage(ctx) {
         right: b.right + o.r,
         bottom: b.bottom + o.b
       };
+      // The clip window's size on each axis: the padding box, plus the
+      // borders, plus where the edge lies from the border box.
+      const pxOf = (v) => Number.parseFloat(v) || 0;
       for (const [axis, start, end, size, out] of [
-        [cs.overflowX, 'left', 'right', dom.get(a, 'clientWidth'), o.l + o.r],
-        [cs.overflowY, 'top', 'bottom', dom.get(a, 'clientHeight'), o.t + o.b]
+        [
+          cs.overflowX,
+          'left',
+          'right',
+          dom.get(a, 'clientWidth'),
+          pxOf(cs.borderLeftWidth) + pxOf(cs.borderRightWidth) + o.l + o.r
+        ],
+        [
+          cs.overflowY,
+          'top',
+          'bottom',
+          dom.get(a, 'clientHeight'),
+          pxOf(cs.borderTopWidth) + pxOf(cs.borderBottomWidth) + o.t + o.b
+        ]
       ]) {
         if (axis === 'hidden' && !(size > 0)) return true;
         if (
           axis === 'clip' &&
-          (Math.min(box[end], r[end]) <= Math.max(box[start], r[start]) || !(size > 0 || out > 0))
+          (Math.min(box[end], r[end]) <= Math.max(box[start], r[start]) ||
+            !((Number(size) || 0) + out > 0))
         )
           return true;
       }

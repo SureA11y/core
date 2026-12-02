@@ -249,6 +249,14 @@ const CASES = [
   ],
   [
     'reflow-horizontal-scroll',
+    "a clip margin ending inside the box's border still shows the line past the padding box",
+    '<div style="width:100px;border-right:80px solid #eee;overflow:clip;overflow-clip-margin:60px;white-space:nowrap">Words that run on past</div>',
+    'pass',
+    '',
+    320
+  ],
+  [
+    'reflow-horizontal-scroll',
     'a line below a 20px box, in its 30px clip margin, is shown and cut sideways',
     `<div style="width:100px;height:20px;overflow:clip;overflow-clip-margin:30px;white-space:nowrap"><div style="height:25px"></div>${LINE}</div>`,
     'cantTell',
@@ -322,6 +330,12 @@ const CASES = [
     'moving-content-pausable',
     'with overflow: hidden the sliding element past the box is never drawn',
     `${KEYFRAMES}<div style="width:100px;height:20px;overflow:hidden;overflow-clip-margin:20px"><span style="position:relative;left:105px;display:inline-block;animation:slide 1s infinite">x</span></div>`,
+    'notApplicable'
+  ],
+  [
+    'moving-content-pausable',
+    "a sliding element in a clipping box's 20px border, past its padding box, is never drawn",
+    `${KEYFRAMES}<div style="width:100px;height:20px;border-right:20px solid #eee;overflow:clip"><span style="position:relative;left:110px;display:inline-block;animation:slide 1s infinite">x</span></div>`,
     'notApplicable'
   ],
   [

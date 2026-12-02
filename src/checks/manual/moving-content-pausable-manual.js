@@ -212,20 +212,13 @@ function runInPage(ctx) {
     return __bodyIsViewport;
   }
   // The rectangle a box clips what it holds to, as { left, top, right,
-  // bottom, width, height }: its border box, grown by its clip margin where
-  // overflow: clip and overflow-clip-margin draw overflow past it
-  // (helpers.overflowClipOutset). A box of no width with a 20px clip margin
+  // bottom, width, height }: its padding box, or out to its clip margin
+  // where overflow: clip and overflow-clip-margin draw overflow past it
+  // (helpers.overflowClipRect). A box of no width with a 20px clip margin
   // still shows 20px of what it holds on either side.
   function clipRectOf(a, cs) {
     const r = dom.getBoundingClientRect(a);
-    const o =
-      typeof helpers.overflowClipOutset === 'function' ? helpers.overflowClipOutset(a, cs) : null;
-    if (!o || !(o.l > 0 || o.t > 0 || o.r > 0 || o.b > 0)) return r;
-    const left = r.left - o.l;
-    const top = r.top - o.t;
-    const right = r.right + o.r;
-    const bottom = r.bottom + o.b;
-    return { left, top, right, bottom, width: right - left, height: bottom - top };
+    return typeof helpers.overflowClipRect === 'function' ? helpers.overflowClipRect(a, cs, r) : r;
   }
   function notDrawnByGeometry(el, changes) {
     if (!changes) return false;
