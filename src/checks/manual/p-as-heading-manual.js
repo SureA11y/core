@@ -353,11 +353,14 @@ function runInPage(ctx) {
   // position), or ''.
   const srKindCache = new Map();
   // Whether a box of 1px shows what it holds after all: with overflow:
-  // clip, an overflow-clip-margin on both axes shows the overflow up to
-  // that far past the box.
+  // clip, an overflow-clip-margin opens a window past the box
+  // (helpers.overflowClipWindow), which shows its text where it holds a
+  // line of it, as isVisuallyHidden reads it.
   function marginShows(node, cs) {
-    const o = helpers.overflowClipOutset(node, cs);
-    return (o.l > 0 || o.r > 0) && (o.t > 0 || o.b > 0);
+    if (typeof helpers.overflowClipWindow !== 'function') return false;
+    const win = helpers.overflowClipWindow(node, cs);
+    const line = Number.parseFloat(cs && cs.fontSize) || 16;
+    return !!win && win.w >= line && win.h >= line;
   }
   function srOnlyKind(node) {
     if (srKindCache.has(node)) return srKindCache.get(node);

@@ -210,11 +210,13 @@ function runInPage(ctx) {
   // Whether such a box shows what it holds past it after all: with
   // overflow: clip, an overflow-clip-margin shows the overflow up to that
   // far past the box, on its width (`max` 0) or on both axes (`max` 1).
+  // (helpers.overflowClipWindow: the window the margin opens, null where
+  // none shows.)
   function marginShows(n, cs, max) {
-    if (typeof helpers.overflowClipOutset !== 'function') return false;
-    const o = helpers.overflowClipOutset(n, cs);
-    const x = o.l > 0 || o.r > 0;
-    return max === 0 ? x : x && (o.t > 0 || o.b > 0);
+    if (typeof helpers.overflowClipWindow !== 'function') return false;
+    const win = helpers.overflowClipWindow(n, cs);
+    if (!win) return false;
+    return max === 0 ? win.w > 1 : win.w > 1 && win.h > 1;
   }
   // Whether a box that hides its overflow clips `n`: whether n's
   // containing-block chain runs through it before leaving it.

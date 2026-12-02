@@ -9525,48 +9525,85 @@ function createDomHelpers(opts) {
     const y = paint || on(s.overflowY);
     return x || y ? { x, y } : null;
   }
-  // How far past each side of its border box a box that clips its overflow
-  // still shows it, as { l, t, r, b } in CSS px (0 where it shows nothing
-  // past it): overflow-clip-margin, with overflow: clip on both axes or
-  // under paint containment, moves the clip edge out from its visual box (the
-  // padding box by default; content-box or border-box when given). With
-  // overflow: hidden, auto or scroll the clip edge is the padding box,
-  // inside the border box, which callers take for the edge.
+  // Where a box that clips its overflow clips it, as how far each side of
+  // its clip edge lies past its border box, { l, t, r, b } in CSS px:
+  // negative where the edge lies inside it. The edge is the padding box, so
+  // a side clipping its overflow is at minus its border width: text over an
+  // 8px border, past the padding box, is cut. overflow-clip-margin, with
+  // overflow: clip on both axes or under paint containment, moves it out
+  // from the box it names (the padding box by default, or the content box
+  // or the border box). Chromium shows the margin nowhere else: with
+  // overflow-x: clip and overflow-y: visible, text 10px past the right edge
+  // of a box with a 20px margin is cut. 0 on a side that clips nothing.
   function overflowClipOutset(el, cs) {
     const none = { l: 0, t: 0, r: 0, b: 0 };
     const s = cs || computedStyle(el) || {};
     const axes = overflowClipAxes(el, s);
     if (!axes) return none;
-    const raw = String(s.overflowClipMargin || '').trim();
-    if (!raw || raw === '0px') return none;
+    const pxOf = (v) => Number.parseFloat(v) || 0;
+    const border = (side) => pxOf(s['border' + side + 'Width']);
     const paint =
       /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
       String(s.contentVisibility || '') === 'auto';
-    // Chromium shows the margin only where overflow is clip on both axes, or
-    // under paint containment: with overflow-x: clip and overflow-y: visible,
-    // text 10px past the right edge of a box with a 20px margin is cut.
     const clipsBoth =
       lower(String(s.overflowX)) === 'clip' && lower(String(s.overflowY)) === 'clip';
-    const onX = axes.x && (paint || clipsBoth);
-    const onY = axes.y && (paint || clipsBoth);
-    if (!onX && !onY) return none;
-    const parts = raw.split(/\s+/);
-    const boxWord = parts.find((v) => /^(content|padding|border)-box$/.test(v)) || 'padding-box';
-    const lengthPart = parts.find((v) => /^-?[\d.]+px$/.test(v));
-    const len = lengthPart ? Math.max(0, Number.parseFloat(lengthPart)) : 0;
-    const pxOf = (v) => Number.parseFloat(v) || 0;
-    const inset = (side) => {
-      if (boxWord === 'border-box') return 0;
-      const border = pxOf(s['border' + side + 'Width']);
-      return boxWord === 'padding-box' ? border : border + pxOf(s['padding' + side]);
-    };
-    const out = (side) => Math.max(0, len - inset(side));
+    const raw = String(s.overflowClipMargin || '').trim();
+    const margin = (paint || clipsBoth) && raw && raw !== '0px';
+    let out = (side) => -border(side);
+    if (margin) {
+      const parts = raw.split(/\s+/);
+      const boxWord = parts.find((v) => /^(content|padding|border)-box$/.test(v)) || 'padding-box';
+      const lengthPart = parts.find((v) => /^-?[\d.]+px$/.test(v));
+      const len = lengthPart ? Math.max(0, Number.parseFloat(lengthPart)) : 0;
+      const inset = (side) => {
+        if (boxWord === 'border-box') return 0;
+        return boxWord === 'padding-box' ? border(side) : border(side) + pxOf(s['padding' + side]);
+      };
+      out = (side) => len - inset(side);
+    }
     return {
-      l: onX ? out('Left') : 0,
-      r: onX ? out('Right') : 0,
-      t: onY ? out('Top') : 0,
-      b: onY ? out('Bottom') : 0
+      l: axes.x ? out('Left') : 0,
+      r: axes.x ? out('Right') : 0,
+      t: axes.y ? out('Top') : 0,
+      b: axes.y ? out('Bottom') : 0
     };
+  }
+  // The size of the window a clip margin opens, { w, h } in CSS px, from
+  // the computed size (box-sizing), padding and borders and where the clip
+  // edge lies from the border box (overflowClipOutset); null where no clip
+  // margin shows, on any side: callers keep their own reading of the
+  // padding box then. A 1px box with a 3px margin opens a 7px window.
+  function overflowClipWindow(el, cs) {
+    const s = cs || computedStyle(el) || {};
+    const o = overflowClipOutset(el, s);
+    const px = (v) => Number.parseFloat(v) || 0;
+    const shows = (out, side) => Math.abs(out + px(s['border' + side + 'Width'])) > 0.01;
+    if (!shows(o.l, 'Left') && !shows(o.r, 'Right') && !shows(o.t, 'Top') && !shows(o.b, 'Bottom'))
+      return null;
+    const content = lower(String(s.boxSizing || '')) !== 'border-box';
+    const extra = (a, b) =>
+      content
+        ? px(s['padding' + a]) +
+          px(s['padding' + b]) +
+          px(s['border' + a + 'Width']) +
+          px(s['border' + b + 'Width'])
+        : 0;
+    return {
+      w: px(s.width) + extra('Left', 'Right') + o.l + o.r,
+      h: px(s.height) + extra('Top', 'Bottom') + o.t + o.b
+    };
+  }
+  // The rect a box clips its overflow to, given its border box `r`
+  // (overflowClipOutset); r itself where the box clips nothing.
+  function overflowClipRect(el, cs, r) {
+    if (!r) return r;
+    const o = overflowClipOutset(el, cs);
+    if (!o.l && !o.t && !o.r && !o.b) return r;
+    const left = r.left - o.l;
+    const top = r.top - o.t;
+    const right = r.right + o.r;
+    const bottom = r.bottom + o.b;
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
   }
 
   // Whether an element's box is drawn so that nothing in it can be seen,
@@ -9606,9 +9643,23 @@ function createDomHelpers(opts) {
         // the box, so a 1px box with a 200px margin hides none of it. A
         // window smaller than a line of text shows nothing readable: a 3px
         // margin leaves 7px, where Chromium draws no glyph of 16px text.
+        // The window is the border box moved to the clip edge on each side
+        // (overflowClipOutset); width and height are the content box's
+        // unless box-sizing is border-box.
         const o = overflowClipOutset(el, cs);
+        const pxOf = (v) => Number.parseFloat(v) || 0;
+        const content = lower(cs.boxSizing || '') !== 'border-box';
+        const extra = (a, b) =>
+          content
+            ? pxOf(cs['padding' + a]) +
+              pxOf(cs['padding' + b]) +
+              pxOf(cs['border' + a + 'Width']) +
+              pxOf(cs['border' + b + 'Width'])
+            : 0;
         const line = Number.parseFloat(cs.fontSize) || 16;
-        if (w + o.l + o.r < line || h + o.t + o.b < line) return true;
+        const winW = w + extra('Left', 'Right') + o.l + o.r;
+        const winH = h + extra('Top', 'Bottom') + o.t + o.b;
+        if (winW < line || winH < line) return true;
       }
     }
     return false;
@@ -10794,6 +10845,8 @@ function createDomHelpers(opts) {
     holdsFixedBoxes,
     overflowClipAxes,
     overflowClipOutset,
+    overflowClipRect,
+    overflowClipWindow,
     paintsInTopLayer,
     __contrastSharedCache
   };
@@ -11157,6 +11210,8 @@ function createDomHelpers(opts) {
     containingBlockOf,
     overflowClipAxes,
     overflowClipOutset,
+    overflowClipRect,
+    overflowClipWindow,
     inTopLayer,
     paintsInTopLayer,
     isInlineBox,
