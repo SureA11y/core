@@ -4,16 +4,21 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-05
+
 ### Added
 
-- **`@surea11y/core/in-page-engine`**: the in-page engine built for a driver to send: minified, ASCII only, English built in, 2.1 million characters against `runa11yCoreInPage.toString()`'s 5.7 million. `inPageEngine.source()` evaluates to `runa11yCoreInPage`; `inPageEngine.localeSource(locale)` is a locale's dictionary, passed as a fifth argument; `inPageEngine.id` names the build. Results are identical. Sending and loading it into a new document takes about 30 ms, against about 100 for `toString()` escaped to ASCII, in Chromium and WebKit. See [INTEGRATION.md](docs/INTEGRATION.md#sending-the-engine-once-per-document).
-- **`@surea11y/core/rule-outcomes`**: the outcomes each built-in rule's reason codes are documented with, checked against every fixture. `rulesWithoutFailOutcome(engineOptions)` lists the 85 rules documented with no fail outcome, less those the scan's packs or custom rules change; passing it to `engineOptions.rules.exclude` leaves that scan's fails unchanged and took 14–29% off `wcag22-aa` scans of five news and shopping pages. Their criteria then read as not evaluated, so use it only when fails are all you need. See [INTEGRATION.md](docs/INTEGRATION.md#only-the-fails).
-- **Pack scripts sent once per document**: `packScript()` writes ASCII, so a driver carries it as one-byte text (sending and running it took 10 → 6 ms for a small pack, 11 → 6 ms for EN 301 549 and 94 → 55 ms for RGAA in Chromium; only a tagged template's own text keeps its characters as written), and names it on its second line. `packScriptId(script)` reads that id, and `packScriptRegistered(id)`, sent to the page, says whether it has run there. See [INTEGRATION.md](docs/INTEGRATION.md#packs-in-a-page).
+- **`@surea11y/core/in-page-engine`**: the engine built for a driver to send into a page: minified and ASCII only, 2.1 million characters against 5.7 million for `runa11yCoreInPage.toString()`, with identical results. `inPageEngine.source()` evaluates to `runa11yCoreInPage`, `inPageEngine.id` names the build, and `inPageEngine.localeSource(locale)` is a locale's dictionary, passed as its fifth argument. Loading it into a new document takes about 30 ms instead of about 100 in Chromium and WebKit. See [INTEGRATION.md](docs/INTEGRATION.md#sending-the-engine-once-per-document).
+- **`@surea11y/core/rule-outcomes`**: the outcomes each built-in rule's reason codes are documented with. `rulesWithoutFailOutcome(engineOptions)` lists the rules that cannot fail in that scan: 85, less those its packs or custom rules change. Excluding them leaves the scan's fails unchanged and took 14–29% off `wcag22-aa` scans of five news and shopping pages, but their criteria then read as not evaluated, so use it only when fails are all you need. See [INTEGRATION.md](docs/INTEGRATION.md#only-the-fails).
+- **Pack scripts sent once per document**: `packScript()` writes ASCII and names the script on its second line. `packScriptId(script)` reads that id, and `packScriptRegistered(id)` says whether a page has run it. Sending and running pack-rgaa 1.3.0's script in Chromium takes 33 ms instead of 71. See [INTEGRATION.md](docs/INTEGRATION.md#packs-in-a-page).
+
+### Changed
+
+- **Now stable**: a pack's `uses`, which builds it on other packs ([PACKS.md](docs/PACKS.md#a-pack-built-on-another-pack)). A pack that uses it can declare a `^` core range, and `surea11y-pack new --kind derived` now writes one.
 
 ### Fixed
 
-- **No undefined values in a result**: the three variant rules (`focus-not-obscured-enhanced`, `target-size-enhanced`, `link-name-quality-link-only`) gave every check result `summaryKey` and `i18nKey` set to `undefined`, and `contrast-computable` and `aria-prohibited-children` findings could carry `backgroundFillType` or `attr` set to `undefined`. Drivers carry such a key differently (kept, dropped or turned into `null`), so bindings returned different results. Those keys are now left out; serialized as JSON in Node, results are unchanged.
-- **Results you may notice**: in Selenium and WebdriverIO, which turned those values into `null`, `checksResults[].summaryKey` and `checksResults[].i18nKey` of the three variant rules and a finding's `data.details.backgroundFillType` and `data.details.attr` are now absent instead of `null`, so a test for `=== null` on them no longer matches. In Playwright they are absent instead of `undefined`; Puppeteer is unchanged.
+- **No undefined values in a result**: check results of `focus-not-obscured-enhanced`, `target-size-enhanced` and `link-name-quality-link-only` carried `summaryKey` and `i18nKey` set to `undefined`, and some `contrast-computable` and `aria-prohibited-children` findings carried `data.details.backgroundFillType` or `data.details.attr` set to `undefined`. Those keys are now left out, so every driver returns the same result. JSON output in Node is unchanged; in Selenium and WebdriverIO, which returned these values as `null`, the keys are now absent, so a test for `=== null` on them no longer matches.
 
 ## [1.18.4] - 2026-12-02
 
