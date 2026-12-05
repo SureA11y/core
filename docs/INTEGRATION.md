@@ -247,6 +247,16 @@ const result = await page.evaluate(runa11yCoreInPage, page.url(), null, {
 
 The bindings do this for you: `.withPacks(policy)`.
 
+The script is ASCII (a rule's code with a template that may be tagged keeps its characters as written), and its second line names it: `packScriptId(script)` returns that id, which changes with core's version and with the packs. To send it once per document, ask the page first; `packScriptRegistered` is self-contained, so a driver sends it as a function:
+
+```js
+const { packScript, packScriptId, packScriptRegistered } = require('@surea11y/core/pack');
+const script = packScript([policy]);
+const id = packScriptId(script);
+
+if (!(await page.evaluate(packScriptRegistered, id))) await page.evaluate(script);
+```
+
 In a page with no driver (Pattern 3: a `<script>` tag, a bookmarklet, an extension's content script), the pack arrives as a file, as the bundle does. Build one file in Node, the bundle with the packs registered after it, with the core you will ship:
 
 ```js
