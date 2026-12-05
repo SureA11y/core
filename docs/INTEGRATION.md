@@ -787,6 +787,20 @@ Notes for CI specifically:
 - For "only fail on _new_ violations," the CLI has a built-in baseline/allowlist mechanism (`--write-baseline`/`--baseline`, see [`BASELINE.md`](./BASELINE.md)). Calling the library directly, the same matching logic is available as `buildBaselineEntries(result)`/`matchBaseline(result, baselineEntries)` from `require('@surea11y/core/baseline')` (`{ leanFail: true }` records and compares the findings that lean fail too, and `migrateBaselineEntries` brings a baseline's reason codes up to date after an upgrade) — or diff `checksResults` against a saved prior run yourself if your pages don't fit that model (see `BASELINE.md`'s "known limitation").
 - Prefer Pattern 1 (jsdom) in CI unless you specifically need real-browser layout — it avoids the extra weight of a Puppeteer/Playwright + browser-binary install in your pipeline.
 
+### Only the fails
+
+A gate that reads nothing but `fail` outcomes can leave out the rules documented with no fail outcome (the manual rules, and automatic rules such as `contrast-computable`). `@surea11y/core/rule-outcomes` lists them, from each rule's documented reason codes, which a test holds to what the rules report on every fixture:
+
+```js
+const { rulesWithoutFailOutcome } = require('@surea11y/core/rule-outcomes');
+
+const result = runa11yCoreOnHtml(html, {
+  engineOptions: { profile: 'wcag22-aa', rules: { exclude: rulesWithoutFailOutcome() } }
+});
+```
+
+The fails are the same as a full scan's; on five news and shopping pages the scan took 14–29% less time. The criteria those rules check read as not evaluated in `rulesResults`, and their `cantTell` findings are gone, leans included, so don't use it for a report, a baseline with `leanFail`, or a gate on findings that lean fail. The list covers built-in rules only: rules from packs and `customRules` all run. `documentedOutcomes(ruleId)` gives each rule's documented outcomes.
+
 ## Browser extension context
 
 `runa11yCoreInPage` is also the right function for a content-script/DevTools-panel context — inject it the same way you'd inject any content script, call it directly (no serialization step needed there since it's already running in the page's own realm), and it has no dependency on the extension's own execution environment beyond a standard DOM.
