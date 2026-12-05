@@ -12,7 +12,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
-- **No undefined values in a result**: the three variant rules (`focus-not-obscured-enhanced`, `target-size-enhanced`, `link-name-quality-link-only`) gave every check result `summaryKey` and `i18nKey` set to `undefined`, and `contrast-computable` and `aria-prohibited-children` findings could carry `backgroundFillType` or `attr` set to `undefined`. Drivers carry such a key differently (kept, dropped or turned into `null`), so bindings returned different results. Those keys are now left out; serialized as JSON, results are unchanged.
+- **No undefined values in a result**: the three variant rules (`focus-not-obscured-enhanced`, `target-size-enhanced`, `link-name-quality-link-only`) gave every check result `summaryKey` and `i18nKey` set to `undefined`, and `contrast-computable` and `aria-prohibited-children` findings could carry `backgroundFillType` or `attr` set to `undefined`. Drivers carry such a key differently (kept, dropped or turned into `null`), so bindings returned different results. Those keys are now left out; serialized as JSON in Node, results are unchanged.
+- **Results you may notice**: in Selenium and WebdriverIO, which turned those values into `null`, `checksResults[].summaryKey` and `checksResults[].i18nKey` of the three variant rules and a finding's `data.details.backgroundFillType` and `data.details.attr` are now absent instead of `null`, so a test for `=== null` on them no longer matches. In Playwright they are absent instead of `undefined`; Puppeteer is unchanged.
 
 ## [1.18.4] - 2026-12-02
 
