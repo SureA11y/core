@@ -32,7 +32,14 @@ const BUDGETS = [
   ['surea11y.i18n.fr.js', 325],
   ['surea11y.i18n.ja.js', 390],
   // The HTML report openReport() loads on first use.
-  ['surea11y.report.js', 164]
+  ['surea11y.report.js', 164],
+  // The engine a driver sends to each document it scans, and the locale
+  // tables sent with it, all escaped to ASCII.
+  ['src/in-page-engine/engine.js', 2256],
+  ['src/in-page-engine/locale.de.js', 366],
+  ['src/in-page-engine/locale.es.js', 357],
+  ['src/in-page-engine/locale.fr.js', 397],
+  ['src/in-page-engine/locale.ja.js', 776]
 ];
 
 test('every built locale side file has a budget', () => {

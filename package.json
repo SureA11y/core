@@ -81,6 +81,9 @@
       ],
       "browser": [
         "surea11y.browser.d.ts"
+      ],
+      "in-page-engine": [
+        "src/in-page-engine.d.ts"
       ]
     }
   },
@@ -156,6 +159,10 @@
       "import": "./surea11y.browser.mjs",
       "default": "./surea11y.browser.js"
     },
+    "./in-page-engine": {
+      "types": "./src/in-page-engine.d.ts",
+      "default": "./src/in-page-engine.js"
+    },
     "./i18n/*": "./surea11y.i18n.*.js",
     "./package.json": "./package.json"
   },
@@ -210,6 +217,9 @@
     "src/wcag.d.ts",
     "surea11y.browser.d.ts",
     "src/core.js",
+    "src/in-page-engine.js",
+    "src/in-page-engine.d.ts",
+    "src/in-page-engine/*.js",
     "src/baseline.js",
     "src/baseline-moves.json",
     "src/scan-result.js",
@@ -281,7 +291,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.js\" \"scripts/**/*.js\" \"tests/**/*.js\" \"profiles/**/*.js\" \"templates/**/*.js\" \"eslint.config.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"scripts/**/*.js\" \"tests/**/*.js\" \"profiles/**/*.js\" \"templates/**/*.js\" \"eslint.config.js\"",
-    "build": "node scripts/build-core.js && node scripts/build-browser.js",
+    "build": "node scripts/build-core.js && node scripts/build-browser.js && node scripts/build-in-page-engine.js",
     "pretest": "playwright install chromium",
     "test": "npm run lint && npm run format:check && npm run build && npm run validate:rules && node scripts/run-tests.js",
     "test:files": "npm run build && node scripts/run-tests.js",
@@ -326,6 +336,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "acorn": "^8.19.0",
     "ajv": "^6.15.0",
     "aria-query": "^5.3.2",
     "esbuild": "^0.28.2",

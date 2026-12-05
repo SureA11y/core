@@ -106,6 +106,32 @@ await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }
 
 A page that declares no scheme is drawn in light whatever the browser prefers, and is measured on white either way. Under jsdom the scan sees the light scheme. See [`LIMITATIONS.md`](./LIMITATIONS.md) for what isn't measured.
 
+### Sending the engine once per document
+
+`runa11yCoreInPage.toString()` is 5.7 million characters, every locale included, and a driver sends it with each scan. `@surea11y/core/in-page-engine` is the same engine built for sending: minified, ASCII only (a single non-ASCII character makes a driver carry the whole text as two-byte), English built in, 2.1 million characters. Send it once, keep it in the page, and scan with arguments only:
+
+```js
+const { inPageEngine } = require('@surea11y/core/in-page-engine');
+
+// In the page: (0, eval) of the source gives runa11yCoreInPage. It defines no globals.
+await page.evaluate(
+  ([source, id]) => {
+    Object.defineProperty(window, '__myEngine', { value: { id, run: (0, eval)(source) } });
+  },
+  [inPageEngine.source(), inPageEngine.id]
+);
+
+// A locale other than English: its dictionary, as JSON, goes in as the fifth argument.
+const ja = inPageEngine.localeSource('ja'); // null for English or a locale with no dictionary
+const result = await page.evaluate(
+  ([table]) =>
+    window.__myEngine.run(location.href, null, { locale: 'ja' }, null, table && JSON.parse(table)),
+  [ja]
+);
+```
+
+Results are those of `runa11yCoreInPage` with the same options. `inPageEngine.id` changes with every build, so a page holding another id needs the engine again. A navigation starts a new document, which needs it again too.
+
 ## Pattern 3 — a standalone `<script>` tag (no driver, no bundler)
 
 Good for: a manual check against a page open in a real browser, a bookmarklet, or any other context where there's no automation driver and no build step to reach for.
