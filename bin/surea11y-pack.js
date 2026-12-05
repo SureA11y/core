@@ -13,7 +13,7 @@
  * a checklist (an organisation's policy: profiles and items) or a standard
  * (requirements of its own and the rules that check them), with example
  * rules, messages, tests, examples, lint and scripts; or a standard derived
- * from the installed base pack --from names (experimental). The package name is the
+ * from the installed base pack --from names. The package name is the
  * folder's by default, and the namespace its scope or first word.
  *
  * docs writes the pack's docs/RULE_CATALOG.md and the records of its

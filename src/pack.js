@@ -84,7 +84,7 @@ const PACK_KEYS = [
 
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-// The packs a pack uses (pack.uses, experimental): those it names, then the
+// The packs a pack uses (pack.uses): those it names, then the
 // ones they use, each once, nearest first. A cycle stops the walk; usesProblems
 // reports it.
 function usedPacks(pack) {
@@ -1688,7 +1688,7 @@ function describePacks(packs) {
         ids(pack.variants)
       ),
       overrides,
-      // The packs it uses (experimental), as name@version.
+      // The packs it uses, as name@version.
       ...(Array.isArray(pack.uses) && pack.uses.length
         ? { uses: pack.uses.map(describePack) }
         : {}),

@@ -13,7 +13,7 @@
  * - standard: a standard with requirements of its own, like a national one.
  *   A requirements table and the rules that check each requirement
  *   (ruleMappedStandard), a rollup per requirement, profiles.
- * - derived (experimental, as what it uses is): a standard built on another
+ * - derived: a standard built on another
  *   pack's (--from), as RAWeb is on RGAA. Its data is derived from the
  *   base's (deriveStandard), the base as it is until its author changes it;
  *   it runs the base pack's rules (uses) and has none of its own.
@@ -57,15 +57,13 @@ function namespaceOf(name) {
 // acme-web → acmeWeb, for message keys.
 const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
-// The core range a kind's pack declares: `~` for one that uses experimental
-// APIs as generated (derived), so it takes no later minor.
-function coreRange(kind) {
-  const [major, minor] = pkg.version.split('.');
-  return kind === 'derived' ? `~${major}.${minor}.0` : `^${pkg.version}`;
+// The core range every kind's pack declares.
+function coreRange() {
+  return `^${pkg.version}`;
 }
 
 function packageJson({ name, kind, base }) {
-  const range = coreRange(kind);
+  const range = coreRange();
   const dev = pkg.devDependencies;
   if (kind === 'derived') {
     return (
@@ -144,7 +142,7 @@ function files({ name, namespace, title, kind, base }) {
     __NAMESPACE__: namespace,
     __KEY__: camel(namespace),
     __PACKAGE__: name,
-    __CORE__: coreRange(kind),
+    __CORE__: coreRange(),
     __BASE__: base ? base.name : ''
   };
   const fill = (text) => text.replace(/__(NAMESPACE|KEY|PACKAGE|CORE|BASE)__/g, (t) => tokens[t]);

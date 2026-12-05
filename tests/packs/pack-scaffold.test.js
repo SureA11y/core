@@ -354,9 +354,8 @@ test('a derived pack: the base as it is, its rules used, its own tests passing',
     assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /__[A-Z]+__/, file);
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-  const [major, minor] = require('../../package.json').version.split('.');
   assert.deepEqual(pkg.dependencies, { '@base/std-pack': '~2.1.0' });
-  assert.equal(pkg.peerDependencies['@surea11y/core'], `~${major}.${minor}.0`);
+  assert.equal(pkg.peerDependencies['@surea11y/core'], `^${require('../../package.json').version}`);
 
   const base = require(path.join(work, 'node_modules', '@base', 'std-pack'));
   const pack = require(dir);
