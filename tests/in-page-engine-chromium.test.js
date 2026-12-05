@@ -41,7 +41,8 @@ test('the engine and every locale table are ASCII only', () => {
 });
 
 test('the id carries the package version', () => {
-  assert.match(inPageEngine.id, new RegExp(`^${version.replace(/\./g, '\\.')}-[0-9a-f]{16}$`));
+  assert.ok(inPageEngine.id.startsWith(`${version}-`), inPageEngine.id);
+  assert.match(inPageEngine.id.slice(version.length + 1), /^[0-9a-f]{16}$/);
 });
 
 test('localeSource matches a locale as the engine does', () => {
