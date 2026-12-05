@@ -45,6 +45,7 @@ const { readLiveRegionHook, selectAnnouncements } = require('../src/core/live-re
 const { consoleHelpers } = require('../src/core/console-helpers');
 const { engineOptionSpec, closestOptionKey } = require('../src/core/engine-options');
 const { evidenceState } = require('../src/core/evidence-state');
+const { isAscii, escapeRegExpLiterals } = require('./lib/ascii-source.js');
 const { version: PACKAGE_VERSION } = require('../package.json');
 
 const {
@@ -340,15 +341,12 @@ function generateLocaleSideFile(locale, dict) {
 // bodies, and most of those are their own comments, so minifying roughly
 // halves what a page has to download. The readable form of every one of
 // these rules is its own module under src/checks or profiles/<name>/rules.
-function minifyBundle(source, label) {
+function minifyBundle(source, label, charset = 'utf8') {
   const result = esbuild.transformSync(source, {
     minify: true,
     legalComments: 'none',
     target: 'es2020',
-    // esbuild escapes non-ASCII as \uXXXX by default, which inflates every
-    // translated string. The files are served as UTF-8 and the loader tags
-    // them as such, so keep the characters themselves.
-    charset: 'utf8'
+    charset
   });
   if (result.warnings && result.warnings.length) {
     throw new Error(
@@ -357,6 +355,23 @@ function minifyBundle(source, label) {
     );
   }
   return result.code;
+}
+
+// A driver that evaluates a file in a page carries text with any non-ASCII
+// character at two bytes a character, so the bundle is written ASCII only.
+function asciiBundle(source, label) {
+  const code = escapeRegExpLiterals(minifyBundle(source, label, 'ascii'));
+  if (!isAscii(code)) throw new Error(`build-browser: ${label} is not ASCII`);
+  return code;
+}
+
+// A locale file is written ASCII where its escapes take less than its
+// characters at two bytes each; a script mostly outside Latin keeps them.
+function localeSource(source, label) {
+  const asWritten = minifyBundle(source, label);
+  if (isAscii(asWritten)) return asWritten;
+  const ascii = asciiBundle(source, label);
+  return ascii.length < asWritten.length * 2 ? ascii : asWritten;
 }
 
 // Minification strips the generated file's own header, and a reader opening a
@@ -485,7 +500,7 @@ async function main() {
     knownLocales,
     keysLeftOut()
   );
-  const bundle = minifyBundle(generateBrowserBundle(coreSource), 'the browser bundle');
+  const bundle = asciiBundle(generateBrowserBundle(coreSource), 'the browser bundle');
 
   fs.writeFileSync(OUTPUT_FILE, `${BANNER}\n${bundle}`, 'utf8');
   console.log(
@@ -495,7 +510,7 @@ async function main() {
   const wanted = new Set(knownLocales.filter((l) => l !== 'en'));
 
   for (const locale of wanted) {
-    const source = minifyBundle(
+    const source = localeSource(
       generateLocaleSideFile(locale, i18nAll[locale]),
       `the ${locale} locale file`
     );

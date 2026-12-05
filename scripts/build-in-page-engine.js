@@ -14,7 +14,6 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const esbuild = require('esbuild');
-const acorn = require('acorn');
 const { version: PACKAGE_VERSION } = require('../package.json');
 const {
   loadRuleModules,
@@ -24,14 +23,11 @@ const {
   generateCore
 } = require('./build-core.js');
 const { extractInPageRunnerSource } = require('./build-browser.js');
+const { isAscii, escapeRegExpLiterals } = require('./lib/ascii-source.js');
 
 const ROOT_DIR = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT_DIR, 'src', 'in-page-engine');
 const SLOT = 'globalThis.__surea11yInPageEngine=';
-
-function isAscii(text) {
-  return !/[\u0080-\uffff]/.test(text);
-}
 
 // esbuild drops an unused expression, so the function is assigned and the
 // assignment taken off again.
@@ -54,30 +50,6 @@ function minifyRunner(runnerSource) {
   const source = `(${escapeRegExpLiterals(code.slice(SLOT.length, -1))})`;
   if (!isAscii(source)) throw new Error('build-in-page-engine: the engine source is not ASCII');
   return source;
-}
-
-const toUnicodeEscapes = (text) =>
-  text.replace(/[\u0080-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-
-// esbuild's ascii charset escapes strings but leaves regular expression
-// literals as written. In a pattern, \uXXXX matches what the character does,
-// a surrogate pair included, with or without the u flag. Non-ASCII anywhere
-// else (a String.raw template) can't be escaped without changing its value.
-function escapeRegExpLiterals(code) {
-  let out = '';
-  let last = 0;
-  for (const token of acorn.tokenizer(code, { ecmaVersion: 'latest' })) {
-    const text = code.slice(token.start, token.end);
-    if (isAscii(text)) continue;
-    if (token.type !== acorn.tokTypes.regexp) {
-      throw new Error(
-        `build-in-page-engine: non-ASCII outside a regular expression: ${text.slice(0, 80)}`
-      );
-    }
-    out += code.slice(last, token.start) + toUnicodeEscapes(text);
-    last = token.end;
-  }
-  return out + code.slice(last);
 }
 
 // JSON with every non-ASCII character as \uXXXX, which JSON.parse reads back.
