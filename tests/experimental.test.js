@@ -282,3 +282,9 @@ test('a pack built on another standard uses no experimental derivation', () => {
   // Standard data and derivation are stable since 1.18.0.
   assert.deepEqual(ids(pack), []);
 });
+
+test('a pack built on other packs uses nothing experimental', () => {
+  assert.ok(!EXPERIMENTAL.some((e) => e.id === 'pack uses'));
+  const base = { ...sample, core: TILDE };
+  assert.deepEqual(ids({ ...base, name: 'on-top', namespace: 'ontop', uses: [base] }), []);
+});

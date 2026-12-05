@@ -636,7 +636,7 @@ What it changes: results name the profile's law (`engine.law: { id, name, jurisd
 
 ### A pack built on another pack
 
-*Experimental ([`API_STABILITY.md`](./API_STABILITY.md#experimental-may-change-in-a-minor)).* A standard built on another, as RAWeb is on RGAA, takes its base's data with `deriveStandard`. When the base's pack has rules of its own, the new pack uses them too, rather than copying them: it names the packs it builds on in `uses`, and its standard maps their rules by id as it maps core's.
+A standard built on another, as RAWeb is on RGAA, takes its base's data with `deriveStandard`. When the base's pack has rules of its own, the new pack uses them too, rather than copying them: it names the packs it builds on in `uses`, and its standard maps their rules by id as it maps core's.
 
 ```js
 const rgaa = require('@surea11y/pack-rgaa');
@@ -655,7 +655,7 @@ module.exports = definePack({
 
 `describePacks` lists what each pack uses (`uses`, as `name@version`).
 
-**Start one** with `surea11y-pack new <folder> --kind derived --from <base>` (experimental, as what it uses is), the base installed where you run it and its standard in the data format. It writes a pack that is the base as it is: `standard-data.js` derives every requirement of the base's latest version, with its tests and rule map, and has an empty table of changes (`OWN_ROWS`) with an example of each kind; `index.js` uses the base; core's range is `~`, and the base is a dependency at the version installed. Its tests check that the data is valid, that every row it doesn't change is the base's, and that the profile runs with the base and is skipped without it.
+**Start one** with `surea11y-pack new <folder> --kind derived --from <base>`, the base installed where you run it and its standard in the data format. It writes a pack that is the base as it is: `standard-data.js` derives every requirement of the base's latest version, with its tests and rule map, and has an empty table of changes (`OWN_ROWS`) with an example of each kind; `index.js` uses the base; core's range is `^`, and the base is a dependency at the version installed. Its tests check that the data is valid, that every row it doesn't change is the base's, and that the profile runs with the base and is skipped without it.
 
 **Test each difference on a page.** A derived standard changes its base's map where it asks something different: it drops a link, makes a failure a question, sends a reason code or a finding elsewhere. Give each change a page the base's row would get wrong, and the result the derived standard gives. A route by a field of the base pack's findings (`findings`, `when`) needs that page most: the field is the base pack's own, not one core keeps stable, and if it changes, the route matches nothing and the finding goes back to the row, silently. The page test fails instead.
 

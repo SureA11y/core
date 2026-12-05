@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * A pack can build on other packs (pack.uses, experimental): its standard maps
+ * A pack can build on other packs (pack.uses): its standard maps
  * their own rules as it maps core's, and its profiles run them. A scan runs
  * it only with those packs, at the version it was made with; without them it
  * is skipped, saying why. Without uses, a standard still can't map another
@@ -155,9 +155,9 @@ test('without uses, a standard still maps no other standard’s own rules', () =
   );
 });
 
-test('describePacks lists the packs a pack uses, and the experimental API', () => {
+test('describePacks lists the packs a pack uses, which is nothing experimental', () => {
   const [d] = describePacks([BBB]);
   assert.deepEqual(d.uses, ['@x/aaa@1.0.0']);
-  assert.ok(d.experimental.some((e) => e.id === 'pack uses'));
+  assert.equal(d.experimental, undefined);
   assert.equal(describePacks([AAA])[0].uses, undefined);
 });

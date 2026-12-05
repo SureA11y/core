@@ -327,7 +327,6 @@ export interface Pack {
   /**
    * The packs it builds on: its standard may map their own rules, and its
    * profiles run them. A scan runs it only with them, at these versions.
-   * @experimental Until 1.19.0 (docs/API_STABILITY.md).
    */
   uses?: Pack[];
 }
@@ -350,7 +349,7 @@ export interface PackDescription {
   rules: string[];
   variants: string[];
   overrides: string[];
-  /** The packs it uses, as name@version. @experimental Until 1.19.0. */
+  /** The packs it uses, as name@version. */
   uses?: string[];
   standard: {
     key: string;

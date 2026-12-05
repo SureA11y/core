@@ -9,9 +9,6 @@
  * rules as its own standard maps them (uses), so a scan passes both packs:
  *
  *   runDomRulesInPage(url, null, { packs: [base, pack], profile: '__NAMESPACE__-1.0' })
- *
- * uses is experimental in core: a later minor may change it, so `core`
- * takes no later minor (README.md).
  */
 
 const { definePack, standardFromData } = require('@surea11y/core/pack');
