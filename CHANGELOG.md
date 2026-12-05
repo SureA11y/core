@@ -15,6 +15,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Changed
 
 - **Now stable**: a pack's `uses`, which builds it on other packs ([PACKS.md](docs/PACKS.md#a-pack-built-on-another-pack)). A pack that uses it can declare a `^` core range, and `surea11y-pack new --kind derived` now writes one.
+- **Baselines**: the two reason-code moves of 1.18 no longer apply, as each minor release drops the previous one's. Bring a baseline written by 1.17 up to date under 1.18.x before moving to 1.19 ([BASELINE.md](docs/BASELINE.md#upgrading)).
 
 ### Fixed
 
