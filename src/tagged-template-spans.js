@@ -24,7 +24,19 @@ const BEFORE_EXPRESSION = new Set([
   'await',
   'extends'
 ]);
-const NAME_CHAR = /[\w$\\\u0080-￿]/;
+const NAME = /(?:[\w$\u0080-￿]|\\.)+/y;
+const NAME_START = /[\w$\\\u0080-￿]/;
+const SPACE = /\s+/y;
+const STRING = { "'": /'(?:[^'\\\n\r]|\\[\s\S])*'/y, '"': /"(?:[^"\\\n\r]|\\[\s\S])*"/y };
+const TEMPLATE_TEXT = /(?:[^`\\$]|\\[\s\S]|\$(?!\{))*/y;
+// A regular expression's body after its "/": a "/" inside a class doesn't end it.
+const REGEXP_BODY = /(?:[^\\/[\n\r]|\\[^\n\r]|\[(?:[^\]\\\n\r]|\\[^\n\r])*\])*\/[a-z]*/iy;
+
+// Where a sticky pattern matching at i ends, or -1.
+const at = (re, src, i) => {
+  re.lastIndex = i;
+  return re.test(src) ? re.lastIndex : -1;
+};
 
 function taggedTemplateSpans(src) {
   const spans = [];
@@ -44,32 +56,24 @@ function taggedTemplateSpans(src) {
   // closing "`", or past "${" with a frame pushed. False if unterminated.
   const templateText = (tagged) => {
     const start = i;
-    while (i < n) {
-      const c = src[i];
-      if (c === '\\') {
-        i += 2;
-      } else if (c === '`') {
-        if (tagged) spans.push([start, i]);
-        i++;
-        prev = { type: 'tpl' };
-        return true;
-      } else if (c === '$' && src[i + 1] === '{') {
-        if (tagged) spans.push([start, i]);
-        i += 2;
-        frames.push({ tagged, depth: 0 });
-        prev = { type: 'punc', value: '${' };
-        return true;
-      } else {
-        i++;
-      }
+    i = at(TEMPLATE_TEXT, src, i);
+    if (i >= n) return false;
+    if (tagged) spans.push([start, i]);
+    if (src[i] === '`') {
+      i++;
+      prev = { type: 'tpl' };
+    } else {
+      i += 2;
+      frames.push({ tagged, depth: 0 });
+      prev = { type: 'punc', value: '${' };
     }
-    return false;
+    return true;
   };
 
   while (i < n) {
     const c = src[i];
-    if (/\s/.test(c)) {
-      i++;
+    if (c === ' ' || c === '\n' || c === '\t' || c === '\r' || /\s/.test(c)) {
+      i = at(SPACE, src, i);
     } else if (c === '/' && src[i + 1] === '/') {
       while (i < n && src[i] !== '\n' && src[i] !== '\r') i++;
     } else if (c === '/' && src[i + 1] === '*') {
@@ -77,14 +81,8 @@ function taggedTemplateSpans(src) {
       if (end === -1) return null;
       i = end + 2;
     } else if (c === '"' || c === "'") {
-      i++;
-      while (i < n && src[i] !== c) {
-        if (src[i] === '\\') i++;
-        else if (src[i] === '\n' || src[i] === '\r') return null;
-        i++;
-      }
-      if (i >= n) return null;
-      i++;
+      i = at(STRING[c], src, i);
+      if (i === -1) return null;
       prev = { type: 'str' };
     } else if (c === '`') {
       const tagged =
@@ -95,24 +93,13 @@ function taggedTemplateSpans(src) {
       i++;
       if (!templateText(tagged)) return null;
     } else if (c === '/' && expressionNext()) {
-      // A regular expression: "/" inside a class doesn't end it.
-      i++;
-      let inClass = false;
-      for (;;) {
-        if (i >= n || src[i] === '\n' || src[i] === '\r') return null;
-        const r = src[i];
-        if (r === '\\') i++;
-        else if (r === '[') inClass = true;
-        else if (r === ']') inClass = false;
-        else if (r === '/' && !inClass) break;
-        i++;
-      }
-      i++;
-      while (i < n && /[a-z]/i.test(src[i])) i++;
+      i = at(REGEXP_BODY, src, i + 1);
+      if (i === -1) return null;
       prev = { type: 'regex' };
-    } else if (NAME_CHAR.test(c)) {
+    } else if (NAME_START.test(c)) {
       const start = i;
-      while (i < n && NAME_CHAR.test(src[i])) i += src[i] === '\\' ? 2 : 1;
+      i = at(NAME, src, i);
+      if (i === -1) return null;
       const value = src.slice(start, i);
       prev = /^\d/.test(value) ? { type: 'num' } : { type: 'name', value };
     } else if (c === '{') {
