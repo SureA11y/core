@@ -67,6 +67,14 @@ test('non-ASCII outside a regular expression literal fails the build', () => {
   assert.throws(() => escapeRegExpLiterals('String.raw`é`'), /outside a regular expression/);
 });
 
+// Parenthesized, V8 compiles the function as it parses the source; bare, it
+// preparses all 2 MB first and parses them again on the first call.
+test('the source is one parenthesized function, with no wrapper of its own', () => {
+  const source = inPageEngine.source();
+  assert.match(source, /^\(function\s*[\w$]*\(/);
+  assert.ok(source.endsWith('})'));
+});
+
 test('the source evaluates to a function and defines no globals', () => {
   const before = Object.getOwnPropertyNames(globalThis).sort();
   const run = (0, eval)(inPageEngine.source());
