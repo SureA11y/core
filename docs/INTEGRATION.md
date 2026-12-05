@@ -789,17 +789,23 @@ Notes for CI specifically:
 
 ### Only the fails
 
-A gate that reads nothing but `fail` outcomes can leave out the rules documented with no fail outcome (the manual rules, and automatic rules such as `contrast-computable`). `@surea11y/core/rule-outcomes` lists them, from each rule's documented reason codes, which a test holds to what the rules report on every fixture:
+A gate that reads nothing but `fail` outcomes can leave out the rules documented with no fail outcome (the manual rules, and automatic rules such as `contrast-computable`). `@surea11y/core/rule-outcomes` lists them, from each rule's documented reason codes, which a test holds to what the rules report on every fixture. Give it the scan's engine options:
 
 ```js
 const { rulesWithoutFailOutcome } = require('@surea11y/core/rule-outcomes');
 
-const result = runa11yCoreOnHtml(html, {
-  engineOptions: { profile: 'wcag22-aa', rules: { exclude: rulesWithoutFailOutcome() } }
-});
+const engineOptions = { profile: 'wcag22-aa' };
+engineOptions.rules = { exclude: rulesWithoutFailOutcome(engineOptions) };
+const result = runa11yCoreOnHtml(html, { engineOptions });
 ```
 
-The fails are the same as a full scan's; on five news and shopping pages the scan took 14–29% less time. The criteria those rules check read as not evaluated in `rulesResults`, and their `cantTell` findings are gone, leans included, so don't use it for a report, a baseline with `leanFail`, or a gate on findings that lean fail. The list covers built-in rules only: rules from packs and `customRules` all run. `documentedOutcomes(ruleId)` gives each rule's documented outcomes.
+The fails are the same as a full scan's; on five news and shopping pages the scan took 14–29% less time.
+
+- **What changes.** The criteria those rules check read as not evaluated in `rulesResults`, and their `cantTell` findings are gone, leans included. Don't use it for a report, a baseline with `leanFail`, or a gate on findings that lean fail.
+- **Packs and custom rules.** Excluding an id excludes whatever runs under it, so the list leaves out the rules the scan's packs override and its `customRules` replace, and those a pack's standard can turn into a fail by their findings (RGAA fails some findings WCAG only asks about). Without the engine options the list is right only for a scan with no packs and no custom rules. Rules of their own always run.
+- **Policies and profiles.** No policy turns a `cantTell` into a `fail` (the policy only turns fails into questions), and neither do the WCAG profiles: only a pack's standard does, as above.
+- **With `runOnly`.** A `runOnly` filter makes the scan ignore `engineOptions.rules`; pass the list as `runOnly.excludeRuleIds` then.
+- `documentedOutcomes(ruleId)` gives each rule's documented outcomes. The module needs nothing but its own data, so it bundles for a browser.
 
 ## Browser extension context
 
