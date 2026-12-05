@@ -220,3 +220,17 @@ test('the browser bundle exports its API when loaded as a module', () => {
     require.resolve('../surea11y.browser.js')
   );
 });
+
+test('the browser bundle is ASCII, and each locale file is wherever that is smaller to hold', () => {
+  const ROOT = path.join(__dirname, '..');
+  const nonAscii = (text) => (text.match(/[\u0080-￿]/g) || []).length;
+  assert.equal(nonAscii(fs.readFileSync(path.join(ROOT, 'surea11y.browser.js'), 'utf8')), 0);
+  const files = fs.readdirSync(ROOT).filter((f) => /^surea11y\.i18n\.[^.]+\.js$/.test(f));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    if (nonAscii(text) === 0) continue;
+    // Kept as written: escaped, each character takes six where it took two.
+    assert.ok(nonAscii(text) * 6 + (text.length - nonAscii(text)) >= text.length * 2, file);
+  }
+});
