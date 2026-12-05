@@ -964,7 +964,9 @@ function runInPage(ctx) {
                   }
                 : {}),
               ...(blocker.blockerNoLayout ? { blockerNoLayout: true } : {}),
-              backgroundFillType: blocker.backgroundFillType
+              ...(blocker.backgroundFillType
+                ? { backgroundFillType: blocker.backgroundFillType }
+                : {})
             },
             leanFor(el, blocker.reasonCode)
           );

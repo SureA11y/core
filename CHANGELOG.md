@@ -9,6 +9,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`@surea11y/core/in-page-engine`**: the in-page engine built for a driver to send: minified, ASCII only, English built in, 2.1 million characters against `runa11yCoreInPage.toString()`'s 5.7 million. `inPageEngine.source()` evaluates to `runa11yCoreInPage`; `inPageEngine.localeSource(locale)` is a locale's dictionary, passed as a fifth argument; `inPageEngine.id` names the build. Results are identical. Sending and loading it into a new document takes about 30 ms, against about 100 for `toString()` escaped to ASCII, in Chromium and WebKit. See [INTEGRATION.md](docs/INTEGRATION.md#sending-the-engine-once-per-document).
 - **`@surea11y/core/rule-outcomes`**: the outcomes each built-in rule's reason codes are documented with, checked against every fixture. `rulesWithoutFailOutcome(engineOptions)` lists the 85 rules documented with no fail outcome, less those the scan's packs or custom rules change; passing it to `engineOptions.rules.exclude` leaves that scan's fails unchanged and took 14–29% off `wcag22-aa` scans of five news and shopping pages. Their criteria then read as not evaluated, so use it only when fails are all you need. See [INTEGRATION.md](docs/INTEGRATION.md#only-the-fails).
 
+### Fixed
+
+- **No undefined values in a result**: the three variant rules (`focus-not-obscured-enhanced`, `target-size-enhanced`, `link-name-quality-link-only`) gave every check result `summaryKey` and `i18nKey` set to `undefined`, and `contrast-computable` and `aria-prohibited-children` findings could carry `backgroundFillType` or `attr` set to `undefined`. Drivers carry such a key differently (kept, dropped or turned into `null`), so bindings returned different results. Those keys are now left out; serialized as JSON, results are unchanged.
+
 ## [1.18.4] - 2026-12-02
 
 ### Fixed

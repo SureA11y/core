@@ -527,7 +527,7 @@ function runInPage(ctx) {
             details: {
               reasonCode: isRoleless ? 'ARIA_PROHIBITED_CHILD_ROLELESS' : 'ARIA_PROHIBITED_CHILD',
               childRole: entry.role,
-              attr: entry.attr,
+              ...(entry.attr ? { attr: entry.attr } : {}),
               containerRole: role,
               containerSelector,
               allowedOwnedRoles: allowedRoles,
