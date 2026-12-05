@@ -60,8 +60,7 @@ const OUTPUT_FILE = path.join(ROOT_DIR, 'surea11y.browser.js');
 const localeFileFor = (locale) => path.join(ROOT_DIR, `surea11y.i18n.${locale}.js`);
 const REPORT_FILE = path.join(ROOT_DIR, 'surea11y.report.js');
 
-const IN_PAGE_START_MARKER =
-  'function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {';
+const IN_PAGE_START_MARKER = 'function runa11yCoreInPage(';
 const CROSS_FRAME_BANNER =
   '// SELF-CONTAINED cross-frame scanning for the "plain script injection"';
 

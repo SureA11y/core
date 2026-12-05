@@ -314,6 +314,32 @@ function inlineConstFunction(name, fn) {
   return `const ${name} = (${src});`;
 }
 
+// Emitted into the driver build's runner: a dictionary sent with the scan
+// joins the built-in ones, copied, in the order a full build keeps them.
+function loadedLocaleSource(loadableLocales) {
+  return `
+  if (
+    builtInLocale &&
+    typeof builtInLocale === 'object' &&
+    typeof builtInLocale.locale === 'string' &&
+    builtInLocale.messages &&
+    typeof builtInLocale.messages === 'object' &&
+    !Array.isArray(builtInLocale.messages)
+  ) {
+    const order = ${jsStringify(loadableLocales)};
+    const builtIn = BUILT_IN_CATALOG.i18n;
+    if (order.indexOf(builtInLocale.locale) !== -1 && !Object.prototype.hasOwnProperty.call(builtIn, builtInLocale.locale)) {
+      const i18n = {};
+      for (const locale of order) {
+        if (Object.prototype.hasOwnProperty.call(builtIn, locale)) i18n[locale] = builtIn[locale];
+        else if (locale === builtInLocale.locale) i18n[locale] = Object.assign({}, builtInLocale.messages);
+      }
+      BUILT_IN_CATALOG.i18n = i18n;
+    }
+  }
+`;
+}
+
 function unwrapModule(mod) {
   // Helps with transpiled/ESM-interop outputs that put the object under "default".
   if (mod && typeof mod === 'object' && mod.default && typeof mod.default === 'object') {
@@ -358,7 +384,18 @@ function jsStringify(obj) {
 /**
  * Generate src/core.js as a single CommonJS module.
  */
-function generateCore(mods, i18nAll, compositeRulesCatalog, knownLocalesArg, leftOutArg) {
+// `loadableLocales` (the driver build, scripts/build-in-page-engine.js): every locale
+// in the full build's order. The runner then takes a fifth argument, one
+// locale's dictionary, and reads it as if it were built in.
+function generateCore(
+  mods,
+  i18nAll,
+  compositeRulesCatalog,
+  knownLocalesArg,
+  leftOutArg,
+  options = {}
+) {
+  const loadableLocales = options.loadableLocales || null;
   // Defaults to the inlined set; the browser build inlines only en but still
   // passes the full list, so an omitted table reports dictionary-not-loaded
   // rather than pretending the language does not exist.
@@ -2852,7 +2889,7 @@ ${inlineConstFunction('noteProfileNotApplied', noteProfileNotApplied)}
 `.trim();
 
   const inPageRunnerSource = `
-function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
+function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly${loadableLocales ? ', builtInLocale' : ''}) {
   // Before anything reads the page's built-ins (see assertPageBuiltins).
   ${inlineConstFunction('assertPageBuiltinsFirst', assertPageBuiltins)}
   assertPageBuiltinsFirst();
@@ -2874,7 +2911,7 @@ ${implEntriesInPage.join(',\n')}
     },
     ...${jsStringify(data)}
   };
-
+${loadableLocales ? loadedLocaleSource(loadableLocales) : ''}
   // Packs prepared in Node and registered in this page by their script
   // (packScript in src/pack.js), named in engineOptions.packs as
   // name@version: the scan runs on the catalog they were prepared with. A

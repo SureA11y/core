@@ -5,5 +5,6 @@ coverage/
 # not hand-edited; reformatting them would just fight the generator's own
 # output shape on every rebuild.
 src/core.js
+src/in-page-engine/
 surea11y.browser.js
 surea11y.report.js
