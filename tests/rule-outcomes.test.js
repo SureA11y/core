@@ -60,6 +60,32 @@ test('rulesWithoutFailOutcome lists the rules documented with no fail outcome', 
   assert.ok(!rulesWithoutFailOutcome().includes('mutated'));
 });
 
+test('packs and custom rules take the rules they change off the list', () => {
+  const plain = rulesWithoutFailOutcome();
+  assert.ok(plain.includes('aria-valid-attr') && plain.includes('dlitem-parent-valid'));
+  const pack = {
+    overrides: ['ARIA-VALID-ATTR'],
+    standard: {
+      composites: () => [
+        { meta: { contributions: { 'dlitem-parent-valid': { codes: { X: { act: 'fail' } } } } } },
+        { meta: { contributions: { 'aria-allowed-attr': { default: 'cantTell' } } } }
+      ]
+    }
+  };
+  const list = rulesWithoutFailOutcome({ packs: [pack], customRules: [{ id: 'region' }] });
+  assert.ok(!list.includes('aria-valid-attr'));
+  assert.ok(!list.includes('dlitem-parent-valid'));
+  assert.ok(list.includes('aria-allowed-attr'));
+  assert.equal(list.includes('region'), false);
+  assert.deepEqual(rulesWithoutFailOutcome({ packs: [null, 1], customRules: 'x' }), plain);
+});
+
+test('the module needs nothing outside its own JSON, so it bundles for a browser', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'src', 'rule-outcomes.js'), 'utf8');
+  const required = [...source.matchAll(/\brequire\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]);
+  assert.deepEqual(required, ['./rule-outcomes.json']);
+});
+
 test('every fixture reports only documented outcomes, and fails only with a fail code', () => {
   const problems = new Set();
   for (const file of FIXTURES) {
