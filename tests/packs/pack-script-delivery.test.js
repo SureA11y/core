@@ -53,10 +53,11 @@ test("code that reads a template's raw text is left as written", () => {
     })
   ]);
   assert.ok(script.includes('String.raw`é`'));
+  assert.equal((script.match(/[\u0080-\uffff]/g) || []).length, 1);
   assert.equal(registered(script).impls['acme-raw'].run().outcome, 'pass');
 });
 
-test('a variable named raw does not keep code as written', () => {
+test('a property named raw is escaped like any code', () => {
   const script = packScript([
     pack({
       rules: [
@@ -65,7 +66,8 @@ test('a variable named raw does not keep code as written', () => {
           meta: { title: 'Var', tags: ['acme'] },
           runInPage: () => {
             const raw = 'é';
-            return { outcome: raw.length === 1 ? 'pass' : 'fail' };
+            const track = { raw };
+            return { outcome: track.raw.length === 1 ? 'pass' : 'fail' };
           }
         }
       ]

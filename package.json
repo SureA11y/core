@@ -245,6 +245,7 @@
     "src/wcag.js",
     "src/profile-kit.js",
     "src/pack.js",
+    "src/tagged-template-spans.js",
     "src/experimental.js",
     "src/standard-data.js",
     "src/derive-standard.js",
