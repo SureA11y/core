@@ -115,3 +115,29 @@ test('a supported export is not accidentally an internal alias', () => {
     assert.ok(!name.startsWith('__'), `${name} looks internal by name but is classified supported`);
   }
 });
+
+test('every entry point in package.json is in API_STABILITY.md, and only those', () => {
+  const ROOT = path.join(__dirname, '..');
+  const doc = fs.readFileSync(path.join(ROOT, 'docs', 'API_STABILITY.md'), 'utf8');
+  const section = doc.slice(
+    doc.indexOf('## Package entry points'),
+    doc.indexOf('\n## ', doc.indexOf('## Package entry points') + 1)
+  );
+  const documented = [...section.matchAll(/^\| `(@surea11y\/core[^`]*)`/gm)].map((m) =>
+    m[1].replace(/<[^>]+>/g, '*')
+  );
+  // package.json is exported for tools that read the version, not as an API.
+  const exported = Object.keys(require('../package.json').exports)
+    .filter((key) => key !== './package.json')
+    .map((key) => (key === '.' ? '@surea11y/core' : `@surea11y/core/${key.slice(2)}`));
+  assert.deepEqual(
+    exported.filter((s) => !documented.includes(s)),
+    [],
+    'add a row to the entry-point table in docs/API_STABILITY.md'
+  );
+  assert.deepEqual(
+    documented.filter((s) => !exported.includes(s)),
+    [],
+    'the table lists an entry point package.json does not export'
+  );
+});
