@@ -84,6 +84,9 @@
       ],
       "in-page-engine": [
         "src/in-page-engine.d.ts"
+      ],
+      "rule-outcomes": [
+        "src/rule-outcomes.d.ts"
       ]
     }
   },

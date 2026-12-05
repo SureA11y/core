@@ -152,6 +152,16 @@ Results are identical either way: same rules, same composites, same `engine`
 block, verified over a page seeded with a spread of violations. This is only
 about what crosses the wire.
 
+### Sending the engine from Node: the driver build
+
+A binding that sends the engine with each call, rather than loading the bundle, can send less. `@surea11y/core/in-page-engine` (since 1.19.0) is `runa11yCoreInPage` built for that: minified, ASCII only, English built in, 2.1 million characters against `.toString()`'s 5.7 million, and the same results.
+
+- `inPageEngine.source()` evaluates to `runa11yCoreInPage`. Embed it as it is, as an expression (`const run = <source>;`), or `(0, eval)` it as data: another function wrapped around it makes V8 parse it twice.
+- `inPageEngine.id` names the build. Keep the evaluated engine in the page under that id, and send it again only when the page doesn't hold it.
+- A scan in another language takes `JSON.parse(inPageEngine.localeSource(locale))` as the engine's fifth argument, not through `engineOptions.messages`, which layers differently. `localeSource` is null for English and for a locale with no dictionary. Send it once per document too.
+
+Feature-detect it: where `require('@surea11y/core/in-page-engine')` throws, an older core, send `.toString()` as before. See [`INTEGRATION.md`](./INTEGRATION.md#sending-the-engine-once-per-document).
+
 ### Which situation is your binding in
 
 Only the first row pays the serialization cost this section is about.
@@ -173,9 +183,14 @@ A pack (rules, a standard or a checklist from a package of its own; see [`PACKS.
 
 - **One call for packs used together.** The page runs packs only as one `packScript` call registered them, so pass every pack a scan needs to one call and name them all in `engineOptions.packs`. A page can't combine two calls' packs.
 - **The same core version.** A pack script is prepared with the core that wrote it, so take `packScript` from the same `@surea11y/core` as the bundle you inject.
+- **Send it once per document.** Since 1.19.0 the script names itself: `packScriptId(script)` reads its id, and `packScriptRegistered(id)`, sent to the page as a function, says whether it has run there. Build the script once per set of packs, not per scan: for a large standard it takes tens of milliseconds. A script from an older core has no id (`null`): send it every time.
 - **Pass `skippedPacks` on.** Named packs the page doesn't run (no call registered exactly that set, or the script came from another core version) are not an error by default: the scan runs without them, warns, and lists each in the result's `skippedPacks` with the reason; under `strictOptions` it throws. Keep the field in what your binding returns, so a caller can tell a scan that ran without a pack it asked for from one that ran with it. See [Packs in `ENGINE_OPTIONS.md`](./ENGINE_OPTIONS.md#packs--rules-and-standards-from-outside-core).
 
 `@surea11y/playwright`'s `.withPacks(policy)` does all of this; see [`INTEGRATION.md`](./INTEGRATION.md#packs-in-a-page) for the plain driver calls.
+
+## A gate on fails only
+
+A binding that offers a gate reading only `fail` outcomes can leave out the rules that can't give one: `rulesWithoutFailOutcome(engineOptions)` from `@surea11y/core/rule-outcomes` (since 1.19.0), merged into `engineOptions.rules.exclude`, or into `runOnly.excludeRuleIds` when the scan has a `runOnly` filter. The fails are unchanged, and the scan is faster. Pass the scan's full engine options: the list leaves out the rules its packs and custom rules change. Make it an opt-in: the excluded rules' criteria read as not evaluated and their `cantTell` findings are gone, which a report, a baseline or a gate on leaning findings would miss. See [`INTEGRATION.md`](./INTEGRATION.md#only-the-fails).
 
 ## The hooks
 
