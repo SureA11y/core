@@ -24,6 +24,7 @@
 
 const core = require('./core.js');
 const { version: CORE_VERSION } = require('../package.json');
+const { taggedTemplateSpans } = require('./tagged-template-spans.js');
 const path = require('node:path');
 const { experimentalUses } = require('./experimental.js');
 const { checkStandardData, standardFromData, standardDataOf } = require('./standard-data.js');
@@ -2468,15 +2469,22 @@ const asciiEscape = (text) =>
 const scriptJson = (value) => asciiEscape(JSON.stringify(value).replace(/</g, '\\u003c'));
 
 // A rule's code with its non-ASCII escaped, which reads the same in strings,
-// regular expressions, identifiers, comments and untagged templates. Only a
-// tagged template's raw text would change, and code reads that through a
-// `raw` property (`.raw`, `{ raw }`, `['raw']`), so code that does is left as
-// written, as is code whose escaped form doesn't parse.
-const READS_RAW = /\.\s*raw\b|[{,]\s*raw\s*[,:}=]|\[\s*['"`]raw['"`]\s*\]/;
+// regular expressions, identifiers, comments and templates, except in a
+// tagged template's literal text, whose raw form a tag reads: that is left as
+// written. Code the lexer can't follow, or whose escaped form doesn't parse,
+// is left as written whole.
 function asciiCode(expr) {
-  if (!/[\u0080-\uffff]/.test(expr) || READS_RAW.test(expr)) return expr;
-  const escaped = asciiEscape(expr);
-  return parses(`(${escaped});`) ? escaped : expr;
+  if (!/[\u0080-\uffff]/.test(expr)) return expr;
+  const spans = taggedTemplateSpans(expr);
+  if (!spans) return expr;
+  let out = '';
+  let at = 0;
+  for (const [start, end] of spans) {
+    out += asciiEscape(expr.slice(at, start)) + expr.slice(start, end);
+    at = end;
+  }
+  out += asciiEscape(expr.slice(at));
+  return parses(`(${out});`) ? out : expr;
 }
 
 const PACK_SCRIPT_ID = /^[^\n]*\n\/\/ @surea11y\/core pack script ([\w.+-]+)\n/;
