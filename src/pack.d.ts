@@ -508,6 +508,15 @@ export function ruleMappedStandard(options: {
  */
 export function packScript(packs: Pack[]): string;
 
+/** The id packScript wrote on its second line: core's version and a hash of the script; null for a script with none. */
+export function packScriptId(script: string): string | null;
+
+/**
+ * For a page: whether a pack script with this id has run in this document.
+ * Self-contained, so a driver can send it as a function.
+ */
+export function packScriptRegistered(id: string): boolean;
+
 /** Core's browser bundle with the packs registered after it. */
 export function buildBrowserBundle(options?: { packs?: Pack[] }): string;
 

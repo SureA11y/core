@@ -2460,11 +2460,45 @@ function unclosedScriptInComment(text) {
 // JSON as script text: "<" escaped so no "</script" can end an inline script,
 // and U+2028 and U+2029, which end a line comment, escaped too.
 
-const scriptJson = (value) =>
-  JSON.stringify(value)
-    .replace(/</g, '\\u003c')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
+// Non-ASCII as \\u escapes: a page script that is all ASCII travels to a
+// browser as one-byte text.
+const asciiEscape = (text) =>
+  text.replace(/[\u0080-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
+const scriptJson = (value) => asciiEscape(JSON.stringify(value).replace(/</g, '\\u003c'));
+
+// A rule's code with its non-ASCII escaped, which reads the same in strings,
+// regular expressions, identifiers, comments and untagged templates. Only a
+// tagged template's raw text would change, and code reads that through a
+// `raw` property (`.raw`, `{ raw }`, `['raw']`), so code that does is left as
+// written, as is code whose escaped form doesn't parse.
+const READS_RAW = /\.\s*raw\b|[{,]\s*raw\s*[,:}=]|\[\s*['"`]raw['"`]\s*\]/;
+function asciiCode(expr) {
+  if (!/[\u0080-\uffff]/.test(expr) || READS_RAW.test(expr)) return expr;
+  const escaped = asciiEscape(expr);
+  return parses(`(${escaped});`) ? escaped : expr;
+}
+
+const PACK_SCRIPT_ID = /^[^\n]*\n\/\/ @surea11y\/core pack script ([\w.+-]+)\n/;
+
+// The id packScript wrote on a script: core's version and a hash of the
+// script, so another core or other packs give another id. Null for a script
+// with none.
+function packScriptId(script) {
+  const m = typeof script === 'string' ? PACK_SCRIPT_ID.exec(script) : null;
+  return m ? m[1] : null;
+}
+
+// For a page: whether a pack script with this id has run in this document.
+// Self-contained, so a driver can send it as a function.
+function packScriptRegistered(id) {
+  const registry = globalThis[Symbol.for('surea11y.packs')];
+  if (!registry || typeof registry !== 'object') return false;
+  for (const key of Object.keys(registry)) {
+    if (registry[key] && registry[key].id === id) return true;
+  }
+  return false;
+}
 
 // A script that registers the packs in a page, after core's browser bundle or
 // before a page.evaluate(runa11yCoreInPage, ...): runa11yCoreInPage then runs
@@ -2490,7 +2524,7 @@ function packScript(packs) {
           `${id}'s code contains "</script", which ends an inline <script> element: write it as '<' + '/script'`
         );
       }
-      return expr;
+      return asciiCode(expr);
     };
     const value = coreId
       ? JSON.stringify(coreId)
@@ -2516,7 +2550,7 @@ function packScript(packs) {
     describePack(pack),
     Object.keys((standardOf(pack) || {}).profiles || {})
   ]);
-  const script = [
+  const lines = [
     // The names as data: written as text, a line break in one would end the
     // comment and the rest would run.
     `// Packs for @surea11y/core in a page: ${scriptJson(engine.packs)}.`,
@@ -2549,7 +2583,12 @@ function packScript(packs) {
     `  registry[${scriptJson(key)}] = data;`,
     "})(typeof globalThis !== 'undefined' ? globalThis : this);",
     ''
-  ].join('\n');
+  ];
+  const hash = require('node:crypto').createHash('sha256').update(lines.join('\n'));
+  const id = `${CORE_VERSION}-${hash.digest('hex').slice(0, 16)}`;
+  lines.splice(lines.length - 3, 0, `  data.id = ${scriptJson(id)};`);
+  lines.splice(1, 0, `// @surea11y/core pack script ${id}`);
+  const script = lines.join('\n');
   // Inline, after "<!--" then "<script" with no "-->" between them, HTML no
   // longer ends the element at "</script>", so the rest of the page would be
   // read as script. "<!--" alone, or closed by "-->" first (a rule that
@@ -2584,6 +2623,8 @@ module.exports = {
   checkPack,
   describePacks,
   packScript,
+  packScriptId,
+  packScriptRegistered,
   languagesOf,
   packTranslationCoverage,
   buildBrowserBundle,
