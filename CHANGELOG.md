@@ -7,6 +7,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Added
 
 - **`@surea11y/core/in-page-engine`**: the in-page engine built for a driver to send: minified, ASCII only, English built in, 2.1 million characters against `runa11yCoreInPage.toString()`'s 5.7 million. `inPageEngine.source()` evaluates to `runa11yCoreInPage`; `inPageEngine.localeSource(locale)` is a locale's dictionary, passed as a fifth argument; `inPageEngine.id` names the build. Results are identical. Sending and loading it into a new document takes about 30 ms, against about 100 for `toString()` escaped to ASCII, in Chromium and WebKit. See [INTEGRATION.md](docs/INTEGRATION.md#sending-the-engine-once-per-document).
+- **`@surea11y/core/rule-outcomes`**: the outcomes each built-in rule's reason codes are documented with, checked against every fixture. `rulesWithoutFailOutcome()` lists the 85 rules documented with no fail outcome; passing it to `engineOptions.rules.exclude` leaves a scan's fails unchanged and took 14–29% off `wcag22-aa` scans of five news and shopping pages. Their criteria then read as not evaluated, so use it only when fails are all you need. See [INTEGRATION.md](docs/INTEGRATION.md#only-the-fails).
 
 ## [1.18.4] - 2026-12-02
 

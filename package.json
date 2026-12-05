@@ -163,6 +163,10 @@
       "types": "./src/in-page-engine.d.ts",
       "default": "./src/in-page-engine.js"
     },
+    "./rule-outcomes": {
+      "types": "./src/rule-outcomes.d.ts",
+      "default": "./src/rule-outcomes.js"
+    },
     "./i18n/*": "./surea11y.i18n.*.js",
     "./package.json": "./package.json"
   },
@@ -220,6 +224,9 @@
     "src/in-page-engine.js",
     "src/in-page-engine.d.ts",
     "src/in-page-engine/*.js",
+    "src/rule-outcomes.js",
+    "src/rule-outcomes.json",
+    "src/rule-outcomes.d.ts",
     "src/baseline.js",
     "src/baseline-moves.json",
     "src/scan-result.js",
