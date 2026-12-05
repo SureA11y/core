@@ -30712,20 +30712,24 @@ const runCoreSettled = (function runCoreSettled(
     if (variant && variant.messages && variant.messages.from && variant.messages.to) {
       const from = variant.messages.from + '_';
       const to = variant.messages.to + '_';
-      const remap = (key) =>
-        typeof key === 'string' && key.indexOf(from) === 0 ? to + key.slice(from.length) : key;
+      // Only a key the result has is rewritten, so none is added as undefined.
+      const remap = (obj, field) => {
+        const key = obj[field];
+        if (typeof key === 'string' && key.indexOf(from) === 0)
+          obj[field] = to + key.slice(from.length);
+      };
       for (const o of Array.isArray(result.occurrences) ? result.occurrences : []) {
         if (o && o.i18n && typeof o.i18n === 'object') {
-          o.i18n.summaryKey = remap(o.i18n.summaryKey);
-          o.i18n.hintKey = remap(o.i18n.hintKey);
+          remap(o.i18n, 'summaryKey');
+          remap(o.i18n, 'hintKey');
         }
       }
       if (result.i18n && typeof result.i18n === 'object') {
-        result.i18n.summaryKey = remap(result.i18n.summaryKey);
-        result.i18n.hintKey = remap(result.i18n.hintKey);
+        remap(result.i18n, 'summaryKey');
+        remap(result.i18n, 'hintKey');
       }
-      result.summaryKey = remap(result.summaryKey);
-      result.i18nKey = remap(result.i18nKey);
+      remap(result, 'summaryKey');
+      remap(result, 'i18nKey');
     }
     // The scan's options and the WCAG scope are the engine's to state: an
     // engineOptions or wcagVersionScope in a rule's return is not taken (a
@@ -73817,7 +73821,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             details: {
               reasonCode: isRoleless ? 'ARIA_PROHIBITED_CHILD_ROLELESS' : 'ARIA_PROHIBITED_CHILD',
               childRole: entry.role,
-              attr: entry.attr,
+              ...(entry.attr ? { attr: entry.attr } : {}),
               containerRole: role,
               containerSelector,
               allowedOwnedRoles: allowedRoles,
@@ -80845,7 +80849,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
                   }
                 : {}),
               ...(blocker.blockerNoLayout ? { blockerNoLayout: true } : {}),
-              backgroundFillType: blocker.backgroundFillType
+              ...(blocker.backgroundFillType
+                ? { backgroundFillType: blocker.backgroundFillType }
+                : {})
             },
             leanFor(el, blocker.reasonCode)
           );
@@ -170604,20 +170610,24 @@ const runCoreSettled = (function runCoreSettled(
     if (variant && variant.messages && variant.messages.from && variant.messages.to) {
       const from = variant.messages.from + '_';
       const to = variant.messages.to + '_';
-      const remap = (key) =>
-        typeof key === 'string' && key.indexOf(from) === 0 ? to + key.slice(from.length) : key;
+      // Only a key the result has is rewritten, so none is added as undefined.
+      const remap = (obj, field) => {
+        const key = obj[field];
+        if (typeof key === 'string' && key.indexOf(from) === 0)
+          obj[field] = to + key.slice(from.length);
+      };
       for (const o of Array.isArray(result.occurrences) ? result.occurrences : []) {
         if (o && o.i18n && typeof o.i18n === 'object') {
-          o.i18n.summaryKey = remap(o.i18n.summaryKey);
-          o.i18n.hintKey = remap(o.i18n.hintKey);
+          remap(o.i18n, 'summaryKey');
+          remap(o.i18n, 'hintKey');
         }
       }
       if (result.i18n && typeof result.i18n === 'object') {
-        result.i18n.summaryKey = remap(result.i18n.summaryKey);
-        result.i18n.hintKey = remap(result.i18n.hintKey);
+        remap(result.i18n, 'summaryKey');
+        remap(result.i18n, 'hintKey');
       }
-      result.summaryKey = remap(result.summaryKey);
-      result.i18nKey = remap(result.i18nKey);
+      remap(result, 'summaryKey');
+      remap(result, 'i18nKey');
     }
     // The scan's options and the WCAG scope are the engine's to state: an
     // engineOptions or wcagVersionScope in a rule's return is not taken (a
