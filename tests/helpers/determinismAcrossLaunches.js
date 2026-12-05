@@ -20,6 +20,10 @@
  * rule's outcome and number of occurrences must match the first launch's.
  * The two launches run at the same time, in browsers that share nothing.
  *
+ * The fixtures are split into parts, each tested by its own file
+ * (tests/engine-checks/determinism-across-launches-*-chromium.test.js), so
+ * the parts can run in different test shards.
+ *
  * Skipped when Playwright or its Chromium build is not installed. Set
  * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
  */
@@ -28,9 +32,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium, executablePath, skip } = require('../helpers/chromium');
+const { chromium, executablePath, skip } = require('./chromium');
 
-const { addBundle, bundleUrl } = require('../helpers/browserBundle');
+const { addBundle, bundleUrl } = require('./browserBundle');
 const DIR = path.join(__dirname, '../fixtures');
 const FIXTURES = fs
   .readdirSync(DIR)
@@ -92,11 +96,11 @@ function advance(cdp, ms) {
 }
 
 // The first launch: each fixture's summary as it loads.
-async function scanAsLoaded() {
+async function scanAsLoaded(fixtures) {
   const first = {};
   const { browser, context } = await launch();
   try {
-    for (const file of FIXTURES) {
+    for (const file of fixtures) {
       const page = await context.newPage();
       await page.setContent(html(file), { waitUntil: 'load' });
       await addBundle(page);
@@ -111,11 +115,11 @@ async function scanAsLoaded() {
 
 // The second launch: each fixture's summaries under a held clock, as
 // [file, ms, summary], at 0 ms and whenever the page has moved since.
-async function scanOverTime() {
+async function scanOverTime(fixtures) {
   const scans = [];
   const { browser, context } = await launch();
   try {
-    for (const file of FIXTURES) {
+    for (const file of fixtures) {
       const page = await context.newPage();
       const cdp = await context.newCDPSession(page);
       // Held once the page has loaded: a fixture's load can wait on time
@@ -141,23 +145,30 @@ async function scanOverTime() {
   return scans;
 }
 
-test(
-  'every fixture gives the same result in two launches and over time, in Chromium',
-  { skip },
-  async () => {
-    // Two browsers that share nothing, so the launches run side by side.
-    const [first, scans] = await Promise.all([scanAsLoaded(), scanOverTime()]);
+// Tests every `parts`-th fixture, starting at the `part`-th (from 1).
+function testDeterminismAcrossLaunches(part, parts) {
+  const fixtures = FIXTURES.filter((_, i) => i % parts === part - 1);
+  test(
+    `every fixture in part ${part} of ${parts} gives the same result in two launches and over time, in Chromium`,
+    { skip },
+    async () => {
+      assert.ok(fixtures.length > 0, `part ${part} of ${parts} has no fixtures`);
+      // Two browsers that share nothing, so the launches run side by side.
+      const [first, scans] = await Promise.all([scanAsLoaded(fixtures), scanOverTime(fixtures)]);
 
-    const differences = [];
-    for (const [file, at, result] of scans) {
-      for (const id of new Set([...Object.keys(first[file]), ...Object.keys(result)])) {
-        if (first[file][id] !== result[id]) {
-          differences.push(
-            `${file}: ${id} ${first[file][id]} in the first launch, ${result[id]} at ${at} ms`
-          );
+      const differences = [];
+      for (const [file, at, result] of scans) {
+        for (const id of new Set([...Object.keys(first[file]), ...Object.keys(result)])) {
+          if (first[file][id] !== result[id]) {
+            differences.push(
+              `${file}: ${id} ${first[file][id]} in the first launch, ${result[id]} at ${at} ms`
+            );
+          }
         }
       }
+      assert.deepEqual(differences, [], differences.join('\n'));
     }
-    assert.deepEqual(differences, [], differences.join('\n'));
-  }
-);
+  );
+}
+
+module.exports = { testDeterminismAcrossLaunches };

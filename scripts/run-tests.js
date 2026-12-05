@@ -95,9 +95,7 @@ const timings = readTimings();
 const known = Object.values(timings).sort((a, b) => a - b);
 const median = known.length ? known[Math.floor(known.length / 2)] : 1;
 const relative = (file) => path.relative(rootDir, file).split(path.sep).join('/');
-// Each file also pays for its own process and module loading, about half a
-// second, which the recorded test time leaves out.
-const cost = (file) => (timings[relative(file)] ?? median) + 0.5;
+const cost = (file) => timings[relative(file)] ?? median;
 
 // Longest first: a long file started last would run on alone at the end.
 let ordered = [...files].sort(
@@ -151,6 +149,10 @@ rmSync(sampleEngine, { recursive: true, force: true });
 if (timingsOut) {
   const recorded = JSON.parse(readFileSync(timingsOut, 'utf8'));
   rmSync(timingsOut, { force: true });
+  if (Object.keys(recorded).length === 0) {
+    console.error('No file times were reported; tests/timings.json is unchanged');
+    process.exit(1);
+  }
   const merged = { ...timings };
   for (const [file, ms] of Object.entries(recorded)) {
     merged[relative(file)] = Math.round(ms / 100) / 10;
