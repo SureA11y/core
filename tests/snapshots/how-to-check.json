@@ -1557,6 +1557,15 @@
       "fr-CA": "00b85c1a8cbe3d88",
       "pt": "3be5869862b26870"
     },
+    "text-spacing-content-loss TEXT_LIMIT_REACHED": {
+      "en": "f0fc752d46476043",
+      "de": "d6de050947ff9d29",
+      "es": "ff0645c8b0c78446",
+      "fr": "b9631afdef6df3d6",
+      "ja": "f36d0ad0aaa3e2ec",
+      "fr-CA": "b9631afdef6df3d6",
+      "pt": "f0fc752d46476043"
+    },
     "text-spacing-content-loss TEXT_OVERLAPS": {
       "en": "3d1e2ac0a6a22cf1",
       "de": "feb00071530f45b8",
@@ -2865,7 +2874,7 @@
     "target-size-enhanced": "3c98f4870808c831",
     "target-size-minimum": "edfb26411e428c7b",
     "td-has-header": "b8674789d28b9b80",
-    "text-spacing-content-loss": "a4366e97a28b8268",
+    "text-spacing-content-loss": "ec7015549f3b3e03",
     "textbox-name-present": "104625d1cf121a51",
     "tooltip-name-present": "83ed45ea55dd9003",
     "treeitem-name-present": "de8113e234f128aa",
@@ -2939,10 +2948,10 @@
     "symbol-graphic-contrast": "cc944d054342fe60"
   },
   "dictionaries": {
-    "de": "2f962231fb18e95ac6761d7034e742f38207cdc0f130d1cd44b127f2e2f09e5d",
-    "en": "4bd45bc438a41b02860d3167957fad0893820edca42a868e860799ffd5d78219",
-    "es": "7c9f56f06cf8f185842b43ade29fb1b4d648bbf6edcaf0f9f9d73fe94c0305b4",
-    "fr": "9e06114906ae702bdb8ba89bf214014832a7ea2b61fcc30f6bcf7bedc7927a7d",
-    "ja": "120deba0596d5da0f0a2546f2b476523ecc61b9f97344b9065f502684846b1b8"
+    "de": "3b52397709bdf51b0f04a330598e1b2e0eb6e217cd18f78dc5a51995865b3a8d",
+    "en": "bf15e11322cf29c3fb8ce5550a7a42c458e11fbb67decaed8108e630ff58c3cf",
+    "es": "b8913979d796ac3b0c8ee5bfa0d6158f97bc75f5f88696314f02c6cdf265bef2",
+    "fr": "d183ec7270d412f850623a89202d5f4cafea3462656f86c763eaf99dab11be8b",
+    "ja": "6e23e78a33c0d1d2c33910947f69ce224aa2e70db80aeae16d7585ff4a6eb993"
   }
 }

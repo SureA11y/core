@@ -1250,6 +1250,8 @@
   "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "利用者が間隔を広げられるよう、間隔の宣言から !important を外すか、ユーザースタイルシートでまだ上書きできることを確認してください。",
   "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "ページのコンテンツセキュリティポリシーによりエンジンがテキスト間隔を適用できなかったため、テキストが失われるかどうかを測定できませんでした。",
   "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "テキスト間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em、段落の後に 2em）を適用した状態でページを手作業で確認するか、それを適用するブラウザー設定や拡張機能を使ってスキャンしてください。",
+  "textSpacingContentLoss_summary_cantTell_textLimitReached": "ページには、エンジンが 1 回のスキャンで測定する量（{{limit}} 個のテキスト）を超えるテキストがあるため、その一部はテキスト間隔を適用した状態で測定されていません。測定されなかったテキストは、切れたり、このスキャンが確認するテキストと重なったりするおそれがあります。",
+  "textSpacingContentLoss_hint_cantTell_textLimitReached": "テキスト間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em、段落の後に 2em）を適用した状態でページを手作業で確認するか、範囲を絞ってページを小さな部分ごとにスキャンしてください。",
   "textSpacingContentLoss_lean_why_stylesheetImportant": "このルールは折り返せるテキストに 利用者が適用できるべき値未満の間隔を !important で固定しているため、独自のスタイルシートを追加するツールでは広げられません。",
   "textSpacingContentLoss_lean_caution_stylesheetImportant": "ユーザースタイルシートはページより優先されます。間隔をページ自身のスタイルとして追加するツールだけが、このルールに負けます。",
   "textSpacingContentLoss_lean_why_scrollLocked": "ダイアログや同意バナーなどのオーバーレイが開いており、通常はこれがスクロールを固定しています。閉じればページはスクロールでき、テキストに到達できます。",
