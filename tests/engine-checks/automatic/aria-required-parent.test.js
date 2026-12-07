@@ -421,6 +421,20 @@ test(`${RULE_ID}: an item aria-owns moves out of its list has the owner as its p
   assert.ok(hasOccurrenceForId(rule, 'i1'));
 });
 
+test(`${RULE_ID}: items in a roleless wrapper aria-owns moves have no parent`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="listbox" aria-label="L" aria-owns="w"></div>
+    <div id="w"><div id="o1" role="option" aria-selected="false">A</div></div>
+    <div role="listbox" aria-label="L2" aria-owns="g"></div>
+    <div id="g" role="group" aria-label="G"><div id="o2" role="option" aria-selected="false">B</div></div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.equal(rule.outcome, 'fail');
+  assert.equal(rule.occurrences.length, 1);
+  assert.ok(hasOccurrenceForId(rule, 'o1'));
+});
+
 test(`${RULE_ID}: an owner the accessibility tree leaves out takes nothing`, () => {
   const html = `<!doctype html><html><body>
     <div hidden><div role="list" aria-owns="i1"></div></div><div id="i1" role="listitem">x</div>
