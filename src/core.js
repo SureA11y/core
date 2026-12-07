@@ -128330,17 +128330,22 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
       return null;
     }
-    // How many rows of lines a box shows in full: lines on one row (the
-    // text a clamp hides after its ellipsis is laid out beside the last
-    // row shown) count once.
-    function rowsShown(lines, box, c) {
-      const tops = [];
-      for (const l of lines) {
-        const o = outside(l, box, c);
-        if (o.dx > 1 || o.dy > 1) continue;
-        if (!tops.some((t) => Math.abs(t - l.top) < 1)) tops.push(l.top);
+    // Whether a clamp hid any of its text before the spacing.
+    const cutBefore = new Map();
+    function clampCutBefore(c) {
+      if (cutBefore.has(c.el)) return cutBefore.get(c.el);
+      const b0 = before.boxes.get(keyOf(c));
+      let cut = false;
+      for (const m of nodes) {
+        if (cut || !b0) break;
+        if (!clippersOf(textEl(m)).some((x) => x.el === c.el)) continue;
+        cut = (before.lines.get(m) || []).some((l) => {
+          const o = outside(l, b0, c);
+          return o.dx > 1 || o.dy > 1;
+        });
       }
-      return tops.length;
+      cutBefore.set(c.el, cut);
+      return cut;
     }
 
     function insideBefore(n, c) {
@@ -128425,13 +128430,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         // Only text the viewport showed in full before can be lost from it.
         if (c.viewport && !insideBefore(n, c)) continue;
         measuredPairs += 1;
-        // A clamped box shows as many rows of lines as before: what goes
-        // past them it hides after an ellipsis, as it did (an excerpt).
-        if (!c.viewport && lineClampOf(c.el)) {
-          const b0 = before.boxes.get(keyOf(c));
-          const linesBefore = before.lines.get(n) || [];
-          if (b0 && rowsShown(linesAfter, b1, c) >= rowsShown(linesBefore, b0, c)) continue;
-        }
+        // A clamp that already hid text before is an excerpt and shows as many
+        // lines, so it is left alone; one that hid nothing is judged here.
+        if (!c.viewport && lineClampOf(c.el) && clampCutBefore(c)) continue;
         // The line furthest out, measured on the axis that decided it: the
         // first one past the threshold, or else the one that went furthest.
         let worst = null;
@@ -128563,9 +128564,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const shownBefore = shownIn(linesBefore, before.boxes);
       if (!shownBefore || shownIn(linesAfter, after.boxes) >= shownBefore) continue;
       // The box that cuts off a line it kept before.
+      // A clamp is an excerpt judged as a whole above, not line by line here.
       const cutter = clippers.find(
         (c) =>
           !reportedClip.has(c.el) &&
+          !lineClampOf(c.el) &&
           linesAfter.some((l) => !keeps(l, after.boxes, c)) &&
           !isMovedForEver(textEl(n), c.el)
       );

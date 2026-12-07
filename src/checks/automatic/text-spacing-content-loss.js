@@ -45,12 +45,12 @@
  *     marquee (2.2.2). Text its box already
  *     cut off before the spacing (a fixed-height excerpt) is asked about
  *     when the spacing cuts off lines it showed in full (TEXT_CLIPPED_FURTHER):
- *     the excerpt was cut on purpose, but shows less. A box that grows with
- *     its lines, as line-clamp does, shows as many and is left alone,
- *     whether it showed all of its text before or not; lines are counted
- *     by rows (by columns, in vertical text), so the text a clamp hides
- *     after its ellipsis, laid out beside the last row it shows, isn't
- *     counted as shown.
+ *     the excerpt was cut on purpose, but shows less. A line-clamped box is
+ *     judged as a whole: one that already cut its text short before shows as
+ *     many lines and is left alone, as an excerpt; one that showed all of its
+ *     text before fails when the spacing cuts any off, as any other box does. Lines are counted by rows (by columns,
+ *     in vertical text), so the text a clamp hides after its ellipsis, laid
+ *     out beside the last row it shows, isn't counted as shown.
  *   - In any environment, a style sheet rule that sets line-height,
  *     letter-spacing or word-spacing below those values with `!important`
  *     is asked about (STYLESHEET_IMPORTANT): a tool that adds its own style
@@ -1620,17 +1620,22 @@ function runInPage(ctx) {
       }
       return null;
     }
-    // How many rows of lines a box shows in full: lines on one row (the
-    // text a clamp hides after its ellipsis is laid out beside the last
-    // row shown) count once.
-    function rowsShown(lines, box, c) {
-      const tops = [];
-      for (const l of lines) {
-        const o = outside(l, box, c);
-        if (o.dx > 1 || o.dy > 1) continue;
-        if (!tops.some((t) => Math.abs(t - l.top) < 1)) tops.push(l.top);
+    // Whether a clamp hid any of its text before the spacing.
+    const cutBefore = new Map();
+    function clampCutBefore(c) {
+      if (cutBefore.has(c.el)) return cutBefore.get(c.el);
+      const b0 = before.boxes.get(keyOf(c));
+      let cut = false;
+      for (const m of nodes) {
+        if (cut || !b0) break;
+        if (!clippersOf(textEl(m)).some((x) => x.el === c.el)) continue;
+        cut = (before.lines.get(m) || []).some((l) => {
+          const o = outside(l, b0, c);
+          return o.dx > 1 || o.dy > 1;
+        });
       }
-      return tops.length;
+      cutBefore.set(c.el, cut);
+      return cut;
     }
 
     function insideBefore(n, c) {
@@ -1715,13 +1720,9 @@ function runInPage(ctx) {
         // Only text the viewport showed in full before can be lost from it.
         if (c.viewport && !insideBefore(n, c)) continue;
         measuredPairs += 1;
-        // A clamped box shows as many rows of lines as before: what goes
-        // past them it hides after an ellipsis, as it did (an excerpt).
-        if (!c.viewport && lineClampOf(c.el)) {
-          const b0 = before.boxes.get(keyOf(c));
-          const linesBefore = before.lines.get(n) || [];
-          if (b0 && rowsShown(linesAfter, b1, c) >= rowsShown(linesBefore, b0, c)) continue;
-        }
+        // A clamp that already hid text before is an excerpt and shows as many
+        // lines, so it is left alone; one that hid nothing is judged here.
+        if (!c.viewport && lineClampOf(c.el) && clampCutBefore(c)) continue;
         // The line furthest out, measured on the axis that decided it: the
         // first one past the threshold, or else the one that went furthest.
         let worst = null;
@@ -1853,9 +1854,11 @@ function runInPage(ctx) {
       const shownBefore = shownIn(linesBefore, before.boxes);
       if (!shownBefore || shownIn(linesAfter, after.boxes) >= shownBefore) continue;
       // The box that cuts off a line it kept before.
+      // A clamp is an excerpt judged as a whole above, not line by line here.
       const cutter = clippers.find(
         (c) =>
           !reportedClip.has(c.el) &&
+          !lineClampOf(c.el) &&
           linesAfter.some((l) => !keeps(l, after.boxes, c)) &&
           !isMovedForEver(textEl(n), c.el)
       );
