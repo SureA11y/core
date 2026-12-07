@@ -85,7 +85,8 @@
  *     Only a line within 8px of the limit (from 6px inside the edge) counts
  *     as close, so text deeper inside its box gives no margin.
  *     `measuredCount` counts the pairs of text and clipping box compared;
- *     like the findings, the margin covers the first 3,000 text nodes.
+ *     like the findings, the margin covers the text measured (3,000 text
+ *     nodes at most).
  * @reports
  *   - `text`: the start of the text, up to 60 characters. Not on a style
  *     sheet rule's finding.
@@ -164,6 +165,10 @@
  *     kept the spacing from being applied, so the text could not be
  *     measured with it.
  *     Basis: WCAG 1.4.12 (not settled).
+ *   - `TEXT_LIMIT_REACHED` (cantTell): the page holds more text than the
+ *     engine measures in one scan, so text was left out. The text the scan
+ *     judges is kept first; what is left out could be cut off or overlap it.
+ *     Basis: WCAG 1.4.12 (not settled).
  *   - `STYLESHEET_IMPORTANT` (cantTell): a style sheet rule sets
  *     line-height, letter-spacing or word-spacing below the WCAG values with
  *     !important, which a tool's own style sheet cannot override.
@@ -199,7 +204,9 @@
  *   against it.
  * - Lines are read with Range.getClientRects() on each text node, up to
  *   3,000 text nodes per page: the body's, then those of each open shadow
- *   root (none with `includeShadowDom: false`). The boxes that clip a text
+ *   root (none with `includeShadowDom: false`). Past that, text the scan
+ *   judges takes the place of text it doesn't, and the page is asked about
+ *   (TEXT_LIMIT_REACHED). The boxes that clip a text
  *   are found along the flat tree, so a box in a shadow root clips the
  *   light text slotted into it. The spacing sheet is the document's: text
  *   in a shadow root takes the spacing by inheritance, except where the
@@ -245,7 +252,8 @@ const meta = {
     'TEXT_OVERLAPS',
     'VIEWPORT_SCROLL_LOCKED',
     'TEXT_CLIPPED_SCRIPT_SIZED',
-    'SPACING_NOT_APPLIED'
+    'SPACING_NOT_APPLIED',
+    'TEXT_LIMIT_REACHED'
   ],
   margin: { measure: 'overflow-px', unit: 'px', limit: 'max', band: { absolute: 8 } }
 };
@@ -536,6 +544,8 @@ function runInPage(ctx) {
   const reportedClip = new Set();
   // A page whose Content Security Policy kept the spacing from applying.
   let spacingNotApplied = false;
+  // Set once text is left out past MAX_TEXT_NODES: { judgedLeftOut }.
+  let textLimit = null;
 
   if (hasLayout() && dom.body(document)) {
     const SKIP = new Set(['script', 'style', 'noscript', 'template', 'textarea', 'select']);
@@ -674,14 +684,19 @@ function runInPage(ctx) {
     // holding it in its own tree, whose text a finding quotes.
     const boxOfText = new Map();
     const holderOfText = new Map();
-    for (const root of textRoots) {
-      if (nodes.length >= MAX_TEXT_NODES) break;
+    // Past MAX_TEXT_NODES texts, text this scan judges takes the place of
+    // text it doesn't, the latest first; text left out either way is asked
+    // about (TEXT_LIMIT_REACHED), never passed.
+    const notJudged = [];
+    walk: for (const root of textRoots) {
       const walker = dom.createTreeWalker(document, root, 4);
-      for (let n = walker.nextNode(); n && nodes.length < MAX_TEXT_NODES; n = walker.nextNode()) {
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         if (!/\S/.test(dom.nodeValue(n) || '')) continue;
         const parent = boxParentOf(n);
         const holder = dom.parentElement(n) || parent;
         if (!parent || SKIP.has(String(dom.localName(holder)))) continue;
+        const full = nodes.length >= MAX_TEXT_NODES;
+        if (full && textLimit && !(inScope(holder) && !isExcluded(holder))) continue;
         if (isBehindModal(parent) || inMarquee(parent)) continue;
         // Text the page does not render (display:none, a closed <details>,
         // content-visibility:hidden) is never judged, so it does not take a
@@ -693,10 +708,27 @@ function runInPage(ctx) {
           )
             continue;
         } catch {}
+        const isJudged = inScope(holder) && !isExcluded(holder);
+        if (full) {
+          if (!textLimit) textLimit = { judgedLeftOut: false };
+          if (!isJudged) continue;
+          if (!notJudged.length) {
+            textLimit.judgedLeftOut = true;
+            break walk;
+          }
+          // The last text not judged: every text after it in nodes is judged,
+          // so the places kept in notJudged stay right.
+          const at = notJudged.pop();
+          const out = nodes[at];
+          nodes.splice(at, 1);
+          boxOfText.delete(out);
+          holderOfText.delete(out);
+        }
         nodes.push(n);
         boxOfText.set(n, parent);
         holderOfText.set(n, holder);
-        if (inScope(holder) && !isExcluded(holder)) judged.add(n);
+        if (isJudged) judged.add(n);
+        else notJudged.push(nodes.length - 1);
       }
     }
     const textEl = (n) => boxOfText.get(n);
@@ -1889,6 +1921,14 @@ function runInPage(ctx) {
       key: 'cantTell_spacingNotApplied',
       needed: 'Whether text is cut off or overlaps once the text spacing is applied.'
     },
+    TEXT_LIMIT_REACHED: {
+      summary: (p) =>
+        `The page holds more text than the engine measures in one scan (${p.limit} pieces of text), so some of it was not measured with the text spacing applied: text left out may be cut off, or come to overlap the text this scan checks.`,
+      hint: 'Check the page by hand with the text spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em after paragraphs) applied, or scan it in smaller parts with a narrower scope.',
+      key: 'cantTell_textLimitReached',
+      needed:
+        'Whether the text the engine did not measure is cut off or overlaps once the text spacing is applied.'
+    },
     STYLESHEET_IMPORTANT: {
       summary: (p) =>
         `A style sheet rule (${p.selector}) sets ${p.property}: ${p.value} with !important on this text, below the spacing users must be able to apply (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em).`,
@@ -2175,6 +2215,15 @@ function runInPage(ctx) {
       {},
       { reason: 'contentSecurityPolicy' },
       'runtime-dependent'
+    );
+  }
+  if (textLimit) {
+    report(
+      'TEXT_LIMIT_REACHED',
+      dom.documentElement(document),
+      { limit: MAX_TEXT_NODES },
+      { reason: 'textLimit', limit: MAX_TEXT_NODES, judgedTextLeftOut: textLimit.judgedLeftOut },
+      'not-computable'
     );
   }
   for (const f of importantFindings) {

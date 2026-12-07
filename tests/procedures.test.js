@@ -387,7 +387,7 @@ test('proceduresFor gives a criterion’s facets, rules, procedures and tools', 
   assert.equal(loss.tools[0].label, "The browser's developer tools");
   assert.match(loss.procedure.steps[0], /Styles pane/);
   assert.match(loss.procedure.failWhen, /fails WCAG 1\.4\.12/);
-  assert.equal(loss.variants.length, 8);
+  assert.equal(loss.variants.length, 9);
   const manual = r.facets.find((f) => f.id === 'text-spacing-other-states');
   assert.deepEqual(manual.rules, []);
   assert.deepEqual(manual.variants, []);

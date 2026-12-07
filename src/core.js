@@ -47101,6 +47101,8 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Entfernen Sie !important aus der Abstandsdeklaration, damit Nutzende sie vergrößern können, oder prüfen Sie, dass ein Benutzer-Stylesheet sie noch überschreibt.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "Die Content Security Policy der Seite hat verhindert, dass die Engine den Textabstand anwendet; ob dabei Text verloren geht, konnte daher nicht gemessen werden.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Prüfen Sie die Seite von Hand mit erhöhtem Textabstand (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em nach Absätzen), oder scannen Sie sie mit einer Browsereinstellung oder Erweiterung, die ihn anwendet.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "Die Seite enthält mehr Text, als die Engine in einem Scan misst ({{limit}} Textstücke); ein Teil davon wurde daher nicht mit dem erhöhten Textabstand gemessen. Nicht gemessener Text kann abgeschnitten werden oder den Text überlappen, den dieser Scan prüft.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Prüfen Sie die Seite von Hand mit erhöhtem Textabstand (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em nach Absätzen), oder scannen Sie sie in kleineren Teilen mit einem engeren Bereich.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "Die Regel erzwingt mit !important einen Abstand unter dem Wert, den Nutzende anwenden können müssen, bei Text, der umbrechen kann; ein Werkzeug, das ein eigenes Stylesheet hinzufügt, kann ihn also nicht vergrößern.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "Ein Benutzer-Stylesheet setzt sich weiterhin gegen die Seite durch; nur Werkzeuge, die den Abstand als Stil der Seite selbst hinzufügen, unterliegen ihr.",
       "textSpacingContentLoss_lean_why_scrollLocked": "Eine Überlagerung ist geöffnet, etwa ein Dialog oder ein Einwilligungsbanner, die das Scrollen gewöhnlich sperrt; sobald sie geschlossen ist, scrollt die Seite und der Text ist erreichbar.",
@@ -48959,6 +48961,8 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Remove !important from the spacing declaration so users can increase it, or check that a user style sheet still overrides it.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "The page's Content Security Policy kept the engine from applying the text spacing, so whether text is lost with it could not be measured.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Check the page by hand with the text spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em after paragraphs) applied, or scan it with a browser setting or extension that applies it.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "The page holds more text than the engine measures in one scan ({{limit}} pieces of text), so some of it was not measured with the text spacing applied: text left out may be cut off, or come to overlap the text this scan checks.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Check the page by hand with the text spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em after paragraphs) applied, or scan it in smaller parts with a narrower scope.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "The rule forces a spacing below the value users must be able to apply, with !important on text that can wrap, so a tool that adds its own style sheet cannot increase it.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "A user style sheet still wins over the page; only tools that add the spacing as the page's own style lose to it.",
       "textSpacingContentLoss_lean_why_scrollLocked": "An overlay is open, such as a dialog or a consent banner, which is what usually locks scrolling; once it closes the page scrolls and the text can be reached.",
@@ -50817,6 +50821,8 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Quitar !important de la declaración de espaciado para que el usuario pueda aumentarlo, o comprobar que una hoja de estilo de usuario aún lo reemplaza.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "La política de seguridad de contenido (CSP) de la página impidió que el motor aplicara el espaciado de texto, por lo que no se pudo medir si se pierde texto.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Revisar la página a mano con el espaciado de texto (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em tras los párrafos) aplicado, o analizarla con un ajuste del navegador o una extensión que lo aplique.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "La página contiene más texto del que el motor mide en un análisis ({{limit}} fragmentos de texto), por lo que parte de él no se midió con el espaciado de texto aplicado: el texto que quedó fuera puede quedar cortado o llegar a superponerse al texto que este análisis comprueba.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Revisar la página a mano con el espaciado de texto (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em tras los párrafos) aplicado, o analizarla por partes más pequeñas con un ámbito más estrecho.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "La regla fuerza con !important un espaciado inferior al que el usuario debe poder aplicar en un texto que puede saltar de línea, así que una herramienta que añade su propia hoja de estilos no puede aumentarlo.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "Una hoja de estilos de usuario sigue imponiéndose a la página; solo pierden frente a ella las herramientas que añaden el espaciado como estilo propio de la página.",
       "textSpacingContentLoss_lean_why_scrollLocked": "Hay una superposición abierta, como un cuadro de diálogo o un aviso de consentimiento, que suele bloquear el desplazamiento; al cerrarla, la página se desplaza y se puede llegar al texto.",
@@ -52675,6 +52681,8 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Retirez !important de la déclaration d’espacement pour que l’utilisateur puisse l’augmenter, ou vérifiez qu’une feuille de style utilisateur la remplace encore.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "La politique de sécurité du contenu (CSP) de la page a empêché le moteur d’appliquer l’espacement du texte : la perte de texte n’a donc pas pu être mesurée.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Vérifiez la page à la main avec l’espacement du texte (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em après les paragraphes) appliqué, ou analysez-la avec un réglage du navigateur ou une extension qui l’applique.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "La page contient plus de texte que le moteur n’en mesure en une analyse ({{limit}} éléments de texte) : une partie n’a donc pas été mesurée avec l’espacement du texte appliqué. Le texte laissé de côté peut être coupé ou venir chevaucher le texte que cette analyse vérifie.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Vérifiez la page à la main avec l’espacement du texte (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em après les paragraphes) appliqué, ou analysez-la par parties plus petites avec une portée plus étroite.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "La règle impose avec !important un espacement inférieur à celui que l’utilisateur doit pouvoir appliquer sur un texte qui peut revenir à la ligne : un outil qui ajoute sa propre feuille de style ne peut donc pas l’augmenter.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "Une feuille de style utilisateur l’emporte toujours sur la page ; seuls les outils qui ajoutent l’espacement comme style de la page perdent face à elle.",
       "textSpacingContentLoss_lean_why_scrollLocked": "Une surcouche est ouverte, comme une boîte de dialogue ou un bandeau de consentement, ce qui bloque d’habitude le défilement ; une fois fermée, la page défile et le texte peut être atteint.",
@@ -54533,6 +54541,8 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "利用者が間隔を広げられるよう、間隔の宣言から !important を外すか、ユーザースタイルシートでまだ上書きできることを確認してください。",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "ページのコンテンツセキュリティポリシーによりエンジンがテキスト間隔を適用できなかったため、テキストが失われるかどうかを測定できませんでした。",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "テキスト間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em、段落の後に 2em）を適用した状態でページを手作業で確認するか、それを適用するブラウザー設定や拡張機能を使ってスキャンしてください。",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "ページには、エンジンが 1 回のスキャンで測定する量（{{limit}} 個のテキスト）を超えるテキストがあるため、その一部はテキスト間隔を適用した状態で測定されていません。測定されなかったテキストは、切れたり、このスキャンが確認するテキストと重なったりするおそれがあります。",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "テキスト間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em、段落の後に 2em）を適用した状態でページを手作業で確認するか、範囲を絞ってページを小さな部分ごとにスキャンしてください。",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "このルールは折り返せるテキストに 利用者が適用できるべき値未満の間隔を !important で固定しているため、独自のスタイルシートを追加するツールでは広げられません。",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "ユーザースタイルシートはページより優先されます。間隔をページ自身のスタイルとして追加するツールだけが、このルールに負けます。",
       "textSpacingContentLoss_lean_why_scrollLocked": "ダイアログや同意バナーなどのオーバーレイが開いており、通常はこれがスクロールを固定しています。閉じればページはスクロールでき、テキストに到達できます。",
@@ -127086,6 +127096,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const reportedClip = new Set();
   // A page whose Content Security Policy kept the spacing from applying.
   let spacingNotApplied = false;
+  // Set once text is left out past MAX_TEXT_NODES: { judgedLeftOut }.
+  let textLimit = null;
 
   if (hasLayout() && dom.body(document)) {
     const SKIP = new Set(['script', 'style', 'noscript', 'template', 'textarea', 'select']);
@@ -127224,14 +127236,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // holding it in its own tree, whose text a finding quotes.
     const boxOfText = new Map();
     const holderOfText = new Map();
-    for (const root of textRoots) {
-      if (nodes.length >= MAX_TEXT_NODES) break;
+    // Past MAX_TEXT_NODES texts, text this scan judges takes the place of
+    // text it doesn't, the latest first; text left out either way is asked
+    // about (TEXT_LIMIT_REACHED), never passed.
+    const notJudged = [];
+    walk: for (const root of textRoots) {
       const walker = dom.createTreeWalker(document, root, 4);
-      for (let n = walker.nextNode(); n && nodes.length < MAX_TEXT_NODES; n = walker.nextNode()) {
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         if (!/\S/.test(dom.nodeValue(n) || '')) continue;
         const parent = boxParentOf(n);
         const holder = dom.parentElement(n) || parent;
         if (!parent || SKIP.has(String(dom.localName(holder)))) continue;
+        const full = nodes.length >= MAX_TEXT_NODES;
+        if (full && textLimit && !(inScope(holder) && !isExcluded(holder))) continue;
         if (isBehindModal(parent) || inMarquee(parent)) continue;
         // Text the page does not render (display:none, a closed <details>,
         // content-visibility:hidden) is never judged, so it does not take a
@@ -127243,10 +127260,27 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           )
             continue;
         } catch {}
+        const isJudged = inScope(holder) && !isExcluded(holder);
+        if (full) {
+          if (!textLimit) textLimit = { judgedLeftOut: false };
+          if (!isJudged) continue;
+          if (!notJudged.length) {
+            textLimit.judgedLeftOut = true;
+            break walk;
+          }
+          // The last text not judged: every text after it in nodes is judged,
+          // so the places kept in notJudged stay right.
+          const at = notJudged.pop();
+          const out = nodes[at];
+          nodes.splice(at, 1);
+          boxOfText.delete(out);
+          holderOfText.delete(out);
+        }
         nodes.push(n);
         boxOfText.set(n, parent);
         holderOfText.set(n, holder);
-        if (inScope(holder) && !isExcluded(holder)) judged.add(n);
+        if (isJudged) judged.add(n);
+        else notJudged.push(nodes.length - 1);
       }
     }
     const textEl = (n) => boxOfText.get(n);
@@ -128439,6 +128473,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       key: 'cantTell_spacingNotApplied',
       needed: 'Whether text is cut off or overlaps once the text spacing is applied.'
     },
+    TEXT_LIMIT_REACHED: {
+      summary: (p) =>
+        `The page holds more text than the engine measures in one scan (${p.limit} pieces of text), so some of it was not measured with the text spacing applied: text left out may be cut off, or come to overlap the text this scan checks.`,
+      hint: 'Check the page by hand with the text spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em after paragraphs) applied, or scan it in smaller parts with a narrower scope.',
+      key: 'cantTell_textLimitReached',
+      needed:
+        'Whether the text the engine did not measure is cut off or overlaps once the text spacing is applied.'
+    },
     STYLESHEET_IMPORTANT: {
       summary: (p) =>
         `A style sheet rule (${p.selector}) sets ${p.property}: ${p.value} with !important on this text, below the spacing users must be able to apply (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em).`,
@@ -128725,6 +128767,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       {},
       { reason: 'contentSecurityPolicy' },
       'runtime-dependent'
+    );
+  }
+  if (textLimit) {
+    report(
+      'TEXT_LIMIT_REACHED',
+      dom.documentElement(document),
+      { limit: MAX_TEXT_NODES },
+      { reason: 'textLimit', limit: MAX_TEXT_NODES, judgedTextLeftOut: textLimit.judgedLeftOut },
+      'not-computable'
     );
   }
   for (const f of importantFindings) {
@@ -131717,6 +131768,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Entfernen Sie !important aus der Abstandsdeklaration, damit Nutzende sie vergrößern können, oder prüfen Sie, dass ein Benutzer-Stylesheet sie noch überschreibt.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "Die Content Security Policy der Seite hat verhindert, dass die Engine den Textabstand anwendet; ob dabei Text verloren geht, konnte daher nicht gemessen werden.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Prüfen Sie die Seite von Hand mit erhöhtem Textabstand (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em nach Absätzen), oder scannen Sie sie mit einer Browsereinstellung oder Erweiterung, die ihn anwendet.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "Die Seite enthält mehr Text, als die Engine in einem Scan misst ({{limit}} Textstücke); ein Teil davon wurde daher nicht mit dem erhöhten Textabstand gemessen. Nicht gemessener Text kann abgeschnitten werden oder den Text überlappen, den dieser Scan prüft.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Prüfen Sie die Seite von Hand mit erhöhtem Textabstand (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em nach Absätzen), oder scannen Sie sie in kleineren Teilen mit einem engeren Bereich.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "Die Regel erzwingt mit !important einen Abstand unter dem Wert, den Nutzende anwenden können müssen, bei Text, der umbrechen kann; ein Werkzeug, das ein eigenes Stylesheet hinzufügt, kann ihn also nicht vergrößern.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "Ein Benutzer-Stylesheet setzt sich weiterhin gegen die Seite durch; nur Werkzeuge, die den Abstand als Stil der Seite selbst hinzufügen, unterliegen ihr.",
       "textSpacingContentLoss_lean_why_scrollLocked": "Eine Überlagerung ist geöffnet, etwa ein Dialog oder ein Einwilligungsbanner, die das Scrollen gewöhnlich sperrt; sobald sie geschlossen ist, scrollt die Seite und der Text ist erreichbar.",
@@ -133575,6 +133628,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Remove !important from the spacing declaration so users can increase it, or check that a user style sheet still overrides it.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "The page's Content Security Policy kept the engine from applying the text spacing, so whether text is lost with it could not be measured.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Check the page by hand with the text spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em after paragraphs) applied, or scan it with a browser setting or extension that applies it.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "The page holds more text than the engine measures in one scan ({{limit}} pieces of text), so some of it was not measured with the text spacing applied: text left out may be cut off, or come to overlap the text this scan checks.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Check the page by hand with the text spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em after paragraphs) applied, or scan it in smaller parts with a narrower scope.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "The rule forces a spacing below the value users must be able to apply, with !important on text that can wrap, so a tool that adds its own style sheet cannot increase it.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "A user style sheet still wins over the page; only tools that add the spacing as the page's own style lose to it.",
       "textSpacingContentLoss_lean_why_scrollLocked": "An overlay is open, such as a dialog or a consent banner, which is what usually locks scrolling; once it closes the page scrolls and the text can be reached.",
@@ -135433,6 +135488,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Quitar !important de la declaración de espaciado para que el usuario pueda aumentarlo, o comprobar que una hoja de estilo de usuario aún lo reemplaza.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "La política de seguridad de contenido (CSP) de la página impidió que el motor aplicara el espaciado de texto, por lo que no se pudo medir si se pierde texto.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Revisar la página a mano con el espaciado de texto (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em tras los párrafos) aplicado, o analizarla con un ajuste del navegador o una extensión que lo aplique.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "La página contiene más texto del que el motor mide en un análisis ({{limit}} fragmentos de texto), por lo que parte de él no se midió con el espaciado de texto aplicado: el texto que quedó fuera puede quedar cortado o llegar a superponerse al texto que este análisis comprueba.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Revisar la página a mano con el espaciado de texto (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em tras los párrafos) aplicado, o analizarla por partes más pequeñas con un ámbito más estrecho.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "La regla fuerza con !important un espaciado inferior al que el usuario debe poder aplicar en un texto que puede saltar de línea, así que una herramienta que añade su propia hoja de estilos no puede aumentarlo.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "Una hoja de estilos de usuario sigue imponiéndose a la página; solo pierden frente a ella las herramientas que añaden el espaciado como estilo propio de la página.",
       "textSpacingContentLoss_lean_why_scrollLocked": "Hay una superposición abierta, como un cuadro de diálogo o un aviso de consentimiento, que suele bloquear el desplazamiento; al cerrarla, la página se desplaza y se puede llegar al texto.",
@@ -137291,6 +137348,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "Retirez !important de la déclaration d’espacement pour que l’utilisateur puisse l’augmenter, ou vérifiez qu’une feuille de style utilisateur la remplace encore.",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "La politique de sécurité du contenu (CSP) de la page a empêché le moteur d’appliquer l’espacement du texte : la perte de texte n’a donc pas pu être mesurée.",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "Vérifiez la page à la main avec l’espacement du texte (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em après les paragraphes) appliqué, ou analysez-la avec un réglage du navigateur ou une extension qui l’applique.",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "La page contient plus de texte que le moteur n’en mesure en une analyse ({{limit}} éléments de texte) : une partie n’a donc pas été mesurée avec l’espacement du texte appliqué. Le texte laissé de côté peut être coupé ou venir chevaucher le texte que cette analyse vérifie.",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "Vérifiez la page à la main avec l’espacement du texte (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, 2em après les paragraphes) appliqué, ou analysez-la par parties plus petites avec une portée plus étroite.",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "La règle impose avec !important un espacement inférieur à celui que l’utilisateur doit pouvoir appliquer sur un texte qui peut revenir à la ligne : un outil qui ajoute sa propre feuille de style ne peut donc pas l’augmenter.",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "Une feuille de style utilisateur l’emporte toujours sur la page ; seuls les outils qui ajoutent l’espacement comme style de la page perdent face à elle.",
       "textSpacingContentLoss_lean_why_scrollLocked": "Une surcouche est ouverte, comme une boîte de dialogue ou un bandeau de consentement, ce qui bloque d’habitude le défilement ; une fois fermée, la page défile et le texte peut être atteint.",
@@ -139149,6 +139208,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_hint_cantTell_stylesheetImportant": "利用者が間隔を広げられるよう、間隔の宣言から !important を外すか、ユーザースタイルシートでまだ上書きできることを確認してください。",
       "textSpacingContentLoss_summary_cantTell_spacingNotApplied": "ページのコンテンツセキュリティポリシーによりエンジンがテキスト間隔を適用できなかったため、テキストが失われるかどうかを測定できませんでした。",
       "textSpacingContentLoss_hint_cantTell_spacingNotApplied": "テキスト間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em、段落の後に 2em）を適用した状態でページを手作業で確認するか、それを適用するブラウザー設定や拡張機能を使ってスキャンしてください。",
+      "textSpacingContentLoss_summary_cantTell_textLimitReached": "ページには、エンジンが 1 回のスキャンで測定する量（{{limit}} 個のテキスト）を超えるテキストがあるため、その一部はテキスト間隔を適用した状態で測定されていません。測定されなかったテキストは、切れたり、このスキャンが確認するテキストと重なったりするおそれがあります。",
+      "textSpacingContentLoss_hint_cantTell_textLimitReached": "テキスト間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em、段落の後に 2em）を適用した状態でページを手作業で確認するか、範囲を絞ってページを小さな部分ごとにスキャンしてください。",
       "textSpacingContentLoss_lean_why_stylesheetImportant": "このルールは折り返せるテキストに 利用者が適用できるべき値未満の間隔を !important で固定しているため、独自のスタイルシートを追加するツールでは広げられません。",
       "textSpacingContentLoss_lean_caution_stylesheetImportant": "ユーザースタイルシートはページより優先されます。間隔をページ自身のスタイルとして追加するツールだけが、このルールに負けます。",
       "textSpacingContentLoss_lean_why_scrollLocked": "ダイアログや同意バナーなどのオーバーレイが開いており、通常はこれがスクロールを固定しています。閉じればページはスクロールでき、テキストに到達できます。",
