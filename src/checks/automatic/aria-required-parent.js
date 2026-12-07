@@ -48,7 +48,9 @@
  *   invisible to plain DOM containment; aria-owns is checked as a second,
  *   independent path via a reverse lookup over the search root. An element
  *   on the way up that another element's aria-owns names is that owner's
- *   child (`helpers.ariaOwnersOf`), so the walk goes on from the owner.
+ *   child (`helpers.ariaOwnersOf`), so the walk goes on from the owner. A
+ *   roleless wrapper an owner moved gives no context: browsers take the role
+ *   from the items inside it, so the walk stops there.
  * - Gated on isIncludedInAccessibilityTree for the element itself (ACT
  *   scopes the rule to elements included in the accessibility tree). The
  *   ancestor-role
@@ -242,12 +244,15 @@ function runInPage(ctx) {
 
   // The parent an element has in the accessibility tree: the first owner,
   // by tree order, the tree includes (helpers.ariaOwnersOf), else its composed parent.
-  function parentInTree(n) {
+  function ownerOf(n) {
     const owners =
       typeof helpers.ariaOwnersOf === 'function' && dom.nodeType(n) === 1
         ? helpers.ariaOwnersOf(n).filter(isEligibleAcc)
         : [];
-    return owners.length ? owners[0] : getComposedParent(n);
+    return owners.length ? owners[0] : null;
+  }
+  function parentInTree(n) {
+    return ownerOf(n) || getComposedParent(n);
   }
 
   function hasAcceptableAncestorContext(el, acceptableRoles, ownRole) {
@@ -276,6 +281,9 @@ function runInPage(ctx) {
         }
       }
       if (!role) {
+        // Browsers give no context through a roleless wrapper an owner moved:
+        // the items in it lose their role.
+        if (ownerOf(cur)) return false;
         cur = parentInTree(cur);
         continue;
       }

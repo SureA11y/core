@@ -74971,12 +74971,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
   // The parent an element has in the accessibility tree: the first owner,
   // by tree order, the tree includes (helpers.ariaOwnersOf), else its composed parent.
-  function parentInTree(n) {
+  function ownerOf(n) {
     const owners =
       typeof helpers.ariaOwnersOf === 'function' && dom.nodeType(n) === 1
         ? helpers.ariaOwnersOf(n).filter(isEligibleAcc)
         : [];
-    return owners.length ? owners[0] : getComposedParent(n);
+    return owners.length ? owners[0] : null;
+  }
+  function parentInTree(n) {
+    return ownerOf(n) || getComposedParent(n);
   }
 
   function hasAcceptableAncestorContext(el, acceptableRoles, ownRole) {
@@ -75005,6 +75008,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         }
       }
       if (!role) {
+        // Browsers give no context through a roleless wrapper an owner moved:
+        // the items in it lose their role.
+        if (ownerOf(cur)) return false;
         cur = parentInTree(cur);
         continue;
       }
