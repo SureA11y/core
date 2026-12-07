@@ -1176,23 +1176,127 @@ function runInPage(ctx) {
       return box;
     }
 
-    function measure() {
-      const lines = new Map();
-      const boxes = new Map();
+    // Unjudged text in the document's tree only ever partners an overlap:
+    // only what can reach judged text with the spacing applied is measured.
+    const deferred = new Set();
+    for (const n of nodes) {
+      if (judged.has(n)) continue;
+      try {
+        if (dom.getRootNode(n) === document) deferred.add(n);
+      } catch {}
+    }
+    const primary = deferred.size ? nodes.filter((n) => !deferred.has(n)) : nodes;
+    // A box is measured as its first text in nodes asks, clipping or painting,
+    // whichever texts end up measured.
+    let boxPlan = null;
+    if (deferred.size) {
+      boxPlan = new Map();
       for (const n of nodes) {
-        lines.set(n, linesOf(n));
         for (const c of clippersOf(textEl(n))) {
-          if (!boxes.has(keyOf(c))) boxes.set(keyOf(c), c.viewport ? viewportBox() : clipBoxOf(c));
+          if (!boxPlan.has(keyOf(c))) boxPlan.set(keyOf(c), { c });
         }
         for (const c of paintClippersOf(textEl(n))) {
-          if (!boxes.has(c.el)) boxes.set(c.el, boxOf(c.el));
+          if (!boxPlan.has(c.el)) boxPlan.set(c.el, { paint: c.el });
+        }
+      }
+    }
+    function boxFor(key, how) {
+      const plan = (boxPlan && boxPlan.get(key)) || how;
+      if (plan.paint) return boxOf(plan.paint);
+      return plan.c.viewport ? viewportBox() : clipBoxOf(plan.c);
+    }
+    function measure(list, into) {
+      const lines = into ? into.lines : new Map();
+      const boxes = into ? into.boxes : new Map();
+      for (const n of list) {
+        lines.set(n, linesOf(n));
+        for (const c of clippersOf(textEl(n))) {
+          if (!boxes.has(keyOf(c))) boxes.set(keyOf(c), boxFor(keyOf(c), { c }));
+        }
+        for (const c of paintClippersOf(textEl(n))) {
+          if (!boxes.has(c.el)) boxes.set(c.el, boxFor(c.el, { paint: c.el }));
         }
       }
       return { lines, boxes };
     }
 
+    // Deferred texts whose spaced lines can meet a judged text's lines: a
+    // subtree's range rectangle holds all its lines, so only one that meets is opened.
+    function reachingDeferred() {
+      const reach = new Set();
+      const BAND = 40;
+      const rows = new Map();
+      for (const n of primary) {
+        if (!judged.has(n)) continue;
+        for (const l of after.lines.get(n) || []) {
+          for (let b = Math.floor(l.top / BAND); b <= Math.floor(l.bottom / BAND); b++) {
+            if (!rows.has(b)) rows.set(b, []);
+            rows.get(b).push(l);
+          }
+        }
+      }
+      if (!rows.size) return reach;
+      const meets = (r) => {
+        for (let b = Math.floor(r.top / BAND); b <= Math.floor(r.bottom / BAND); b++) {
+          for (const l of rows.get(b) || []) {
+            if (
+              Math.min(r.right, l.right) - Math.max(r.left, l.left) > 0 &&
+              Math.min(r.bottom, l.bottom) - Math.max(r.top, l.top) > 0
+            )
+              return true;
+          }
+        }
+        return false;
+      };
+      const ox = sx();
+      const oy = sy();
+      // null where it can't be read: such a box is opened.
+      const rectOf = (node) => {
+        const range = dom.createRange(document);
+        try {
+          range.selectNode(node);
+          const r = dom.getBoundingClientRect(range);
+          if (!r || !(r.width > 0) || !(r.height > 0)) return { empty: true };
+          return {
+            left: r.left + ox,
+            top: r.top + oy,
+            right: r.right + ox,
+            bottom: r.bottom + oy
+          };
+        } catch {
+          return null;
+        } finally {
+          try {
+            range.detach();
+          } catch {}
+        }
+      };
+      const body = dom.body(document);
+      const holdsDeferred = new Set();
+      for (const n of deferred) {
+        for (let a = dom.parentNode(n); a && !holdsDeferred.has(a); a = dom.parentNode(a)) {
+          holdsDeferred.add(a);
+          if (a === body) break;
+        }
+      }
+      const queue = [body];
+      while (queue.length) {
+        const node = queue.pop();
+        const r = rectOf(node);
+        if (r && (r.empty || !meets(r))) continue;
+        if (deferred.has(node)) {
+          reach.add(node);
+          continue;
+        }
+        for (let c = dom.firstChild(node); c; c = dom.nextSibling(c)) {
+          if (deferred.has(c) || holdsDeferred.has(c)) queue.push(c);
+        }
+      }
+      return reach;
+    }
+
     const scroll = [sx(), sy()];
-    const before = measure();
+    const before = measure(primary);
 
     // A box the page's script fitted to its text as it was: an inline width
     // or height, on the box or on the one its percentage size is taken from,
@@ -1236,32 +1340,34 @@ function runInPage(ctx) {
       return null;
     }
     const fontSizes = new Map();
-    for (const n of nodes) {
-      const cs = styleOf(textEl(n));
-      fontSizes.set(n, px(cs && cs.fontSize) || 16);
-    }
-
     // Text a person could see before the spacing: rendered, and wholly
     // inside every ancestor that clips it. Visually hidden text (a 1px box
     // with overflow hidden), text scrolled out of a carousel or hidden by
     // opacity or visibility is left out.
     const visibleBefore = new Set();
-    for (const n of nodes) {
-      const lines = before.lines.get(n) || [];
-      if (!lines.length || !shown(textEl(n))) continue;
-      const inside = clippersOf(textEl(n)).every((c) => {
-        if (c.viewport) return true;
-        const b0 = before.boxes.get(keyOf(c));
-        return (
-          !!b0 &&
-          lines.every((l) => {
-            const o = outside(l, b0, c);
-            return o.dx <= 1 && o.dy <= 1;
-          })
-        );
-      });
-      if (inside) visibleBefore.add(n);
+    function readBefore(list) {
+      for (const n of list) {
+        const cs = styleOf(textEl(n));
+        fontSizes.set(n, px(cs && cs.fontSize) || 16);
+      }
+      for (const n of list) {
+        const lines = before.lines.get(n) || [];
+        if (!lines.length || !shown(textEl(n))) continue;
+        const inside = clippersOf(textEl(n)).every((c) => {
+          if (c.viewport) return true;
+          const b0 = before.boxes.get(keyOf(c));
+          return (
+            !!b0 &&
+            lines.every((l) => {
+              const o = outside(l, b0, c);
+              return o.dx <= 1 && o.dy <= 1;
+            })
+          );
+        });
+        if (inside) visibleBefore.add(n);
+      }
     }
+    readBefore(primary);
 
     // evidenceState() (src/core/evidence-state.js) applies the same style
     // sheet to picture the findings; a test keeps the two alike.
@@ -1310,6 +1416,8 @@ function runInPage(ctx) {
       }
     }
     let after;
+    // Deferred texts that can reach judged text.
+    let reach = null;
     // Whether the spacing reached the page. Without it nothing is measured,
     // since the text would be compared with itself: never a pass.
     let spacingApplied;
@@ -1323,7 +1431,11 @@ function runInPage(ctx) {
         adopted = adoptSpacing();
         spacingApplied = !!adopted;
       }
-      if (spacingApplied) after = measure();
+      if (spacingApplied) {
+        after = measure(primary);
+        if (deferred.size) reach = reachingDeferred();
+        if (reach && reach.size) measure([...reach], after);
+      }
     } finally {
       removeSpacing(adopted);
       // Instantly: a page with `scroll-behavior: smooth` would animate a
@@ -1338,6 +1450,18 @@ function runInPage(ctx) {
       }
     }
     spacingNotApplied = !spacingApplied;
+    // Those that can reach judged text are read as they were before, now the
+    // spacing is off; the other deferred texts are dropped.
+    if (deferred.size) {
+      const kept = nodes.filter((n) => !deferred.has(n) || (reach && reach.has(n)));
+      if (reach && reach.size) {
+        const reached = kept.filter((n) => reach.has(n));
+        measure(reached, before);
+        readBefore(reached);
+      }
+      nodes.length = 0;
+      for (const n of kept) nodes.push(n);
+    }
 
     // Whether an element from `from` up to (not including) `stop` is moved
     // by an animation that repeats for ever: a ticker. Its text
