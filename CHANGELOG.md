@@ -10,6 +10,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 - **The browser bundle loads faster through a driver**: `surea11y.browser.js`, and the French, German and Spanish locale files, are written in ASCII only, so a driver that evaluates them in a page, as the CLI's `--browser` does, carries them as one-byte text. In Chromium through Playwright, loading the bundle into a page takes 53 ms instead of 94, and a locale file about 6 ms instead of 12. The files grow 0.3–6%, and gzipped they stay within 1% of their size. The Japanese file keeps its characters, which escaped would triple it. Results are unchanged.
 
+- **`text-spacing-content-loss` measures less under a scope**: under `include()` or `excludeSelectors`, text outside the scan is measured only where its lines can come to overlap the scanned text once the spacing is applied, instead of all of it. On real-world pages in Chromium, the rule took 16–20 ms instead of 72–93 on a scan of a page's search form, and 3–15% less on header, navigation and footer scans. Results are unchanged.
+
 ### Fixed
 
 - **`text-spacing-content-loss` no longer passes text it did not measure**: it measures at most 3,000 texts, and passed a page whose failing text came after that. The page is now asked about (`TEXT_LIMIT_REACHED`, cantTell) whenever text is left out. Under `include()` or `excludeSelectors`, the text the scan judges takes the place of text it doesn't, so text outside a scope no longer pushes the scope's own text out.
