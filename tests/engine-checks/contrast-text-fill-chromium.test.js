@@ -79,6 +79,12 @@ const CASES = [
     3.95
   ],
   [
+    'a fill whose alpha paints nothing',
+    `<p id="t" style="color:rgba(0,0,0,.001)">${TEXT}</p>`,
+    'notApplicable',
+    null
+  ],
+  [
     'text filled with a gradient',
     `<p id="t" style="color:#000;background:linear-gradient(90deg,#f0f,#0ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${TEXT}</p>`,
     'notApplicable',

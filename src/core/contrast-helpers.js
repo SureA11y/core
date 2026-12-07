@@ -1440,13 +1440,16 @@ function createContrastHelpers(opts, shared) {
         if (!cs) return false;
         if (Number.parseFloat(cs.fontSize) === 0) return true;
         // A field showing its placeholder draws it in the ::placeholder style,
-        // which an opacity of 0 hides as well as a transparent color.
+        // which hides it with visibility, an opacity of 0 or a transparent color.
         const field = __fieldText(el);
         if (field && field.placeholder) {
           const ph = field.style;
+          if (ph.visibility === 'hidden' || ph.visibility === 'collapse') return true;
           const fill = parseCssColorToRgba(__textFillOf(ph));
           const own = Number.parseFloat(ph.opacity);
-          if (((fill && fill.a === 0) || own === 0) && !__drawsOutlineEl(el, ph)) return true;
+          const alpha = (fill ? fill.a : 1) * (Number.isFinite(own) ? own : 1);
+          // An alpha that rounds to 0 in 8-bit color paints nothing.
+          if (alpha * 255 < 0.5 && !__drawsOutlineEl(el, ph)) return true;
         } else {
           const color = parseCssColorToRgba(__textFillOfEl(el, cs));
           if (color && color.a === 0) {
