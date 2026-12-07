@@ -128347,6 +128347,39 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       cutBefore.set(c.el, cut);
       return cut;
     }
+    // Whether a clamp shows as many rows of its text after the spacing as
+    // before, counted over the whole box, so markup split into spans counts
+    // the same; a height cap of its own can show fewer.
+    const keepsRows = new Map();
+    function clampKeepsRows(c) {
+      if (keepsRows.has(c.el)) {
+        const known = keepsRows.get(c.el);
+        return known.shownAfter >= known.shownBefore;
+      }
+      const horizontal = growth(c.el).horizontal;
+      const rows = (state) => {
+        const box = state && state.boxes.get(keyOf(c));
+        if (!box) return 0;
+        const starts = [];
+        for (const m of nodes) {
+          if (!clippersOf(textEl(m)).some((x) => x.el === c.el)) continue;
+          for (const l of state.lines.get(m) || []) {
+            const o = outside(l, box, c);
+            if (o.dx > 1 || o.dy > 1) continue;
+            const at = horizontal ? l.top : l.left;
+            if (!starts.some((t) => Math.abs(t - at) < 1)) starts.push(at);
+          }
+        }
+        return starts.length;
+      };
+      const counts = { shownBefore: rows(before), shownAfter: rows(after) };
+      keepsRows.set(c.el, counts);
+      return counts.shownAfter >= counts.shownBefore;
+    }
+    function clampRows(c) {
+      clampKeepsRows(c);
+      return keepsRows.get(c.el);
+    }
 
     function insideBefore(n, c) {
       const b0 = before.boxes.get(keyOf(c));
@@ -128430,8 +128463,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         // Only text the viewport showed in full before can be lost from it.
         if (c.viewport && !insideBefore(n, c)) continue;
         measuredPairs += 1;
-        // A clamp that already hid text before is an excerpt and shows as many
-        // lines, so it is left alone; one that hid nothing is judged here.
+        // A clamp that already hid text before is an excerpt, judged as a box
+        // below; one that hid nothing is judged here.
         if (!c.viewport && lineClampOf(c.el) && clampCutBefore(c)) continue;
         // The line furthest out, measured on the axis that decided it: the
         // first one past the threshold, or else the one that went furthest.
@@ -128564,7 +128597,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const shownBefore = shownIn(linesBefore, before.boxes);
       if (!shownBefore || shownIn(linesAfter, after.boxes) >= shownBefore) continue;
       // The box that cuts off a line it kept before.
-      // A clamp is an excerpt judged as a whole above, not line by line here.
+      // A clamp is judged as a box below.
       const cutter = clippers.find(
         (c) =>
           !reportedClip.has(c.el) &&
@@ -128579,6 +128612,33 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         el: cutter.el,
         text: textOf(holderOf(n)),
         lines: { shownBefore, shownAfter: shownIn(linesAfter, after.boxes) },
+        container: {
+          widthPx: round1(b1.right - b1.left),
+          heightPx: round1(b1.bottom - b1.top)
+        }
+      });
+    }
+
+    // An excerpt clamp that shows fewer rows of its text, its own height cap
+    // cutting them off, asked about once whatever the text's markup.
+    const excerptClamps = new Map();
+    for (const n of nodes) {
+      if (!judged.has(n) || !shown(textEl(n))) continue;
+      for (const c of clippersOf(textEl(n))) {
+        if (!c.viewport && !excerptClamps.has(c.el) && lineClampOf(c.el) && clampCutBefore(c)) {
+          excerptClamps.set(c.el, c);
+        }
+      }
+    }
+    for (const c of excerptClamps.values()) {
+      if (reportedClip.has(c.el) || clampKeepsRows(c)) continue;
+      const b1 = after && after.boxes.get(keyOf(c));
+      if (!b1) continue;
+      reportedClip.add(c.el);
+      clippedFurther.push({
+        el: c.el,
+        text: textOf(c.el),
+        lines: clampRows(c),
         container: {
           widthPx: round1(b1.right - b1.left),
           heightPx: round1(b1.bottom - b1.top)

@@ -14,7 +14,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
-- **`text-spacing-content-loss` judges a line-clamped box as a whole**: a clamp gave a different outcome depending on whether its text was one text node or many (a highlighted code preview failed, the same text in one node passed). A clamp that already cut its text short before the spacing is an excerpt and is left alone, however its text is split; one that showed all its text before now fails when the spacing cuts some off, as any other box does. (#461)
+- **`text-spacing-content-loss` judges a line-clamped box as a whole**: a clamp gave a different outcome depending on whether its text was one text node or many (a highlighted code preview failed, the same text in one node passed). A clamp that already cut its text short before the spacing is an excerpt and is left alone, however its text is split; one that showed all its text before now fails when the spacing cuts some off, as any other box does. An excerpt its own height cap shows fewer lines of once the spacing is applied is asked about, as before. (#461)
 
 - **An icon font's glyph is no longer measured as text**: a ligature name a known icon font draws as one pictured glyph, such as `lightbulb` in Material Icons from a `::before` or an element's own text, was measured by the contrast rules as text. It is left out where the icon font is the first family named and the page loaded it; where the font didn't load, the word shows and is still measured. (#459)
 
