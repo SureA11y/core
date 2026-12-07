@@ -6,6 +6,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
+- **Scoped scans measure fewer targets**: under `include()`, `target-size-minimum` takes as neighbours only the targets within its 24px spacing of a target in scope, comparing their extents before the costlier checks, instead of measuring every target on the page; a fixed or sticky target in scope still meets every target its scroll passes. `target-size-enhanced`, which has no spacing exception, no longer looks for neighbours at all. On a 6,500-element page in Chromium, the two rules took 14–19 ms instead of 63–86 on a scan of the page's header, and the same on a whole-page scan. Results are unchanged.
+
 - **The browser bundle loads faster through a driver**: `surea11y.browser.js`, and the French, German and Spanish locale files, are written in ASCII only, so a driver that evaluates them in a page, as the CLI's `--browser` does, carries them as one-byte text. In Chromium through Playwright, loading the bundle into a page takes 53 ms instead of 94, and a locale file about 6 ms instead of 12. The files grow 0.3–6%, and gzipped they stay within 1% of their size. The Japanese file keeps its characters, which escaped would triple it. Results are unchanged.
 
 ## [1.19.0] - 2026-12-05

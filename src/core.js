@@ -122586,7 +122586,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // puts next to them: a target crowded by a button just outside the scope
   // fails the spacing exception all the same. So the neighbours come from
   // the whole document (light DOM; a neighbour in a shadow root outside the
-  // scope is not found).
+  // scope is not found), once the helpers they are found with are defined
+  // below: those close enough to a target in scope to matter.
   const entry = (el, inScope) => {
     const extent = extentOf(el);
     return extent && { el, extent, inScope, exempt: isInlineTextExceptionTarget(el) };
@@ -122595,24 +122596,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   for (const el of applicable) {
     const e = entry(el, true);
     if (e) entries.push(e);
-  }
-  if (
-    helpers &&
-    typeof helpers.isWholeDocumentScope === 'function' &&
-    !helpers.isWholeDocumentScope()
-  ) {
-    const inScope = new Set(applicable);
-    let all;
-    try {
-      all = [...dom.querySelectorAll(document, CANDIDATE_SELECTOR)];
-    } catch {
-      all = [];
-    }
-    for (const el of all) {
-      if (inScope.has(el) || !isCandidate(el) || !isPointerReachable(el)) continue;
-      const e = entry(el, false);
-      if (e) entries.push(e);
-    }
   }
 
   // Only a target with another one within 24px of it, extent to extent, can
@@ -122738,6 +122721,37 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       t: acrossY ? Math.min(c.y, box.top + hh) : c.y,
       b: acrossY ? Math.max(c.y, box.bottom - hh) : c.y
     };
+  }
+  // Without the spacing exception a target's own size decides it, so its
+  // neighbours are never asked about and need not be found.
+  if (
+    SPACING_APPLIES &&
+    helpers &&
+    typeof helpers.isWholeDocumentScope === 'function' &&
+    !helpers.isWholeDocumentScope()
+  ) {
+    const inScope = new Set(applicable);
+    let all;
+    try {
+      all = [...dom.querySelectorAll(document, CANDIDATE_SELECTOR)];
+    } catch {
+      all = [];
+    }
+    // Only a target within SPACING of a target in scope can decide one, so
+    // its extent is compared first, and the costlier checks are left for
+    // the few that come close. A pinned target in scope sweeps the page as
+    // it scrolls, and keeps every target as a neighbour.
+    const scoped = entries.slice();
+    const sweeps = scoped.some((e) => layerOf(e.el));
+    const closeToScope = (extent) => sweeps || scoped.some((e) => gap(e.extent, extent) < SPACING);
+    for (const el of all) {
+      if (inScope.has(el)) continue;
+      const extent = extentOf(el);
+      if (!extent || !closeToScope(extent)) continue;
+      if (!isCandidate(el) || !isPointerReachable(el)) continue;
+      const e = entry(el, false);
+      if (e) entries.push(e);
+    }
   }
   const spaced = entries.filter((e) => !e.exempt);
   const extentCells = gridOf(spaced, (e) => e.extent);
@@ -125156,7 +125170,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // puts next to them: a target crowded by a button just outside the scope
   // fails the spacing exception all the same. So the neighbours come from
   // the whole document (light DOM; a neighbour in a shadow root outside the
-  // scope is not found).
+  // scope is not found), once the helpers they are found with are defined
+  // below: those close enough to a target in scope to matter.
   const entry = (el, inScope) => {
     const extent = extentOf(el);
     return extent && { el, extent, inScope, exempt: isInlineTextExceptionTarget(el) };
@@ -125165,24 +125180,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   for (const el of applicable) {
     const e = entry(el, true);
     if (e) entries.push(e);
-  }
-  if (
-    helpers &&
-    typeof helpers.isWholeDocumentScope === 'function' &&
-    !helpers.isWholeDocumentScope()
-  ) {
-    const inScope = new Set(applicable);
-    let all;
-    try {
-      all = [...dom.querySelectorAll(document, CANDIDATE_SELECTOR)];
-    } catch {
-      all = [];
-    }
-    for (const el of all) {
-      if (inScope.has(el) || !isCandidate(el) || !isPointerReachable(el)) continue;
-      const e = entry(el, false);
-      if (e) entries.push(e);
-    }
   }
 
   // Only a target with another one within 24px of it, extent to extent, can
@@ -125308,6 +125305,37 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       t: acrossY ? Math.min(c.y, box.top + hh) : c.y,
       b: acrossY ? Math.max(c.y, box.bottom - hh) : c.y
     };
+  }
+  // Without the spacing exception a target's own size decides it, so its
+  // neighbours are never asked about and need not be found.
+  if (
+    SPACING_APPLIES &&
+    helpers &&
+    typeof helpers.isWholeDocumentScope === 'function' &&
+    !helpers.isWholeDocumentScope()
+  ) {
+    const inScope = new Set(applicable);
+    let all;
+    try {
+      all = [...dom.querySelectorAll(document, CANDIDATE_SELECTOR)];
+    } catch {
+      all = [];
+    }
+    // Only a target within SPACING of a target in scope can decide one, so
+    // its extent is compared first, and the costlier checks are left for
+    // the few that come close. A pinned target in scope sweeps the page as
+    // it scrolls, and keeps every target as a neighbour.
+    const scoped = entries.slice();
+    const sweeps = scoped.some((e) => layerOf(e.el));
+    const closeToScope = (extent) => sweeps || scoped.some((e) => gap(e.extent, extent) < SPACING);
+    for (const el of all) {
+      if (inScope.has(el)) continue;
+      const extent = extentOf(el);
+      if (!extent || !closeToScope(extent)) continue;
+      if (!isCandidate(el) || !isPointerReachable(el)) continue;
+      const e = entry(el, false);
+      if (e) entries.push(e);
+    }
   }
   const spaced = entries.filter((e) => !e.exempt);
   const extentCells = gridOf(spaced, (e) => e.extent);

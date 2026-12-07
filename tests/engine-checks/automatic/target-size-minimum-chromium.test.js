@@ -58,7 +58,7 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
   const browser = await chromium.launch({ executablePath });
   t.after(() => browser.close());
 
-  async function scan(body, contextSelector = null) {
+  async function scan(body, contextSelector = null, ruleId = RULE_ID) {
     const p = await browser.newPage({ viewport: { width: 390, height: 900 } });
     try {
       await p.setContent(
@@ -68,9 +68,9 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
       const result = await p.evaluate(
         ([id, scope]) =>
           window.a11ycore.runa11yCoreInPage(null, scope, { rules: { include: id } }, null),
-        [RULE_ID, contextSelector]
+        [ruleId, contextSelector]
       );
-      const r = result.checksResults.find((c) => c.ruleId === RULE_ID);
+      const r = result.checksResults.find((c) => c.ruleId === ruleId);
       return [r.outcome, r.occurrences.map((o) => [o.selector, o.data.details.reasonCode])];
     } finally {
       await p.close();
@@ -174,6 +174,59 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
         '<div id="widget"><button id="a" style="position:absolute;top:10px;left:10px;width:10px;height:10px;padding:0">A</button></div>' +
         '<button id="b" style="position:absolute;top:300px;left:300px;width:10px;height:10px;padding:0">B</button>';
       assert.equal((await scan(body, '#widget'))[0], 'pass');
+    }
+  );
+
+  // Under a scoped scan, only targets within the spacing of one in scope
+  // are taken as its neighbours: the rest of the page is left unmeasured.
+  // What decides closeness is a target's extent, its content included, and
+  // a pinned target in scope keeps every target on the page, which its
+  // scroll can bring beside it.
+  await t.test(
+    'under a scoped scan, a neighbour whose content reaches toward the scope still counts',
+    async () => {
+      const body =
+        '<div id="widget"><button id="a" style="position:absolute;top:10px;left:10px;width:10px;height:10px;padding:0">A</button></div>' +
+        '<a id="b" href="/b" style="position:absolute;top:10px;left:200px;display:block;width:10px;height:10px">' +
+        '<span style="position:absolute;top:0;left:-176px;width:10px;height:10px;background:#ccc"></span></a>';
+      const [outcome, occurrences] = await scan(body, '#widget');
+      assert.equal(outcome, 'fail');
+      assert.deepEqual(
+        occurrences.map(([selector]) => selector),
+        ['#a']
+      );
+    }
+  );
+
+  await t.test(
+    'under a scoped scan, a fixed target in scope still meets the page targets its scroll passes',
+    async () => {
+      const body =
+        '<div id="widget"><button id="a" style="position:fixed;top:10px;left:10px;width:10px;height:10px;padding:0">A</button></div>' +
+        '<button id="b" style="position:absolute;top:1500px;left:24px;width:10px;height:10px;padding:0">B</button>' +
+        '<div style="height:3000px"></div>';
+      const scoped = await scan(body, '#widget');
+      assert.deepEqual(scoped, await scan(body));
+      // A question, as without the scope: the far target is still asked about.
+      assert.equal(scoped[0], 'cantTell');
+      assert.equal(
+        (await scan(body.replace(/<button id="b"[^]*?<\/button>/, ''), '#widget'))[0],
+        'pass'
+      );
+    }
+  );
+
+  await t.test(
+    'under a scoped scan, target-size-enhanced judges each target in scope by its size alone',
+    async () => {
+      const body =
+        '<div id="widget"><button id="a" style="position:absolute;top:10px;left:10px;width:10px;height:10px;padding:0">A</button>' +
+        '<button id="c" style="position:absolute;top:100px;left:10px;width:50px;height:50px;padding:0">C</button></div>' +
+        '<button id="b" style="position:absolute;top:10px;left:24px;width:10px;height:10px;padding:0">B</button>';
+      assert.deepEqual(await scan(body, '#widget', 'target-size-enhanced'), [
+        'fail',
+        [['#a', 'undersized']]
+      ]);
     }
   );
 
