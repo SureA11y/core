@@ -1620,15 +1620,28 @@ function runInPage(ctx) {
       }
       return null;
     }
+    // The text nodes each box clips, indexed once.
+    let nodesByClipper = null;
+    function nodesClippedBy(el) {
+      if (!nodesByClipper) {
+        nodesByClipper = new Map();
+        for (const m of nodes) {
+          for (const x of clippersOf(textEl(m))) {
+            if (!nodesByClipper.has(x.el)) nodesByClipper.set(x.el, []);
+            nodesByClipper.get(x.el).push(m);
+          }
+        }
+      }
+      return nodesByClipper.get(el) || [];
+    }
     // Whether a clamp hid any of its text before the spacing.
     const cutBefore = new Map();
     function clampCutBefore(c) {
       if (cutBefore.has(c.el)) return cutBefore.get(c.el);
       const b0 = before.boxes.get(keyOf(c));
       let cut = false;
-      for (const m of nodes) {
+      for (const m of nodesClippedBy(c.el)) {
         if (cut || !b0) break;
-        if (!clippersOf(textEl(m)).some((x) => x.el === c.el)) continue;
         cut = (before.lines.get(m) || []).some((l) => {
           const o = outside(l, b0, c);
           return o.dx > 1 || o.dy > 1;
@@ -1651,8 +1664,7 @@ function runInPage(ctx) {
         const box = state && state.boxes.get(keyOf(c));
         if (!box) return 0;
         const starts = [];
-        for (const m of nodes) {
-          if (!clippersOf(textEl(m)).some((x) => x.el === c.el)) continue;
+        for (const m of nodesClippedBy(c.el)) {
           for (const l of state.lines.get(m) || []) {
             const o = outside(l, box, c);
             if (o.dx > 1 || o.dy > 1) continue;
