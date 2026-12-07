@@ -19,7 +19,9 @@
  *   tag's.
  * @expectation
  *   At least one descendant, or one aria-owns-referenced element, has one
- *   of the acceptable owned roles for that container role. A container
+ *   of the acceptable owned roles for that container role. A descendant
+ *   another element's aria-owns moves out, with what it holds, is no longer
+ *   the container's (`helpers.ariaOwnersOf`). A container
  *   with none that owns text, directly or through generic wrappers (a
  *   <span> or <div> with no role), FAILS: the text sits where its required
  *   children belong, as in a list whose items have no role (ACT bc4a75,
@@ -323,6 +325,24 @@ function runInPage(ctx) {
     }
   }
 
+  // Whether a descendant is still el's in the accessibility tree: an
+  // element another's aria-owns names moves there, with what it holds.
+  const parentOf =
+    typeof helpers.composedParent === 'function'
+      ? helpers.composedParent
+      : (n) => (n ? dom.parentElement(n) : null);
+  function ownedWithin(cand, el) {
+    if (typeof helpers.ariaOwnersOf !== 'function') return true;
+    let cur = cand;
+    for (let guard = 0; cur && cur !== el && guard < 200; guard++) {
+      // An owner the accessibility tree leaves out takes nothing.
+      const owners = helpers.ariaOwnersOf(cur).filter(isEligibleAcc);
+      if (owners.includes(el)) return true;
+      cur = owners.length ? owners[0] : parentOf(cur);
+    }
+    return cur === el;
+  }
+
   for (const el of nodes) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
 
@@ -351,7 +371,7 @@ function runInPage(ctx) {
     }
     for (const cand of descendants) {
       const candRole = ariaHelpers.getContainmentRole(cand);
-      if (candRole && ownedSet.has(candRole)) {
+      if (candRole && ownedSet.has(candRole) && ownedWithin(cand, el)) {
         found = true;
         break;
       }
@@ -361,7 +381,12 @@ function runInPage(ctx) {
     // the candidate selector can't name.
     if (!found && typeof helpers.getInternalsRoleElements === 'function') {
       for (const { el: cand, role: candRole } of helpers.getInternalsRoleElements()) {
-        if (cand !== el && ownedSet.has(candRole) && dom.contains(el, cand)) {
+        if (
+          cand !== el &&
+          ownedSet.has(candRole) &&
+          dom.contains(el, cand) &&
+          ownedWithin(cand, el)
+        ) {
           found = true;
           break;
         }
@@ -391,7 +416,7 @@ function runInPage(ctx) {
         for (const cand of composed) {
           if (!cand || !dom.get(cand, 'getAttribute')) continue;
           const candRole = ariaHelpers.getContainmentRole(cand);
-          if (candRole && ownedSet.has(candRole)) {
+          if (candRole && ownedSet.has(candRole) && ownedWithin(cand, el)) {
             found = true;
             break;
           }

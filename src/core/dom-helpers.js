@@ -4029,6 +4029,34 @@ function createDomHelpers(opts) {
     }
   }
 
+  // The elements in el's own tree whose aria-owns names el, in tree order:
+  // not el itself nor one inside it, ownerships a browser ignores.
+  const __ariaOwnersByTree = new WeakMap();
+  function ariaOwnersOf(el) {
+    try {
+      const id = isElement(el) ? String(dom.getAttribute(el, 'id') || '').trim() : '';
+      const tree = id ? __idTreeOf(el) : null;
+      if (!tree) return [];
+      let byId = __ariaOwnersByTree.get(tree);
+      if (!byId) {
+        byId = new Map();
+        for (const owner of dom.querySelectorAll(tree, '[aria-owns]')) {
+          const tokens = String(dom.getAttribute(owner, 'aria-owns') || '').split(/\s+/);
+          for (const tok of new Set(tokens.filter(Boolean))) {
+            if (!byId.has(tok)) byId.set(tok, []);
+            byId.get(tok).push(owner);
+          }
+        }
+        __ariaOwnersByTree.set(tree, byId);
+      }
+      return (byId.get(id) || []).filter(
+        (o) => o !== el && !dom.contains(el, o) && getElementByIdInTree(o, id) === el
+      );
+    } catch {
+      return [];
+    }
+  }
+
   // A closed <details> shows only its summary: its first <summary> child,
   // which stays on the page as the toggle. Every other descendant is hidden,
   // including another <summary> and anything in an open <details> nested in
@@ -11138,6 +11166,7 @@ function createDomHelpers(opts) {
     // IDREF primitives
     resolveIdRefs,
     getElementByIdInTree,
+    ariaOwnersOf,
     getTextFromIdRefs,
     getTextFromElements,
     getReflectedRefs,

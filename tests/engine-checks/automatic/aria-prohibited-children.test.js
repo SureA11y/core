@@ -730,3 +730,55 @@ test(`${RULE_ID}: judges a slot's fallback content when nothing is assigned to i
   const rule = assertRule(runa11yCoreOnDom(dom, { runOnly: [RULE_ID] }), RULE_ID, 'fail');
   assert.equal(rule.occurrences.length, 1);
 });
+
+test(`${RULE_ID}: a child aria-owns moves out of the container is not its child`, () => {
+  const html = `<!doctype html><html><body>
+    <div aria-owns="search"><div role="listbox" aria-label="Countries">
+      <div id="search">
+        <input id="cb" role="combobox" aria-label="Search" aria-expanded="true">
+        <div id="live" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <div role="option" aria-selected="false">Albania</div>
+    </div></div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  assertRule(result, RULE_ID, 'pass', { minOccurrences: 0, maxOccurrences: 0 });
+});
+
+test(`${RULE_ID}: a child stays when the aria-owns naming it is ignored or the container's own`, () => {
+  for (const [name, body] of [
+    [
+      'missing id',
+      '<div aria-owns="nope"><div id="lb" role="listbox" aria-label="L"><input id="cb" role="combobox" aria-label="S"><div role="option">A</div></div></div>'
+    ],
+    [
+      'owner inside it',
+      '<div id="lb" role="listbox" aria-label="L"><div id="w"><input id="cb" role="combobox" aria-label="S" aria-owns="w"></div><div role="option">A</div></div>'
+    ],
+    [
+      'the container itself',
+      '<div id="lb" role="listbox" aria-label="L" aria-owns="cb"><div><input id="cb" role="combobox" aria-label="S"></div><div role="option">A</div></div>'
+    ]
+  ]) {
+    const result = runa11yCoreOnHtml(`<!doctype html><html><body>${body}</body></html>`, {
+      runOnly: [RULE_ID]
+    });
+    const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+    assert.equal(rule.outcome, 'fail', name);
+    assert.ok(hasOccurrenceForId(rule, 'cb'), name);
+  }
+});
+
+test(`${RULE_ID}: children no aria-owns moves are still judged where the DOM puts them`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="menu" aria-label="Columns"><div id="lb" role="listbox" aria-label="Show/hide columns">
+      <div role="option" aria-selected="true">Name</div></div></div>
+    <div role="radiogroup" aria-label="Plan"><div><img id="logo" alt="ui-sdk logo" src="x.png">
+      <div role="radio" aria-checked="false" tabindex="0">Basic</div></div></div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.equal(rule.outcome, 'fail');
+  assert.ok(hasOccurrenceForId(rule, 'lb'));
+  assert.ok(hasOccurrenceForId(rule, 'logo'));
+});
