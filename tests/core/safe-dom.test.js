@@ -278,7 +278,9 @@ test('querySelectorAll with a case-flagged attribute selector on an element unde
     'div [role~="img" i]',
     '[role~="img" i] > [role~="img" i]',
     '[role~="columnheader" i], [role~="img" i]',
-    '[role~="img" i]:not(b)'
+    '[role~="img" i]:not(b)',
+    '/* a, b */[role~="img" i], /* a, b */[role~="img" i]',
+    '[role~="img" i] /*[*/, b /*]*/, [role~="img" i]'
   ]) {
     asked.length = 0;
     assert.deepEqual(ids(selector), expected(selector), selector);

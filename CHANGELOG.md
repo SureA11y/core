@@ -14,6 +14,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- **A case-flagged selector with a comma in a comment no longer throws under jsdom**: querying an element with a selector such as `/* a, b */[role="img" i], ...` read the comment's comma as the list's, and the reduced query was invalid. Comments are kept whole.
+
 - **`text-spacing-content-loss` no longer passes text it did not measure**: it measures at most 3,000 texts, and passed a page whose failing text came after that. The page is now asked about (`TEXT_LIMIT_REACHED`, cantTell) whenever text is left out. Under `include()` or `excludeSelectors`, the text the scan judges takes the place of text it doesn't, so text outside a scope no longer pushes the scope's own text out.
 
 ## [1.19.0] - 2026-12-05
