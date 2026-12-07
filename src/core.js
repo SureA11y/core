@@ -15897,12 +15897,25 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // The registry also lists the range qaa..qtz, reserved for private use, as
   // one entry of Type: language, which the generated list doesn't spell out:
   // ACT de46e4 counts it as a known language subtag too.
+  // A page uses few distinct subtags: each is looked up in the list text and
+  // remembered, and the Set is built only once many have been asked for.
   let __languageSubtagSet = null;
+  let __languageSubtagText = null;
+  const __languageSubtagSeen = new Map();
   function isRegisteredLanguageSubtag(subtag) {
     const c = String(subtag || '').toLowerCase();
     if (/^q[a-t][a-z]$/.test(c)) return true;
-    if (!__languageSubtagSet) __languageSubtagSet = new Set(LANGUAGE_SUBTAGS.split(' '));
-    return __languageSubtagSet.has(c);
+    if (__languageSubtagSet) return __languageSubtagSet.has(c);
+    const seen = __languageSubtagSeen.get(c);
+    if (seen !== undefined) return seen;
+    if (__languageSubtagSeen.size >= 8) {
+      __languageSubtagSet = new Set(LANGUAGE_SUBTAGS.split(' '));
+      return __languageSubtagSet.has(c);
+    }
+    if (!__languageSubtagText) __languageSubtagText = ' ' + LANGUAGE_SUBTAGS + ' ';
+    const found = c !== '' && !c.includes(' ') && __languageSubtagText.includes(' ' + c + ' ');
+    __languageSubtagSeen.set(c, found);
+    return found;
   }
 
   // <generated:iso-639-alpha3>
@@ -155795,12 +155808,25 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // The registry also lists the range qaa..qtz, reserved for private use, as
   // one entry of Type: language, which the generated list doesn't spell out:
   // ACT de46e4 counts it as a known language subtag too.
+  // A page uses few distinct subtags: each is looked up in the list text and
+  // remembered, and the Set is built only once many have been asked for.
   let __languageSubtagSet = null;
+  let __languageSubtagText = null;
+  const __languageSubtagSeen = new Map();
   function isRegisteredLanguageSubtag(subtag) {
     const c = String(subtag || '').toLowerCase();
     if (/^q[a-t][a-z]$/.test(c)) return true;
-    if (!__languageSubtagSet) __languageSubtagSet = new Set(LANGUAGE_SUBTAGS.split(' '));
-    return __languageSubtagSet.has(c);
+    if (__languageSubtagSet) return __languageSubtagSet.has(c);
+    const seen = __languageSubtagSeen.get(c);
+    if (seen !== undefined) return seen;
+    if (__languageSubtagSeen.size >= 8) {
+      __languageSubtagSet = new Set(LANGUAGE_SUBTAGS.split(' '));
+      return __languageSubtagSet.has(c);
+    }
+    if (!__languageSubtagText) __languageSubtagText = ' ' + LANGUAGE_SUBTAGS + ' ';
+    const found = c !== '' && !c.includes(' ') && __languageSubtagText.includes(' ' + c + ' ');
+    __languageSubtagSeen.set(c, found);
+    return found;
   }
 
   // <generated:iso-639-alpha3>
