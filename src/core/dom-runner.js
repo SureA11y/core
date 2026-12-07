@@ -27,7 +27,7 @@
  *   STANDARD_REPORTS, t (what result.standards says of each standard),
  *   PROFILE_SEVERITY (the severity a profile gives a rule),
  *   PROFILE_WCAG_VERSIONS (the WCAG version a profile's scans are judged by),
- *   normalizeRunOnly, ruleExcludedByRunOnly, ruleNamedOnItsOwn, criteriaNamingRule, optInTagsOf,
+ *   selectionOf, ruleExcludedByRunOnly, ruleNamedOnItsOwn, criteriaNamingRule, optInTagsOf,
  *   ruleIdMatches,
  *   criterionInWcagTarget, PROFILE_TARGETS, PROFILE_EXCLUDES (the rollups a
  *   scan adds for the rules it named on its own),
@@ -48,7 +48,7 @@ const { readLiveRegionHook } = require('./live-region-hook');
    warnDeprecatedStandards, warnDeprecatedProfile, RULE_MAPPED_STANDARDS, RESTATED_PREFIXES, OPT_IN_RULE_TAGS, rollupInProfileVersion,
    profileStandardOf, ENGINE_VERSION, describeOptionValue, enforceEngineOptions, engineOptionSpec, strictOf,
    STANDARD_REPORTS, t, PROFILE_SEVERITY, PROFILE_WCAG_VERSIONS, CATALOG, switchOf,
-   WCAG_MAPPING_BY_SC, normalizeRunOnly, ruleExcludedByRunOnly, ruleNamedOnItsOwn,
+   WCAG_MAPPING_BY_SC, selectionOf, ruleExcludedByRunOnly, ruleNamedOnItsOwn,
    criteriaNamingRule, optInTagsOf, ruleIdMatches,
    criterionInWcagTarget, PROFILE_TARGETS, PROFILE_EXCLUDES, COMPLETE_APPLICABILITY_SCS,
    COMPLETE_CHECK_SCS, WCAG_LEVELS_BY_SC, isIsoDateTime, ownOptions, plainOptions */
@@ -558,7 +558,7 @@ function rollupCompositeResults(
     // one the caller asked for. A level the selection's own tags imply gates
     // it, as before.
     const namedRollupIds = (() => {
-      const norm = normalizeRunOnly(runOnly);
+      const norm = selectionOf(runOnly);
       return norm.includeRuleIds.concat(norm.includeTestIds);
     })();
     const namedById = (id) =>
@@ -569,7 +569,7 @@ function rollupCompositeResults(
     const inSet = (list, id) =>
       list instanceof Set ? list.has(id) : Array.isArray(list) && list.includes(id);
     const adding = scope && typeof scope === 'object' ? scope : null;
-    const selection = adding ? normalizeRunOnly(runOnly) : null;
+    const selection = adding ? selectionOf(runOnly) : null;
     const profile = runOnly && typeof runOnly.profile === 'string' ? runOnly.profile : null;
     const profileTarget =
       profile && Object.prototype.hasOwnProperty.call(PROFILE_TARGETS, profile)
@@ -2382,6 +2382,9 @@ function runCore(
   const restoreDomProtection = createSafeDom().protectFor(
     typeof document !== 'undefined' ? document : null
   );
+  // The scan's normalized selections (selectionOf), kept for its length.
+  const outerSelections = ownKeyOf(selectionOf, 'scanMemo');
+  setOwnKey(selectionOf, 'scanMemo', new WeakMap());
   try {
     // Shadow trees as the scan reads them: on unless includeShadowDom is off.
     const shadowDom = !(
@@ -2426,6 +2429,7 @@ function runCore(
       setOwnKey(settleAnimations, 'atScanStart', []);
     }
   } finally {
+    setOwnKey(selectionOf, 'scanMemo', outerSelections);
     restoreDomProtection();
     // The run's element-keyed caches (set up in createDomHelpers and
     // createContrastHelpers) go with it: left on the window, they kept every

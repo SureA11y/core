@@ -945,6 +945,20 @@ function normalizeRunOnly(runOnly) {
   return out;
 }
 
+// normalizeRunOnly for the checks that only read the result. During a scan
+// (runCore) each selection is normalized once, not once per rule; the
+// selection a scan runs on is the engine's own and nothing changes it.
+function selectionOf(runOnly) {
+  const memo = ownKeyOf(selectionOf, 'scanMemo');
+  if (!memo || !runOnly || typeof runOnly !== 'object') return normalizeRunOnly(runOnly);
+  let norm = memo.get(runOnly);
+  if (!norm) {
+    norm = normalizeRunOnly(runOnly);
+    memo.set(runOnly, norm);
+  }
+  return norm;
+}
+
 /**
  * Named conformance targets for engineOptions.profile, each the version-origin
  * tag set a caller would otherwise have to spell out (level tags do not nest,
@@ -2028,7 +2042,7 @@ function isCompositeMember(candidateId, def) {
 }
 
 function ruleMatchesRunOnly(def, runOnly, engineTag) {
-  const norm = normalizeRunOnly(runOnly);
+  const norm = selectionOf(runOnly);
   const includeMode = normalizeIncludeMode(norm.includeMode);
 
   const defTags = Array.isArray(def.tags) ? def.tags.map((t) => String(t).replace(/[A-Z]/g, asciiLowerChar)) : [];
@@ -2121,7 +2135,7 @@ function ruleMatchesRunOnly(def, runOnly, engineTag) {
 // groups it, or one of its tags. A profile's exclusions are among them
 // (applyProfile).
 function ruleExcludedByRunOnly(def, runOnly, engineTag) {
-  const norm = normalizeRunOnly(runOnly);
+  const norm = selectionOf(runOnly);
   // A rollup a profile waives, by its own id only.
   if (norm.excludeRollupIds.some((id) => ruleIdMatches(id, def.ruleId, engineTag || ENGINE_TAG))) {
     return true;
@@ -2163,7 +2177,7 @@ function ruleExcludedByRunOnly(def, runOnly, engineTag) {
 // The scan reports the criteria of a rule named on its own that ran, whether
 // or not the selection selects them (rollupCompositeResults).
 function ruleNamedOnItsOwn(def, runOnly, engineTag) {
-  const norm = normalizeRunOnly(runOnly);
+  const norm = selectionOf(runOnly);
   const tag = String(engineTag || ENGINE_TAG);
   const forStandard = norm.standardRuleIds.some((id) => ruleIdMatches(id, def.ruleId, tag));
   if (
@@ -2184,7 +2198,7 @@ function ruleNamedOnItsOwn(def, runOnly, engineTag) {
 // the selection names the rule for those criteria, and the scan reports them
 // (rollupCompositeResults), not the rule's other criteria.
 function criteriaNamingRule(def, runOnly) {
-  const norm = normalizeRunOnly(runOnly);
+  const norm = selectionOf(runOnly);
   const defTags = Array.isArray(def.tags) ? def.tags.map((t) => String(t).replace(/[A-Z]/g, asciiLowerChar)) : [];
   return defTags
     .filter((t) => norm.tags.includes(t) && Object.prototype.hasOwnProperty.call(WCAG_SC_BY_TAG, t))
