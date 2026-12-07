@@ -82,15 +82,25 @@ async function scan(browser, html, context = null, options = {}) {
   }
 }
 
+// What the cut text gives alone, fail or cantTell as the platform's fonts lay
+// it out: each case past the limit must give the same, and the question.
+async function alone(browser) {
+  const r = await scan(browser, page({ before: 10 }));
+  assert.notEqual(r.outcome, 'pass');
+  assert.ok(r.codes.length && !r.codes.includes('TEXT_LIMIT_REACHED'));
+  return r;
+}
+const withLimit = (r) => [...r.codes, 'TEXT_LIMIT_REACHED'].sort();
+
 test('text-spacing up to 3,000 texts is measured as before', { skip }, async () => {
   const browser = await chromium.launch({ executablePath });
   try {
+    const base = await alone(browser);
     // 2,999 paragraphs and the cut text: 3,000 texts.
     for (const before of [10, 2999]) {
       for (const context of [null, 'footer']) {
         const r = await scan(browser, page({ before }), context);
-        assert.equal(r.outcome, 'fail', `${before} ${context}`);
-        assert.ok(!r.codes.includes('TEXT_LIMIT_REACHED'), `${before} ${context}`);
+        assert.deepEqual([r.outcome, r.codes], [base.outcome, base.codes], `${before} ${context}`);
       }
     }
   } finally {
@@ -117,9 +127,10 @@ test(
 test('text-spacing past 3,000 texts still reports what it measured', { skip }, async () => {
   const browser = await chromium.launch({ executablePath });
   try {
+    const base = await alone(browser);
     const r = await scan(browser, page({ before: 3000, cutFirst: true }));
-    assert.equal(r.outcome, 'fail');
-    assert.deepEqual(r.codes, ['TEXT_CLIPPED', 'TEXT_LIMIT_REACHED']);
+    assert.equal(r.outcome, base.outcome);
+    assert.deepEqual(r.codes, withLimit(base));
     assert.equal(r.limitTier, 'cantTell');
   } finally {
     await browser.close();
@@ -132,9 +143,10 @@ test(
   async () => {
     const browser = await chromium.launch({ executablePath });
     try {
+      const base = await alone(browser);
       const r = await scan(browser, page({ before: 3000 }), 'footer');
-      assert.equal(r.outcome, 'fail');
-      assert.deepEqual(r.codes, ['TEXT_CLIPPED', 'TEXT_LIMIT_REACHED']);
+      assert.equal(r.outcome, base.outcome);
+      assert.deepEqual(r.codes, withLimit(base));
       assert.equal(r.judgedTextLeftOut, false);
     } finally {
       await browser.close();
@@ -145,11 +157,12 @@ test(
 test('text-spacing keeps judged text in place of excluded text', { skip }, async () => {
   const browser = await chromium.launch({ executablePath });
   try {
+    const base = await alone(browser);
     const r = await scan(browser, page({ skipped: 3000 }), null, {
       excludeSelectors: ['.skip']
     });
-    assert.equal(r.outcome, 'fail');
-    assert.deepEqual(r.codes, ['TEXT_CLIPPED', 'TEXT_LIMIT_REACHED']);
+    assert.equal(r.outcome, base.outcome);
+    assert.deepEqual(r.codes, withLimit(base));
     assert.equal(r.judgedTextLeftOut, false);
   } finally {
     await browser.close();
