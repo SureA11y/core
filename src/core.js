@@ -4673,9 +4673,19 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         const cs = __contrastComputedStyle(el);
         if (!cs) return false;
         if (Number.parseFloat(cs.fontSize) === 0) return true;
-        const color = parseCssColorToRgba(__textFillOfEl(el, cs));
-        if (color && color.a === 0) {
-          if (!__clipTextOwner(el) && !__drawsOutlineEl(el, cs)) return true;
+        // A field showing its placeholder draws it in the ::placeholder style,
+        // which an opacity of 0 hides as well as a transparent color.
+        const field = __fieldText(el);
+        if (field && field.placeholder) {
+          const ph = field.style;
+          const fill = parseCssColorToRgba(__textFillOf(ph));
+          const own = Number.parseFloat(ph.opacity);
+          if (((fill && fill.a === 0) || own === 0) && !__drawsOutlineEl(el, ph)) return true;
+        } else {
+          const color = parseCssColorToRgba(__textFillOfEl(el, cs));
+          if (color && color.a === 0) {
+            if (!__clipTextOwner(el) && !__drawsOutlineEl(el, cs)) return true;
+          }
         }
         if (
           visibilityMode !== 'styleAndGeometry' ||
@@ -144916,9 +144926,19 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         const cs = __contrastComputedStyle(el);
         if (!cs) return false;
         if (Number.parseFloat(cs.fontSize) === 0) return true;
-        const color = parseCssColorToRgba(__textFillOfEl(el, cs));
-        if (color && color.a === 0) {
-          if (!__clipTextOwner(el) && !__drawsOutlineEl(el, cs)) return true;
+        // A field showing its placeholder draws it in the ::placeholder style,
+        // which an opacity of 0 hides as well as a transparent color.
+        const field = __fieldText(el);
+        if (field && field.placeholder) {
+          const ph = field.style;
+          const fill = parseCssColorToRgba(__textFillOf(ph));
+          const own = Number.parseFloat(ph.opacity);
+          if (((fill && fill.a === 0) || own === 0) && !__drawsOutlineEl(el, ph)) return true;
+        } else {
+          const color = parseCssColorToRgba(__textFillOfEl(el, cs));
+          if (color && color.a === 0) {
+            if (!__clipTextOwner(el) && !__drawsOutlineEl(el, cs)) return true;
+          }
         }
         if (
           visibilityMode !== 'styleAndGeometry' ||

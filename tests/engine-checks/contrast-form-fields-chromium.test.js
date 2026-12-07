@@ -172,6 +172,28 @@ const CASES = [
     'notApplicable',
     'BACKGROUND_IMAGE_OR_GRADIENT'
   ],
+  // A placeholder hidden with opacity 0 or a transparent color shows nothing.
+  [
+    'a placeholder at opacity 0',
+    `${ph('color:#ccc;opacity:0')}<input id="f" aria-label="f" placeholder="Search">`,
+    null,
+    'notApplicable',
+    null
+  ],
+  [
+    'a transparent placeholder',
+    `${ph('color:transparent')}<input id="f" aria-label="f" placeholder="Search">`,
+    null,
+    'notApplicable',
+    null
+  ],
+  [
+    'a placeholder at #ccc in a field whose own color is transparent',
+    `${ph('color:#ccc')}<input id="f" aria-label="f" placeholder="Search" style="color:transparent">`,
+    null,
+    'fail',
+    1.61
+  ],
   // A date field shows no placeholder.
   [
     'an empty date field with a placeholder',
