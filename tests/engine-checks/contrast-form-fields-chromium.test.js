@@ -172,10 +172,25 @@ const CASES = [
     'notApplicable',
     'BACKGROUND_IMAGE_OR_GRADIENT'
   ],
-  // A placeholder hidden with opacity 0 or a transparent color shows nothing.
+  // A placeholder hidden with visibility, an opacity that paints nothing or a
+  // transparent color shows nothing.
   [
     'a placeholder at opacity 0',
     `${ph('color:#ccc;opacity:0')}<input id="f" aria-label="f" placeholder="Search">`,
+    null,
+    'notApplicable',
+    null
+  ],
+  [
+    'a placeholder at opacity 0.001',
+    `${ph('color:#ccc;opacity:0.001')}<input id="f" aria-label="f" placeholder="Search">`,
+    null,
+    'notApplicable',
+    null
+  ],
+  [
+    'a placeholder with visibility hidden',
+    `${ph('color:#ccc;visibility:hidden')}<input id="f" aria-label="f" placeholder="Search">`,
     null,
     'notApplicable',
     null
