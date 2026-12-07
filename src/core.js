@@ -2936,6 +2936,12 @@ const createSafeDom = (function createSafeDom() {
       if (ch === '\\') {
         out += selector.slice(i, i + 2);
         i++;
+      } else if (ch === '/' && selector[i + 1] === '*') {
+        // Copied whole: a comma or bracket in a comment is no part of the list.
+        const end = selector.indexOf('*/', i + 2);
+        const j = end === -1 ? selector.length : end + 2;
+        out += selector.slice(i, j);
+        i = j - 1;
       } else if (ch === '"' || ch === "'") {
         let j = i + 1;
         while (j < selector.length && selector[j] !== ch) j += selector[j] === '\\' ? 2 : 1;
@@ -143096,6 +143102,12 @@ const createSafeDom = (function createSafeDom() {
       if (ch === '\\') {
         out += selector.slice(i, i + 2);
         i++;
+      } else if (ch === '/' && selector[i + 1] === '*') {
+        // Copied whole: a comma or bracket in a comment is no part of the list.
+        const end = selector.indexOf('*/', i + 2);
+        const j = end === -1 ? selector.length : end + 2;
+        out += selector.slice(i, j);
+        i = j - 1;
       } else if (ch === '"' || ch === "'") {
         let j = i + 1;
         while (j < selector.length && selector[j] !== ch) j += selector[j] === '\\' ? 2 : 1;
@@ -173268,6 +173280,12 @@ const createSafeDom = (function createSafeDom() {
       if (ch === '\\') {
         out += selector.slice(i, i + 2);
         i++;
+      } else if (ch === '/' && selector[i + 1] === '*') {
+        // Copied whole: a comma or bracket in a comment is no part of the list.
+        const end = selector.indexOf('*/', i + 2);
+        const j = end === -1 ? selector.length : end + 2;
+        out += selector.slice(i, j);
+        i = j - 1;
       } else if (ch === '"' || ch === "'") {
         let j = i + 1;
         while (j < selector.length && selector[j] !== ch) j += selector[j] === '\\' ? 2 : 1;
