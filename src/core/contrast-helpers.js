@@ -1452,6 +1452,12 @@ function createContrastHelpers(opts, shared) {
           if (color && color.a === 0) {
             if (!__clipTextOwner(el) && !__drawsOutlineEl(el, cs)) return true;
           }
+          // Its own text drawn as an icon by an icon font.
+          let own = '';
+          for (let n = dom.firstChild(el); n; n = dom.nextSibling(n)) {
+            if (dom.nodeType(n) === 3) own += dom.nodeValue(n) || '';
+          }
+          if (__iconGlyphText(cs, own, dom.ownerDocument(el))) return true;
         }
         if (
           visibilityMode !== 'styleAndGeometry' ||
@@ -6150,6 +6156,61 @@ function createContrastHelpers(opts, shared) {
     'area'
   ]);
 
+  // Icon fonts that draw a ligature name ("lightbulb", "arrow_back") as one
+  // pictured glyph: no text, so WCAG 1.4.3 doesn't apply. Same list as label-in-name.
+  const __ICON_FONT_FAMILIES = new Set([
+    'material icons',
+    'material icons outlined',
+    'material icons round',
+    'material icons sharp',
+    'material icons two tone',
+    'material symbols outlined',
+    'material symbols rounded',
+    'material symbols sharp',
+    'font awesome 5 free',
+    'font awesome 5 brands',
+    'font awesome 5 pro',
+    'font awesome 6 free',
+    'font awesome 6 brands',
+    'font awesome 6 pro',
+    'fontawesome',
+    'glyphicons halflings',
+    'ionicons',
+    'icomoon',
+    'bootstrap-icons',
+    'bootstrap icons',
+    'feather'
+  ]);
+  const __iconFacesByDoc = new WeakMap();
+  // Whether `style` draws `text` as an icon: a ligature name in a known icon
+  // font that is the first family named and that the page has loaded.
+  function __iconGlyphText(style, text, doc) {
+    try {
+      if (!style || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(String(text || '').trim())) return false;
+      const unquote = (f) =>
+        String(f || '')
+          .trim()
+          .replace(/^['"]|['"]$/g, '')
+          .toLowerCase();
+      const family = unquote(String(style.fontFamily || '').split(',')[0]);
+      if (!__ICON_FONT_FAMILIES.has(family) || !doc) return false;
+      let loaded = __iconFacesByDoc.get(doc);
+      if (!loaded) {
+        loaded = new Set();
+        const fonts = dom.fonts(doc);
+        if (fonts && typeof fonts.forEach === 'function') {
+          fonts.forEach((face) => {
+            if (face && face.status === 'loaded') loaded.add(unquote(face.family));
+          });
+        }
+        __iconFacesByDoc.set(doc, loaded);
+      }
+      return loaded.has(family);
+    } catch {
+      return false;
+    }
+  }
+
   const __generatedTextCache = new WeakMap();
   // Whether a document has a layout (__hasLayout), asked once per run.
   const __layoutByDoc = new WeakMap();
@@ -6228,7 +6289,11 @@ function createContrastHelpers(opts, shared) {
         Number.parseFloat(ps.fontSize) !== 0 &&
         !/^(hidden|collapse)$/.test(String(ps.visibility || '')) &&
         !(fill && fill.a === 0);
-      if (drawn && (!read.readable || __hasLetterOrDigit(read.text))) {
+      if (
+        drawn &&
+        (!read.readable || __hasLetterOrDigit(read.text)) &&
+        !(read.readable && __iconGlyphText(ps, read.text, doc))
+      ) {
         out = { style: ps, readable: read.readable, value, outside };
       }
     } catch {

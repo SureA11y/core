@@ -69,7 +69,11 @@
  *   browser's own colors is taken to meet the ratio (WCAG G148), and when
  *   that can't be told it is a `cantTell` occurrence. A placeholder its
  *   ::placeholder style hides, at opacity 0 or in a transparent color, shows
- *   no text and is left out, as other text drawn nowhere is.
+ *   no text and is left out, as other text drawn nowhere is. A ligature
+ *   name a known icon font draws as one pictured glyph ("lightbulb" in
+ *   Material Icons) is no text either, where the font is the first family
+ *   named and the page loaded it; where it didn't load, the word shows and
+ *   is measured.
  *   Text with no opaque background behind it, up to the root, is measured
  *   on the canvas the browser paints under the page, in either contrast
  *   mode: the Canvas color of the color scheme the page is drawn in, which
