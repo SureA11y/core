@@ -468,6 +468,7 @@ export interface RuleHelpers {
   getRefElements: RuleHelper;
   animationsAtScanStart: RuleHelper;
   ariaOwnersOf: RuleHelper;
+  ligatureIconText: RuleHelper;
   paintContainedByContentVisibility: RuleHelper;
   cssRulesOf: RuleHelper;
   cssConditionApplies: RuleHelper;

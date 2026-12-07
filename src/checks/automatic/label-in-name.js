@@ -66,7 +66,9 @@
  *   readable actually renders); and a whole visible label of exactly one
  *   character that doesn't even appear inside the accessible name, which
  *   per ACT 2ee8b8 may be "non-text content" (e.g. "X" meaning "close")
- *   rather than literal text.
+ *   rather than literal text. Text a font draws as one ligature glyph
+ *   (helpers.ligatureIconText) shows no word and is no part of the visible
+ *   label.
  * @reports
  *   - `visibleLabel`, `accessibleName`: the visible label text and the
  *     accessible name, as found.
@@ -634,6 +636,7 @@ function runInPage(ctx) {
               eligibleByParent.set(p, ok);
             }
             const value = String(dom.nodeValue(n) || '');
+            if (drawnAsIcon(p, value)) continue;
             if (ok === 'shown' || (ok === 'ariaHidden' && !isHiddenIconText(p, value, container))) {
               parts.push({ node: n, value });
             }
@@ -975,6 +978,12 @@ function runInPage(ctx) {
       node = dom.parentElement(node);
     }
     return false;
+  }
+
+  // Text a font draws as one ligature glyph shows no word (ACT 2ee8b8).
+  function drawnAsIcon(parent, text) {
+    if (typeof helpers.ligatureIconText !== 'function') return false;
+    return helpers.ligatureIconText(computedStyleOf(parent), text, dom.ownerDocument(parent));
   }
 
   function isIconFontElement(node) {
