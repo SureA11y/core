@@ -27194,8 +27194,8 @@ const LEAN_DIRECTIONS = [
 ];
 // From scripts/data/lean-measures.json -- how often each lean was right.
 const LEAN_MEASURES = {
-  "corpus": "W3C ACT Task Force test cases, 2026-12-05",
-  "coreVersion": "1.19.0",
+  "corpus": "W3C ACT Task Force test cases, 2026-12-07",
+  "coreVersion": "1.19.1",
   "minCases": 5,
   "leans": {
     "aria-prohibited-attr": {
@@ -167654,8 +167654,8 @@ const LEAN_DIRECTIONS = [
 ];
 // From scripts/data/lean-measures.json -- how often each lean was right.
 const LEAN_MEASURES = {
-  "corpus": "W3C ACT Task Force test cases, 2026-12-05",
-  "coreVersion": "1.19.0",
+  "corpus": "W3C ACT Task Force test cases, 2026-12-07",
+  "coreVersion": "1.19.1",
   "minCases": 5,
   "leans": {
     "aria-prohibited-attr": {
