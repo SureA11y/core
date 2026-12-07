@@ -14,6 +14,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- **A hidden placeholder is no longer measured for contrast**: a placeholder its `::placeholder` style hides, with `opacity: 0` or a transparent color, as Angular Material does while a floating label stands in for it, was reported at 1.00:1. It is now left out, as other text drawn nowhere is. A visible placeholder in a field whose own text color is transparent is now measured. (#460)
+
 - **ARIA ownership rules follow `aria-owns` as browsers do**: an element another element's `aria-owns` names is that owner's child in the accessibility tree, with what it holds, not its DOM parent's. `aria-prohibited-children` no longer reports a search field an overlay pane moves out of a listbox, and `aria-required-parent` and `aria-required-children` now find an item moved away from its list. An owner the accessibility tree leaves out takes nothing. (#458)
 
 - **A case-flagged selector with a comma in a comment no longer throws under jsdom**: querying an element with a selector such as `/* a, b */[role="img" i], ...` read the comment's comma as the list's, and the reduced query was invalid. Comments are kept whole.

@@ -67,7 +67,9 @@
  *   opacity or background, or the field's background, differ from the
  *   browser's own, read in a blank frame. A placeholder left in the
  *   browser's own colors is taken to meet the ratio (WCAG G148), and when
- *   that can't be told it is a `cantTell` occurrence.
+ *   that can't be told it is a `cantTell` occurrence. A placeholder its
+ *   ::placeholder style hides, at opacity 0 or in a transparent color, shows
+ *   no text and is left out, as other text drawn nowhere is.
  *   Text with no opaque background behind it, up to the root, is measured
  *   on the canvas the browser paints under the page, in either contrast
  *   mode: the Canvas color of the color scheme the page is drawn in, which
