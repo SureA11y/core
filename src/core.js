@@ -2927,6 +2927,9 @@ const createSafeDom = (function createSafeDom() {
     let out = '';
     let flagged = false;
     let depth = 0;
+    // Where out's top-level commas are: reduced to their names, several
+    // attribute selectors become the same entry ([role], [role]).
+    const cuts = [];
     let ok = selector.indexOf(':scope') === -1;
     for (let i = 0; ok && i < selector.length; i++) {
       const ch = selector[i];
@@ -2963,10 +2966,25 @@ const createSafeDom = (function createSafeDom() {
       } else {
         if (ch === '(') depth++;
         else if (ch === ')') depth--;
+        else if (ch === ',' && depth === 0) cuts.push(out.length);
         out += ch;
       }
     }
-    const result = ok && flagged ? out : null;
+    let result = ok && flagged ? out : null;
+    if (result !== null && cuts.length) {
+      // Each entry once: a list matches what any of its entries matches.
+      // An empty entry makes the list invalid: such a list is left as it is.
+      const entries = [];
+      let from = 0;
+      let empty = false;
+      for (const at of cuts.concat(result.length)) {
+        const entry = result.slice(from, at);
+        if (!entry.trim()) empty = true;
+        else if (entries.every((e) => e.trim() !== entry.trim())) entries.push(entry);
+        from = at + 1;
+      }
+      if (!empty) result = entries.join(',');
+    }
     if (flaglessBySelector.size < 500) flaglessBySelector.set(selector, result);
     return result;
   }
@@ -142856,6 +142874,9 @@ const createSafeDom = (function createSafeDom() {
     let out = '';
     let flagged = false;
     let depth = 0;
+    // Where out's top-level commas are: reduced to their names, several
+    // attribute selectors become the same entry ([role], [role]).
+    const cuts = [];
     let ok = selector.indexOf(':scope') === -1;
     for (let i = 0; ok && i < selector.length; i++) {
       const ch = selector[i];
@@ -142892,10 +142913,25 @@ const createSafeDom = (function createSafeDom() {
       } else {
         if (ch === '(') depth++;
         else if (ch === ')') depth--;
+        else if (ch === ',' && depth === 0) cuts.push(out.length);
         out += ch;
       }
     }
-    const result = ok && flagged ? out : null;
+    let result = ok && flagged ? out : null;
+    if (result !== null && cuts.length) {
+      // Each entry once: a list matches what any of its entries matches.
+      // An empty entry makes the list invalid: such a list is left as it is.
+      const entries = [];
+      let from = 0;
+      let empty = false;
+      for (const at of cuts.concat(result.length)) {
+        const entry = result.slice(from, at);
+        if (!entry.trim()) empty = true;
+        else if (entries.every((e) => e.trim() !== entry.trim())) entries.push(entry);
+        from = at + 1;
+      }
+      if (!empty) result = entries.join(',');
+    }
     if (flaglessBySelector.size < 500) flaglessBySelector.set(selector, result);
     return result;
   }
@@ -173010,6 +173046,9 @@ const createSafeDom = (function createSafeDom() {
     let out = '';
     let flagged = false;
     let depth = 0;
+    // Where out's top-level commas are: reduced to their names, several
+    // attribute selectors become the same entry ([role], [role]).
+    const cuts = [];
     let ok = selector.indexOf(':scope') === -1;
     for (let i = 0; ok && i < selector.length; i++) {
       const ch = selector[i];
@@ -173046,10 +173085,25 @@ const createSafeDom = (function createSafeDom() {
       } else {
         if (ch === '(') depth++;
         else if (ch === ')') depth--;
+        else if (ch === ',' && depth === 0) cuts.push(out.length);
         out += ch;
       }
     }
-    const result = ok && flagged ? out : null;
+    let result = ok && flagged ? out : null;
+    if (result !== null && cuts.length) {
+      // Each entry once: a list matches what any of its entries matches.
+      // An empty entry makes the list invalid: such a list is left as it is.
+      const entries = [];
+      let from = 0;
+      let empty = false;
+      for (const at of cuts.concat(result.length)) {
+        const entry = result.slice(from, at);
+        if (!entry.trim()) empty = true;
+        else if (entries.every((e) => e.trim() !== entry.trim())) entries.push(entry);
+        from = at + 1;
+      }
+      if (!empty) result = entries.join(',');
+    }
     if (flaglessBySelector.size < 500) flaglessBySelector.set(selector, result);
     return result;
   }
