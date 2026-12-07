@@ -19756,6 +19756,34 @@ const createDomHelpers = (function createDomHelpers(opts) {
     }
   }
 
+  // The elements in el's own tree whose aria-owns names el, in tree order:
+  // not el itself nor one inside it, ownerships a browser ignores.
+  const __ariaOwnersByTree = new WeakMap();
+  function ariaOwnersOf(el) {
+    try {
+      const id = isElement(el) ? String(dom.getAttribute(el, 'id') || '').trim() : '';
+      const tree = id ? __idTreeOf(el) : null;
+      if (!tree) return [];
+      let byId = __ariaOwnersByTree.get(tree);
+      if (!byId) {
+        byId = new Map();
+        for (const owner of dom.querySelectorAll(tree, '[aria-owns]')) {
+          const tokens = String(dom.getAttribute(owner, 'aria-owns') || '').split(/\s+/);
+          for (const tok of new Set(tokens.filter(Boolean))) {
+            if (!byId.has(tok)) byId.set(tok, []);
+            byId.get(tok).push(owner);
+          }
+        }
+        __ariaOwnersByTree.set(tree, byId);
+      }
+      return (byId.get(id) || []).filter(
+        (o) => o !== el && !dom.contains(el, o) && getElementByIdInTree(o, id) === el
+      );
+    } catch {
+      return [];
+    }
+  }
+
   // A closed <details> shows only its summary: its first <summary> child,
   // which stays on the page as the toggle. Every other descendant is hidden,
   // including another <summary> and anything in an open <details> nested in
@@ -26865,6 +26893,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     // IDREF primitives
     resolveIdRefs,
     getElementByIdInTree,
+    ariaOwnersOf,
     getTextFromIdRefs,
     getTextFromElements,
     getReflectedRefs,
@@ -73677,8 +73706,25 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return out;
   }
 
+  // A child another element's aria-owns moves is that owner's child, not
+  // el's (helpers.ariaOwnersOf); what a wrapper owns is its own.
+  // An owner the accessibility tree leaves out takes nothing, as browsers do.
+  const ownersOf = (el) =>
+    typeof helpers.ariaOwnersOf === 'function'
+      ? helpers.ariaOwnersOf(el).filter(isEligibleAcc)
+      : [];
+  const movedByOwns = (el) => ownersOf(el).length > 0;
+  function ownedRefsOf(el) {
+    const ownsAttr = dom.getAttribute(el, 'aria-owns');
+    if (!ownsAttr || !helpers.resolveIdRefs) return [];
+    const resolved = helpers.resolveIdRefs(ownsAttr, ctx, { maxRefs: 50 }, el);
+    return (resolved.refs || []).filter((ref) => ref && ref !== el && !dom.contains(ref, el));
+  }
   function collectOwnedRoles(el, out, depth, requiredSet) {
-    collectFromKids(childElementsOf(el), out, depth, requiredSet);
+    const kids = childElementsOf(el).filter((kid) => !movedByOwns(kid));
+    // The container's own aria-owns is read after the walk.
+    if (depth > 0) for (const ref of ownedRefsOf(el)) if (!kids.includes(ref)) kids.push(ref);
+    collectFromKids(kids, out, depth, requiredSet);
   }
 
   function collectFromKids(kids, out, depth, requiredSet) {
@@ -73799,15 +73845,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     collectOwnedRoles(el, owned, 0, requiredSet);
     // The elements aria-owns adds to the container are its children too
     // (header comment); one already found in the DOM subtree counts once.
-    const ownsAttr = dom.getAttribute(el, 'aria-owns');
-    if (ownsAttr && helpers.resolveIdRefs) {
-      const resolved = helpers.resolveIdRefs(ownsAttr, ctx, { maxRefs: 50 }, el);
-      const seen = new Set(owned.map((entry) => entry.el));
-      const refs = (resolved.refs || []).filter(
-        (ref) => ref && !seen.has(ref) && !dom.contains(ref, el)
-      );
-      collectFromKids(refs, owned, 0, requiredSet);
-    }
+    const seen = new Set(owned.map((entry) => entry.el));
+    collectFromKids(
+      ownedRefsOf(el).filter((ref) => !seen.has(ref)),
+      owned,
+      0,
+      requiredSet
+    );
 
     for (const entry of owned) {
       if (entry.role && allowedSet.has(entry.role)) continue;
@@ -74466,6 +74510,24 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
   }
 
+  // Whether a descendant is still el's in the accessibility tree: an
+  // element another's aria-owns names moves there, with what it holds.
+  const parentOf =
+    typeof helpers.composedParent === 'function'
+      ? helpers.composedParent
+      : (n) => (n ? dom.parentElement(n) : null);
+  function ownedWithin(cand, el) {
+    if (typeof helpers.ariaOwnersOf !== 'function') return true;
+    let cur = cand;
+    for (let guard = 0; cur && cur !== el && guard < 200; guard++) {
+      // An owner the accessibility tree leaves out takes nothing.
+      const owners = helpers.ariaOwnersOf(cur).filter(isEligibleAcc);
+      if (owners.includes(el)) return true;
+      cur = owners.length ? owners[0] : parentOf(cur);
+    }
+    return cur === el;
+  }
+
   for (const el of nodes) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
 
@@ -74494,7 +74556,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
     for (const cand of descendants) {
       const candRole = ariaHelpers.getContainmentRole(cand);
-      if (candRole && ownedSet.has(candRole)) {
+      if (candRole && ownedSet.has(candRole) && ownedWithin(cand, el)) {
         found = true;
         break;
       }
@@ -74504,7 +74566,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // the candidate selector can't name.
     if (!found && typeof helpers.getInternalsRoleElements === 'function') {
       for (const { el: cand, role: candRole } of helpers.getInternalsRoleElements()) {
-        if (cand !== el && ownedSet.has(candRole) && dom.contains(el, cand)) {
+        if (
+          cand !== el &&
+          ownedSet.has(candRole) &&
+          dom.contains(el, cand) &&
+          ownedWithin(cand, el)
+        ) {
           found = true;
           break;
         }
@@ -74534,7 +74601,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         for (const cand of composed) {
           if (!cand || !dom.get(cand, 'getAttribute')) continue;
           const candRole = ariaHelpers.getContainmentRole(cand);
-          if (candRole && ownedSet.has(candRole)) {
+          if (candRole && ownedSet.has(candRole) && ownedWithin(cand, el)) {
             found = true;
             break;
           }
@@ -74827,10 +74894,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // no ARIA role (helpers.roleTypo), which the walk passes as roleless.
   let walkNote = null;
 
+  // The parent an element has in the accessibility tree: the first owner,
+  // by tree order, the tree includes (helpers.ariaOwnersOf), else its composed parent.
+  function parentInTree(n) {
+    const owners =
+      typeof helpers.ariaOwnersOf === 'function' && dom.nodeType(n) === 1
+        ? helpers.ariaOwnersOf(n).filter(isEligibleAcc)
+        : [];
+    return owners.length ? owners[0] : getComposedParent(n);
+  }
+
   function hasAcceptableAncestorContext(el, acceptableRoles, ownRole) {
     walkNote = { blocker: null, blockerRole: '', typoEl: null, typo: null };
     const allowsGroup = acceptableRoles.has('group');
-    let cur = getComposedParent(el);
+    let cur = parentInTree(el);
     let guard = 0;
     // Mutable working copy: passing a transparent "group" ancestor also
     // makes the element's OWN role an acceptable context from that point on
@@ -74841,7 +74918,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     let roles = acceptableRoles;
     while (cur && guard++ < 200) {
       if (dom.nodeType(cur) !== 1) {
-        cur = getComposedParent(cur);
+        cur = parentInTree(cur);
         continue;
       }
       const role = getRealContextRole(cur);
@@ -74853,13 +74930,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         }
       }
       if (!role) {
-        cur = getComposedParent(cur);
+        cur = parentInTree(cur);
         continue;
       }
       if (role === 'group' && allowsGroup && GROUP_TRANSPARENT_FOR_ROLES.has(ownRole)) {
         if (roles === acceptableRoles) roles = new Set(acceptableRoles);
         roles.add(ownRole);
-        cur = getComposedParent(cur);
+        cur = parentInTree(cur);
         continue;
       }
       if (!roles.has(role)) {
@@ -74875,14 +74952,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // The nearest ancestor above a blocking one whose role the element
   // needs: the parent it was meant to have.
   function acceptableAbove(blocker, acceptableRoles) {
-    let cur = getComposedParent(blocker);
+    let cur = parentInTree(blocker);
     let guard = 0;
     while (cur && guard++ < 200) {
       if (dom.nodeType(cur) === 1) {
         const role = ariaHelpers.getContainmentRole(cur);
         if (role && acceptableRoles.has(role)) return { el: cur, role };
       }
-      cur = getComposedParent(cur);
+      cur = parentInTree(cur);
     }
     return null;
   }
@@ -159922,6 +159999,34 @@ const createDomHelpers = (function createDomHelpers(opts) {
     }
   }
 
+  // The elements in el's own tree whose aria-owns names el, in tree order:
+  // not el itself nor one inside it, ownerships a browser ignores.
+  const __ariaOwnersByTree = new WeakMap();
+  function ariaOwnersOf(el) {
+    try {
+      const id = isElement(el) ? String(dom.getAttribute(el, 'id') || '').trim() : '';
+      const tree = id ? __idTreeOf(el) : null;
+      if (!tree) return [];
+      let byId = __ariaOwnersByTree.get(tree);
+      if (!byId) {
+        byId = new Map();
+        for (const owner of dom.querySelectorAll(tree, '[aria-owns]')) {
+          const tokens = String(dom.getAttribute(owner, 'aria-owns') || '').split(/\s+/);
+          for (const tok of new Set(tokens.filter(Boolean))) {
+            if (!byId.has(tok)) byId.set(tok, []);
+            byId.get(tok).push(owner);
+          }
+        }
+        __ariaOwnersByTree.set(tree, byId);
+      }
+      return (byId.get(id) || []).filter(
+        (o) => o !== el && !dom.contains(el, o) && getElementByIdInTree(o, id) === el
+      );
+    } catch {
+      return [];
+    }
+  }
+
   // A closed <details> shows only its summary: its first <summary> child,
   // which stays on the page as the toggle. Every other descendant is hidden,
   // including another <summary> and anything in an open <details> nested in
@@ -167031,6 +167136,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     // IDREF primitives
     resolveIdRefs,
     getElementByIdInTree,
+    ariaOwnersOf,
     getTextFromIdRefs,
     getTextFromElements,
     getReflectedRefs,

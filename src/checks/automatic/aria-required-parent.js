@@ -46,7 +46,9 @@
  *   so a slotted element's real rendered ancestor context (e.g. a shadow-
  *   tree role="list" wrapper around its <slot>) is found even though it's
  *   invisible to plain DOM containment; aria-owns is checked as a second,
- *   independent path via a reverse lookup over the search root.
+ *   independent path via a reverse lookup over the search root. An element
+ *   on the way up that another element's aria-owns names is that owner's
+ *   child (`helpers.ariaOwnersOf`), so the walk goes on from the owner.
  * - Gated on isIncludedInAccessibilityTree for the element itself (ACT
  *   scopes the rule to elements included in the accessibility tree). The
  *   ancestor-role
@@ -238,10 +240,20 @@ function runInPage(ctx) {
   // no ARIA role (helpers.roleTypo), which the walk passes as roleless.
   let walkNote = null;
 
+  // The parent an element has in the accessibility tree: the first owner,
+  // by tree order, the tree includes (helpers.ariaOwnersOf), else its composed parent.
+  function parentInTree(n) {
+    const owners =
+      typeof helpers.ariaOwnersOf === 'function' && dom.nodeType(n) === 1
+        ? helpers.ariaOwnersOf(n).filter(isEligibleAcc)
+        : [];
+    return owners.length ? owners[0] : getComposedParent(n);
+  }
+
   function hasAcceptableAncestorContext(el, acceptableRoles, ownRole) {
     walkNote = { blocker: null, blockerRole: '', typoEl: null, typo: null };
     const allowsGroup = acceptableRoles.has('group');
-    let cur = getComposedParent(el);
+    let cur = parentInTree(el);
     let guard = 0;
     // Mutable working copy: passing a transparent "group" ancestor also
     // makes the element's OWN role an acceptable context from that point on
@@ -252,7 +264,7 @@ function runInPage(ctx) {
     let roles = acceptableRoles;
     while (cur && guard++ < 200) {
       if (dom.nodeType(cur) !== 1) {
-        cur = getComposedParent(cur);
+        cur = parentInTree(cur);
         continue;
       }
       const role = getRealContextRole(cur);
@@ -264,13 +276,13 @@ function runInPage(ctx) {
         }
       }
       if (!role) {
-        cur = getComposedParent(cur);
+        cur = parentInTree(cur);
         continue;
       }
       if (role === 'group' && allowsGroup && GROUP_TRANSPARENT_FOR_ROLES.has(ownRole)) {
         if (roles === acceptableRoles) roles = new Set(acceptableRoles);
         roles.add(ownRole);
-        cur = getComposedParent(cur);
+        cur = parentInTree(cur);
         continue;
       }
       if (!roles.has(role)) {
@@ -286,14 +298,14 @@ function runInPage(ctx) {
   // The nearest ancestor above a blocking one whose role the element
   // needs: the parent it was meant to have.
   function acceptableAbove(blocker, acceptableRoles) {
-    let cur = getComposedParent(blocker);
+    let cur = parentInTree(blocker);
     let guard = 0;
     while (cur && guard++ < 200) {
       if (dom.nodeType(cur) === 1) {
         const role = ariaHelpers.getContainmentRole(cur);
         if (role && acceptableRoles.has(role)) return { el: cur, role };
       }
-      cur = getComposedParent(cur);
+      cur = parentInTree(cur);
     }
     return null;
   }

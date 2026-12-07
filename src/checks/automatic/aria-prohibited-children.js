@@ -100,7 +100,9 @@
  *   too (WAI-ARIA 1.2 aria-owns; ACT bc4a75 Failed Example 5), judged the
  *   same way as its DOM children and resolved with `helpers.resolveIdRefs`
  *   as aria-required-children resolves them. An element both in the DOM
- *   subtree and referenced is judged once.
+ *   subtree and referenced is judged once. A DOM child another element's
+ *   aria-owns names is that owner's child, as browsers build the tree, and
+ *   is left out, with what it holds (`helpers.ariaOwnersOf`).
  * - Recursion stops at the first non-transparent role boundary: a nested
  *   container with its own real role
  *   (e.g. a `<div role="listbox">` inside a menubar) is evaluated as its
@@ -318,8 +320,25 @@ function runInPage(ctx) {
     return out;
   }
 
+  // A child another element's aria-owns moves is that owner's child, not
+  // el's (helpers.ariaOwnersOf); what a wrapper owns is its own.
+  // An owner the accessibility tree leaves out takes nothing, as browsers do.
+  const ownersOf = (el) =>
+    typeof helpers.ariaOwnersOf === 'function'
+      ? helpers.ariaOwnersOf(el).filter(isEligibleAcc)
+      : [];
+  const movedByOwns = (el) => ownersOf(el).length > 0;
+  function ownedRefsOf(el) {
+    const ownsAttr = dom.getAttribute(el, 'aria-owns');
+    if (!ownsAttr || !helpers.resolveIdRefs) return [];
+    const resolved = helpers.resolveIdRefs(ownsAttr, ctx, { maxRefs: 50 }, el);
+    return (resolved.refs || []).filter((ref) => ref && ref !== el && !dom.contains(ref, el));
+  }
   function collectOwnedRoles(el, out, depth, requiredSet) {
-    collectFromKids(childElementsOf(el), out, depth, requiredSet);
+    const kids = childElementsOf(el).filter((kid) => !movedByOwns(kid));
+    // The container's own aria-owns is read after the walk.
+    if (depth > 0) for (const ref of ownedRefsOf(el)) if (!kids.includes(ref)) kids.push(ref);
+    collectFromKids(kids, out, depth, requiredSet);
   }
 
   function collectFromKids(kids, out, depth, requiredSet) {
@@ -440,15 +459,13 @@ function runInPage(ctx) {
     collectOwnedRoles(el, owned, 0, requiredSet);
     // The elements aria-owns adds to the container are its children too
     // (header comment); one already found in the DOM subtree counts once.
-    const ownsAttr = dom.getAttribute(el, 'aria-owns');
-    if (ownsAttr && helpers.resolveIdRefs) {
-      const resolved = helpers.resolveIdRefs(ownsAttr, ctx, { maxRefs: 50 }, el);
-      const seen = new Set(owned.map((entry) => entry.el));
-      const refs = (resolved.refs || []).filter(
-        (ref) => ref && !seen.has(ref) && !dom.contains(ref, el)
-      );
-      collectFromKids(refs, owned, 0, requiredSet);
-    }
+    const seen = new Set(owned.map((entry) => entry.el));
+    collectFromKids(
+      ownedRefsOf(el).filter((ref) => !seen.has(ref)),
+      owned,
+      0,
+      requiredSet
+    );
 
     for (const entry of owned) {
       if (entry.role && allowedSet.has(entry.role)) continue;

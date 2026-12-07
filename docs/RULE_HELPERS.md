@@ -698,6 +698,12 @@ The first element with that id in `from`'s own tree. Use it instead of
 `dom.getElementById(document, id)` for any single ID reference (`headers`, one
 `aria-owns` token, an `aria-labelledby` target read by hand).
 
+### `ariaOwnersOf(el)` → `Element[]`
+
+The elements in `el`'s own tree whose `aria-owns` names it, in tree order, leaving out
+`el` itself and elements inside it, ownerships a browser ignores. An element with an
+owner is that owner's child in the accessibility tree, not its DOM parent's.
+
 ### `resolveIdRefs(idrefString, ctx, opts, from)` → `{ refs: Element[], missing: string[], flags[] }`
 
 Splits and resolves a space-separated ID list to elements (deduped, cached per tree).

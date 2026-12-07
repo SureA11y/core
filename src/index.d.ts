@@ -467,6 +467,7 @@ export interface RuleHelpers {
   getReflectedRefs: RuleHelper;
   getRefElements: RuleHelper;
   animationsAtScanStart: RuleHelper;
+  ariaOwnersOf: RuleHelper;
   paintContainedByContentVisibility: RuleHelper;
   cssRulesOf: RuleHelper;
   cssConditionApplies: RuleHelper;

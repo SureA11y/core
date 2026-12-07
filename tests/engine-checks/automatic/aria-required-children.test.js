@@ -317,3 +317,17 @@ test(`${RULE_ID}: a child with a misspelled role is named, with the role it like
   );
   assert.strictEqual(occ.hint, 'Did you mean role="tab"? Fix the child’s role.');
 });
+
+test(`aria-required-children: items aria-owns moves out leave the container without them`, () => {
+  const html = `<!doctype html><html><body>
+    <div aria-owns="o1 o2"><div id="lb" role="listbox" aria-label="L">
+      <div id="o1" role="option" aria-selected="false">A</div>
+      <div id="o2" role="option" aria-selected="false">B</div>
+    </div></div>
+    <div id="lb2" role="listbox" aria-label="L2"><div aria-owns="o3"><div id="o3" role="option" aria-selected="false">C</div></div></div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: ['aria-required-children'] });
+  const rule = result.checksResults.find((r) => r.ruleId === 'aria-required-children');
+  const flagged = rule.occurrences.map((o) => (o.html.match(/id="(\w+)"/) || [])[1]);
+  assert.deepEqual(flagged, ['lb']);
+});

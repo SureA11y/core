@@ -402,3 +402,31 @@ test(`${RULE_ID}: a native heading, article or nav between a role and its contex
     assert.doesNotMatch(prohibited.occurrences[0].summary, /has no role/, body);
   }
 });
+
+test(`${RULE_ID}: an item aria-owns moves out of its list has the owner as its parent`, () => {
+  const html = `<!doctype html><html><body>
+    <div aria-owns="o1 grp"><div role="listbox" aria-label="L">
+      <div id="o1" role="option" aria-selected="false">A</div>
+      <div role="option" aria-selected="false">B</div>
+    </div>
+    <div role="list"><div id="grp"><div id="i1" role="listitem">i</div></div><div role="listitem">j</div></div></div>
+    <div role="listbox" aria-label="L2" aria-owns="o3"></div>
+    <div><div id="o3" role="option" aria-selected="false">C</div></div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.equal(rule.outcome, 'fail');
+  assert.equal(rule.occurrences.length, 2);
+  assert.ok(hasOccurrenceForId(rule, 'o1'));
+  assert.ok(hasOccurrenceForId(rule, 'i1'));
+});
+
+test(`${RULE_ID}: an owner the accessibility tree leaves out takes nothing`, () => {
+  const html = `<!doctype html><html><body>
+    <div hidden><div role="list" aria-owns="i1"></div></div><div id="i1" role="listitem">x</div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.equal(rule.outcome, 'fail');
+  assert.ok(hasOccurrenceForId(rule, 'i1'));
+});
