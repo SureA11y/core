@@ -309,6 +309,26 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
     }
   );
 
+  await t.test(
+    'a line-clamped excerpt its own height cap shows fewer lines of is asked about',
+    async () => {
+      const CLAMP =
+        '.c{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:220px;max-height:60px}';
+      const text =
+        'Yearly review guidelines for the whole team, written down so that everyone knows what to expect from it and when';
+      for (const body of [
+        text,
+        text
+          .split(' ')
+          .map((w) => `<span>${w}</span>`)
+          .join(' ')
+      ]) {
+        const result = await scan(page(CLAMP, `<div class="c" id="box">${body}</div>`));
+        assert.deepEqual(findings(result), [['box', 'cantTell', 'TEXT_CLIPPED_FURTHER']], body);
+      }
+    }
+  );
+
   // The document's getAnimations() leaves out a component's animations, so
   // a marquee in an open shadow root was neither held still nor known to
   // move (round 9, V9-1).
