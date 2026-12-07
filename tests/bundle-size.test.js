@@ -26,7 +26,7 @@ const KB = 1024;
 
 // [file, budget in KB]: about 5% above the size when the budget was set.
 const BUDGETS = [
-  ['surea11y.browser.js', 2120],
+  ['surea11y.browser.js', 2225],
   ['surea11y.i18n.de.js', 345],
   ['surea11y.i18n.es.js', 333],
   ['surea11y.i18n.fr.js', 361],

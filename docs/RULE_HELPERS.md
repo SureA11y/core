@@ -698,6 +698,15 @@ The first element with that id in `from`'s own tree. Use it instead of
 `dom.getElementById(document, id)` for any single ID reference (`headers`, one
 `aria-owns` token, an `aria-labelledby` target read by hand).
 
+### `ligatureIconText(style, text, doc)` → `boolean`
+
+Whether the font in `style` (an element's or a pseudo-element's computed style) draws
+`text` as one ligature glyph, as an icon font does: a ligature name of three characters or
+more (`lightbulb`, `arrow_back`), about 1em wide, where its characters drawn one by one are
+clearly wider or draw nothing. Measured in a canvas of `doc`, so it needs a real layout and
+is `false` under jsdom. Where the font has not loaded, the word and its characters are drawn
+in the fallback alike, and it is `false`.
+
 ### `ariaOwnersOf(el)` → `Element[]`
 
 The elements in `el`'s own tree whose `aria-owns` names it, in tree order, leaving out

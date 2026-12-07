@@ -6186,8 +6186,16 @@ function createContrastHelpers(opts, shared) {
   ]);
   const __iconFacesByDoc = new WeakMap();
   // Whether `style` draws `text` as an icon: a ligature name in a known icon
-  // font that is the first family named and that the page has loaded.
+  // font the page has loaded, or one any font draws as one glyph.
   function __iconGlyphText(style, text, doc) {
+    if (__knownIconFontGlyph(style, text, doc)) return true;
+    return (
+      typeof shared.ligatureIconText === 'function' && shared.ligatureIconText(style, text, doc)
+    );
+  }
+  // A ligature name in a known icon font that is the first family named and
+  // that the page has loaded.
+  function __knownIconFontGlyph(style, text, doc) {
     try {
       if (!style || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(String(text || '').trim())) return false;
       const unquote = (f) =>

@@ -9420,8 +9420,16 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   ]);
   const __iconFacesByDoc = new WeakMap();
   // Whether `style` draws `text` as an icon: a ligature name in a known icon
-  // font that is the first family named and that the page has loaded.
+  // font the page has loaded, or one any font draws as one glyph.
   function __iconGlyphText(style, text, doc) {
+    if (__knownIconFontGlyph(style, text, doc)) return true;
+    return (
+      typeof shared.ligatureIconText === 'function' && shared.ligatureIconText(style, text, doc)
+    );
+  }
+  // A ligature name in a known icon font that is the first family named and
+  // that the page has loaded.
+  function __knownIconFontGlyph(style, text, doc) {
     try {
       if (!style || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(String(text || '').trim())) return false;
       const unquote = (f) =>
@@ -19862,6 +19870,47 @@ const createDomHelpers = (function createDomHelpers(opts) {
     }
   }
 
+  // Whether a font draws this text as one ligature glyph, as an icon font
+  // does: a ligature name of three characters or more, about 1em wide in the
+  // style's font, where its characters drawn one by one are clearly wider or
+  // draw nothing. Where the font has not loaded both are drawn alike.
+  const __ligatureIconCache = new WeakMap();
+  function ligatureIconText(style, text, doc) {
+    try {
+      const t = String(text || '').trim();
+      if (!style || t.length < 3 || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(t)) return false;
+      const size = Number.parseFloat(style.fontSize);
+      const ligatures = String(style.fontVariantLigatures || '');
+      const features = String(style.fontFeatureSettings || '');
+      if (!(size > 0) || /none|no-common-ligatures/.test(ligatures)) return false;
+      if (/["']liga["']\s+(?:0|off)/.test(features)) return false;
+      if (!doc || !dom.fonts(doc)) return false;
+      let byFont = __ligatureIconCache.get(doc);
+      if (!byFont) {
+        const canvas = dom.createElement(doc, 'canvas');
+        const context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+        byFont = { context, results: new Map() };
+        __ligatureIconCache.set(doc, byFont);
+      }
+      const ctx = byFont.context;
+      if (!ctx) return false;
+      const font = `${style.fontStyle || 'normal'} ${style.fontWeight || '400'} ${size}px ${style.fontFamily}`;
+      const key = `${font}|${t}`;
+      if (byFont.results.has(key)) return byFont.results.get(key);
+      ctx.font = font;
+      const em = (s) => ctx.measureText(s).width / size;
+      const word = em(t);
+      let apart = 0;
+      for (const ch of t) apart += em(ch);
+      const result =
+        word >= 0.5 && word <= 1.6 && Math.abs(apart - word) > 0.5 * Math.max(apart, word);
+      byFont.results.set(key, result);
+      return result;
+    } catch {
+      return false;
+    }
+  }
+
   // A closed <details> shows only its summary: its first <summary> child,
   // which stays on the page as the toggle. Every other descendant is hidden,
   // including another <summary> and anything in an open <details> nested in
@@ -26694,6 +26743,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     overflowClipRect,
     overflowClipWindow,
     paintsInTopLayer,
+    ligatureIconText,
     __contrastSharedCache
   };
 
@@ -26972,6 +27022,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     resolveIdRefs,
     getElementByIdInTree,
     ariaOwnersOf,
+    ligatureIconText,
     getTextFromIdRefs,
     getTextFromElements,
     getReflectedRefs,
@@ -100514,6 +100565,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               eligibleByParent.set(p, ok);
             }
             const value = String(dom.nodeValue(n) || '');
+            if (drawnAsIcon(p, value)) continue;
             if (ok === 'shown' || (ok === 'ariaHidden' && !isHiddenIconText(p, value, container))) {
               parts.push({ node: n, value });
             }
@@ -100855,6 +100907,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       node = dom.parentElement(node);
     }
     return false;
+  }
+
+  // Text a font draws as one ligature glyph shows no word (ACT 2ee8b8).
+  function drawnAsIcon(parent, text) {
+    if (typeof helpers.ligatureIconText !== 'function') return false;
+    return helpers.ligatureIconText(computedStyleOf(parent), text, dom.ownerDocument(parent));
   }
 
   function isIconFontElement(node) {
@@ -149810,8 +149868,16 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   ]);
   const __iconFacesByDoc = new WeakMap();
   // Whether `style` draws `text` as an icon: a ligature name in a known icon
-  // font that is the first family named and that the page has loaded.
+  // font the page has loaded, or one any font draws as one glyph.
   function __iconGlyphText(style, text, doc) {
+    if (__knownIconFontGlyph(style, text, doc)) return true;
+    return (
+      typeof shared.ligatureIconText === 'function' && shared.ligatureIconText(style, text, doc)
+    );
+  }
+  // A ligature name in a known icon font that is the first family named and
+  // that the page has loaded.
+  function __knownIconFontGlyph(style, text, doc) {
     try {
       if (!style || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(String(text || '').trim())) return false;
       const unquote = (f) =>
@@ -160252,6 +160318,47 @@ const createDomHelpers = (function createDomHelpers(opts) {
     }
   }
 
+  // Whether a font draws this text as one ligature glyph, as an icon font
+  // does: a ligature name of three characters or more, about 1em wide in the
+  // style's font, where its characters drawn one by one are clearly wider or
+  // draw nothing. Where the font has not loaded both are drawn alike.
+  const __ligatureIconCache = new WeakMap();
+  function ligatureIconText(style, text, doc) {
+    try {
+      const t = String(text || '').trim();
+      if (!style || t.length < 3 || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(t)) return false;
+      const size = Number.parseFloat(style.fontSize);
+      const ligatures = String(style.fontVariantLigatures || '');
+      const features = String(style.fontFeatureSettings || '');
+      if (!(size > 0) || /none|no-common-ligatures/.test(ligatures)) return false;
+      if (/["']liga["']\s+(?:0|off)/.test(features)) return false;
+      if (!doc || !dom.fonts(doc)) return false;
+      let byFont = __ligatureIconCache.get(doc);
+      if (!byFont) {
+        const canvas = dom.createElement(doc, 'canvas');
+        const context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+        byFont = { context, results: new Map() };
+        __ligatureIconCache.set(doc, byFont);
+      }
+      const ctx = byFont.context;
+      if (!ctx) return false;
+      const font = `${style.fontStyle || 'normal'} ${style.fontWeight || '400'} ${size}px ${style.fontFamily}`;
+      const key = `${font}|${t}`;
+      if (byFont.results.has(key)) return byFont.results.get(key);
+      ctx.font = font;
+      const em = (s) => ctx.measureText(s).width / size;
+      const word = em(t);
+      let apart = 0;
+      for (const ch of t) apart += em(ch);
+      const result =
+        word >= 0.5 && word <= 1.6 && Math.abs(apart - word) > 0.5 * Math.max(apart, word);
+      byFont.results.set(key, result);
+      return result;
+    } catch {
+      return false;
+    }
+  }
+
   // A closed <details> shows only its summary: its first <summary> child,
   // which stays on the page as the toggle. Every other descendant is hidden,
   // including another <summary> and anything in an open <details> nested in
@@ -167084,6 +167191,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     overflowClipRect,
     overflowClipWindow,
     paintsInTopLayer,
+    ligatureIconText,
     __contrastSharedCache
   };
 
@@ -167362,6 +167470,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     resolveIdRefs,
     getElementByIdInTree,
     ariaOwnersOf,
+    ligatureIconText,
     getTextFromIdRefs,
     getTextFromElements,
     getReflectedRefs,

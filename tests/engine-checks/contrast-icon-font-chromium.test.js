@@ -3,7 +3,11 @@
 /**
  * A ligature name an icon font draws as a pictured glyph is no text, so the
  * contrast rules leave it out where the page loaded that font; the word is
- * measured as text where the font did not load. Needs a real layout.
+ * measured as text where the font did not load. An icon font of the page's
+ * own is told by what it draws: fonts/ligature-icons.ttf draws its letters
+ * one by one and "lightbulb", "home" and "menu" as one glyph each, so it
+ * also leaves its ligatures out of label-in-name's visible label. Needs a
+ * real layout.
  *
  * Skipped when Playwright or its Chromium build is not installed. Set
  * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
@@ -89,6 +93,97 @@ const CASES = [
     'fail'
   ]
 ];
+
+const CUSTOM = `@font-face{font-family:Company-Icons-Outlined;src:url(data:font/ttf;base64,${fs
+  .readFileSync(path.join(__dirname, 'fonts/ligature-icons.ttf'))
+  .toString(
+    'base64'
+  )}) format('truetype')}@font-face{font-family:Missing-Icons;src:url(https://fonts.example.test/none.ttf)}`;
+const OWN = '.oi{font-family:Company-Icons-Outlined;color:#f7be2c;font-size:24px}';
+const MISSING = '.mi{font-family:Missing-Icons,sans-serif;color:#f7be2c;font-size:24px}';
+
+// [description, style, markup, { rule: outcome }]
+const OWN_FONT_CASES = [
+  [
+    'a ligature in an element',
+    OWN,
+    '<span class="oi" aria-hidden="true">lightbulb</span>',
+    { 'contrast-minimum': 'pass' }
+  ],
+  [
+    'a ligature a ::before draws, as mat-icon draws its fontIcon',
+    `${OWN} mat-icon[fontIcon]::before{content:attr(fontIcon)}`,
+    '<mat-icon class="oi" fontIcon="lightbulb" aria-hidden="true"></mat-icon>',
+    { 'contrast-minimum': 'pass' }
+  ],
+  [
+    'a word the font has no ligature for',
+    OWN,
+    '<span class="oi">hello</span>',
+    { 'contrast-minimum': 'fail' }
+  ],
+  [
+    'a ligature with ligatures turned off',
+    `${OWN} .oi{font-variant-ligatures:none}`,
+    '<span class="oi">lightbulb</span>',
+    { 'contrast-minimum': 'fail' }
+  ],
+  [
+    'the word, where the font did not load',
+    MISSING,
+    '<span class="mi">lightbulb</span>',
+    { 'contrast-minimum': 'fail' }
+  ],
+  [
+    'a ligature in a button named otherwise',
+    OWN,
+    '<button aria-label="Idea"><span class="oi" style="color:#000">lightbulb</span></button>',
+    { 'label-in-name': 'notApplicable' }
+  ],
+  [
+    'a ligature beside the label words',
+    OWN,
+    '<button aria-label="Save draft"><span class="oi" aria-hidden="true" style="color:#000">home</span> Save draft</button>',
+    { 'label-in-name': 'pass' }
+  ],
+  [
+    'the word in a button, where the font did not load',
+    MISSING,
+    '<button aria-label="Idea"><span class="mi" style="color:#000">lightbulb</span></button>',
+    { 'label-in-name': 'fail' }
+  ]
+];
+
+test('a ligature a page font of its own draws is no text, in Chromium', { skip }, async (t) => {
+  const browser = await chromium.launch({ executablePath });
+  try {
+    for (const [name, style, markup, expected] of OWN_FONT_CASES) {
+      await t.test(name, async () => {
+        const page = await browser.newPage();
+        try {
+          await page.setContent(
+            `<!doctype html><html lang="en"><head><title>t</title><style>body{background:#fbf8fd}${CUSTOM}${style}</style></head>` +
+              `<body><p style="color:#000">You can create tasks on the Activity page</p>${markup}</body></html>`
+          );
+          await page.evaluate(() => Promise.allSettled([...document.fonts].map((f) => f.load())));
+          await page.evaluate(BUNDLE);
+          const rules = Object.keys(expected);
+          const results = await page.evaluate(
+            (ids) => window.a11ycore.runa11yCoreInPage(null, null, {}, ids).checksResults,
+            rules
+          );
+          for (const rule of rules) {
+            assert.equal(results.find((x) => x.ruleId === rule).outcome, expected[rule], rule);
+          }
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  } finally {
+    await browser.close();
+  }
+});
 
 test('an icon font glyph is not text for contrast, in Chromium', { skip }, async (t) => {
   const browser = await chromium.launch({ executablePath });
