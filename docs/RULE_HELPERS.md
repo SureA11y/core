@@ -705,7 +705,8 @@ Whether the font in `style` (an element's or a pseudo-element's computed style) 
 more (`lightbulb`, `arrow_back`), about 1em wide, where its characters drawn one by one are
 clearly wider or draw nothing. Measured in a canvas of `doc`, so it needs a real layout and
 is `false` under jsdom. Where the font has not loaded, the word and its characters are drawn
-in the fallback alike, and it is `false`.
+in the fallback alike, and it is `false`. Only text whose `font-family` names a web font the
+page has loaded is measured; any other is `false` without a measurement.
 
 ### `ariaOwnersOf(el)` → `Element[]`
 

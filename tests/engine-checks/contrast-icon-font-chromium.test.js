@@ -135,6 +135,12 @@ const OWN_FONT_CASES = [
     { 'contrast-minimum': 'fail' }
   ],
   [
+    'a ligature in an icon font named after one that did not load',
+    `${OWN} .fb{font-family:Missing-Icons,Company-Icons-Outlined}`,
+    '<span class="oi fb" aria-hidden="true">lightbulb</span>',
+    { 'contrast-minimum': 'pass' }
+  ],
+  [
     'a ligature in a button named otherwise',
     OWN,
     '<button aria-label="Idea"><span class="oi" style="color:#000">lightbulb</span></button>',
@@ -218,3 +224,66 @@ test('an icon font glyph is not text for contrast, in Chromium', { skip }, async
     await browser.close();
   }
 });
+
+const NUMBERS = Array.from({ length: 300 }, (_, i) => `<td>${100 + i}</td>`).join('');
+
+// [description, style, markup, contrast-minimum outcome, most canvas measurements]
+const MEASURED_CASES = [
+  [
+    'numbers on a page that loaded no web font',
+    '',
+    `<table><tr>${NUMBERS}</tr></table>`,
+    'pass',
+    0
+  ],
+  [
+    'numbers beside an icon in a loaded icon font',
+    `${CUSTOM}${OWN}`,
+    `<span class="oi" aria-hidden="true">lightbulb</span><table><tr>${NUMBERS}</tr></table>`,
+    'pass',
+    'lightbulb'.length + 1
+  ]
+];
+
+test(
+  'only text in a loaded web font is measured for ligatures, in Chromium',
+  { skip },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath });
+    try {
+      for (const [name, style, markup, outcome, most] of MEASURED_CASES) {
+        await t.test(name, async () => {
+          const page = await browser.newPage();
+          try {
+            await page.setContent(
+              `<!doctype html><html lang="en"><head><title>t</title><style>body{background:#fbf8fd;color:#000}${style}</style></head>` +
+                `<body><p>You can create tasks on the Activity page</p>${markup}</body></html>`
+            );
+            await page.evaluate(async () => {
+              await Promise.allSettled([...document.fonts].map((f) => f.load()));
+              const measure = CanvasRenderingContext2D.prototype.measureText;
+              window.__measured = 0;
+              CanvasRenderingContext2D.prototype.measureText = function (s) {
+                window.__measured++;
+                return measure.call(this, s);
+              };
+            });
+            await page.evaluate(BUNDLE);
+            const { r, measured } = await page.evaluate(() => ({
+              r: window.a11ycore
+                .runa11yCoreInPage(null, null, {}, ['contrast-minimum'])
+                .checksResults.find((x) => x.ruleId === 'contrast-minimum'),
+              measured: window.__measured
+            }));
+            assert.equal(r.outcome, outcome);
+            assert.ok(measured <= most, `${measured} measurements, at most ${most}`);
+          } finally {
+            await page.close();
+          }
+        });
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+);

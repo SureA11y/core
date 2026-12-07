@@ -19874,29 +19874,58 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // does: a ligature name of three characters or more, about 1em wide in the
   // style's font, where its characters drawn one by one are clearly wider or
   // draw nothing. Where the font has not loaded both are drawn alike.
+  // Only a font-family list naming a web font the page has loaded is
+  // measured: an icon font is one, and most text on a page is in none.
   const __ligatureIconCache = new WeakMap();
+  const __fontFamilyName = (f) =>
+    String(f || '')
+      .trim()
+      .replace(/^['"]|['"]$/g, '')
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  function __ligatureIconState(doc) {
+    let state = __ligatureIconCache.get(doc);
+    if (!state) {
+      const loaded = new Set();
+      const fonts = dom.fonts(doc);
+      if (fonts && typeof fonts.forEach === 'function') {
+        fonts.forEach((face) => {
+          if (face && face.status === 'loaded') loaded.add(__fontFamilyName(face.family));
+        });
+      }
+      state = { loaded, byFamilyList: new Map(), context: undefined, results: new Map() };
+      __ligatureIconCache.set(doc, state);
+    }
+    return state;
+  }
   function ligatureIconText(style, text, doc) {
     try {
       const t = String(text || '').trim();
       if (!style || t.length < 3 || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(t)) return false;
+      if (!doc || !dom.fonts(doc)) return false;
+      const state = __ligatureIconState(doc);
+      if (!state.loaded.size) return false;
+      const families = String(style.fontFamily || '');
+      let webFont = state.byFamilyList.get(families);
+      if (webFont === undefined) {
+        webFont = families.split(',').some((f) => state.loaded.has(__fontFamilyName(f)));
+        state.byFamilyList.set(families, webFont);
+      }
+      if (!webFont) return false;
       const size = Number.parseFloat(style.fontSize);
       const ligatures = String(style.fontVariantLigatures || '');
       const features = String(style.fontFeatureSettings || '');
       if (!(size > 0) || /none|no-common-ligatures/.test(ligatures)) return false;
       if (/["']liga["']\s+(?:0|off)/.test(features)) return false;
-      if (!doc || !dom.fonts(doc)) return false;
-      let byFont = __ligatureIconCache.get(doc);
-      if (!byFont) {
+      if (state.context === undefined) {
         const canvas = dom.createElement(doc, 'canvas');
-        const context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-        byFont = { context, results: new Map() };
-        __ligatureIconCache.set(doc, byFont);
+        state.context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
       }
-      const ctx = byFont.context;
+      const ctx = state.context;
       if (!ctx) return false;
       const font = `${style.fontStyle || 'normal'} ${style.fontWeight || '400'} ${size}px ${style.fontFamily}`;
       const key = `${font}|${t}`;
-      if (byFont.results.has(key)) return byFont.results.get(key);
+      if (state.results.has(key)) return state.results.get(key);
       ctx.font = font;
       const em = (s) => ctx.measureText(s).width / size;
       const word = em(t);
@@ -19904,7 +19933,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
       for (const ch of t) apart += em(ch);
       const result =
         word >= 0.5 && word <= 1.6 && Math.abs(apart - word) > 0.5 * Math.max(apart, word);
-      byFont.results.set(key, result);
+      state.results.set(key, result);
       return result;
     } catch {
       return false;
@@ -160334,29 +160363,58 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // does: a ligature name of three characters or more, about 1em wide in the
   // style's font, where its characters drawn one by one are clearly wider or
   // draw nothing. Where the font has not loaded both are drawn alike.
+  // Only a font-family list naming a web font the page has loaded is
+  // measured: an icon font is one, and most text on a page is in none.
   const __ligatureIconCache = new WeakMap();
+  const __fontFamilyName = (f) =>
+    String(f || '')
+      .trim()
+      .replace(/^['"]|['"]$/g, '')
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  function __ligatureIconState(doc) {
+    let state = __ligatureIconCache.get(doc);
+    if (!state) {
+      const loaded = new Set();
+      const fonts = dom.fonts(doc);
+      if (fonts && typeof fonts.forEach === 'function') {
+        fonts.forEach((face) => {
+          if (face && face.status === 'loaded') loaded.add(__fontFamilyName(face.family));
+        });
+      }
+      state = { loaded, byFamilyList: new Map(), context: undefined, results: new Map() };
+      __ligatureIconCache.set(doc, state);
+    }
+    return state;
+  }
   function ligatureIconText(style, text, doc) {
     try {
       const t = String(text || '').trim();
       if (!style || t.length < 3 || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(t)) return false;
+      if (!doc || !dom.fonts(doc)) return false;
+      const state = __ligatureIconState(doc);
+      if (!state.loaded.size) return false;
+      const families = String(style.fontFamily || '');
+      let webFont = state.byFamilyList.get(families);
+      if (webFont === undefined) {
+        webFont = families.split(',').some((f) => state.loaded.has(__fontFamilyName(f)));
+        state.byFamilyList.set(families, webFont);
+      }
+      if (!webFont) return false;
       const size = Number.parseFloat(style.fontSize);
       const ligatures = String(style.fontVariantLigatures || '');
       const features = String(style.fontFeatureSettings || '');
       if (!(size > 0) || /none|no-common-ligatures/.test(ligatures)) return false;
       if (/["']liga["']\s+(?:0|off)/.test(features)) return false;
-      if (!doc || !dom.fonts(doc)) return false;
-      let byFont = __ligatureIconCache.get(doc);
-      if (!byFont) {
+      if (state.context === undefined) {
         const canvas = dom.createElement(doc, 'canvas');
-        const context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-        byFont = { context, results: new Map() };
-        __ligatureIconCache.set(doc, byFont);
+        state.context = canvas && canvas.getContext ? canvas.getContext('2d') : null;
       }
-      const ctx = byFont.context;
+      const ctx = state.context;
       if (!ctx) return false;
       const font = `${style.fontStyle || 'normal'} ${style.fontWeight || '400'} ${size}px ${style.fontFamily}`;
       const key = `${font}|${t}`;
-      if (byFont.results.has(key)) return byFont.results.get(key);
+      if (state.results.has(key)) return state.results.get(key);
       ctx.font = font;
       const em = (s) => ctx.measureText(s).width / size;
       const word = em(t);
@@ -160364,7 +160422,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
       for (const ch of t) apart += em(ch);
       const result =
         word >= 0.5 && word <= 1.6 && Math.abs(apart - word) > 0.5 * Math.max(apart, word);
-      byFont.results.set(key, result);
+      state.results.set(key, result);
       return result;
     } catch {
       return false;

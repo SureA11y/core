@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- **Icon detection measures only text in a loaded web font**: 1.19.1 measured every short lowercase word or number in a canvas to tell whether a font draws it as an icon, whatever its font. Text whose `font-family` names no web font the page has loaded is now left alone, since an icon font is always one. On a table of 2,000 rows of numbers in Chromium, a scan takes 524 ms instead of 559 (1.19.0: 519). Results are unchanged.
+
 ## [1.19.1] - 2026-12-07
 
 ### Changed
