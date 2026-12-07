@@ -282,19 +282,32 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
     assert.deepEqual(findings(blinking), [['box', 'fail', 'TEXT_CLIPPED']]);
   });
 
-  // A clamped box grows with its lines and shows as many after the
-  // spacing: what goes past them it hides after its ellipsis, as it did.
-  // The text it hid before was counted as a line shown, and its computed
-  // height named as the CSS that cuts (round 9, V9-11).
-  await t.test('a line-clamped box that shows as many lines is left alone', async () => {
-    const CLAMP =
-      '.c{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:200px}';
-    const words = 'One two three four five six seven eight nine ten';
-    for (const text of [words, `${words} eleven twelve thirteen fourteen`]) {
-      const result = await scan(page(CLAMP, `<div class="c" id="box">${text}</div>`));
-      assert.deepEqual(findings(result), [], text);
+  // A clamp that showed all its text before fails when the spacing cuts some
+  // off; one that already cut its text short is left alone, as one text node
+  // or many (#461).
+  await t.test(
+    'a line-clamped box fails when it cuts text it showed, and is left alone when it already cut',
+    async () => {
+      const CLAMP =
+        '.c{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:200px}';
+      const words = 'One two three four five six seven eight nine ten';
+      const long = `${words} eleven twelve thirteen fourteen`;
+      for (const [text, expected] of [
+        [words, [['box', 'fail', 'TEXT_CLIPPED']]],
+        [long, []],
+        [
+          long
+            .split(' ')
+            .map((w) => `<span>${w}</span>`)
+            .join(' '),
+          []
+        ]
+      ]) {
+        const result = await scan(page(CLAMP, `<div class="c" id="box">${text}</div>`));
+        assert.deepEqual(findings(result), expected, text);
+      }
     }
-  });
+  );
 
   // The document's getAnimations() leaves out a component's animations, so
   // a marquee in an open shadow root was neither held still nor known to
@@ -548,7 +561,7 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
 
   // Text its box already cut off before the spacing (#169): a fixed-height
   // excerpt that shows fewer of its lines in full once the spacing is
-  // applied is asked about; a line-clamped box grows with its lines and is
+  // applied is asked about; a line-clamped one shows as many lines and is
   // left alone.
   await t.test('an excerpt that shows fewer lines with the spacing is asked about', async () => {
     const LONG =
