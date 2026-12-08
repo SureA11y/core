@@ -49,7 +49,13 @@
  *   control, or a focusable element) or on an ancestor of the one the text
  *   is in: on a plain <span> or <div> with no control it exempts nothing.
  *   Ancestors are those of the flat tree: a shadow host that is a control
- *   with aria-disabled exempts the text of its shadow root.
+ *   with aria-disabled exempts the text of its shadow root. A label is a
+ *   <label> naming the control, or any element aria-labelledby names it
+ *   with, where every element naming it so is inactive: a control, or a
+ *   group whose controls, at least one, are all inactive (role group or
+ *   radiogroup, a <fieldset>, or a <div>, <span> or custom element with no
+ *   role). The title of a dialog, form or region whose fields are all
+ *   disabled is still measured.
  *   Subtrees excluded
  *   via engineOptions.excludeSelectors are skipped, and open shadow roots
  *   are walked as roots in their own right.
