@@ -1339,49 +1339,56 @@ function createContrastHelpers(opts, shared) {
         const rcs = root && __contrastComputedStyle(root);
         return !rcs || (rcs.overflowX === 'visible' && rcs.overflowY === 'visible');
       };
-      // How far the scroll containers from node up can move node's content
-      // toward the page's top and left, at most: their scroll ranges, since
-      // a right-to-left or reversed box scrolls by negative offsets.
-      const scrollReachCache = new Map();
-      const scrollReachOf = (node) => {
-        const path = [];
-        let acc = { x: 0, y: 0 };
-        for (let cur = node; cur && dom.nodeType(cur) === 1 && path.length < 100;) {
-          const known = scrollReachCache.get(cur);
-          if (known) {
-            acc = known;
-            break;
-          }
-          path.push(cur);
-          cur = clipParentOf(cur);
-        }
-        for (let i = path.length - 1; i >= 0; i--) {
-          const b = clipBoxOf(path[i]);
-          acc = {
-            x: acc.x + b.rangeX,
-            y: acc.y + b.rangeY
-          };
-          scrollReachCache.set(path[i], acc);
-        }
-        return acc;
-      };
       // The window that the boxes from node up leave for node's content,
       // given up, the window the boxes above node leave. A scroll container
       // under a clip moves its content past that clip: what it brings into
       // its own visible part, out to its scroll range either way, is shown.
-      const clipStep = (up, node) => {
+      // reachX, reachY: how far the scroll containers can move the content
+      // toward the page's top and left, at most: their scroll ranges, since
+      // a right-to-left or reversed box scrolls by negative offsets.
+      const clipStep = (up, node, len) => {
         const b = clipBoxOf(node);
-        const a = b.rect;
-        const axis = (lo, hi, clips, scrolls, range) => {
-          if (clips) return [Math.max(a[lo], up[lo]), Math.min(a[hi], up[hi])];
-          if (!scrolls || (up[lo] === -Infinity && up[hi] === Infinity)) return [up[lo], up[hi]];
-          const l = Math.max(a[lo], up[lo]);
-          const h = Math.min(a[hi], up[hi]);
-          return h - l <= 1 ? [Infinity, -Infinity] : [l - range, h + range];
+        const w = {
+          clips: b.clipsX || b.clipsY || up.clips,
+          left: up.left,
+          top: up.top,
+          right: up.right,
+          bottom: up.bottom,
+          reachX: up.reachX + b.rangeX,
+          reachY: up.reachY + b.rangeY,
+          len
         };
-        const [left, right] = axis('left', 'right', b.clipsX, b.scrollsX, b.rangeX);
-        const [top, bottom] = axis('top', 'bottom', b.clipsY, b.scrollsY, b.rangeY);
-        return { clips: b.clipsX || b.clipsY || up.clips, left, top, right, bottom };
+        if (!b.rect) return w;
+        const a = b.rect;
+        if (b.clipsX) {
+          w.left = Math.max(a.left, up.left);
+          w.right = Math.min(a.right, up.right);
+        } else if (b.scrollsX && (up.left !== -Infinity || up.right !== Infinity)) {
+          const l = Math.max(a.left, up.left);
+          const h = Math.min(a.right, up.right);
+          w.left = h - l <= 1 ? Infinity : l - b.rangeX;
+          w.right = h - l <= 1 ? -Infinity : h + b.rangeX;
+        }
+        if (b.clipsY) {
+          w.top = Math.max(a.top, up.top);
+          w.bottom = Math.min(a.bottom, up.bottom);
+        } else if (b.scrollsY && (up.top !== -Infinity || up.bottom !== Infinity)) {
+          const l = Math.max(a.top, up.top);
+          const h = Math.min(a.bottom, up.bottom);
+          w.top = h - l <= 1 ? Infinity : l - b.rangeY;
+          w.bottom = h - l <= 1 ? -Infinity : h + b.rangeY;
+        }
+        return w;
+      };
+      const OPEN = {
+        clips: false,
+        left: -Infinity,
+        top: -Infinity,
+        right: Infinity,
+        bottom: Infinity,
+        reachX: 0,
+        reachY: 0,
+        len: 0
       };
       // The box whose overflow clips next after node: its containing block
       // (round 12, C12-3). An absolutely positioned box is clipped by the
@@ -1423,16 +1430,9 @@ function createContrastHelpers(opts, shared) {
         // A walk cut short by the depth limit leaves the rest unknown: too
         // long, and isUndrawn walks it box by box.
         const cut = !base && path.length >= 101;
-        let up = base || {
-          clips: false,
-          left: -Infinity,
-          top: -Infinity,
-          right: Infinity,
-          bottom: Infinity,
-          len: cut ? Infinity : 0
-        };
+        let up = base || (cut ? { ...OPEN, len: Infinity } : OPEN);
         for (let i = path.length - 1; i >= 0; i--) {
-          up = { ...clipStep(up, path[i]), len: 1 + up.len };
+          up = clipStep(up, path[i], 1 + up.len);
           clipUpCache.set(path[i], up);
         }
         return up;
@@ -1540,9 +1540,19 @@ function createContrastHelpers(opts, shared) {
           scroll = { x: (win && win.scrollX) || 0, y: (win && win.scrollY) || 0 };
           scrollOf.set(win, scroll);
         }
-        const inner = scrollReachOf(clipParentOf(marquee || el));
-        const sx = scroll.x + inner.x;
-        const sy = scroll.y + inner.y;
+        // Inside a marquee, only the boxes around the marquee clip.
+        const start = marquee || el;
+        let cur = clipParentOf(start);
+        let clip = cur && dom.nodeType(cur) === 1 ? clipUpOf(cur) : OPEN;
+        if (clip.len > 100) {
+          const path = [];
+          for (; cur && dom.nodeType(cur) === 1 && path.length < 100; cur = clipParentOf(cur))
+            path.push(cur);
+          clip = OPEN;
+          for (let i = path.length - 1; i >= 0; i--) clip = clipStep(clip, path[i], 0);
+        }
+        const sx = scroll.x + clip.reachX;
+        const sy = scroll.y + clip.reachY;
         if (r.right + sx <= 0 || r.bottom + sy <= 0) return true;
         // A negative text-indent moves the first line, not the box: text
         // moved wholly off the page (text-indent: -9999px) is drawn nowhere.
@@ -1562,37 +1572,11 @@ function createContrastHelpers(opts, shared) {
           )
             return true;
         }
-        // Inside a marquee, only the boxes around the marquee clip.
-        const start = marquee || el;
-        let cur = clipParentOf(start);
-        let cl = -Infinity;
-        let ct = -Infinity;
-        let cr = Infinity;
-        let cb = Infinity;
-        const up = cur && dom.nodeType(cur) === 1 ? clipUpOf(cur) : null;
-        if (up && up.len <= 100) {
-          if (!up.clips) return false;
-          cl = up.left;
-          cr = up.right;
-          ct = up.top;
-          cb = up.bottom;
-        } else {
-          const path = [];
-          for (; cur && dom.nodeType(cur) === 1 && path.length < 100; cur = clipParentOf(cur))
-            path.push(cur);
-          let w = {
-            clips: false,
-            left: -Infinity,
-            top: -Infinity,
-            right: Infinity,
-            bottom: Infinity
-          };
-          for (let i = path.length - 1; i >= 0; i--) w = clipStep(w, path[i]);
-          cl = w.left;
-          cr = w.right;
-          ct = w.top;
-          cb = w.bottom;
-        }
+        if (!clip.clips) return false;
+        const cl = clip.left;
+        const cr = clip.right;
+        const ct = clip.top;
+        const cb = clip.bottom;
         // A pixel or less: the 1px box of visually hidden text.
         const cut = (b) =>
           Math.min(b.right, cr) - Math.max(b.left, cl) <= 1 ||
