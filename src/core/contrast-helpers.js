@@ -606,6 +606,97 @@ function createContrastHelpers(opts, shared) {
     return false;
   }
 
+  // WCAG 1.4.3/1.4.6 exception for text in an element that aria-labelledby
+  // names inactive controls with: their label, whatever its element. Every
+  // element referring to it must be inactive, as a label shared with a live
+  // control is read as that control's label too.
+  const __localLabelledbyIndexCache = new WeakMap();
+  const __labelledbyIndexCache =
+    __getSharedWeakMapCache('__labelledbyIndexCache') || __localLabelledbyIndexCache;
+  // The elements of a tree with aria-labelledby, by each id they name.
+  function __labelledbyIndex(tree) {
+    let index = __labelledbyIndexCache.get(tree);
+    if (index) return index;
+    index = new Map();
+    try {
+      for (const ref of dom.querySelectorAll(tree, '[aria-labelledby]')) {
+        const ids = String(dom.getAttribute(ref, 'aria-labelledby') || '')
+          .trim()
+          .split(/\s+/);
+        for (const id of ids) {
+          if (!id) continue;
+          if (!index.has(id)) index.set(id, []);
+          index.get(id).push(ref);
+        }
+      }
+    } catch {}
+    __labelledbyIndexCache.set(tree, index);
+    return index;
+  }
+  // The elements aria-labelledby names in each tree indexed so far, and the
+  // trees themselves, so a text's ancestors are looked up with no DOM call.
+  const __localLabelledbyTargetCache = new WeakMap();
+  const __labelledbyTargets =
+    __getSharedWeakMapCache('__labelledbyTargets') || __localLabelledbyTargetCache;
+  function __indexLabelledbyTargets(tree) {
+    if (!tree || __labelledbyTargets.has(tree)) return;
+    __labelledbyTargets.set(tree, true);
+    try {
+      for (const id of __labelledbyIndex(tree).keys()) {
+        const target = dom.getElementById(tree, id);
+        if (target) __labelledbyTargets.set(target, true);
+      }
+    } catch {}
+  }
+  const __localNamesOnlyInactiveCache = new WeakMap();
+  const __namesOnlyInactiveCache =
+    __getSharedWeakMapCache('__namesOnlyInactiveCache') || __localNamesOnlyInactiveCache;
+  function namesOnlyInactive(node) {
+    if (__namesOnlyInactiveCache.has(node)) return __namesOnlyInactiveCache.get(node);
+    __namesOnlyInactiveCache.set(node, false);
+    let out = false;
+    try {
+      const root = dom.getRootNode(node);
+      const tree =
+        root && typeof dom.get(root, 'getElementById') === 'function'
+          ? root
+          : dom.ownerDocument(node);
+      const refs = tree ? __labelledbyIndex(tree).get(dom.get(node, 'id')) : null;
+      out =
+        !!refs &&
+        refs.length > 0 &&
+        refs.every((ref) => __namedControlInactive(ref) || __inactiveGroup(ref));
+    } catch {}
+    __namesOnlyInactiveCache.set(node, out);
+    return out;
+  }
+
+  // A group of controls every one of which is inactive, at least one: an
+  // element with role group or radiogroup, a fieldset, or a div, span or
+  // custom element with no role, such as one holding a range's two inputs.
+  // A dialog, form or region whose fields are all disabled is no group: its
+  // title is not part of an inactive component.
+  const __GROUP_ROLES = new Set(['group', 'radiogroup']);
+  const __GROUP_TAGS = new Set(['fieldset', 'div', 'span']);
+  const __GROUP_CONTROLS =
+    'input,select,textarea,button,a[href],[role],[tabindex],[contenteditable]';
+  function __inactiveGroup(node) {
+    const role = String(dom.getAttribute(node, 'role') || '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)[0];
+    const tag = String(dom.localName(node) || '').toLowerCase();
+    if (role ? !__GROUP_ROLES.has(role) : !__GROUP_TAGS.has(tag) && !tag.includes('-'))
+      return false;
+    let controls = 0;
+    for (const c of dom.querySelectorAll(node, __GROUP_CONTROLS)) {
+      if (!__isUiComponent(c)) continue;
+      if (!__namedControlInactive(c)) return false;
+      controls++;
+    }
+    return controls > 0;
+  }
+
   // Whether child is the first <legend> child of fieldset, whose content a
   // disabled fieldset leaves enabled (HTML, the fieldset element).
   function __isFirstLegendOf(child, fieldset) {
@@ -623,9 +714,12 @@ function createContrastHelpers(opts, shared) {
     // aria-disabled host with role=button disables the text it draws. The
     // chain of ancestors is kept for the run.
     const chain = ancestorsOf(el);
+    // The shadow roots and the document met on the way up are the trees
+    // whose aria-labelledby can name el or an ancestor: indexed as met.
     let at = 0;
     const next = () => {
-      while (++at < chain.length && dom.nodeType(chain[at]) === 11);
+      while (++at < chain.length && dom.nodeType(chain[at]) === 11)
+        __indexLabelledbyTargets(chain[at]);
       return chain[at] || null;
     };
     let node = el;
@@ -637,7 +731,18 @@ function createContrastHelpers(opts, shared) {
     // once an aria-disabled is met, of the elements not asked yet.
     let inComponent = false;
     const unasked = [];
-    while (node && dom.nodeType(node) === 1 && depth++ < 100) {
+    while (node) {
+      if (dom.nodeType(node) !== 1) {
+        __indexLabelledbyTargets(node);
+        break;
+      }
+      if (depth++ >= 100) {
+        for (let j = at + 1; j < chain.length; j++) {
+          if (dom.nodeType(chain[j]) !== 1) __indexLabelledbyTargets(chain[j]);
+        }
+        __indexLabelledbyTargets(dom.ownerDocument(el));
+        break;
+      }
       const bits = __disabledBits(node);
       if (!inComponent) unasked.push(node);
       if (bits & 2 && !inComponent) {
@@ -662,6 +767,9 @@ function createContrastHelpers(opts, shared) {
     // avoid a document-wide query for the common case of plain text with no
     // label ancestor at all.
     if (labelAncestor && labelNamesDisabled(labelAncestor)) return true;
+    for (let i = 0; i < at && i < chain.length; i++) {
+      if (__labelledbyTargets.has(chain[i]) && namesOnlyInactive(chain[i])) return true;
+    }
 
     return false;
   }

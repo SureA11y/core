@@ -631,6 +631,50 @@ test(`${RULE_ID}: text forming the accessible name of a disabled widget via a <l
   });
 });
 
+test(`${RULE_ID}: text aria-labelledby names only inactive controls or groups with is left out (#472)`, () => {
+  const html = `<!doctype html><html lang="en"><head><title>t</title>
+  <style>body { background: #fbf8fd; } .dim { color: #a6a4a9; }</style></head><body>
+  <label class="dim" for="i1">Label for</label> <input id="i1" disabled>
+  <span class="dim" id="l3">Span named by a disabled input</span>
+  <input aria-labelledby="l3" disabled>
+  <label class="dim" id="g1" for="r1">Custom group, all disabled</label>
+  <range-input id="r1" aria-labelledby="g1">
+    <input disabled aria-label="Start"> <input disabled aria-label="End">
+  </range-input>
+  <label class="dim" id="g2">Group, all disabled</label>
+  <div role="group" aria-labelledby="g2">
+    <input disabled aria-label="Start"> <input aria-disabled="true" aria-label="End">
+  </div>
+  <span class="dim" id="g4"><b>Radio group</b>, all disabled</span>
+  <div role="radiogroup" aria-labelledby="g4">
+    <input type="radio" name="r" disabled aria-label="A"> <input type="radio" name="r" disabled aria-label="B">
+  </div>
+  <label class="dim" id="g3">Group, one enabled</label>
+  <div role="group" aria-labelledby="g3">
+    <input disabled aria-label="Start"> <input aria-label="End">
+  </div>
+  <span class="dim" id="s1">Shared with an enabled input</span>
+  <input aria-labelledby="s1" disabled> <input aria-labelledby="s1">
+  <span class="dim" id="e1">Names an empty group</span>
+  <div role="group" aria-labelledby="e1"></div>
+  <h2 class="dim" id="d1">Dialog title</h2>
+  <div role="dialog" aria-labelledby="d1"><input disabled aria-label="Field"></div>
+  <h2 class="dim" id="f1">Form title</h2>
+  <form aria-labelledby="f1"><input disabled aria-label="Field"></form>
+  <h2 class="dim" id="x1">Region title</h2>
+  <section aria-labelledby="x1"><input disabled aria-label="Field"></section>
+  </body></html>`;
+  const rule = run(html).checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.deepStrictEqual(rule.occurrences.map((o) => o.selector).sort(), [
+    '#d1',
+    '#e1',
+    '#f1',
+    '#g3',
+    '#s1',
+    '#x1'
+  ]);
+});
+
 test(`${RULE_ID}: a label of an input inside an aria-disabled group is left out (ACT afw4f7, round 11, D6)`, () => {
   // ACT afw4f7, inapplicable example 9: aria-disabled on a role="group"
   // disables the input in it, so the label naming that input has no
