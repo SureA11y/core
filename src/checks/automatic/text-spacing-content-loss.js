@@ -988,7 +988,7 @@ function runInPage(ctx) {
 
     // Every ancestor that clips what it paints, scrolling ones included: an
     // overlap is between text as painted, and a box that scrolls paints
-    // nothing of what it has scrolled out of view.
+    // nothing of what it has scrolled out of view. Innermost first.
     const paintClipCache = new Map();
     function paintClippersOf(el) {
       if (paintClipCache.has(el)) return paintClipCache.get(el);
@@ -1009,7 +1009,14 @@ function runInPage(ctx) {
           // overflowClipAxes leaves out inline and display: contents boxes,
           // which clip nothing whatever their computed overflow reads.
           const axes = helpers.overflowClipAxes(a, cs);
-          if (axes) own = { el: a, x: axes.x, y: axes.y };
+          const scrolls = (v) => v === 'auto' || v === 'scroll';
+          if (axes)
+            own = {
+              el: a,
+              x: axes.x,
+              y: axes.y,
+              scrolls: scrolls(cs.overflowX) || scrolls(cs.overflowY)
+            };
         }
         path.push({ a, own });
       }
@@ -1953,26 +1960,42 @@ function runInPage(ctx) {
       const BAND = 40;
       const buckets = new Map();
       const entries = [];
+      // Only the part of a line its clipping ancestors still show is
+      // painted; what they cut off is the clipping check's. null when none is.
+      const cutBy = (whole, clips) => {
+        const l = { ...whole };
+        for (const c of clips) {
+          const b = after.boxes.get(c.el);
+          if (!b) continue;
+          if (c.x) {
+            l.left = Math.max(l.left, b.left);
+            l.right = Math.min(l.right, b.right);
+          }
+          if (c.y) {
+            l.top = Math.max(l.top, b.top);
+            l.bottom = Math.min(l.bottom, b.bottom);
+          }
+        }
+        return l.right - l.left < 1 || l.bottom - l.top < 1 ? null : l;
+      };
+      // Two texts in one scroll container are scrolled into view together:
+      // against each other, neither that box nor those above it cut them.
+      // Each line is placed in the bands by what the boxes inside its
+      // innermost scroll container show, which holds what any pair sees.
+      const shownAgainst = (e, other) => {
+        const k = e.clips.findIndex((c) => c.scrolls && other.clips.includes(c));
+        const upTo = k === -1 ? e.clips.length : k;
+        if (!e.cut.has(upTo)) e.cut.set(upTo, cutBy(e.whole, e.clips.slice(0, upTo)));
+        return e.cut.get(upTo);
+      };
       for (const n of nodes) {
         if (!visibleBefore.has(n) || pinned(textEl(n))) continue;
+        const clips = paintClippersOf(textEl(n));
+        const inner = clips.findIndex((c) => c.scrolls);
         for (const whole of after.lines.get(n) || []) {
-          // Only the part of the line its clipping ancestors still show is
-          // painted; what they cut off is the clipping check's.
-          const l = { ...whole };
-          for (const c of paintClippersOf(textEl(n))) {
-            const b = after.boxes.get(c.el);
-            if (!b) continue;
-            if (c.x) {
-              l.left = Math.max(l.left, b.left);
-              l.right = Math.min(l.right, b.right);
-            }
-            if (c.y) {
-              l.top = Math.max(l.top, b.top);
-              l.bottom = Math.min(l.bottom, b.bottom);
-            }
-          }
-          if (l.right - l.left < 1 || l.bottom - l.top < 1) continue;
-          const entry = { n, l };
+          const l = cutBy(whole, inner === -1 ? clips : clips.slice(0, inner));
+          if (!l) continue;
+          const entry = { n, l, whole, clips, cut: new Map() };
           entries.push(entry);
           for (let b = Math.floor(l.top / BAND); b <= Math.floor(l.bottom / BAND); b++) {
             if (!buckets.has(b)) buckets.set(b, []);
@@ -2021,11 +2044,13 @@ function runInPage(ctx) {
           const pb = holderOf(b.n);
           if (pa === pb || dom.contains(pa, pb) || dom.contains(pb, pa)) continue;
           if (reported.has(pa) || reported.has(pb)) continue;
-          if (!intersects(a.l, b.l) || overlappedBefore(a.n, b.n)) continue;
+          const la = shownAgainst(a, b);
+          const lb = shownAgainst(b, a);
+          if (!la || !lb || !intersects(la, lb) || overlappedBefore(a.n, b.n)) continue;
           reported.add(pa);
-          const w = Math.min(a.l.right, b.l.right) - Math.max(a.l.left, b.l.left);
-          const h = Math.min(a.l.bottom, b.l.bottom) - Math.max(a.l.top, b.l.top);
-          const smallerHeight = Math.min(a.l.bottom - a.l.top, b.l.bottom - b.l.top);
+          const w = Math.min(la.right, lb.right) - Math.max(la.left, lb.left);
+          const h = Math.min(la.bottom, lb.bottom) - Math.max(la.top, lb.top);
+          const smallerHeight = Math.min(la.bottom - la.top, lb.bottom - lb.top);
           overlaps.push({
             el: pa,
             text: textOf(pa),
