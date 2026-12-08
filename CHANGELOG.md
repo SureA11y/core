@@ -7,6 +7,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Fixed
 
 - **Icon detection measures only text in a loaded web font**: 1.19.1 measured every short lowercase word or number in a canvas to tell whether a font draws it as an icon, whatever its font. Text whose `font-family` names no web font the page has loaded is now left alone, since an icon font is always one. On a table of 2,000 rows of numbers in Chromium, a scan takes 524 ms instead of 559 (1.19.0: 519). Results are unchanged.
+- **The contrast rules measure text scrolled out of view in an app shell**: text a scroll container held out of view was left out of `contrast-minimum`, `contrast-enhanced` and `contrast-computable`, with no finding, when a box hiding its overflow sat above that container: `overflow: hidden` on `<html>` or `<body>`, or a `100vh` shell around a scrolling `<main>`. Only the text in view at the scan's scroll position was measured. Text a scroll container had scrolled above or left of the page was left out the same way, at any position other than its start. Such text is now measured at any scroll position, in right-to-left and reversed scroll containers too; text a box hiding its overflow cuts, with no scroll container to bring it back, is still left out. (#469)
+- **`text-spacing-content-loss` finds overlapping text scrolled out of view**: text in a scroll container that the spacing makes overlap other text was reported only in the part of the container in view (`TEXT_OVERLAPS`). Two texts in one scroll container are scrolled into view together, so the overlap is now found wherever they are; text the container holds out of view is still not compared with text outside it. (#470)
 
 ## [1.19.1] - 2026-12-07
 
