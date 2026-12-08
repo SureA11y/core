@@ -24,6 +24,7 @@ const {
 } = require('./build-core.js');
 const { extractInPageRunnerSource } = require('./build-browser.js');
 const { isAscii, escapeRegExpLiterals } = require('./lib/ascii-source.js');
+const { shareRepeatedStrings } = require('./lib/shared-strings.js');
 
 const ROOT_DIR = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT_DIR, 'src', 'in-page-engine');
@@ -47,7 +48,7 @@ function minifyRunner(runnerSource) {
   if (!code.startsWith(SLOT) || !code.endsWith(';')) {
     throw new Error('build-in-page-engine: unexpected esbuild output shape');
   }
-  const source = `(${escapeRegExpLiterals(code.slice(SLOT.length, -1))})`;
+  const source = shareRepeatedStrings(`(${escapeRegExpLiterals(code.slice(SLOT.length, -1))})`);
   if (!isAscii(source)) throw new Error('build-in-page-engine: the engine source is not ASCII');
   return source;
 }
