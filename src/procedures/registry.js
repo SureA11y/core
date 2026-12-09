@@ -227,7 +227,10 @@ const PROCEDURES = {
         }
       },
       'aria-role-owned-children-allowed': {
-        coveredBy: 'aria-structure-valid'
+        coveredBy: 'aria-structure-valid',
+        variants: {
+          'aria-prohibited-children': ['ARIA_PROHIBITED_CHILD_RADIOGROUP']
+        }
       },
       'aria-role-required-context-parent': {
         coveredBy: 'aria-structure-valid'

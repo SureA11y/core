@@ -804,6 +804,8 @@
   "ariaProhibitedChildren_hint_fail_native_role": "Move it out of the {{containerRole}} container, or use one of the roles the container allows ({{allowedRoles}}). A focusable element keeps its role even with role=\"none\".",
   "ariaProhibitedChildren_summary_fail_native_focusable": "This element has no role but can take focus, so assistive technology exposes it, and it isn't allowed directly inside a role=\"{{containerRole}}\" container.",
   "ariaProhibitedChildren_hint_fail_native_focusable": "Make it unfocusable, for example by removing its href or tabindex, or move it out of the {{containerRole}} container. A focusable element keeps its role even with role=\"none\".",
+  "ariaProhibitedChildren_summary_cantTell_radiogroup": "This <{{element}}> is in a role=\"radiogroup\" but is not a radio. WAI-ARIA 1.3 lets a radiogroup hold other content; ACT bc4a75, on WAI-ARIA 1.2, allows only radios there.",
+  "ariaProhibitedChildren_hint_cantTell_radiogroup": "Check with a screen reader that each radio is still announced with its label and its place in the group. If this content only decorates, hide it from assistive technology, such as with alt=\"\" on an image; otherwise move it out of the radiogroup if it gets in the way.",
   "ariaRequiredParent_title": "Roles requiring a specific context role must be in that context",
   "ariaRequiredParent_description": "Checks that roles with a documented \"required context role\" entry (listitem, option, tab, treeitem, row, cell, ...) have an ancestor or aria-owns owner with an acceptable context role.",
   "ariaRequiredParent_summary_fail": "role=\"{{role}}\" must sit inside an element with one of these roles: {{requiredRoles}}. None was found.",

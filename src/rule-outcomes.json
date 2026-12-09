@@ -48,7 +48,8 @@
       "cantTell"
     ],
     "aria-prohibited-children": [
-      "fail"
+      "fail",
+      "cantTell"
     ],
     "aria-required-attr": [
       "fail",

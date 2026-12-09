@@ -46,13 +46,22 @@
  *     `tabindex`, or `nativeFocusable` when it can take focus without one
  *     (a link, a button).
  * @reason-codes
- *   - `ARIA_PROHIBITED_CHILD` (fail): a container role owns a child whose role
- *     is not one the container may own, such as a button among list items.
+ *   - `ARIA_PROHIBITED_CHILD` (fail): a container role other than radiogroup
+ *     owns a child whose role is not one the container may own, such as a
+ *     button among list items.
  *     Basis: WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements.
- *   - `ARIA_PROHIBITED_CHILD_ROLELESS` (fail): a container role owns a child
- *     with no role that is still a node of its own, because it carries a global
- *     aria-* attribute or can take focus.
+ *   - `ARIA_PROHIBITED_CHILD_ROLELESS` (fail): a container role other than
+ *     radiogroup owns a child with no role that is still a node of its own,
+ *     because it carries a global aria-* attribute or can take focus.
  *     Basis: WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements.
+ *   - `ARIA_PROHIBITED_CHILD_RADIOGROUP` (cantTell): a role="radiogroup" owns
+ *     a child that is not a radio, with or without a role of its own. ACT
+ *     bc4a75 reads WAI-ARIA 1.2's required owned elements as the only roles a
+ *     container may own; WAI-ARIA 1.2 itself only requires one radio, and
+ *     WAI-ARIA 1.3 gives radiogroup no allowed child roles and says it can
+ *     contain other content. Whether the content breaks the group is a
+ *     person's to check.
+ *     Basis: WAI-ARIA 1.3 radiogroup; ACT bc4a75; WCAG 1.3.1 (not settled).
  * @implementation-notes
  * - A distinct atomic decision from aria-required-children (see that
  *   rule): "does at least one required child exist" vs "is every owned
@@ -431,7 +440,8 @@ function runInPage(ctx) {
     ? helpers.queryAllSmart('[role]')
     : helpers.queryAll('[role]');
 
-  const occurrences = [];
+  const failOccurrences = [];
+  const cantTellOccurrences = [];
   let applicableCount = 0;
 
   for (const el of nodes) {
@@ -475,6 +485,44 @@ function runInPage(ctx) {
       const isRoleless = !entry.role;
       const isNativeFocusable = entry.attr === 'nativeFocusable';
 
+      const childElement = String(dom.tagName(entry.el) || '').toLowerCase();
+
+      // WAI-ARIA 1.3 gives radiogroup no allowed child roles: "a radiogroup
+      // can contain other non-radio button elements". ACT bc4a75 still reads
+      // WAI-ARIA 1.2's required owned radio as the only child allowed, so a
+      // child that is not a radio is asked about, not failed (header comment).
+      if (role === 'radiogroup') {
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(entry.el, {
+            occurrenceOutcome: 'cantTell',
+            summary: `This <${childElement}> is in a role="radiogroup" but is not a radio. WAI-ARIA 1.3 lets a radiogroup hold other content; ACT bc4a75, on WAI-ARIA 1.2, allows only radios there.`,
+            hint: 'Check with a screen reader that each radio is still announced with its label and its place in the group. If this content only decorates, hide it from assistive technology, such as with alt="" on an image; otherwise move it out of the radiogroup if it gets in the way.',
+            i18n: {
+              summaryKey: 'ariaProhibitedChildren_summary_cantTell_radiogroup',
+              hintKey: 'ariaProhibitedChildren_hint_cantTell_radiogroup',
+              params: { element: childElement, containerRole: role }
+            },
+            uncertainty: {
+              code: 'spec-only',
+              needed:
+                'Whether the content beside the radios keeps each radio announced with its label and its place in the group. WAI-ARIA 1.3 allows a radiogroup to hold other content.',
+              evidence: { childRole: entry.role, element: childElement }
+            },
+            data: {
+              details: {
+                reasonCode: 'ARIA_PROHIBITED_CHILD_RADIOGROUP',
+                childRole: entry.role,
+                ...(entry.attr ? { attr: entry.attr } : {}),
+                containerRole: role,
+                containerSelector,
+                allowedOwnedRoles: allowedRoles
+              }
+            }
+          })
+        );
+        continue;
+      }
+
       let summary;
       let hint;
       let summaryKey;
@@ -482,7 +530,6 @@ function runInPage(ctx) {
       // A role the child has by its tag (a plain <li> is a listitem) has no
       // attribute to remove or change: the message names the element, and a
       // role attribute that names no ARIA role (helpers.roleTypo) is said.
-      const childElement = String(dom.tagName(entry.el) || '').toLowerCase();
       const implicit =
         !!entry.role && !entry.native && ariaHelpers.getExplicitRole(entry.el) !== entry.role;
       const typo =
@@ -523,8 +570,9 @@ function runInPage(ctx) {
         hintKey = 'ariaProhibitedChildren_hint_fail';
       }
 
-      occurrences.push(
+      failOccurrences.push(
         helpers.reportOccurrence(entry.el, {
+          occurrenceOutcome: 'fail',
           summary,
           hint,
           i18n: {
@@ -560,15 +608,14 @@ function runInPage(ctx) {
   if (applicableCount === 0) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
   }
-  if (occurrences.length) {
-    return {
-      ruleId: rule.ruleId,
-      outcome: 'fail',
-      severity: rule.defaultSeverity || 'moderate',
-      occurrences
-    };
-  }
-  return { ruleId: rule.ruleId, outcome: 'pass', severity: 'minor', occurrences: [] };
+  // A fail-tier finding keeps the cantTell-tier ones beside it
+  // (helpers.resolveTieredOutcome, src/core/dom-helpers.js).
+  const resolved = helpers.resolveTieredOutcome(
+    failOccurrences,
+    cantTellOccurrences,
+    rule.defaultSeverity || 'moderate'
+  );
+  return { ruleId: rule.ruleId, ...resolved };
 }
 
 module.exports = { id, meta, runInPage };

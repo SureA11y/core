@@ -154,7 +154,7 @@
   </div>
 
   <div class="case" id="case_16">
-    <div class="case-title">16 — FAIL: the Angular Material card-radio shape. The roleless card wrappers have no name and take no focus, so the accessibility tree leaves them out (Chromium marks them ignored), and the role="separator" beside the radio, not inside it, is a child of the radiogroup (ACT bc4a75). The walk still descends several roleless levels to reach the input</div>
+    <div class="case-title">16 — CANTTELL: the Angular Material card-radio shape. The roleless card wrappers have no name and take no focus, so the accessibility tree leaves them out (Chromium marks them ignored), and the role="separator" beside the radio, not inside it, is a child of the radiogroup. ACT bc4a75 (WAI-ARIA 1.2) allows only radios there; WAI-ARIA 1.3 lets a radiogroup hold other content, so it is asked about. The walk still descends several roleless levels to reach the input</div>
     <mat-radio-group role="radiogroup" aria-label="Select broker exposure card" id="apc_case_16">
       <div class="mdc-layout-grid__inner">
         <avq-card class="avq-card">

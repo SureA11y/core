@@ -16,6 +16,19 @@ function hasOccurrenceForId(rule, id) {
   );
 }
 
+function occurrenceForId(rule, id) {
+  return (rule.occurrences || []).find(
+    (o) => typeof o.html === 'string' && o.html.includes(`id="${id}"`)
+  );
+}
+
+function assertRadiogroupQuestion(occurrence) {
+  assert.ok(occurrence, 'the child is reported');
+  assert.equal(occurrence.occurrenceOutcome, 'cantTell');
+  assert.equal(occurrence.data.details.reasonCode, 'ARIA_PROHIBITED_CHILD_RADIOGROUP');
+  assert.equal(occurrence.uncertainty.code, 'spec-only');
+}
+
 test(`${RULE_ID}: notApplicable when no role attributes present`, () => {
   const html = `<!doctype html><html><body><ul id="a"><li>x</li></ul></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
@@ -261,7 +274,7 @@ test(`${RULE_ID}: pass for a plain <input type="radio"> (no role="" attribute) u
   assertRule(result, RULE_ID, 'pass', { minOccurrences: 0, maxOccurrences: 0 });
 });
 
-test(`${RULE_ID}: fail when a container role is directly owned by another container role not in its allowed set (grid nested directly in radiogroup); regression guard that stopping at a native-fallback boundary doesn't also suppress roles that are actually disallowed`, () => {
+test(`${RULE_ID}: a container role directly owned by a radiogroup (grid beside a native radio) is still reported, as cantTell; regression guard that stopping at a native-fallback boundary doesn't also suppress the roles beside it`, () => {
   const html = `<!doctype html><html><body>
     <div role="radiogroup">
       <input type="radio" />
@@ -269,8 +282,8 @@ test(`${RULE_ID}: fail when a container role is directly owned by another contai
     </div>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
-  assert.ok(hasOccurrenceForId(rule, 'a'));
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assertRadiogroupQuestion(occurrenceForId(rule, 'a'));
 });
 
 test(`${RULE_ID}: fail when a roleless-but-globally-aria-attributed (aria-label) child is owned by a container`, () => {
@@ -314,7 +327,7 @@ test(`${RULE_ID}: notApplicable (not pass) when the container has the hidden att
 // wrapper ignored). A wrapper with a title is a named node of its own: there
 // the descent collects only the items it finds, not their siblings.
 
-test(`${RULE_ID}: fail for the Angular Material card-radio shape: the roleless card wrappers are left out of the accessibility tree, so the role="separator" beside the radio (not inside it) is an owned child of the radiogroup`, () => {
+test(`${RULE_ID}: cantTell for the Angular Material card-radio shape: the roleless card wrappers are left out of the accessibility tree, so the role="separator" beside the radio (not inside it) is an owned child of the radiogroup, which WAI-ARIA 1.3 allows`, () => {
   const html = `<!doctype html><html><body>
     <mat-radio-group role="radiogroup" aria-label="Select broker exposure card">
       <div class="mdc-layout-grid"><div class="mdc-layout-grid__inner">
@@ -340,8 +353,8 @@ test(`${RULE_ID}: fail for the Angular Material card-radio shape: the roleless c
     </mat-radio-group>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
-  assert.ok(hasOccurrenceForId(rule, 'a'));
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assertRadiogroupQuestion(occurrenceForId(rule, 'a'));
 });
 
 test(`${RULE_ID}: fail when a roleless wrapper holds tabs alongside a role="button": the wrapper is left out of the accessibility tree, so the button is the tablist's child, as without the wrapper (ACT bc4a75)`, () => {
@@ -409,8 +422,8 @@ test(`${RULE_ID}: a wrapper with a title is a named node of its own: when it hol
     </div>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
-  assert.ok(hasOccurrenceForId(rule, 'a'));
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assertRadiogroupQuestion(occurrenceForId(rule, 'a'));
 });
 
 test(`${RULE_ID}: fail when a roleless wrapper holds a tab beside a role="button", as the same tablist without the wrapper does (ACT bc4a75)`, () => {
@@ -528,6 +541,85 @@ test(`${RULE_ID}: i18n default is English`, () => {
   assert.strictEqual(rule.title, 'Container roles must not own a child with a disallowed role');
 });
 
+// WAI-ARIA 1.3 gives radiogroup no allowed child roles and says it "can
+// contain other non-radio button elements"; ACT bc4a75 reads WAI-ARIA 1.2's
+// required owned radio as the only child allowed. A child of a radiogroup
+// that is not a radio is asked about, not failed (#478).
+
+test(`${RULE_ID}: cantTell for an image, a heading or a link beside each radio in a role="radiogroup" (selectable cards)`, () => {
+  for (const [extra, childRole] of [
+    ['<img id="x" src="logo.png" alt="Product logo">', 'img'],
+    ['<h3 id="x">Plan A</h3>', 'heading'],
+    ['<a id="x" href="/details">Details</a>', 'link']
+  ]) {
+    const html = `<!doctype html><html><body>
+      <div role="radiogroup" aria-label="Select an option">
+        <div class="card">${extra}<input type="radio" name="opt" aria-label="Option A"><span>Option A</span></div>
+      </div>
+    </body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+    const occurrence = occurrenceForId(rule, 'x');
+    assertRadiogroupQuestion(occurrence);
+    assert.equal(occurrence.data.details.childRole, childRole, childRole);
+    assert.equal(occurrence.data.details.containerRole, 'radiogroup');
+    assert.deepEqual(occurrence.data.details.allowedOwnedRoles, ['radio']);
+    assert.match(occurrence.summary, /WAI-ARIA 1\.3/);
+  }
+});
+
+test(`${RULE_ID}: pass for a decorative image (alt="") and plain text beside the radios in a role="radiogroup"`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="radiogroup" aria-label="Select an option">
+      <div class="card"><img src="logo.png" alt=""><input type="radio" name="opt" aria-label="Option A"><span>Option A</span></div>
+    </div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  assertRule(result, RULE_ID, 'pass', { minOccurrences: 0, maxOccurrences: 0 });
+});
+
+test(`${RULE_ID}: a roleless child that is a node of its own in a radiogroup is asked about too, with what makes it one`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="radiogroup" aria-label="Plan">
+      <input type="radio" name="p">
+      <span id="x" aria-describedby="note">Most popular</span>
+      <p id="note">Billed yearly</p>
+    </div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  const occurrence = occurrenceForId(rule, 'x');
+  assertRadiogroupQuestion(occurrence);
+  assert.equal(occurrence.data.details.childRole, null);
+  assert.equal(occurrence.data.details.attr, 'aria-describedby');
+});
+
+test(`${RULE_ID}: a radiogroup's question sits beside another container's fail in the same scan`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="radiogroup" aria-label="Plan">
+      <input type="radio" name="p"><img id="x" src="a.png" alt="Logo">
+    </div>
+    <div role="list"><div role="listitem">Item</div><div id="y" role="button" tabindex="0">Add</div></div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
+  assertRadiogroupQuestion(occurrenceForId(rule, 'x'));
+  const failed = occurrenceForId(rule, 'y');
+  assert.equal(failed.occurrenceOutcome, 'fail');
+  assert.equal(failed.data.details.reasonCode, 'ARIA_PROHIBITED_CHILD');
+});
+
+test(`${RULE_ID}: the radiogroup question is worded in the scan's locale`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="radiogroup" aria-label="Plan">
+      <input type="radio" name="p"><img id="x" src="a.png" alt="Logo">
+    </div>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID], engineOptions: { locale: 'de' } });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assert.match(rule.occurrences[0].summary, /^Dieses <img> steht in einem role="radiogroup"/);
+});
+
 test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-prohibited-children-all-scenarios.html)`, () => {
   const fixturePath = path.join(
     __dirname,
@@ -539,6 +631,12 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-prohibited-children-all-
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
 
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 10, maxOccurrences: 10 });
+  assertRadiogroupQuestion(occurrenceForId(rule, 'apc_case_16_child'));
+  for (const occurrence of rule.occurrences) {
+    if (occurrence !== occurrenceForId(rule, 'apc_case_16_child')) {
+      assert.equal(occurrence.occurrenceOutcome, 'fail', occurrence.html);
+    }
+  }
 
   for (const id of [
     'apc_case_06_child',

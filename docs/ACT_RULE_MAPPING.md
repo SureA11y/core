@@ -161,7 +161,7 @@ Re-run on 2026-10-24 (`node scripts/act-testcase-check.js`): 957 test cases acro
 | `5f99a7` | ARIA attribute is defined in WAI-ARIA | `aria-valid-attr` | exact |
 | `ff89c9` | ARIA required context role | `aria-required-parent` | exact |
 | `kb1m8s` | ARIA global properties not used where prohibited | `aria-prohibited-attr` | exact |
-| `bc4a75` | ARIA required owned elements | `aria-required-children`, `aria-prohibited-children`, `list-children-valid` | family (we split by decision; native lists by HTML's content model) |
+| `bc4a75` | ARIA required owned elements | `aria-required-children`, `aria-prohibited-children`, `list-children-valid` | family (we split by decision; native lists by HTML's content model; a `radiogroup`'s child that is not a radio is asked about, not failed, as WAI-ARIA 1.3 allows it; no example of the rule has one) |
 | `6a7281` | ARIA state or property has valid value | `aria-valid-attr-value` | exact |
 | `5c01ea` | ARIA state or property is permitted | `aria-allowed-attr` | exact |
 | `80f0bf` | Audio/video avoids autoplaying audio | `no-autoplay-audio` (manual) | family |
