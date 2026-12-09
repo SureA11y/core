@@ -215,6 +215,7 @@
     ],
     "aria-prohibited-children": [
       "ARIA_PROHIBITED_CHILD",
+      "ARIA_PROHIBITED_CHILD_RADIOGROUP",
       "ARIA_PROHIBITED_CHILD_ROLELESS"
     ],
     "aria-required-attr": [

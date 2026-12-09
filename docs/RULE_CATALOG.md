@@ -623,8 +623,9 @@ Checks that every accessible-tree-owned child of a container role (list, listbox
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `ARIA_PROHIBITED_CHILD` | fail | A container role owns a child whose role is not one the container may own, such as a button among list items. | WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements |
-| `ARIA_PROHIBITED_CHILD_ROLELESS` | fail | A container role owns a child with no role that is still a node of its own, because it carries a global aria-* attribute or can take focus. | WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements |
+| `ARIA_PROHIBITED_CHILD` | fail | A container role other than radiogroup owns a child whose role is not one the container may own, such as a button among list items. | WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements |
+| `ARIA_PROHIBITED_CHILD_ROLELESS` | fail | A container role other than radiogroup owns a child with no role that is still a node of its own, because it carries a global aria-* attribute or can take focus. | WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements |
+| `ARIA_PROHIBITED_CHILD_RADIOGROUP` | cantTell | A role="radiogroup" owns a child that is not a radio, with or without a role of its own. ACT bc4a75 reads WAI-ARIA 1.2's required owned elements as the only roles a container may own; WAI-ARIA 1.2 itself only requires one radio, and WAI-ARIA 1.3 gives radiogroup no allowed child roles and says it can contain other content. Whether the content breaks the group is a person's to check. | WAI-ARIA 1.3 radiogroup; ACT bc4a75; WCAG 1.3.1 (not settled) |
 
 ### `aria-required-attr`
 
