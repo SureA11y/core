@@ -938,7 +938,7 @@
   "ariaAllowedRole_lean_caution_presentational": "この競合の解決方法はブラウザーによって少し異なります。",
   "ariaRequiredChildren_title": "コンテナーロールは必須の子ロールを少なくとも 1 つ所有していること",
   "ariaRequiredChildren_severity_requiredChildMissing_when": "コンテナーロールが、必要とするロールを一つも所有していません (リスト項目のないリストなど)。",
-  "ariaRequiredChildren_severity_requiredChildMissing_why": "スクリーンリーダー利用者にはグループの件数や構造が伝わらない場合があります。ただし内容には引き続き到達できます。",
+  "ariaRequiredChildren_severity_requiredChildMissing_why": "スクリーンリーダー利用者にはグループの件数や構造が伝わらない場合があります。",
   "ariaRequiredChildren_description": "「必須の所有要素」が定められているコンテナーロール (list、listbox、menu、radiogroup、table、grid、tablist、tree、row など) に、許容される所有ロールを持つ子孫要素または aria-owns で参照される要素が少なくとも 1 つあるかを確認します。",
   "ariaRequiredChildren_summary_fail": "role=\"{{role}}\" の中に、必要なロール ({{requiredRoles}}) のいずれかを持つ要素がありません。",
   "ariaRequiredChildren_hint_fail": "これらのロールのいずれかを持つ子要素を追加するか、aria-owns で参照してください。",

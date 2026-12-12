@@ -938,7 +938,7 @@
   "ariaAllowedRole_lean_caution_presentational": "Browser lösen diesen Konflikt auf leicht unterschiedliche Weise.",
   "ariaRequiredChildren_title": "Container-Rollen müssen mindestens eine erforderliche Kind-Rolle besitzen",
   "ariaRequiredChildren_severity_requiredChildMissing_when": "Eine Container-Rolle besitzt keine der Rollen, die sie erfordert, etwa eine Liste ohne Listeneinträge.",
-  "ariaRequiredChildren_severity_requiredChildMissing_why": "Screenreader-Nutzende erhalten möglicherweise keine Anzahl und keine Struktur für die Gruppe; ihr Inhalt bleibt erreichbar.",
+  "ariaRequiredChildren_severity_requiredChildMissing_why": "Screenreader-Nutzende erhalten möglicherweise keine Anzahl und keine Struktur für die Gruppe.",
   "ariaRequiredChildren_description": "Prüft, ob Container-Rollen, für die „required owned elements“ festgelegt sind (list, listbox, menu, radiogroup, table, grid, tablist, tree, row, ...), mindestens ein zugeordnetes Element mit einer zulässigen Rolle enthalten. Dieses Element muss ein Nachfahre sein oder über aria-owns referenziert werden.",
   "ariaRequiredChildren_summary_fail": "role=\"{{role}}\" enthält kein Element mit einer der erforderlichen Rollen: {{requiredRoles}}.",
   "ariaRequiredChildren_hint_fail": "Fügen Sie ein Kindelement mit einer dieser Rollen hinzu, oder verweisen Sie mit aria-owns auf eines.",

@@ -938,7 +938,7 @@
   "ariaAllowedRole_lean_caution_presentational": "Browsers resolve this conflict in slightly different ways.",
   "ariaRequiredChildren_title": "Container roles must own at least one required child role",
   "ariaRequiredChildren_severity_requiredChildMissing_when": "A container role owns none of the roles it requires, such as a list without list items.",
-  "ariaRequiredChildren_severity_requiredChildMissing_why": "A screen reader user may get no count or structure for the group, though its content stays reachable.",
+  "ariaRequiredChildren_severity_requiredChildMissing_why": "A screen reader user may get no count or structure for the group.",
   "ariaRequiredChildren_description": "Checks that container roles with a documented \"required owned elements\" entry (list, listbox, menu, radiogroup, table, grid, tablist, tree, row, ...) contain at least one descendant or aria-owns-referenced element with an acceptable owned role.",
   "ariaRequiredChildren_summary_fail": "role=\"{{role}}\" contains no element with one of the roles it requires: {{requiredRoles}}.",
   "ariaRequiredChildren_hint_fail": "Add a child element with one of these roles, or reference one with aria-owns.",

@@ -938,7 +938,7 @@
   "ariaAllowedRole_lean_caution_presentational": "Los navegadores resuelven este conflicto de formas algo distintas.",
   "ariaRequiredChildren_title": "Los roles contenedores deben poseer al menos un rol hijo obligatorio",
   "ariaRequiredChildren_severity_requiredChildMissing_when": "Un rol contenedor no posee ninguno de los roles que requiere, como una lista sin elementos de lista.",
-  "ariaRequiredChildren_severity_requiredChildMissing_why": "Quien usa un lector de pantalla puede no recibir recuento ni estructura del grupo, aunque su contenido sigue siendo accesible.",
+  "ariaRequiredChildren_severity_requiredChildMissing_why": "Quien usa un lector de pantalla puede no recibir recuento ni estructura del grupo.",
   "ariaRequiredChildren_description": "Comprueba que los roles contenedores con una entrada documentada de \"elementos propios obligatorios\" (list, listbox, menu, radiogroup, table, grid, tablist, tree, row, ...) contengan al menos un descendiente, o un elemento referenciado por aria-owns, con un rol propio aceptable.",
   "ariaRequiredChildren_summary_fail": "role=\"{{role}}\" no contiene ningún elemento con uno de los roles que requiere: {{requiredRoles}}.",
   "ariaRequiredChildren_hint_fail": "Agregar un elemento hijo con uno de estos roles, o referenciar uno con aria-owns.",
