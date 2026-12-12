@@ -62,6 +62,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'nameMissing',
+      when: 'The slider has no accessible name, or its name could not be read.',
+      why: "Screen reader users can't tell what value the slider sets without working it out from what is around it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'sliderNamePresent_severity_nameMissing_when',
+        whyKey: 'sliderNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

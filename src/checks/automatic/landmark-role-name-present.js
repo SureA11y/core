@@ -60,6 +60,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'nameMissing',
+      when: 'An element with the region or form role has no accessible name, so it is not exposed as a landmark.',
+      why: "Screen reader users can't jump to that part of the page as a landmark, though they can still reach and read it.",
+      i18n: {
+        whenKey: 'landmarkRoleNamePresent_severity_nameMissing_when',
+        whyKey: 'landmarkRoleNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

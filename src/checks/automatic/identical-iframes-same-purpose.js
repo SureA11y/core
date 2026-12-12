@@ -80,6 +80,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'sameNameDifferentContent',
+      when: 'Frames share an accessible name but embed different resources, or resources that could not be compared.',
+      why: "Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want.",
+      i18n: {
+        whenKey: 'identicalIframesSamePurpose_severity_sameNameDifferentContent_when',
+        whyKey: 'identicalIframesSamePurpose_severity_sameNameDifferentContent_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'medium',

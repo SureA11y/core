@@ -73,7 +73,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'nameMissing',
+      when: 'A focusable frame has no accessible name.',
+      why: 'Screen reader users reach the frame without knowing what it holds, and must enter it and read its content to find out.',
+      i18n: {
+        whenKey: 'iframeNamePresent_severity_nameMissing_when',
+        whyKey: 'iframeNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -244,3 +244,29 @@ test(`${RULE_ID}: labels that are no error message get no error hint`, () => {
   );
   assert.doesNotMatch(occ.hint, /error message/);
 });
+
+test(`${RULE_ID}: labels joined into the name are moderate, an extra empty label minor`, () => {
+  const html = `<!doctype html><html lang="en"><body>
+    <label for="j">Name</label><label for="j">Surname</label><input id="j" type="text">
+    <label for="e">Email</label><label for="e"></label><input id="e" type="text">
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  const graded = Object.fromEntries(
+    rule.occurrences.map((o) => [
+      o.data.details.reasonCode,
+      [o.severity, o.severityBasis && o.severityBasis.key]
+    ])
+  );
+  assert.deepEqual(graded, {
+    FORM_FIELD_MULTIPLE_LABELS: ['moderate', 'labelsJoined'],
+    FORM_FIELD_EXTRA_EMPTY_LABEL: ['minor', 'emptyLabelExtra']
+  });
+});
+
+test(`${RULE_ID}: a page with only an extra empty label is minor`, () => {
+  const html = `<!doctype html><html lang="en"><body><label for="y">Name</label><label for="y"></label><input id="y" type="text"></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.equal(rule.severity, 'minor');
+});

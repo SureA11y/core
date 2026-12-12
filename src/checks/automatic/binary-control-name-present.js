@@ -69,6 +69,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'nameMissing',
+      when: 'The checkbox, radio button or switch has no accessible name, or its name could not be read.',
+      why: "Screen reader users can't tell what choice it sets without working it out from what is around it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'binaryControlNamePresent_severity_nameMissing_when',
+        whyKey: 'binaryControlNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

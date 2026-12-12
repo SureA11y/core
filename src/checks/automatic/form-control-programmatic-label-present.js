@@ -82,6 +82,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'labelMissing',
+      when: 'The form field has no programmatic label.',
+      why: "Screen reader users can't tell what the field asks for without working it out from what is around it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'formControl_programmaticLabelPresent_severity_labelMissing_when',
+        whyKey: 'formControl_programmaticLabelPresent_severity_labelMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'medium',

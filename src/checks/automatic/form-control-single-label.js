@@ -83,6 +83,30 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'labelsJoined',
+      when: 'Two or more labels with text name the field, and nothing overrides them, so its name joins their text.',
+      why: 'Screen reader users hear a longer, joined name that can blur what the field asks for, though the words they need are in it.',
+      reasonCodes: ['FORM_FIELD_MULTIPLE_LABELS'],
+      i18n: {
+        whenKey: 'formControlSingleLabel_severity_labelsJoined_when',
+        whyKey: 'formControlSingleLabel_severity_labelsJoined_why'
+      }
+    },
+    {
+      severity: 'minor',
+      key: 'emptyLabelExtra',
+      when: 'One label with text names the field, and the other labels tied to it are empty.',
+      why: "The field's name is still its one visible label, so the empty labels change little for anyone using it.",
+      reasonCodes: ['FORM_FIELD_EXTRA_EMPTY_LABEL'],
+      i18n: {
+        whenKey: 'formControlSingleLabel_severity_emptyLabelExtra_when',
+        whyKey: 'formControlSingleLabel_severity_emptyLabelExtra_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'automatic',
   defaultConfidence: 'high',

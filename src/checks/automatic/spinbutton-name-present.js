@@ -62,6 +62,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'nameMissing',
+      when: 'The spin button has no accessible name, or its name could not be read.',
+      why: "Screen reader users can't tell what value the spin button sets without working it out from what is around it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'spinbuttonNamePresent_severity_nameMissing_when',
+        whyKey: 'spinbuttonNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
