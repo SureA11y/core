@@ -187,6 +187,16 @@ const meta = {
         whenKey: 'ariaValidAttrValue_severity_valueInvalid_when',
         whyKey: 'ariaValidAttrValue_severity_valueInvalid_why'
       }
+    },
+    {
+      severity: 'moderate',
+      key: 'positionWrong',
+      when: "An item's aria-posinset is greater than its aria-setsize.",
+      why: 'A screen reader user may be told the wrong position or number of items, though the items themselves can still be read.',
+      i18n: {
+        whenKey: 'ariaValidAttrValue_severity_positionWrong_when',
+        whyKey: 'ariaValidAttrValue_severity_positionWrong_why'
+      }
     }
   ],
   category: 'robust',
@@ -910,6 +920,13 @@ function runInPage(ctx) {
   // See helpers.resolveTieredOutcome's own header comment
   // (src/core/dom-helpers.js): a fail-tier finding never silently discards
   // cantTell-tier findings from the same run.
+  // A wrong position in a set is the list rules' wrong count; every other finding loses a value.
+  for (const o of failOccurrences.concat(cantTellOccurrences)) {
+    const code = o && o.data && o.data.details && o.data.details.reasonCode;
+    o.severityBasis = {
+      key: code === 'ARIA_POSINSET_EXCEEDS_SETSIZE' ? 'positionWrong' : 'valueInvalid'
+    };
+  }
   const resolved = helpers.resolveTieredOutcome(
     failOccurrences,
     cantTellOccurrences,

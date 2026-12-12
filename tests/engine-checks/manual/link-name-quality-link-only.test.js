@@ -123,7 +123,7 @@ test(`${RULE_ID}: a link its context explains is graded below one nothing explai
   assert.deepStrictEqual(graded(own.occurrences[0]), [
     'minor',
     'contextOnly',
-    'linkNameQualityLinkOnly_severity_contextOnly_why'
+    'linkNameQuality_severity_contextOnly_why'
   ]);
   assert.strictEqual(own.severity, 'minor');
   assert.deepStrictEqual(graded(base.occurrences[0]), [
