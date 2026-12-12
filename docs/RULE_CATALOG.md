@@ -4069,6 +4069,16 @@ Without a layout and with no such rule, the rule is notApplicable, with `data.re
 | `TEXT_LIMIT_REACHED` | cantTell | The page holds more text than the engine measures in one scan, so text was left out. The text the scan judges is kept first; what is left out could be cut off or overlap it. | WCAG 1.4.12 (not settled) |
 | `STYLESHEET_IMPORTANT` | cantTell | A style sheet rule sets line-height, letter-spacing or word-spacing below the WCAG values with !important, which a tool's own style sheet cannot override. It leans fail when the value is resolved and the text can wrap. | WCAG 1.4.12 (not settled); CSS Cascade important declarations |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `wordEnd` | Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown. | The word can usually still be read from what shows, though the text is not all there. |
+| moderate | `partlyCut` | A line reaches past the edge of its box by less than half its size. | If it can't be read, only part of its letters is lost, not whole words. |
+| serious | `contentLost` | A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach. | Words, numbers or whole labels can no longer be read with the spacing a user needs. |
+| serious | `spacingBlocked` | A style sheet forces a spacing with !important. | A user's own spacing can't take effect on that text, so it can't be made readable that way. |
+| serious | `notChecked` | The spacing could not be applied, or not all the text was measured. | Text left unchecked could be cut off anywhere, as badly as any. |
+
 **Margin.** `overflow-px`, in CSS pixels: the value must stay under the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 8 px of the threshold.
 
 ### `textbox-name-present`

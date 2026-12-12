@@ -160,6 +160,16 @@ function buildRule(check, standards, inScope) {
   };
 }
 
+const SEVERITIES = ['minor', 'moderate', 'serious', 'critical'];
+// Which of its rule's severities a finding meets, when it says, as text.
+function basisOf(occurrence) {
+  const b = occurrence.severityBasis;
+  if (!b || typeof b !== 'object' || typeof b.key !== 'string' || typeof b.why !== 'string') {
+    return null;
+  }
+  return { key: b.key, why: b.why };
+}
+
 function buildResult(check, occurrence, level, artifactUri, framePath = [], outside = null) {
   const reasonCode = getReasonCode(occurrence);
   const html = typeof occurrence.html === 'string' ? occurrence.html : '';
@@ -197,7 +207,8 @@ function buildResult(check, occurrence, level, artifactUri, framePath = [], outs
         .digest('hex')
     },
     properties: {
-      severity: check.severity,
+      severity: SEVERITIES.includes(occurrence.severity) ? occurrence.severity : check.severity,
+      ...(basisOf(occurrence) ? { severityBasis: basisOf(occurrence) } : {}),
       confidence: check.confidence,
       reasonCode,
       html,

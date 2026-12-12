@@ -6,7 +6,12 @@ const { wcagLinks, WCAG_VERSIONS, WCAG_CRITERIA } = require('./coverage/wcag-cri
 const { NORMATIVE_STANDARDS } = require('./coverage/standards.js');
 const { COMPLETE_APPLICABILITY, COMPLETE_CHECK } = require('./coverage/complete-applicability.js');
 const { POLICY_CONTRACTS } = require('./policy/contracts.js');
-const { tierOf, occurrenceOutcome, reviewGroupOf } = require('./occurrence-outcome.js');
+const {
+  tierOf,
+  occurrenceOutcome,
+  occurrenceSeverity,
+  reviewGroupOf
+} = require('./occurrence-outcome.js');
 const { closestOptionKey } = require('./core/closest-option-key.js');
 
 /**
@@ -674,7 +679,7 @@ function leaningOmittedOf(frameResult, options = {}) {
 
 // The undecided findings of a result (or of every frame of a cross-frame
 // result) that lean fail and gate under leanFailAs: { ruleId, reasonCode,
-// occurrence, frame? }, `frame` being the path of a child frame.
+// severity, occurrence, frame? }, `frame` being the path of a child frame.
 function leaningFailures(result, options) {
   const opts = options && typeof options === 'object' ? options : {};
   const out = [];
@@ -686,6 +691,7 @@ function leaningFailures(result, options) {
       out.push({
         ruleId: check.ruleId,
         reasonCode: reasonCodeOf(occurrence),
+        severity: occurrenceSeverity(check, occurrence),
         occurrence,
         ...(frame.path.length ? { frame: frame.path.slice() } : {})
       });
@@ -876,6 +882,7 @@ module.exports = {
   standardOfEntryIn,
   wcagScopeOf,
   occurrenceOutcome,
+  occurrenceSeverity,
   reviewGroupOf,
   reasonCodeOf,
   leaningOccurrencesOf,

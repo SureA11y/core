@@ -280,6 +280,30 @@ reasonCodes: ['TEXT_CLIPPED', 'TEXT_CLIPPED_MOVING', 'TEXT_CLIPPED_PARTLY', 'TEX
 
 `npm run validate:rules` checks that each code is written in the rule's source as a string, outside this list, so a typo can't register a code the rule never reports. A rule whose codes are all `reasonCode: '...'` literals doesn't need it.
 
+#### `meta.severities`
+
+Optional. Grades the rule's findings: the severities a finding can have, and when. Declare it when the harm of a finding depends on what it found, as how much text a box cuts off does; a rule whose findings are all equally bad keeps its `defaultSeverity`.
+
+```js
+severities: [
+  {
+    severity: 'moderate',
+    key: 'wordEnd',
+    when: 'Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.',
+    why: 'The word can usually still be read from what shows, though the text is not all there.',
+    i18n: { whenKey: 'textSpacingContentLoss_severity_wordEnd_when', whyKey: 'textSpacingContentLoss_severity_wordEnd_why' }
+  }
+]
+```
+
+- `severity`: `minor`, `moderate`, `serious` or `critical`.
+- `key`: the name a finding gives, in camelCase.
+- `when`: the criterion, as a reader checks it against the finding. `why`: why a finding meeting it has that severity.
+
+Ground each criterion in the standard's own thresholds where it sets them (WCAG's 4.5:1, 3:1 and 7:1 for contrast), else in what the user loses: content, a function, a name. Never in how sure the rule is: that is `confidence`, and the `cantTell` tier.
+
+Each failing or undecided finding names its criterion, `severityBasis: { key }`, beside its summary. The runner gives it that criterion's severity and its `why`, translated, and the result the highest of its tier; a key the rule doesn't list gives no severity, and is noted in the result's `error`. `npm run validate:rules` checks each entry, that its `i18n` keys hold its English text, and that the rule's source names each key outside the list.
+
 #### `meta.margin`
 
 Optional. Declares that the rule measures a value against a threshold and reports how close the closest element came to it while still meeting it: the check result's `margin` (`docs/OUTPUT_SCHEMA.md`). Declare it when the rule measures something rendered, such as a contrast ratio, a size or an overflow, which can sit just inside the limit and move with a viewport, a font or a copy change. Don't declare it for a fixed value typed in the markup (`maximum-scale`, a refresh delay, inline spacing values): that never drifts, and the source already shows it.

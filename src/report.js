@@ -956,9 +956,16 @@ function renderCards(checksResults, ui) {
       if (outcome === 'fail' || outcome === 'cantTell') occurrenceCounts[outcome] += 1;
     }
     const ruleError = ruleErrorOf(r);
+    // The card's finding: its most severe one of the card's outcome.
     const representative = ruleError
       ? { summary: ui.tr('report_card_ruleError', { error: ruleError }) }
-      : occs.find((occ) => occurrenceOutcome(r, occ) === cardOutcome) || occs[0];
+      : occs
+          .filter((occ) => occurrenceOutcome(r, occ) === cardOutcome)
+          .reduce(
+            (best, occ) =>
+              !best || severityRank(occ.severity) < severityRank(best.severity) ? occ : best,
+            null
+          ) || occs[0];
     const occI18n = representative.i18n || {};
     const wcagChips = ((r.meta && r.meta.normativeMappings) || [])
       .filter(isWcagCriterion)
@@ -1002,6 +1009,11 @@ function renderCards(checksResults, ui) {
       how && Array.isArray(how.steps) && how.steps.length
         ? `<details class="card-how"><summary>${esc(ui.tr('report_card_howToCheck'))}</summary><ol>${how.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${how.passWhen ? `<p>${esc(ui.tr('report_card_howToCheck_pass', { text: how.passWhen }))}</p>` : ''}${how.failWhen ? `<p>${esc(ui.tr('report_card_howToCheck_fail', { text: how.failWhen }))}</p>` : ''}</details>`
         : '';
+    const basis = representative.severityBasis;
+    const severityLine =
+      basis && basis.why && representative.severity
+        ? `<p class="card-note">${esc(ui.tr('report_card_severityBasis', { severity: ui.severity(representative.severity), why: basis.why }))}</p>`
+        : '';
     const leanInfo = lean && representative.lean;
     const leanLine = leanInfo
       ? `<p class="card-lean">${esc(ui.tr(lean === 'fail' ? 'report_card_leanFail' : 'report_card_leanPass', { why: leanInfo.why }))}${leanInfo.caution ? ` ${esc(ui.tr('report_card_leanCaution', { caution: leanInfo.caution }))}` : ''}</p>`
@@ -1016,6 +1028,7 @@ function renderCards(checksResults, ui) {
         <div class="card-meta">${wcagChips}${verdictChips}</div>
         <div class="card-selector"><span class="card-selector-label">${esc(ui.tr('report_card_selector'))}</span> <code>${esc(representative.selector ? truncateForCard(locationText(representative)) : ui.tr('report_card_noSelector'))}</code></div>
         <div class="card-snippet">${snippetPart(ui, truncateForCard(representative.summary), representative.summary, occI18n.summaryKey, occI18n.params)}${representative.hint ? ` — ${snippetPart(ui, representative.hint, representative.hint, occI18n.hintKey, occI18n.params)}` : ''}</div>
+        ${severityLine}
         ${leanLine}
         ${howBlock}
         ${occs.length > 1 ? `<p class="card-note">${esc(ui.tr('report_card_representative', { count: ui.num(occs.length) }))}</p>` : ''}
@@ -1064,8 +1077,9 @@ function flattenOccurrences(checksResults, ui) {
       rows.push({
         ruleId: r.ruleId,
         outcome: tier || r.outcome,
-        severity: r.severity,
-        severityLabel: ui.severity(r.severity),
+        severity: occ.severity || r.severity,
+        severityLabel: ui.severity(occ.severity || r.severity),
+        severityWhy: (occ.severityBasis && occ.severityBasis.why) || '',
         selector: locationText(occ),
         html: occ.html || '',
         summary: occ.summary || '',
@@ -1464,7 +1478,7 @@ ${standardRollups
   function matches(r, q) {
     if (!active[r.outcome]) return false;
     if (!q) return true;
-    var hay = (r.ruleId + ' ' + r.selector + ' ' + r.html + ' ' + r.summary + ' ' + (r.lean || '')).toLowerCase();
+    var hay = (r.ruleId + ' ' + r.selector + ' ' + r.html + ' ' + r.summary + ' ' + (r.lean || '') + ' ' + (r.severityWhy || '')).toLowerCase();
     return hay.indexOf(q) !== -1;
   }
 
@@ -1486,7 +1500,7 @@ ${standardRollups
       return '<tr>' +
         '<td class="snippet">' + esc(r.ruleId) + '</td>' +
         '<td>' + chip + '</td>' +
-        '<td>' + esc(r.severityLabel) + '</td>' +
+        '<td>' + esc(r.severityLabel) + (r.severityWhy ? '<span class="row-lean">' + esc(r.severityWhy) + '</span>' : '') + '</td>' +
         '<td class="snippet" title="' + esc(r.html) + '">' + esc(r.selector) + '</td>' +
         '<td class="snippet"' + (r.summaryLang ? ' lang="' + esc(r.summaryLang) + '"' : '') + '>' + esc(r.summary) + (r.lean ? '<span class="row-lean">' + esc(r.lean) + '</span>' : '') + '</td>' +
         '</tr>';

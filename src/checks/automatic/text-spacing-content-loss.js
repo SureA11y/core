@@ -243,6 +243,58 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'wordEnd',
+      when: 'Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.',
+      why: 'The word can usually still be read from what shows, though the text is not all there.',
+      i18n: {
+        whenKey: 'textSpacingContentLoss_severity_wordEnd_when',
+        whyKey: 'textSpacingContentLoss_severity_wordEnd_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'partlyCut',
+      when: 'A line reaches past the edge of its box by less than half its size.',
+      why: "If it can't be read, only part of its letters is lost, not whole words.",
+      i18n: {
+        whenKey: 'textSpacingContentLoss_severity_partlyCut_when',
+        whyKey: 'textSpacingContentLoss_severity_partlyCut_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'contentLost',
+      when: 'A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.',
+      why: 'Words, numbers or whole labels can no longer be read with the spacing a user needs.',
+      i18n: {
+        whenKey: 'textSpacingContentLoss_severity_contentLost_when',
+        whyKey: 'textSpacingContentLoss_severity_contentLost_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'spacingBlocked',
+      when: 'A style sheet forces a spacing with !important.',
+      why: "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      i18n: {
+        whenKey: 'textSpacingContentLoss_severity_spacingBlocked_when',
+        whyKey: 'textSpacingContentLoss_severity_spacingBlocked_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'notChecked',
+      when: 'The spacing could not be applied, or not all the text was measured.',
+      why: 'Text left unchecked could be cut off anywhere, as badly as any.',
+      i18n: {
+        whenKey: 'textSpacingContentLoss_severity_notChecked_when',
+        whyKey: 'textSpacingContentLoss_severity_notChecked_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'medium',
@@ -1664,6 +1716,9 @@ function runInPage(ctx) {
       const oy = sy();
       const runs = [];
       let run = '';
+      // All the text read, to tell whether what is hidden ends a word that
+      // starts in view.
+      let all = '';
       const add = (text) => {
         run += text;
       };
@@ -1683,6 +1738,7 @@ function runInPage(ctx) {
         for (const m of nodesClippedBy(c.el)) {
           if (!visibleBefore.has(m) || !judged.has(m)) continue;
           const value = dom.nodeValue(m) || '';
+          all += value;
           const lines = linesOf(m);
           if (!lines.length) continue;
           if (lines.every(inside)) {
@@ -1725,7 +1781,17 @@ function runInPage(ctx) {
       }
       end();
       const text = runs.join(' ');
-      return text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text;
+      const shown = all.replace(/\s+/g, ' ').trim();
+      const wordEnd =
+        runs.length === 1 &&
+        /^[\p{L}\p{M}]+$/u.test(text) &&
+        shown.length > text.length &&
+        shown.endsWith(text) &&
+        /[\p{L}\p{M}]$/u.test(shown.slice(0, -text.length));
+      return {
+        text: text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text,
+        wordEnd
+      };
     }
     // Whether a clamp hid any of its text before the spacing.
     const cutBefore = new Map();
@@ -2161,7 +2227,11 @@ function runInPage(ctx) {
           again = adoptSpacing();
         }
         if (sheet.sheet || again) {
-          for (const f of clipped) f.hiddenText = hiddenTextOf(f.clipper);
+          for (const f of clipped) {
+            const read = hiddenTextOf(f.clipper);
+            f.hiddenText = read ? read.text : null;
+            f.wordEnd = !!read && read.wordEnd;
+          }
         }
       } finally {
         removeSpacing(again);
@@ -2398,10 +2468,20 @@ function runInPage(ctx) {
   ]);
   // `params` fill in the summary; `details` are what the rule found, with
   // the measurements behind it.
-  function report(reasonCode, el, params, details, uncertaintyCode, lean, message) {
+  // The criterion of meta.severities a finding meets.
+  function severityKeyOf(reasonCode, wordEnd) {
+    if (reasonCode === 'TEXT_CLIPPED') return wordEnd ? 'wordEnd' : 'contentLost';
+    if (reasonCode === 'TEXT_CLIPPED_PARTLY') return 'partlyCut';
+    if (reasonCode === 'STYLESHEET_IMPORTANT') return 'spacingBlocked';
+    if (reasonCode === 'SPACING_NOT_APPLIED' || reasonCode === 'TEXT_LIMIT_REACHED')
+      return 'notChecked';
+    return 'contentLost';
+  }
+  function report(reasonCode, el, params, details, uncertaintyCode, lean, message, wordEnd) {
     const msg = MESSAGES[message || reasonCode];
     const occ = helpers.reportOccurrence(el, {
       ...(lean ? { lean } : {}),
+      severityBasis: { key: severityKeyOf(reasonCode, wordEnd) },
       summary: msg.summary(params),
       hint: typeof msg.hint === 'function' ? msg.hint(params) : msg.hint,
       i18n: {
@@ -2436,7 +2516,7 @@ function runInPage(ctx) {
     ['TEXT_CLIPPED_SCRIPT_SIZED', scriptSized, 'runtime-dependent']
   ]) {
     for (const f of list) {
-      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText } = f;
+      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText, wordEnd } = f;
       // The edge the text crosses and the CSS that clips it there, said in
       // the summary of a box that cuts text off (TEXT_CLIPPED,
       // TEXT_CLIPPED_PARTLY).
@@ -2476,7 +2556,8 @@ function runInPage(ctx) {
         },
         uncertaintyCode,
         lean,
-        reasonCode === 'TEXT_CLIPPED' && clippedBy ? 'TEXT_CLIPPED_CONTENT_VISIBILITY' : null
+        reasonCode === 'TEXT_CLIPPED' && clippedBy ? 'TEXT_CLIPPED_CONTENT_VISIBILITY' : null,
+        !!wordEnd
       );
     }
   }

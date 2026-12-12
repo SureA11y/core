@@ -274,6 +274,13 @@ A `notApplicable` from core names no occurrence. When the contrast rules are not
     passWhen: string,      // localized: what they see if it passes
     failWhen: string       // localized: what they see if it fails
   },
+  severity?: "minor" | "moderate" | "serious" | "critical",  // a fail- or cantTell-tier finding of a rule that grades them
+  ruleSeverity?: "minor" | "moderate" | "serious" | "critical",  // its rule's, when the applied profile gave another
+  severityBasis?: {        // with severity: which of the rule's severities the finding meets
+    key: string,
+    why: string,           // localized: why it has that severity
+    i18n?: { whyKey: string }
+  },
   data?: {               // absent on manual-review's page-level finding
     visibilityFilter?: { eligible?: boolean, targetSet: string, accEligible: boolean | null, reasons: string[] },
     details?: object   // rule-specific, non-normative — see below
@@ -296,6 +303,7 @@ A `notApplicable` from core names no occurrence. When the contrast rules are not
 | `uncertainty` | Why this finding could not be decided — see [Uncertainty codes](#uncertainty-codes) below. |
 | `lean` | Which way this undecided finding points, when the page gives evidence for one — see [Leans](#leans) below. |
 | `howToCheck` | How a person answers this undecided finding — see [How to check](#how-to-check) below. |
+| `severity`, `severityBasis`, `ruleSeverity` | The finding's own severity, on a failing or undecided finding of a rule that grades its findings, and which of its rule's severities it meets, with why — see [Severity and confidence values](#severity-and-confidence-values) below. Absent elsewhere: the result's `severity` is the finding's. |
 
 **Steps that name the case.** A step, `passWhen` or `failWhen` may name what its finding found: `{{name|text}}` reads as the finding's value for `name`, from its `i18n.params` (the values its summary is written with) or its `data.details`, and as `text` where it has none. So a pack's step "Open the popup, which aria-haspopup says is a {{expectedRole|menu}}" reads "…is a listbox" on a finding whose details give `expectedRole: 'listbox'`, and "…is a menu" in `howToCheckFor`, which has no finding, and on a procedures page. A value is one line of at most 120 characters, and comes from the page: show it as text, as the HTML report does. A placeholder always gives its text: `definePack` refuses a bare `{{name}}`, and core's tests refuse one in core's steps and check that every locale names the placeholders English does. `howToCheckFor(ruleId, code, locale, { values })` fills them from the values given.
 
@@ -402,6 +410,8 @@ Rollup precedence (deterministic, in this order): **any contributor `fail` → c
 `fail` is intentionally the narrowest, highest-bar outcome in this engine: reserved for deterministic, normative violations; chasing rule coverage must never dilute this.
 
 ## Severity and confidence values
+
+**A severity per finding.** A rule may grade its findings (`meta.severities`, [`RULE_AUTHORING.md`](./RULE_AUTHORING.md#metaseverities)): each failing or undecided finding then carries its own `severity` and a `severityBasis`, the criterion it meets (`key`) and why that criterion has that severity (`why`, localized), and the result's `severity` is the highest among its findings of the result's own tier, its failures, or its questions when none fails, as a composite takes the highest of its rules. A profile's severity for the rule replaces the result's and each finding's; each finding keeps its own as `ruleSeverity`, which its `severityBasis` explains. The catalog lists a rule's severities (`getChecksCatalog()`'s `severities`), so a tool can show them without a scan. `occurrenceSeverity(check, occurrence)` reads a finding's severity whether or not its rule grades them, and `leaningFailures` gives each its `severity`. `text-spacing-content-loss` grades its findings: a line cut off only at the end of its last word is `moderate`, other lost text `serious`.
 
 - `severity`: `minor` < `moderate` < `serious` < `critical` — the rule author's assessment of user impact, independent of `confidence`. A profile can give a rule another severity (a profile's `severity` in a standard or a pack's checklist): under it the result shows the profile's, keeps the rule's own as `ruleSeverity` (present only then), and the rollups take the profile's. In a scan of several profiles, it is the highest severity any profile that fails or asks about the rule gives it (the highest of all where none does), whatever order the profiles are listed in.
 - `confidence`: `low` < `medium` < `high` — how certain the engine is that a `fail`/`cantTell` verdict is correct. Both are informational metadata for prioritization; neither changes `outcome`'s meaning.

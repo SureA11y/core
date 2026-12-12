@@ -255,6 +255,7 @@ function catalogRows(catalog, ids, prose) {
       reasonCodes: (prose.get(r.ruleId) || {}).reasonCodes || null,
       reports: (prose.get(r.ruleId) || {}).reports || '',
       margin: r.margin || null,
+      severities: Array.isArray(r.severities) ? r.severities : [],
       variantSettings: Array.isArray(r.variantSettings) ? r.variantSettings : []
     }))
     .sort((a, b) => a.ruleId.localeCompare(b.ruleId, 'en'));
@@ -397,6 +398,16 @@ function renderCatalog(
     return `**Reason codes.**\n\n| Code | Outcome | Meaning | Basis |\n|---|---|---|---|\n${rows.join('\n')}`;
   }
 
+  // The severities a rule grades its findings by (meta.severities).
+  function severitiesBlock(list) {
+    if (!list || !list.length) return '';
+    const rows = list.map(
+      (g) =>
+        `| ${g.severity} | \`${g.key}\` | ${escapePipes(escapeAngles(g.when))} | ${escapePipes(escapeAngles(g.why))} |`
+    );
+    return `**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.\n\n| Severity | Key | When | Why |\n|---|---|---|---|\n${rows.join('\n')}`;
+  }
+
   function reference(r) {
     const sc = r.wcagSc ? `WCAG ${r.wcagSc} (${r.level || '—'})` : 'no formal WCAG SC mapping';
 
@@ -408,6 +419,7 @@ function renderCatalog(
       proseBlock('Expectation.', r.expectation),
       proseBlock('What a finding reports.', r.reports),
       reasonCodesBlock(r.reasonCodes),
+      severitiesBlock(r.severities),
       marginLine(r.margin),
       settingsBlock(r.variantSettings)
     ].filter(Boolean);

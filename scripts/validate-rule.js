@@ -390,6 +390,40 @@ function validateMarginDeclaration(meta, runFilePath) {
   );
 }
 
+// meta.severities lists the severities a rule grades its findings by. Each
+// is translated through its i18n keys, whose English must be the text the
+// meta gives, so the catalog, the docs and the findings say the same; and
+// each key appears in the source outside the meta, or nothing gives it.
+function validateSeverities(meta, enDict, runFilePath) {
+  if (!meta || meta.severities === undefined) return;
+  const list = meta.severities;
+  assert.ok(Array.isArray(list) && list.length, 'meta.severities must be a non-empty array');
+  const src = fs.readFileSync(runFilePath, 'utf8');
+  const keys = new Set();
+  for (const g of list) {
+    const at = `meta.severities ${JSON.stringify(g && g.key)}`;
+    assert.ok(
+      ['minor', 'moderate', 'serious', 'critical'].includes(g.severity),
+      `${at}: severity must be minor, moderate, serious or critical`
+    );
+    assert.ok(
+      typeof g.key === 'string' && /^[a-z][A-Za-z0-9]*$/.test(g.key),
+      `${at}: key must be a camelCase name`
+    );
+    assert.ok(!keys.has(g.key), `${at}: key listed twice`);
+    keys.add(g.key);
+    for (const field of ['when', 'why']) {
+      assert.ok(typeof g[field] === 'string' && g[field].trim(), `${at}: ${field} must be text`);
+      const i18nKey = g.i18n && g.i18n[`${field}Key`];
+      assert.ok(typeof i18nKey === 'string' && i18nKey, `${at}: i18n.${field}Key is required`);
+      validateI18nKeyExists(enDict, i18nKey, `${at} ${field}`);
+      assert.equal(enDict[i18nKey], g[field], `${at}: ${field} differs from ${i18nKey} in English`);
+    }
+    const uses = src.split(`'${g.key}'`).length - 1;
+    assert.ok(uses >= 2, `${at}: the rule never gives this key in severityBasis`);
+  }
+}
+
 function validateUncertaintyCodes(runFilePath) {
   const codes = extractUncertaintyCodesFromSource(runFilePath);
   for (const code of codes) {
@@ -941,6 +975,7 @@ function main() {
   validateUncertaintyCodes(codePath);
   validateDeclaredReasonCodes(mod.meta, codePath);
   validateMarginDeclaration(mod.meta, codePath);
+  validateSeverities(mod.meta, enDict, codePath);
 
   // Runtime validation via engine
   const RULE_ID = mod.id;

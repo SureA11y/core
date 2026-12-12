@@ -315,6 +315,8 @@ export interface CustomRuleMeta {
   normativeMappings?: Array<Partial<NormativeMapping>>;
   helpUrl?: string | null;
   margin?: MarginDeclaration;
+  /** The severities it grades its findings by; each finding names one in `severityBasis`. */
+  severities?: SeverityLevel[];
   deprecated?: boolean;
   /** Required with `deprecated: true`. */
   deprecation?: { reason: string; sinceVersion: string; [field: string]: unknown };
@@ -761,6 +763,26 @@ export interface Lean {
   i18n?: { whyKey?: string; cautionKey?: string; params?: Record<string, unknown> };
 }
 
+/** A severity a rule grades its findings by, and the criterion for it. */
+export interface SeverityLevel {
+  severity: Severity;
+  /** The name a finding gives in `severityBasis.key`, in camelCase. */
+  key: string;
+  /** When a finding gets it, in the scan's locale. */
+  when: string;
+  /** Why it is that severity, in the scan's locale. */
+  why: string;
+  i18n?: { whenKey?: string; whyKey?: string };
+}
+
+/** Which of its rule's severities a finding meets, and why. */
+export interface SeverityBasis {
+  key: string;
+  /** Why the finding has that severity, in the scan's locale. */
+  why: string;
+  i18n?: { whyKey: string };
+}
+
 export interface VisibilityFilter {
   /** Absent from the page-level findings of a few rules, such as page-title-present. */
   eligible?: boolean;
@@ -792,6 +814,15 @@ export interface Occurrence {
   lean?: Lean;
   /** On a cantTell occurrence only: how a person answers the question, in the scan's locale. */
   howToCheck?: HowToCheck;
+  /**
+   * The finding's own severity, on a failing or undecided finding of a rule
+   * that grades them (`meta.severities`); else the result's `severity` is its.
+   */
+  severity?: Severity;
+  /** The finding's severity from its rule, when the applied profile gave it another one. */
+  ruleSeverity?: Severity;
+  /** With `severity`: which of the rule's severities the finding meets, and why. */
+  severityBasis?: SeverityBasis;
   /** Absent on manual-review's finding, which is about the whole page. */
   data?: {
     visibilityFilter?: VisibilityFilter;
@@ -1237,6 +1268,16 @@ export function occurrenceOutcome(
 ): 'fail' | 'cantTell' | 'pass' | null;
 
 /**
+ * An occurrence's severity: its own, on a finding of a rule that grades its
+ * findings (`meta.severities`), or else its check's. null when neither is
+ * minor, moderate, serious or critical.
+ */
+export function occurrenceSeverity(
+  check: Pick<CheckResult, 'severity'> | null | undefined,
+  occurrence: Occurrence | null | undefined
+): Severity | null;
+
+/**
  * Where an occurrence goes in a review: 'leanFail' or 'leanPass' for an
  * undecided one whose lean points that way, 'open' for one only a person can
  * judge.
@@ -1258,6 +1299,8 @@ export interface LeaningFailure {
   ruleId: string;
   /** Its reason code, or 'DEFAULT'. */
   reasonCode: string;
+  /** The finding's severity, as occurrenceSeverity reads it. */
+  severity: Severity | null;
   occurrence: Occurrence;
   /** For a finding inside a frame of a cross-frame result: the frame's path (FramePosition.path). */
   frame?: string[];
@@ -2105,6 +2148,8 @@ export interface CheckCatalogEntry {
   deprecation: RuleMeta['deprecation'];
   /** What the rule measures against a threshold, when it reports a margin; else null. */
   margin: MarginDeclaration | null;
+  /** The severities it grades its findings by, translated; absent when it gives each its defaultSeverity. */
+  severities?: SeverityLevel[];
   /** The settings a pack's variant of this rule may change; absent when it offers none. */
   variantSettings?: VariantSetting[];
   [field: string]: unknown;

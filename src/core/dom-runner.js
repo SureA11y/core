@@ -2079,6 +2079,7 @@ function resolveCustomRules(customRules, CHECK_DEFS, COMPOSITE_RULES, ENGINE_TAG
       requirements: normalizedMeta.requirements,
       mappings: normalizedMeta.mappings,
       margin: normalizedMeta.margin,
+      severities: normalizedMeta.severities,
       // Read by selection and the rollups, never copied to a result.
       custom: true
     });
@@ -3917,6 +3918,8 @@ function runCoreSettled(
 
   // The severity the applied profile gives a rule replaces the rule's own,
   // which the result keeps as ruleSeverity; the rollups take the profile's.
+  // A graded finding's severity is replaced too, and kept as its
+  // ruleSeverity, which its severityBasis explains.
   const profileSeverity =
     appliedProfile && typeof PROFILE_SEVERITY === 'object' && PROFILE_SEVERITY
       ? PROFILE_SEVERITY[appliedProfile]
@@ -3927,6 +3930,16 @@ function runCoreSettled(
       const level = c && profileSeverity[c.ruleId];
       if (level && level !== c.severity) {
         checksResults[i] = { ...c, severity: level, ruleSeverity: c.severity };
+      }
+      if (level && Array.isArray(c.occurrences) && c.occurrences.some((o) => o && o.severity)) {
+        checksResults[i] = {
+          ...checksResults[i],
+          occurrences: c.occurrences.map((o) =>
+            o && o.severity && o.severity !== level
+              ? { ...o, severity: level, ruleSeverity: o.severity }
+              : o
+          )
+        };
       }
     }
   }
