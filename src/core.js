@@ -129019,6 +129019,134 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
     }
     let after;
+    // The text nodes each box clips, indexed once.
+    let nodesByClipper = null;
+    function nodesClippedBy(el) {
+      if (!nodesByClipper) {
+        nodesByClipper = new Map();
+        for (const m of nodes) {
+          for (const x of clippersOf(textEl(m))) {
+            if (!nodesByClipper.has(x.el)) nodesByClipper.set(x.el, []);
+            nodesByClipper.get(x.el).push(m);
+          }
+        }
+      }
+      return nodesByClipper.get(el) || [];
+    }
+    // The characters box c hides with the spacing applied: each counts as
+    // hidden when at least half of it is outside, as a line does. A text
+    // whose lines are all inside or all outside is read whole; only one
+    // crossing the edge is measured a character at a time, at most
+    // HIDDEN_MEASURES per page. Runs of hidden text are joined by a space,
+    // and the result is cut at HIDDEN_LENGTH characters.
+    const HIDDEN_MEASURES = 10000;
+    const HIDDEN_LENGTH = 200;
+    let hiddenMeasures = 0;
+    function hiddenTextOf(c) {
+      const box = c.viewport ? viewportBox() : clipBoxOf(c);
+      const ox = sx();
+      const oy = sy();
+      const runs = [];
+      let run = '';
+      // All the text read, to tell whether what is hidden ends a word that
+      // starts in view.
+      let all = '';
+      const add = (text) => {
+        run += text;
+      };
+      const end = () => {
+        if (run.trim()) runs.push(run.replace(/\s+/g, ' ').trim());
+        run = '';
+      };
+      const inside = (l) => {
+        const o = outside(l, box, c);
+        return o.dx <= 0.5 && o.dy <= 0.5;
+      };
+      const beyond = (l) =>
+        (c.x && (l.left >= box.right || l.right <= box.left)) ||
+        (c.y && (l.top >= box.bottom || l.bottom <= box.top));
+      const range = dom.createRange(document);
+      try {
+        for (const m of nodesClippedBy(c.el)) {
+          if (!visibleBefore.has(m) || !judged.has(m)) continue;
+          const value = dom.nodeValue(m) || '';
+          all += value;
+          const lines = linesOf(m);
+          if (!lines.length) continue;
+          if (lines.every(inside)) {
+            end();
+            continue;
+          }
+          if (lines.every(beyond)) {
+            add(value);
+            continue;
+          }
+          for (let i = 0; i < value.length;) {
+            if (hiddenMeasures >= HIDDEN_MEASURES) return null;
+            const step = value.codePointAt(i) > 0xffff ? 2 : 1;
+            const ch = value.slice(i, i + step);
+            range.setStart(m, i);
+            range.setEnd(m, i + step);
+            i += step;
+            if (/\s/.test(ch)) {
+              if (run) add(' ');
+              continue;
+            }
+            hiddenMeasures += 1;
+            const r = dom.getBoundingClientRect(range);
+            if (!r || !(r.width > 0) || !(r.height > 0)) continue;
+            const o = outside(
+              { left: r.left + ox, top: r.top + oy, right: r.right + ox, bottom: r.bottom + oy },
+              box,
+              c
+            );
+            if (o.dx >= r.width / 2 || o.dy >= r.height / 2) add(ch);
+            else end();
+          }
+        }
+      } catch {
+        return null;
+      } finally {
+        try {
+          range.detach();
+        } catch {}
+      }
+      end();
+      const text = runs.join(' ');
+      const shown = all.replace(/\s+/g, ' ').trim();
+      const wordEnd =
+        runs.length === 1 &&
+        /^[\p{L}\p{M}]+$/u.test(text) &&
+        shown.length > text.length &&
+        shown.endsWith(text) &&
+        /[\p{L}\p{M}]$/u.test(shown.slice(0, -text.length));
+      return {
+        text: text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text,
+        wordEnd
+      };
+    }
+    // What each box that cuts text off hides, read while the spacing is on,
+    // by the test the findings below apply: reading it later costs a layout.
+    const hiddenEarly = new Map();
+    function readHiddenEarly() {
+      const boxes = new Map();
+      for (const n of primary) {
+        const lines = after.lines.get(n) || [];
+        if (!lines.length || !visibleBefore.has(n) || !judged.has(n)) continue;
+        const half = (fontSizes.get(n) || 16) / 2;
+        for (const c of clippersOf(textEl(n))) {
+          if (boxes.has(c.el) || c.locked) continue;
+          const b1 = after.boxes.get(keyOf(c));
+          if (!b1) continue;
+          const lost = lines.some((l) => {
+            const o = outside(l, b1, c);
+            return o.dx >= half || o.dy >= (l.bottom - l.top) / 2;
+          });
+          if (lost) boxes.set(c.el, c);
+        }
+      }
+      for (const [el, c] of boxes) hiddenEarly.set(el, hiddenTextOf(c));
+    }
     // Deferred texts that can reach judged text.
     let reach = null;
     // Whether the spacing reached the page. Without it nothing is measured,
@@ -129038,6 +129166,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         after = measure(primary);
         if (deferred.size) reach = reachingDeferred();
         if (reach && reach.size) measure([...reach], after);
+        readHiddenEarly();
       }
     } finally {
       removeSpacing(adopted);
@@ -129213,112 +129342,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         return { lines: n, css: `${prop}: ${n}` };
       }
       return null;
-    }
-    // The text nodes each box clips, indexed once.
-    let nodesByClipper = null;
-    function nodesClippedBy(el) {
-      if (!nodesByClipper) {
-        nodesByClipper = new Map();
-        for (const m of nodes) {
-          for (const x of clippersOf(textEl(m))) {
-            if (!nodesByClipper.has(x.el)) nodesByClipper.set(x.el, []);
-            nodesByClipper.get(x.el).push(m);
-          }
-        }
-      }
-      return nodesByClipper.get(el) || [];
-    }
-    // The characters box c hides with the spacing applied: each counts as
-    // hidden when at least half of it is outside, as a line does. A text
-    // whose lines are all inside or all outside is read whole; only one
-    // crossing the edge is measured a character at a time, at most
-    // HIDDEN_MEASURES per page. Runs of hidden text are joined by a space,
-    // and the result is cut at HIDDEN_LENGTH characters.
-    const HIDDEN_MEASURES = 10000;
-    const HIDDEN_LENGTH = 200;
-    let hiddenMeasures = 0;
-    function hiddenTextOf(c) {
-      const box = c.viewport ? viewportBox() : clipBoxOf(c);
-      const ox = sx();
-      const oy = sy();
-      const runs = [];
-      let run = '';
-      // All the text read, to tell whether what is hidden ends a word that
-      // starts in view.
-      let all = '';
-      const add = (text) => {
-        run += text;
-      };
-      const end = () => {
-        if (run.trim()) runs.push(run.replace(/\s+/g, ' ').trim());
-        run = '';
-      };
-      const inside = (l) => {
-        const o = outside(l, box, c);
-        return o.dx <= 0.5 && o.dy <= 0.5;
-      };
-      const beyond = (l) =>
-        (c.x && (l.left >= box.right || l.right <= box.left)) ||
-        (c.y && (l.top >= box.bottom || l.bottom <= box.top));
-      const range = dom.createRange(document);
-      try {
-        for (const m of nodesClippedBy(c.el)) {
-          if (!visibleBefore.has(m) || !judged.has(m)) continue;
-          const value = dom.nodeValue(m) || '';
-          all += value;
-          const lines = linesOf(m);
-          if (!lines.length) continue;
-          if (lines.every(inside)) {
-            end();
-            continue;
-          }
-          if (lines.every(beyond)) {
-            add(value);
-            continue;
-          }
-          for (let i = 0; i < value.length;) {
-            if (hiddenMeasures >= HIDDEN_MEASURES) return null;
-            const step = value.codePointAt(i) > 0xffff ? 2 : 1;
-            const ch = value.slice(i, i + step);
-            range.setStart(m, i);
-            range.setEnd(m, i + step);
-            i += step;
-            if (/\s/.test(ch)) {
-              if (run) add(' ');
-              continue;
-            }
-            hiddenMeasures += 1;
-            const r = dom.getBoundingClientRect(range);
-            if (!r || !(r.width > 0) || !(r.height > 0)) continue;
-            const o = outside(
-              { left: r.left + ox, top: r.top + oy, right: r.right + ox, bottom: r.bottom + oy },
-              box,
-              c
-            );
-            if (o.dx >= r.width / 2 || o.dy >= r.height / 2) add(ch);
-            else end();
-          }
-        }
-      } catch {
-        return null;
-      } finally {
-        try {
-          range.detach();
-        } catch {}
-      }
-      end();
-      const text = runs.join(' ');
-      const shown = all.replace(/\s+/g, ' ').trim();
-      const wordEnd =
-        runs.length === 1 &&
-        /^[\p{L}\p{M}]+$/u.test(text) &&
-        shown.length > text.length &&
-        shown.endsWith(text) &&
-        /[\p{L}\p{M}]$/u.test(shown.slice(0, -text.length));
-      return {
-        text: text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text,
-        wordEnd
-      };
     }
     // Whether a clamp hid any of its text before the spacing.
     const cutBefore = new Map();
@@ -129744,26 +129767,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
     }
 
-    if (clipped.length && !spacingNotApplied) {
-      let again = null;
-      try {
-        const head = dom.head(document) || dom.documentElement(document);
-        dom.insertBefore(head, sheet, dom.firstChild(head));
-        if (!sheet.sheet) {
-          removeSpacing(null);
-          again = adoptSpacing();
-        }
-        if (sheet.sheet || again) {
-          for (const f of clipped) {
-            const read = hiddenTextOf(f.clipper);
-            f.hiddenText = read ? read.text : null;
-            f.wordEnd = !!read && read.wordEnd;
-          }
-        }
-      } finally {
-        removeSpacing(again);
-        restoreScroll();
-      }
+    for (const f of clipped) {
+      const read = hiddenEarly.get(f.el);
+      f.hiddenText = read ? read.text : null;
+      f.wordEnd = !!read && read.wordEnd;
     }
   }
 
