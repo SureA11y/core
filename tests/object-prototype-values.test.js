@@ -192,11 +192,9 @@ test('a contrast option on Object.prototype changes no contrast result (round 12
 const { NAMES: F12_NAMES, PAGE: F12_PAGE } = require('./helpers/prototype-names.js');
 
 test('a plain or read-only value of each name the final review found changes no scan (round 12, F12-4, F12-5)', () => {
-  const brief = () => {
-    createDom(F12_PAGE);
-    return summary(main.runa11yCoreInPage('https://example.test/', null, {}, null));
-  };
-  const clean = brief();
+  const scan = () => summary(main.runa11yCoreInPage('https://example.test/', null, {}, null));
+  createDom(F12_PAGE);
+  const clean = scan();
   assert.ok(clean.checks.some(([id, outcome]) => id === 'contrast-minimum' && outcome === 'fail'));
   for (const key of F12_NAMES) {
     for (const [form, descriptor] of [
@@ -207,7 +205,10 @@ test('a plain or read-only value of each name the final review found changes no 
       // colorScheme or width on Object.prototype; those are tried in
       // Chromium (object-prototype-values-browser.test.js).
       if (form === 'read-only' && JSDOM_READ_ONLY_BREAKS.has(key)) continue;
-      const got = withPrototypeValue(key, descriptor, brief);
+      // The page is parsed first: jsdom 31's parser can't run with a
+      // read-only index there.
+      createDom(F12_PAGE);
+      const got = withPrototypeValue(key, descriptor, scan);
       assert.deepEqual(got, clean, `${key} (${form}) on Object.prototype`);
     }
   }
