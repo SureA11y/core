@@ -1119,3 +1119,91 @@ test(`${RULE_ID} in Chromium: which way the measured findings lean`, { skip }, a
     assert.equal(bare.lean, undefined);
   });
 });
+
+test(`${RULE_ID} in Chromium: the text a cut-off box hides`, { skip }, async (t) => {
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+  // `.fit` boxes are sized to their text plus `data-extra` px, by a style
+  // sheet: an inline width set by script would make them script-sized.
+  async function scan(html) {
+    const p = await browser.newPage();
+    try {
+      await p.setContent(html);
+      await p.evaluate(() => {
+        for (const el of document.querySelectorAll('.fit')) {
+          const probe = document.createElement('span');
+          probe.textContent = el.textContent;
+          probe.style.whiteSpace = 'nowrap';
+          el.parentNode.insertBefore(probe, el);
+          const width = probe.getBoundingClientRect().width + Number(el.dataset.extra || 2);
+          probe.remove();
+          const sheet = document.createElement('style');
+          sheet.textContent = `#${el.id}{width:${width}px}`;
+          document.head.appendChild(sheet);
+        }
+      });
+      await addBundle(p);
+      const result = await p.evaluate(
+        (id) => window.a11ycore.runa11yCoreInPage(null, null, { rules: { include: id } }, null),
+        RULE_ID
+      );
+      return result.checksResults.find((r) => r.ruleId === RULE_ID).occurrences;
+    } finally {
+      await p.close();
+    }
+  }
+  const hidden = (occurrences) =>
+    occurrences.map((o) => [o.data.details.reasonCode, o.data.details.hiddenText]);
+
+  await t.test('the end of a line cut off on the right', async () => {
+    const [occ] = await scan(
+      page(
+        '#b{white-space:nowrap;overflow:hidden}',
+        `<div class="fit" id="b" data-extra="1">Checkout now</div>`
+      )
+    );
+    const { reasonCode, hiddenText } = occ.data.details;
+    assert.equal(reasonCode, 'TEXT_CLIPPED');
+    assert.ok(hiddenText && 'Checkout now'.endsWith(hiddenText), hiddenText);
+    assert.ok(hiddenText.length < 'Checkout now'.length, hiddenText);
+  });
+
+  await t.test('the end of right-to-left text, cut off on the left', async () => {
+    const text = 'שעות הפתיחה היום';
+    const [occ] = await scan(
+      page(
+        '#b{white-space:nowrap;overflow:hidden}',
+        `<div class="fit" id="b" dir="rtl" lang="he" data-extra="1">${text}</div>`
+      )
+    );
+    const { reasonCode, edge, hiddenText } = occ.data.details;
+    assert.equal(reasonCode, 'TEXT_CLIPPED');
+    assert.equal(edge, 'left');
+    assert.ok(hiddenText && text.replace(/\s+/g, ' ').endsWith(hiddenText), hiddenText);
+  });
+
+  await t.test('the lines pushed below a box of fixed height', async () => {
+    const [occ] = await scan(
+      page(
+        '#b{width:300px;height:40px;overflow:hidden}',
+        `<div id="b">Two lines of text that fit exactly in this box before the spacing is increased.</div>`
+      )
+    );
+    const { reasonCode, edge, hiddenText } = occ.data.details;
+    assert.equal(reasonCode, 'TEXT_CLIPPED');
+    assert.equal(edge, 'bottom');
+    assert.ok(hiddenText && / increased\.$/.test(hiddenText), hiddenText);
+  });
+
+  await t.test('only on text cut off for certain', async () => {
+    const occurrences = await scan(
+      page(
+        '#b{white-space:nowrap;overflow:hidden}',
+        `<div class="fit" id="b" data-extra="30">Checkout</div><div class="gap" style="height:20px;width:160px">Opening hours today</div><div>Closed on Sundays</div>`
+      )
+    );
+    const others = hidden(occurrences).filter(([code]) => code !== 'TEXT_CLIPPED');
+    assert.ok(others.length, 'the page gives other findings');
+    for (const [code, text] of others) assert.equal(text, undefined, code);
+  });
+});
