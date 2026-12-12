@@ -422,3 +422,23 @@ test('the catalog lists the reason codes a criterion covers', () => {
   assert.deepEqual(listed[0].reasonCodes, ['A']);
   assert.equal(listed[1].reasonCodes, undefined);
 });
+
+test("an override keeps core's grading unless it grades its own findings", () => {
+  const override = (meta) =>
+    definePack({
+      name: 'regrade',
+      version: '1.0.0',
+      namespace: 'regrade',
+      core: '*',
+      overrides: ['text-spacing-content-loss'],
+      rules: [{ id: 'text-spacing-content-loss', meta, runInPage: () => ({ outcome: 'pass' }) }]
+    });
+  const core = main.getCheckDefById('text-spacing-content-loss');
+  const kept = main.getCheckDefById('text-spacing-content-loss', { packs: [override(undefined)] });
+  assert.deepEqual(kept.severities, core.severities);
+  const own = main.getCheckDefById('text-spacing-content-loss', {
+    packs: [override({ defaultSeverity: 'minor' })]
+  });
+  assert.equal(own.defaultSeverity, 'minor');
+  assert.equal(own.severities, undefined);
+});

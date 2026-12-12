@@ -1949,6 +1949,9 @@ function withWcagSc(mod) {
 // field is the core rule's when it doesn't give it.
 const OVERRIDE_GROUPS = [
   ['title', 'description', 'i18n'],
+  // An override's own grading replaces core's whole: core's criteria may
+  // name codes its code never gives.
+  ['severities', 'defaultSeverity'],
   ['wcagSc', 'normativeMappings', 'coverage'],
   ['tags']
 ];

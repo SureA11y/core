@@ -129136,6 +129136,27 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         } else if (ch.hidden) add(ch.text);
         else if (ch.shown) end();
       };
+      // The offsets where value's characters start, and its length.
+      const graphemeBounds = (value) => {
+        const out = [];
+        const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
+        if (typeof Segmenter === 'function') {
+          try {
+            for (const seg of new Segmenter(undefined, { granularity: 'grapheme' }).segment(
+              value
+            )) {
+              out.push(seg.index);
+            }
+          } catch {
+            out.length = 0;
+          }
+        }
+        if (!out.length) {
+          for (let i = 0; i < value.length; i += value.codePointAt(i) > 0xffff ? 2 : 1) out.push(i);
+        }
+        out.push(value.length);
+        return out;
+      };
       // Whether [from, to) of text m is all inside the box, read as one range.
       const shownWhole = (m, from, to) => {
         if (hiddenMeasures >= HIDDEN_MEASURES) return false;
@@ -129173,36 +129194,39 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           // Hidden text sits at the ends of a text the box cuts off: read
           // inward from each end to a character in view, and what lies
           // between as one range.
+          // Characters as a reader sees them: a letter with its accents, an
+          // emoji sequence, read as one.
+          const bounds = graphemeBounds(value);
           const tail = [];
-          let j = value.length;
+          let b = bounds.length - 1;
           let tailShown = false;
-          while (j > 0) {
-            const k = j >= 2 && /[\udc00-\udfff]/.test(value[j - 1]) ? j - 2 : j - 1;
-            const ch = charAt(m, k, j);
+          while (b > 0) {
+            const ch = charAt(m, bounds[b - 1], bounds[b]);
             if (!ch) return null;
-            j = k;
+            b -= 1;
             if (ch.shown) {
               tailShown = true;
               break;
             }
             tail.unshift(ch);
           }
-          let i = 0;
-          while (i < j) {
-            const ch = charAt(m, i, i + (value.codePointAt(i) > 0xffff ? 2 : 1));
+          const j = bounds[b];
+          let a = 0;
+          while (bounds[a] < j) {
+            const ch = charAt(m, bounds[a], bounds[a + 1]);
             if (!ch) return null;
-            i += ch.text.length;
+            a += 1;
             take(ch);
             if (ch.shown) break;
           }
           // Between the first and last characters in view: the box cuts one
           // only where the range crosses it.
-          if (i < j && !shownWhole(m, i, j)) {
-            while (i < j) {
-              const ch = charAt(m, i, i + (value.codePointAt(i) > 0xffff ? 2 : 1));
+          if (bounds[a] < j && !shownWhole(m, bounds[a], j)) {
+            while (bounds[a] < j) {
+              const ch = charAt(m, bounds[a], bounds[a + 1]);
               if (!ch) return null;
               take(ch);
-              i += ch.text.length;
+              a += 1;
             }
           }
           if (tailShown) end();
