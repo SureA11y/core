@@ -495,7 +495,7 @@ Here `<x-check>`, built before the hook, is asked about as without it, and so is
 
 The readyState test is the closest a script can get: `customElements` can't list what is already defined, and internals attached earlier leave no trace. A script that runs while the document is loading but after some of the page's own scripts (one placed after them in the markup) is recorded as early though it missed what they did; install it with an init script, or as the first script in the page.
 
-Where the document has already loaded but none of its code has run yet, the readyState test can't tell. That is the case in a jsdom test environment (Jest, Vitest): the setup file runs after the document has loaded and before the test defines any component, in the same window. There, say so: `internalsHookScript({ early: true })` records the hook as early whatever the document's state.
+Where the document is already parsed but none of its code has run yet, the readyState test can't tell. That is the case in a jsdom test environment (Jest, Vitest): the setup file runs once the document is parsed and before the test defines any component, in the same window. There, say so: `internalsHookScript({ early: true })` records the hook as early whatever the document's state.
 
 ```js
 // jest.setup.js or vitest.setup.js, before any component is imported
@@ -663,7 +663,7 @@ await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: liveRegionHook
 cy.on('window:before:load', (win) => win.eval(liveRegionHookScript()));
 ```
 
-In a jsdom test, install it in the setup file, after the document has loaded and before the code under test runs, with `{ early: true }`:
+In a jsdom test, install it in the setup file, before the code under test runs, with `{ early: true }`. The hook then watches from that point, whether or not jsdom has fired the document's `load` event yet (jsdom 31 fires it a task later than jsdom 29 did):
 
 ```js
 // jest.setup.js or vitest.setup.js
