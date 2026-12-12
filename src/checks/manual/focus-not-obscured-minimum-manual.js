@@ -1061,11 +1061,19 @@ function runInPage(ctx) {
   const MAX_CHECKS = MAX_OCCURRENCES * SAMPLES;
   let checks = 0;
   let uncheckedCount = 0;
+  // The codes of boxes left unchecked, from what is already known of them, so they grade the result.
+  const unlistedSeverity = new Map();
   const occurrences = [];
   try {
     for (const entry of byRoot.values()) {
       if (occurrences.length >= MAX_OCCURRENCES || checks >= MAX_CHECKS) {
         uncheckedCount += 1;
+        const reasonCode = entry.behindModal
+          ? 'FOCUS_OBSCURED_BEHIND_MODAL'
+          : [...entry.hits.values()].some((h) => h.kind === 'entirely')
+            ? 'FOCUS_OBSCURED_ENTIRELY'
+            : 'FOCUS_OBSCURED_PARTLY';
+        unlistedSeverity.set(reasonCode, { outcome: 'cantTell', reasonCode });
         continue;
       }
       const hits = [...entry.hits.values()];
@@ -1252,6 +1260,7 @@ function runInPage(ctx) {
     outcome: 'cantTell',
     severity: rule.defaultSeverity || 'serious',
     occurrences,
+    unlistedSeverity: [...unlistedSeverity.values()],
     ...listing
   };
 }

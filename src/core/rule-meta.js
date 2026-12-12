@@ -238,7 +238,13 @@ function normalizeRuleMeta(ruleId, id, meta, engineTag) {
     wcagSc,
     normativeMappings,
     informativeReferences,
-    defaultSeverity,
+    // A rule that grades but names no default takes its highest level.
+    defaultSeverity:
+      m.defaultSeverity === undefined && severities
+        ? ['critical', 'serious', 'moderate', 'minor'].find((l) =>
+            severities.some((s) => s.severity === l)
+          )
+        : defaultSeverity,
     defaultConfidence,
     type,
     coverage,

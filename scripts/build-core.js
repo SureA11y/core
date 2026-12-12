@@ -2698,7 +2698,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       else {
         const byCode = findingCode ? byReasonCode.get(findingCode) : null;
         if (byCode) basisKey = byCode;
-        else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
+        else if (findingCode !== 'FAIL_WITHOUT_OCCURRENCE' && !__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
           __unmatchedSeverityCodes.push(findingCode || '(none)');
         }
       }
@@ -2713,11 +2713,17 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
         ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
       };
     } else {
-      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+      if (basisKey && graded && Array.isArray(def.severities) && !__unknownSeverityKeys.includes(basisKey)) {
         __unknownSeverityKeys.push(basisKey);
       }
-      delete o.severity;
-      delete o.severityBasis;
+      // A rule that declares no levels keeps what it put on its findings, but a variant's
+      // keys are its base's code's, not its own.
+      if (Array.isArray(def.severities)) {
+        delete o.severity;
+        delete o.severityBasis;
+      } else if (def.variant) {
+        delete o.severityBasis;
+      }
     }
 
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
@@ -2764,8 +2770,18 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       const rank = ranks.indexOf(o.severity || def.defaultSeverity);
       if (rank > highest) highest = rank;
     }
+    // Findings a rule counted past its own cap still grade the result: it names their levels.
+    for (const u of Array.isArray(out.unlistedSeverity) ? out.unlistedSeverity : []) {
+      if (!u || typeof u !== 'object' || u.outcome !== out.outcome) continue;
+      const key =
+        typeof u.key === 'string' ? u.key : typeof u.reasonCode === 'string' ? byReasonCode.get(u.reasonCode) : null;
+      const g = key ? def.severities.find((x) => x.key === key) : null;
+      const rank = g ? ranks.indexOf(g.severity) : -1;
+      if (rank > highest) highest = rank;
+    }
     if (highest >= 0) out.severity = ranks[highest];
   }
+  delete out.unlistedSeverity;
 
   if (__unmatchedSeverityCodes.length) {
     out.error =

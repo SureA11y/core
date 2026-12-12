@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 
 const main = require('../src/index.js');
-const { definePack } = require('../src/pack.js');
+const { definePack, checkPack } = require('../src/pack.js');
 
 const SEVERITIES = [
   { severity: 'minor', key: 'small', when: 'A small thing.', why: 'It hardly matters.' },
@@ -420,22 +420,202 @@ test('the catalog lists the reason codes a criterion covers', () => {
   assert.equal(listed[1].reasonCodes, undefined);
 });
 
-test("an override keeps core's grading unless it grades its own findings", () => {
-  const override = (meta) =>
+test("an override keeps core's lone criterion, and drops several its code can't name", () => {
+  const override = (id, meta) =>
     definePack({
       name: 'regrade',
       version: '1.0.0',
       namespace: 'regrade',
       core: '*',
-      overrides: ['text-spacing-content-loss'],
-      rules: [{ id: 'text-spacing-content-loss', meta, runInPage: () => ({ outcome: 'pass' }) }]
+      overrides: [id],
+      rules: [{ id, meta, runInPage: () => ({ outcome: 'pass' }) }]
     });
-  const core = main.getCheckDefById('text-spacing-content-loss');
-  const kept = main.getCheckDefById('text-spacing-content-loss', { packs: [override(undefined)] });
-  assert.deepEqual(kept.severities, core.severities);
+  const lone = main.getCheckDefById('aria-hidden-body');
+  assert.equal(lone.severities.length, 1);
+  assert.deepEqual(
+    main.getCheckDefById('aria-hidden-body', { packs: [override('aria-hidden-body')] }).severities,
+    lone.severities
+  );
+  const several = main.getCheckDefById('text-spacing-content-loss', {
+    packs: [override('text-spacing-content-loss')]
+  });
+  assert.equal(several.severities, undefined);
+  assert.equal(
+    several.defaultSeverity,
+    main.getCheckDefById('text-spacing-content-loss').defaultSeverity
+  );
   const own = main.getCheckDefById('text-spacing-content-loss', {
-    packs: [override({ defaultSeverity: 'minor' })]
+    packs: [override('text-spacing-content-loss', { defaultSeverity: 'minor' })]
   });
   assert.equal(own.defaultSeverity, 'minor');
   assert.equal(own.severities, undefined);
+  const graded = main.getCheckDefById('text-spacing-content-loss', {
+    packs: [override('text-spacing-content-loss', { severities: SEVERITIES })]
+  });
+  assert.deepEqual(
+    graded.severities.map((g) => g.key),
+    SEVERITIES.map((g) => g.key)
+  );
+  assert.equal(graded.defaultSeverity, 'critical');
+});
+
+test('a drop-in fix of a graded rule reports as it did before grading', () => {
+  const dom = new JSDOM(page('<p data-sev="x">a</p>'), {
+    url: 'https://example.test/',
+    pretendToBeVisual: true
+  });
+  global.window = dom.window;
+  global.document = dom.window.document;
+  try {
+    const fix = (ctx) => ({
+      ruleId: ctx.rule.ruleId,
+      outcome: 'fail',
+      severity: 'minor',
+      occurrences: [
+        ctx.helpers.reportOccurrence(ctx.document.querySelector('p'), {
+          summary: 'S',
+          hint: 'H',
+          data: { details: { reasonCode: 'MINE' } }
+        })
+      ]
+    });
+    const pack = definePack({
+      name: 'fix',
+      version: '1.0.0',
+      namespace: 'fix',
+      core: '*',
+      overrides: ['text-spacing-content-loss'],
+      rules: [{ id: 'text-spacing-content-loss', runInPage: fix }]
+    });
+    const check = checkOf(
+      main.runDomRulesInPage('https://example.test/', null, {
+        packs: [pack],
+        runOnly: ['text-spacing-content-loss']
+      }),
+      'text-spacing-content-loss'
+    );
+    assert.equal(check.severity, 'minor');
+    assert.equal(check.error, undefined);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('a rule that declares no levels keeps the severity it puts on its findings', () => {
+  const run = `function (ctx) {
+    const o = ctx.helpers.reportOccurrence(ctx.document.querySelector('p'), { summary: 'S', hint: 'H' });
+    o.severity = 'critical';
+    return { ruleId: ctx.rule.ruleId, outcome: 'fail', severity: 'minor', occurrences: [o] };
+  }`;
+  const check = checkOf(
+    scan(main.runDomRulesInPage, '<p>a</p>', {
+      customRules: [{ id: 'acme-graded', meta: { title: 'X' }, runInPage: run }]
+    })
+  );
+  assert.equal(check.occurrences[0].severity, 'critical');
+  assert.equal(check.severity, 'minor');
+  assert.equal(check.error, undefined);
+});
+
+test('a rule that grades but names no default takes its highest level', () => {
+  const def = main.getCheckDefById('acme-graded', {
+    customRules: [rule({ defaultSeverity: undefined })]
+  });
+  assert.equal(def.defaultSeverity, 'critical');
+});
+
+test("the engine's own finding for a fail with none names no criterion and adds no note", () => {
+  const run = `function (ctx) { return { ruleId: ctx.rule.ruleId, outcome: 'fail', occurrences: [] }; }`;
+  const check = checkOf(
+    scan(main.runDomRulesInPage, '<p>a</p>', {
+      customRules: [{ ...rule(), runInPage: run }]
+    })
+  );
+  assert.equal(check.outcome, 'fail');
+  assert.ok(!/No criterion/.test(check.error || ''), check.error);
+});
+
+test('a pack may not give one reason code two criteria, or a code the rule does not give', () => {
+  const pack = (severities) => ({
+    name: 'codes',
+    version: '1.0.0',
+    namespace: 'codes',
+    core: '*',
+    dictionaries: { en: { codes_r_title: 'R', codes_r_description: 'D' } },
+    rules: [
+      {
+        id: 'codes-r',
+        meta: {
+          title: 'R',
+          description: 'D',
+          i18n: { titleKey: 'codes_r_title', descriptionKey: 'codes_r_description' },
+          defaultSeverity: 'serious',
+          reasonCodes: ['A', 'B'],
+          severities
+        },
+        runInPage: () => ({ outcome: 'pass' })
+      }
+    ]
+  });
+  const level = (key, severity, reasonCodes) => ({
+    severity,
+    key,
+    when: 'W.',
+    why: 'Y.',
+    reasonCodes
+  });
+  assert.deepEqual(checkPack(pack([level('a', 'minor', ['A']), level('b', 'serious', ['B'])])), []);
+  assert.match(
+    checkPack(pack([level('a', 'minor', ['A']), level('b', 'serious', ['A', 'B'])])).join(' '),
+    /reason code A is already in \[0\]/
+  );
+  assert.match(
+    checkPack(pack([level('a', 'minor', ['A']), level('b', 'serious', ['Z'])])).join(' '),
+    /reason code Z is not in the rule's meta\.reasonCodes/
+  );
+});
+
+test('every severity text in the dictionaries is read by a rule', () => {
+  const read = new Set();
+  for (const r of main.getChecksCatalog())
+    for (const s of r.severities || []) if (s.i18n) read.add(s.i18n.whenKey).add(s.i18n.whyKey);
+  for (const locale of ['en', 'de', 'es', 'fr', 'ja']) {
+    const unread = Object.keys(require(`../src/i18n/${locale}.json`)).filter(
+      (k) => /_severity_\w+_(when|why)$/.test(k) && !read.has(k)
+    );
+    assert.deepEqual(unread, [], locale);
+  }
+});
+
+test('findings a rule left unlisted grade the result by the levels it names', () => {
+  const run = RUN.replace(
+    "return { ruleId: ctx.rule.ruleId, outcome: fails ? 'fail' : 'cantTell', occurrences };",
+    "return { ruleId: ctx.rule.ruleId, outcome: fails ? 'fail' : 'cantTell', occurrences, unlistedSeverity: JSON.parse(ctx.document.body.getAttribute('data-unlisted')) };"
+  );
+  assert.notEqual(run, RUN);
+  const withUnlisted = (unlisted) => {
+    const dom = new JSDOM(
+      `<!doctype html><html lang="en"><head><title>t</title></head><body data-unlisted='${JSON.stringify(unlisted)}'><p data-sev="small" data-tier="fail">a</p></body></html>`,
+      { url: 'https://example.test/', pretendToBeVisual: true }
+    );
+    global.window = dom.window;
+    global.document = dom.window.document;
+    try {
+      return checkOf(
+        main.runDomRulesInPage('https://example.test/', null, {
+          customRules: [{ ...rule(), runInPage: run }],
+          runOnly: ['acme-graded']
+        })
+      );
+    } finally {
+      dom.window.close();
+    }
+  };
+  assert.equal(withUnlisted([{ outcome: 'fail', key: 'big' }]).severity, 'critical');
+  assert.equal(withUnlisted([{ outcome: 'cantTell', key: 'big' }]).severity, 'minor');
+  assert.equal(withUnlisted([{ outcome: 'fail', key: 'nope' }, null, 'x']).severity, 'minor');
+  const check = withUnlisted([{ outcome: 'fail', key: 'middle' }]);
+  assert.equal(check.severity, 'moderate');
+  assert.equal(check.occurrences.length, 1);
+  assert.ok(!('unlistedSeverity' in check));
 });

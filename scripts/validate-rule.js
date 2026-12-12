@@ -409,7 +409,8 @@ function validateSeverities(meta, enDict, runFilePath) {
   const src = fs.readFileSync(runFilePath, 'utf8');
   const declared = (parseReasonCodes(jsdocTag(src, 'reason-codes')) || []).filter((c) => c.code);
   const declaredCodes = new Set(declared.map((c) => c.code).concat(meta.reasonCodes || []));
-  const namesKeys = /severityBasis/.test(src);
+  // Code that sets a finding's key, not a comment that mentions one.
+  const namesKeys = /severityBasis\s*[:=]/.test(src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''));
   const keys = new Set();
   const covered = new Set();
   for (const g of list) {

@@ -494,6 +494,12 @@ function runInPage(ctx) {
   // Elements below the ratio past the occurrence cap: counted, not listed,
   // so the result can say how many there were (data.details.truncated).
   let unlistedCount = 0;
+  // The level of each kind of finding past the cap, so the result's severity counts them.
+  const unlistedSeverity = new Map();
+  function noteUnlisted(outcome, key, reasonCode) {
+    const entry = key ? { outcome, key } : reasonCode ? { outcome, reasonCode } : null;
+    if (entry) unlistedSeverity.set(outcome + ' ' + (key || reasonCode), entry);
+  }
   // The color schemes text on the page's canvas was measured in, where the
   // page supports one it wasn't (acrossSchemes), for the pass's evidence.
   let schemesChecked = null;
@@ -702,6 +708,15 @@ function runInPage(ctx) {
       if (occurrences.length >= MAX_OCCURRENCES) {
         seen.add(el);
         unlistedCount += 1;
+        noteUnlisted(
+          placeholder === 'ask' || symbol ? 'cantTell' : 'fail',
+          severityKeyOf(details && details.metrics && details.metrics.ratio),
+          placeholder
+            ? 'PLACEHOLDER_BELOW_THRESHOLD'
+            : symbol
+              ? 'SYMBOLIC_CHARACTER_BELOW_THRESHOLD'
+              : details && details.reasonCode
+        );
         return;
       }
 
@@ -868,6 +883,13 @@ function runInPage(ctx) {
       seenFailEls.add(el);
       if (occurrences.length >= MAX_OCCURRENCES) {
         unlistedCount += 1;
+        noteUnlisted(
+          'cantTell',
+          ask.reasonCode === 'PSEUDO_ELEMENT_COLOR'
+            ? severityKeyOf(ask.own.ratio < ask.own.threshold ? ask.own.ratio : ask.pseudo.ratio)
+            : null,
+          ask.reasonCode
+        );
         return;
       }
       const C = helpers.contrast;
@@ -1480,6 +1502,15 @@ function runInPage(ctx) {
               else seenGenerated.set(pseudo, new Set([el]));
               unlistedCount += 1;
             }
+            noteUnlisted(
+              placeholderMode === 'ask' ||
+                symbol ||
+                (!placeholderMode && special && special.mode === 'ask')
+                ? 'cantTell'
+                : 'fail',
+              severityKeyOf(ratio),
+              null
+            );
             continue;
           }
 
@@ -1679,6 +1710,7 @@ function runInPage(ctx) {
       occurrences,
       marginCandidates,
       measuredCount: measuredElements,
+      unlistedSeverity: [...unlistedSeverity.values()],
       data: { details: listingDetails() }
     };
   }

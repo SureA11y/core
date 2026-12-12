@@ -391,7 +391,11 @@ function runInPage(ctx) {
   // Elements below the ratio past the occurrence cap: counted, not listed,
   // so the result can say how many there were (data.details.truncated).
   let unlistedCount = 0;
-  function countUnlisted(el, pseudo) {
+  // The level of each kind of finding past the cap, so the result's severity counts them.
+  const unlistedSeverity = new Map();
+  function countUnlisted(el, pseudo, outcome, key, reasonCode) {
+    const entry = key ? { outcome, key } : reasonCode ? { outcome, reasonCode } : null;
+    if (entry) unlistedSeverity.set(outcome + ' ' + (key || reasonCode), entry);
     if (!el) return;
     let seen = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
     if (!seen) {
@@ -561,7 +565,20 @@ function runInPage(ctx) {
       const seen = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
       if (!el || seen.has(el)) return;
       if (occurrences.length >= MAX_OCCURRENCES) {
-        countUnlisted(el, pseudo);
+        countUnlisted(
+          el,
+          pseudo,
+          placeholder === 'ask' || symbol ? 'cantTell' : 'fail',
+          severityKeyOf(
+            details && details.metrics && details.metrics.ratio,
+            details && details.typography && details.typography.isLargeText
+          ),
+          placeholder
+            ? 'PLACEHOLDER_BELOW_THRESHOLD'
+            : symbol
+              ? 'SYMBOLIC_CHARACTER_BELOW_THRESHOLD'
+              : details && details.reasonCode
+        );
         return;
       }
 
@@ -1234,7 +1251,7 @@ function runInPage(ctx) {
           failCount += textCount;
           if (occurrences.length < MAX_OCCURRENCES)
             pushUnreachableOccurrence(el, analysis.unreachable);
-          else countUnlisted(el, '');
+          else countUnlisted(el, '', 'fail', null, 'CONTRAST_UNREACHABLE_ANY_BACKGROUND');
           continue;
         }
         if (!analysis || analysis.computable !== true) continue;
@@ -1291,7 +1308,13 @@ function runInPage(ctx) {
           // 50th failure fell. The element is still counted, once, for the
           // result's truncated count.
           if (occurrences.length >= MAX_OCCURRENCES) {
-            countUnlisted(el, pseudo);
+            countUnlisted(
+              el,
+              pseudo,
+              placeholderMode === 'ask' || symbol ? 'cantTell' : 'fail',
+              severityKeyOf(ratio, font && font.isLargeText),
+              null
+            );
             continue;
           }
 
@@ -1493,6 +1516,7 @@ function runInPage(ctx) {
       occurrences,
       marginCandidates,
       measuredCount: measuredElements,
+      unlistedSeverity: [...unlistedSeverity.values()],
       data: {
         details: {
           reportedCount: occurrences.length,

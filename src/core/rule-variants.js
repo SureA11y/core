@@ -148,9 +148,17 @@ function resolveVariants(entries) {
 // A variant grades its findings as its base does: by the base's severities
 // and their keys, so every language that translates the base reads them,
 // unless it declares its own, which must name every key the base's code gives.
+// One that sets a defaultSeverity other than its base's keeps that one severity.
 function variantSeverities(baseMeta, meta) {
   const base = baseMeta && Array.isArray(baseMeta.severities) ? baseMeta.severities : null;
   if (!base) return { list: null, problems: [] };
+  const ownDefault = meta && meta.defaultSeverity;
+  if (
+    !(meta && Array.isArray(meta.severities)) &&
+    ownDefault !== undefined &&
+    ownDefault !== baseMeta.defaultSeverity
+  )
+    return { list: null, problems: [] };
   const own = meta && Array.isArray(meta.severities) ? meta.severities : null;
   if (own) {
     const keys = new Set(own.map((g) => g && g.key));

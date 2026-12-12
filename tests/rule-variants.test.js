@@ -200,4 +200,15 @@ test("a variant grades its findings as its base does, under the base's message k
     variant({ meta: { i18n: { titleKey: 'variant_title' }, severities: own } })
   ]);
   assert.match(declared.problems[0], /meta\.severities leaves out far, which the base rule gives/);
+  const single = (defaultSeverity) =>
+    resolveVariants([
+      {
+        ...graded,
+        mod: { ...graded.mod, meta: { ...graded.mod.meta, defaultSeverity: 'serious' } }
+      },
+      variant({ meta: { i18n: { titleKey: 'variant_title' }, defaultSeverity } })
+    ]).modules[1].mod.meta.severities;
+  assert.equal(single('minor'), undefined);
+  assert.equal(single('serious').length, 2);
+  assert.equal(single(undefined).length, 2);
 });

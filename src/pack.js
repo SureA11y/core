@@ -792,8 +792,20 @@ function severitiesProblems(pack, rule, where) {
   const english =
     isObject(pack.dictionaries) && isObject(pack.dictionaries.en) ? pack.dictionaries.en : {};
   const seen = new Set();
+  const codeAt = new Map();
+  const ownCodes =
+    isObject(rule.meta) && Array.isArray(rule.meta.reasonCodes)
+      ? new Set(rule.meta.reasonCodes)
+      : null;
   list.forEach((g, i) => {
     const at = `${where}: ${rule.id}'s meta.severities[${i}]`;
+    for (const c of isObject(g) && Array.isArray(g.reasonCodes) ? g.reasonCodes : []) {
+      if (typeof c !== 'string' || !c) continue;
+      if (codeAt.has(c)) problems.push(`${at}: reason code ${c} is already in [${codeAt.get(c)}]`);
+      else codeAt.set(c, i);
+      if (ownCodes && !ownCodes.has(c))
+        problems.push(`${at}: reason code ${c} is not in the rule's meta.reasonCodes`);
+    }
     if (!isObject(g)) return problems.push(`${at} must be { severity, key, when, why }`);
     if (!SEVERITY_LEVELS.includes(g.severity))
       problems.push(`${at}: severity must be one of ${SEVERITY_LEVELS.join(', ')}`);
@@ -1962,6 +1974,9 @@ function overrideOf(coreMod, mod) {
     if (!group.some((f) => own[f] !== undefined)) continue;
     for (const f of group) if (own[f] === undefined) delete meta[f];
   }
+  // Core's code names the key of a criterion among several; an override's code doesn't.
+  if (own.severities === undefined && Array.isArray(meta.severities) && meta.severities.length > 1)
+    delete meta.severities;
   return { ...mod, meta };
 }
 
