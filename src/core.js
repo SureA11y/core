@@ -2263,6 +2263,21 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
   const __invalidUncertaintyCodes = [];
   const __unknownSeverityKeys = [];
   const __unmatchedSeverityCodes = [];
+  // Each criterion translated once per result, not once per finding.
+  const __severityBands = new Map();
+  const bandFor = (key) => {
+    if (!__severityBands.has(key)) {
+      const g = def.severities.find((x) => x.key === key) || null;
+      __severityBands.set(key, g ? { g, entry: severityEntry(g, out.engineOptions || null) } : null);
+    }
+    return __severityBands.get(key);
+  };
+  const byReasonCode = new Map();
+  if (Array.isArray(def.severities)) {
+    for (const g of def.severities) {
+      for (const c of Array.isArray(g.reasonCodes) ? g.reasonCodes : []) byReasonCode.set(c, g.key);
+    }
+  }
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -2413,21 +2428,16 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     if (!basisKey && graded && Array.isArray(def.severities)) {
       if (def.severities.length === 1) basisKey = def.severities[0].key;
       else {
-        const byCode = findingCode
-          ? def.severities.find((g) => Array.isArray(g.reasonCodes) && g.reasonCodes.includes(findingCode))
-          : null;
-        if (byCode) basisKey = byCode.key;
+        const byCode = findingCode ? byReasonCode.get(findingCode) : null;
+        if (byCode) basisKey = byCode;
         else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
           __unmatchedSeverityCodes.push(findingCode || '(none)');
         }
       }
     }
-    const band =
-      graded && basisKey && Array.isArray(def.severities)
-        ? def.severities.find((g) => g.key === basisKey) || null
-        : null;
-    if (band) {
-      const entry = severityEntry(band, out.engineOptions || null);
+    const cached = graded && basisKey && Array.isArray(def.severities) ? bandFor(basisKey) : null;
+    if (cached) {
+      const { g: band, entry } = cached;
       o.severity = entry.severity;
       o.severityBasis = {
         key: entry.key,
@@ -143876,6 +143886,21 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
   const __invalidUncertaintyCodes = [];
   const __unknownSeverityKeys = [];
   const __unmatchedSeverityCodes = [];
+  // Each criterion translated once per result, not once per finding.
+  const __severityBands = new Map();
+  const bandFor = (key) => {
+    if (!__severityBands.has(key)) {
+      const g = def.severities.find((x) => x.key === key) || null;
+      __severityBands.set(key, g ? { g, entry: severityEntry(g, out.engineOptions || null) } : null);
+    }
+    return __severityBands.get(key);
+  };
+  const byReasonCode = new Map();
+  if (Array.isArray(def.severities)) {
+    for (const g of def.severities) {
+      for (const c of Array.isArray(g.reasonCodes) ? g.reasonCodes : []) byReasonCode.set(c, g.key);
+    }
+  }
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -144026,21 +144051,16 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     if (!basisKey && graded && Array.isArray(def.severities)) {
       if (def.severities.length === 1) basisKey = def.severities[0].key;
       else {
-        const byCode = findingCode
-          ? def.severities.find((g) => Array.isArray(g.reasonCodes) && g.reasonCodes.includes(findingCode))
-          : null;
-        if (byCode) basisKey = byCode.key;
+        const byCode = findingCode ? byReasonCode.get(findingCode) : null;
+        if (byCode) basisKey = byCode;
         else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
           __unmatchedSeverityCodes.push(findingCode || '(none)');
         }
       }
     }
-    const band =
-      graded && basisKey && Array.isArray(def.severities)
-        ? def.severities.find((g) => g.key === basisKey) || null
-        : null;
-    if (band) {
-      const entry = severityEntry(band, out.engineOptions || null);
+    const cached = graded && basisKey && Array.isArray(def.severities) ? bandFor(basisKey) : null;
+    if (cached) {
+      const { g: band, entry } = cached;
       o.severity = entry.severity;
       o.severityBasis = {
         key: entry.key,
