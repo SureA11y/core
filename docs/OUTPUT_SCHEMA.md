@@ -411,6 +411,17 @@ Rollup precedence (deterministic, in this order): **any contributor `fail` → c
 
 ## Severity and confidence values
 
+**The severity scale.** One scale serves every rule, so findings of different rules can be ranked against each other. A finding's severity is its impact on a person who relies on what the rule checks, if the finding is real: not how sure the rule is (`confidence`), not the effort to fix it, not how many elements share it, and not the WCAG level of the criterion.
+
+| Severity | Impact |
+|---|---|
+| `critical` | A person cannot perceive the content or complete the task at all, with no workaround in reach: a control that can't be operated by keyboard, content hidden from assistive technology, a link whose only content is an image with no text alternative. |
+| `serious` | A person can't use the content or function as intended without considerable effort or outside help: a form field with no label, text clearly below its contrast threshold, whole words lost when text spacing is increased. |
+| `moderate` | The content or function stays usable, with friction or a partial loss that context usually recovers: the end of one word cut off, contrast just below its threshold. |
+| `minor` | An inconvenience or a departure from good practice with little practical effect on access. |
+
+The same loss has the same severity in every rule; where two levels are close, the one that fits the most affected group of users (screen reader, keyboard, low vision, cognitive) is chosen. Each rule's criteria, with the reason for each, are in its `meta.severities` and the rule catalog ([`RULE_CATALOG.md`](./RULE_CATALOG.md)).
+
 **A severity per finding.** A rule may grade its findings (`meta.severities`, [`RULE_AUTHORING.md`](./RULE_AUTHORING.md#metaseverities)): each failing or undecided finding then carries its own `severity` and a `severityBasis`, the criterion it meets (`key`) and why that criterion has that severity (`why`, localized), and the result's `severity` is the highest among its findings of the result's own tier, its failures, or its questions when none fails, as a composite takes the highest of its rules. A profile's severity for the rule replaces the result's and each finding's; each finding keeps its own as `ruleSeverity`, which its `severityBasis` explains. The catalog lists a rule's severities (`getChecksCatalog()`'s `severities`), so a tool can show them without a scan. `occurrenceSeverity(check, occurrence)` reads a finding's severity whether or not its rule grades them, and `leaningFailures` gives each its `severity`. `text-spacing-content-loss` grades its findings: a line cut off only at the end of its last word is `moderate`, other lost text `serious`.
 
 - `severity`: `minor` < `moderate` < `serious` < `critical` — the rule author's assessment of user impact, independent of `confidence`. A profile can give a rule another severity (a profile's `severity` in a standard or a pack's checklist): under it the result shows the profile's, keeps the rule's own as `ruleSeverity` (present only then), and the rollups take the profile's. In a scan of several profiles, it is the highest severity any profile that fails or asks about the rule gives it (the highest of all where none does), whatever order the profiles are listed in.
