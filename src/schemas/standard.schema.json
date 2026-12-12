@@ -217,7 +217,7 @@
           }
         },
         "laws": {
-          "description": "The laws that ask for the requirement; without it, every one does. Experimental until 1.20.0.",
+          "description": "The laws that ask for the requirement; without it, every one does.",
           "type": "array",
           "minItems": 1,
           "items": {

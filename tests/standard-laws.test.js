@@ -93,21 +93,10 @@ function cityPack(fields = {}, profileFields = {}) {
 const problems = (fields, profileFields) =>
   checkPack(cityPack(fields, profileFields)).filter((p) => /law/i.test(p));
 
-test('a sound set of laws gives no problems; only requirement laws are experimental', () => {
+test('a sound set of laws, requirement laws included, gives no problems and nothing experimental', () => {
   assert.deepEqual(problems(), []);
-  // The standard's laws and its profiles' are stable since 1.18.0; a
-  // requirement asked for under only some laws is experimental until 1.20.0.
   const ids = (pack) => experimentalUses(definePack(pack)).map((e) => e.id);
-  assert.deepEqual(ids(cityPack()), ['requirement laws']);
-  const withoutRequirementLaws = cityPack({
-    procedures: {
-      1: {
-        A: { title: 'Images', facets: [facet('a1')] },
-        B: { title: 'Forms', facets: [facet('b1')] }
-      }
-    }
-  });
-  assert.deepEqual(ids(withoutRequirementLaws), []);
+  assert.deepEqual(ids(cityPack()), []);
 });
 
 test('checkPack reports what is wrong with a law, a reference to one and its translations', () => {
