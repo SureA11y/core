@@ -157,6 +157,41 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'entirely',
+      when: 'Elements can take focus entirely hidden behind a box the page keeps in place.',
+      why: "A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use.",
+      reasonCodes: ['FOCUS_OBSCURED_ENTIRELY'],
+      i18n: {
+        whenKey: 'focusNotObscuredMinimum_severity_entirely_when',
+        whyKey: 'focusNotObscuredMinimum_severity_entirely_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'partly',
+      when: 'Elements can take focus partly hidden behind such a box, none entirely.',
+      why: 'Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.',
+      reasonCodes: ['FOCUS_OBSCURED_PARTLY'],
+      i18n: {
+        whenKey: 'focusNotObscuredMinimum_severity_partly_when',
+        whyKey: 'focusNotObscuredMinimum_severity_partly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'behindModal',
+      when: 'A modal dialog is open, and elements behind it can still take focus.',
+      why: 'Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.',
+      reasonCodes: ['FOCUS_OBSCURED_BEHIND_MODAL'],
+      i18n: {
+        whenKey: 'focusNotObscuredMinimum_severity_behindModal_when',
+        whyKey: 'focusNotObscuredMinimum_severity_behindModal_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',

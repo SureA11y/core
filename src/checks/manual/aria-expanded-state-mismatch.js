@@ -96,6 +96,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'stateMismatch',
+      when: 'aria-expanded says the opposite of whether the content it controls is shown.',
+      why: 'A screen reader user is told the content is open when it is not, or closed when it is, and has to look for it, though it can still be reached.',
+      i18n: {
+        whenKey: 'ariaExpandedStateMismatch_severity_stateMismatch_when',
+        whyKey: 'ariaExpandedStateMismatch_severity_stateMismatch_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',

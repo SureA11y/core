@@ -128,6 +128,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'focusNotShown',
+      when: 'The element takes keyboard focus while hidden, and nothing shows it when it is focused.',
+      why: "A sighted keyboard user loses track of focus: they can't see where it is or what pressing a key will do.",
+      i18n: {
+        whenKey: 'cssHidden_focus_severity_focusNotShown_when',
+        whyKey: 'cssHidden_focus_severity_focusNotShown_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',

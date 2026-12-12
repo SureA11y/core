@@ -149,7 +149,31 @@ const meta = {
       conformanceLevel: 'AA'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'placeholderLabel',
+      when: 'The field\'s visible label is template text, such as "label" or "enter text", not a description of the field.',
+      why: 'No one is told what the field asks for, so a person has to guess what to enter.',
+      reasonCodes: ['PLACEHOLDER_LABEL_TEXT'],
+      i18n: {
+        whenKey: 'formControlLabelQuality_severity_placeholderLabel_when',
+        whyKey: 'formControlLabelQuality_severity_placeholderLabel_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'notDistinct',
+      when: "The field's visible label repeats another field's, or part of its label is hidden from sight.",
+      why: 'The label says what kind of field it is, but not which one, so a person has to tell it from its neighbours.',
+      reasonCodes: ['DUPLICATE_LABEL_TEXT', 'PARTIALLY_HIDDEN_LABEL'],
+      i18n: {
+        whenKey: 'formControlLabelQuality_severity_notDistinct_when',
+        whyKey: 'formControlLabelQuality_severity_notDistinct_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

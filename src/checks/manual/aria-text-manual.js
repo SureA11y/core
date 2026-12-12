@@ -58,6 +58,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'focusableInside',
+      when: 'Content inside a role="text" element can take keyboard focus.',
+      why: 'A screen reader that honours role="text" may read the control inside as plain text, though it can still be reached and used.',
+      i18n: {
+        whenKey: 'ariaText_severity_focusableInside_when',
+        whyKey: 'ariaText_severity_focusableInside_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',

@@ -61,7 +61,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notEquivalent',
+      when: "The canvas's text alternative does not convey what it shows or does.",
+      why: "A person who can't see the canvas does not get its content, and can only learn it from someone who sees it.",
+      i18n: {
+        whenKey: 'canvas_textAltQuality_severity_notEquivalent_when',
+        whyKey: 'canvas_textAltQuality_severity_notEquivalent_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

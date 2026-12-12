@@ -78,7 +78,19 @@ const meta = {
   tags: ['best-practice', 'headings', 'structure', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'skippedLevel',
+      when: 'A heading is more than one level deeper than the heading before it.',
+      why: 'A screen reader user moving by headings may think a section is missing or misread how the sections nest, though the content can still be read.',
+      i18n: {
+        whenKey: 'headingOrder_severity_skippedLevel_when',
+        whyKey: 'headingOrder_severity_skippedLevel_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

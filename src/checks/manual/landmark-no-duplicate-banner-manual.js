@@ -57,6 +57,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'duplicate',
+      when: 'The page has more than one banner landmark.',
+      why: 'Screen reader users looking for the banner find more than one and have to tell them apart: a small detour.',
+      i18n: {
+        whenKey: 'landmarkNoDuplicateBanner_severity_duplicate_when',
+        whyKey: 'landmarkNoDuplicateBanner_severity_duplicate_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

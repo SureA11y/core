@@ -56,6 +56,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'repeated',
+      when: "The image's alt text repeats the text beside it.",
+      why: 'Screen reader users hear the same words twice: tedious, but nothing is lost.',
+      i18n: {
+        whenKey: 'imageRedundantAlt_severity_repeated_when',
+        whyKey: 'imageRedundantAlt_severity_repeated_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

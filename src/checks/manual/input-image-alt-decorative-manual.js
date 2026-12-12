@@ -54,7 +54,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notDescriptive',
+      when: "The image button's name, from aria-label, aria-labelledby or title, does not say what the button does.",
+      why: "A screen reader user can't tell what the button does without trying it.",
+      i18n: {
+        whenKey: 'inputImage_altDecorative_severity_notDescriptive_when',
+        whyKey: 'inputImage_altDecorative_severity_notDescriptive_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

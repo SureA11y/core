@@ -126,6 +126,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'noBypass',
+      when: 'The page repeats blocks of content before its main content and offers no way to skip them.',
+      why: 'Keyboard and screen reader users must move through the repeated content on every page to reach the main content: usable, but with extra effort.',
+      i18n: {
+        whenKey: 'bypassBlocksPresent_severity_noBypass_when',
+        whyKey: 'bypassBlocksPresent_severity_noBypass_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

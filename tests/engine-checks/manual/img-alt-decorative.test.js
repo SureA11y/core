@@ -464,3 +464,20 @@ test(`${RULE_ID}: a canvas with fallback text is not said to be skipped whole (r
   assert.strictEqual(occ.i18n.params.fallback, 'Chart of sales');
   assert.doesNotMatch(occ.summary, /no name and no role/);
 });
+
+test(`${RULE_ID}: the severity follows whether the hidden image names a control`, () => {
+  const html = `<!doctype html><html lang="en"><body><main><p>Text</p><a href="/home"><img id="control" src="home.png" alt=""></a><img id="photo" src="team-photo.jpg" alt="" width="400" height="300"></main></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 2,
+    maxOccurrences: 2
+  });
+  const graded = ['control', 'photo'].map((id) => {
+    const occ = rule.occurrences.find((o) => o.html.includes(`id="${id}"`));
+    return [id, occ.severity, occ.severityBasis && occ.severityBasis.key];
+  });
+  assert.deepStrictEqual(graded, [
+    ['control', 'critical', 'controlUnnamed'],
+    ['photo', 'serious', 'notDecorative']
+  ]);
+  assert.strictEqual(rule.severity, 'critical');
+});

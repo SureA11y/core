@@ -99,6 +99,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'groupUnnamed',
+      when: 'Radio buttons or checkboxes that answer one question have no group name saying what it is, or are split over groups with different names.',
+      why: 'A screen reader user hears the options without the question they answer, and has to find it in the text around them.',
+      i18n: {
+        whenKey: 'formGroupNamePresent_severity_groupUnnamed_when',
+        whyKey: 'formGroupNamePresent_severity_groupUnnamed_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

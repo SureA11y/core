@@ -48,6 +48,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'duplicateKey',
+      when: 'Another element on the page has the same accesskey, so the shortcut may reach that one instead.',
+      why: 'The element can still be reached and used in other ways; only its keyboard shortcut is unreliable.',
+      i18n: {
+        whenKey: 'accesskeys_severity_duplicateKey_when',
+        whyKey: 'accesskeys_severity_duplicateKey_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

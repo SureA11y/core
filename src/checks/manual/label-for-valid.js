@@ -58,6 +58,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'labelsNothing',
+      when: "The label's for attribute names no element, or one that can't be labelled.",
+      why: 'Clicking the label focuses nothing; whether a field is left without a name is graded by the rules that check names.',
+      i18n: {
+        whenKey: 'labelForValid_severity_labelsNothing_when',
+        whyKey: 'labelForValid_severity_labelsNothing_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'manual',
   defaultConfidence: 'medium',

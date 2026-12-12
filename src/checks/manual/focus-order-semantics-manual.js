@@ -73,6 +73,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'noInteractiveRole',
+      when: 'An element in the tab order has a role that is not interactive.',
+      why: 'A keyboard user stops on it and is not told what it is: an extra stop that slows them down a little.',
+      i18n: {
+        whenKey: 'focusOrderSemantics_severity_noInteractiveRole_when',
+        whyKey: 'focusOrderSemantics_severity_noInteractiveRole_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

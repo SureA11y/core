@@ -88,8 +88,10 @@ test(`${RULE_ID} and ${ENHANCED} in Chromium`, { skip }, async (t) => {
                 whyKey: o.lean ? o.lean.i18n.whyKey : null,
                 summaryKey: o.i18n.summaryKey,
                 hintKey: o.i18n.hintKey,
-                hint: o.hint
-              }))
+                hint: o.hint,
+                graded: `${o.severity} ${o.severityBasis && o.severityBasis.key}`
+              })),
+              severity: c.severity
             };
           }
           return out;
@@ -219,6 +221,39 @@ test(`${RULE_ID} and ${ENHANCED} in Chromium`, { skip }, async (t) => {
       assert.notEqual(native[RULE_ID].outcome, 'cantTell');
     }
   );
+
+  await t.test('the severity follows how much of the focused element is hidden', async () => {
+    const graded = (res, id) => res[id].findings.map((f) => `${f.selector} ${f.graded}`);
+    const fixture = await scan(
+      fs.readFileSync(
+        path.join(__dirname, '../..', 'fixtures', 'focus-not-obscured-all-scenarios.html'),
+        'utf8'
+      )
+    );
+    assert.deepEqual(graded(fixture, ENHANCED), [
+      '#fno_case_01 serious entirely',
+      '#fno_case_03 moderate partly',
+      '#fno_case_04 serious entirely'
+    ]);
+    assert.equal(fixture[ENHANCED].severity, 'serious');
+    const tall = await scan(
+      doc(
+        '<p style="height:900px;margin:0"></p><button style="display:block;height:120px;width:200px">Tall</button><p style="height:900px;margin:0"></p>' +
+          FOOTER()
+      )
+    );
+    assert.deepEqual(graded(tall, ENHANCED), ['#footer moderate partly']);
+    assert.equal(tall[ENHANCED].severity, 'moderate');
+    const modal = await scan(
+      doc(
+        LINKS(5) +
+          '<div id="backdrop" style="position:fixed;inset:0;background:#333">' +
+          '<div role="dialog" aria-modal="true" aria-label="Offer" style="background:#fff;margin:60px;padding:20px">Offer <button>Close</button></div></div>'
+      )
+    );
+    assert.deepEqual(graded(modal, RULE_ID), ['#backdrop serious behindModal']);
+    assert.deepEqual(graded(modal, ENHANCED), ['#backdrop serious behindModal']);
+  });
 
   await t.test('what hides nothing is not asked about', async () => {
     for (const [name, html] of [
