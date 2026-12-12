@@ -127,7 +127,7 @@ function resolveVariants(entries) {
           : `${where}: a variant needs meta.i18n.titleKey, ending in _title: its messages' prefix`
       );
     }
-    const severities = variantSeverities(base.mod.meta, mod.meta, from, to);
+    const severities = variantSeverities(base.mod.meta, mod.meta);
     for (const p of severities.problems) problems.push(`${where}: ${p}`);
     return {
       file: e.file,
@@ -145,10 +145,10 @@ function resolveVariants(entries) {
   return { modules, problems };
 }
 
-// A variant grades its findings as its base does: by the base's severities,
-// their message keys read from the variant's prefix, unless it declares its
-// own, which must name every key the base's code gives.
-function variantSeverities(baseMeta, meta, from, to) {
+// A variant grades its findings as its base does: by the base's severities
+// and their keys, so every language that translates the base reads them,
+// unless it declares its own, which must name every key the base's code gives.
+function variantSeverities(baseMeta, meta) {
   const base = baseMeta && Array.isArray(baseMeta.severities) ? baseMeta.severities : null;
   if (!base) return { list: null, problems: [] };
   const own = meta && Array.isArray(meta.severities) ? meta.severities : null;
@@ -162,14 +162,7 @@ function variantSeverities(baseMeta, meta, from, to) {
         : []
     };
   }
-  const moved = (key) =>
-    typeof key === 'string' && from && to && key.indexOf(from + '_') === 0
-      ? to + key.slice(from.length)
-      : key;
-  const list = base.map((g) => ({
-    ...g,
-    ...(g.i18n ? { i18n: { whenKey: moved(g.i18n.whenKey), whyKey: moved(g.i18n.whyKey) } } : {})
-  }));
+  const list = base.map((g) => ({ ...g, ...(g.i18n ? { i18n: { ...g.i18n } } : {}) }));
   return { list, problems: [] };
 }
 

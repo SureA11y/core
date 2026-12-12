@@ -165,7 +165,7 @@ test('a setting with listed values takes only one of them', () => {
   ]);
 });
 
-test('a variant grades its findings as its base does, under its own message keys', () => {
+test("a variant grades its findings as its base does, under the base's message keys", () => {
   const graded = {
     file: 'base.js',
     mod: {
@@ -190,7 +190,7 @@ test('a variant grades its findings as its base does, under its own message keys
   assert.deepEqual(
     modules[1].mod.meta.severities.map((g) => [g.key, g.severity, g.i18n && g.i18n.whyKey]),
     [
-      ['near', 'moderate', 'variant_severity_near_why'],
+      ['near', 'moderate', 'base_severity_near_why'],
       ['far', 'serious', undefined]
     ]
   );

@@ -342,7 +342,7 @@ test("a pack's variant of a graded rule grades its findings, in its base's words
     assert.deepEqual(check.occurrences[0].severityBasis, {
       key: 'big',
       why: 'It blocks use.',
-      i18n: { whyKey: 'acmeStrict_severity_big_why' }
+      i18n: { whyKey: 'acmeGraded_severity_big_why' }
     });
   } finally {
     dom.window.close();
