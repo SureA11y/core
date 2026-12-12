@@ -183,12 +183,12 @@ export type PackRequirementProcedures =
       title?: string;
       wcag: string;
       replace?: Record<string, PackProcedure>;
-      /** The laws that ask for it; without it, all do. @experimental Until 1.20.0. */
+      /** The laws that ask for it; without it, all do. */
       laws?: string[];
     }
   | {
       title?: string;
-      /** The laws that ask for it; without it, all do. @experimental Until 1.20.0. */
+      /** The laws that ask for it; without it, all do. */
       laws?: string[];
       /** The WCAG criteria it relates to, without restating any (relatedRequirements). */
       relatesTo?: string[];

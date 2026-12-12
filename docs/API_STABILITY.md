@@ -110,15 +110,13 @@ An API marked **experimental** is supported and documented, but a **minor** rele
 
 - **Never in a patch.** A patch release doesn't change an experimental API, as it doesn't change a stable one.
 - **Every change is announced.** The changelog lists each change to an experimental API under `### Changed (experimental)`, with how to move to the new shape.
-- **It doesn't stay experimental.** Each one becomes stable, or is removed, within two minor releases of the one that brought it (one brought in 1.16.0 is settled by 1.18.0), and at the latest in the next major. An API whose behaviour first takes effect in a later release than the one that declared it counts from that release: the scan only began honouring requirement laws in 1.18.0, so their two minor releases run from there, to 1.20.0. `tests/experimental.test.js` fails a release that still has one past its date.
+- **It doesn't stay experimental.** Each one becomes stable, or is removed, within two minor releases of the one that brought it (one brought in 1.16.0 is settled by 1.18.0), and at the latest in the next major. An API whose behaviour first takes effect in a later release than the one that declared it counts from that release: requirement laws, declared in 1.16.0 and honoured by the scan from 1.18.0, were settled in 1.20.0. `tests/experimental.test.js` fails a release that still has one past its date.
 - **It is marked where you meet it.** The list below names each, with the version that brought it and the version that settles it; its documentation and its declaration in the `.d.ts` files (`@experimental`) say so too.
 - **A pack that uses one declares a narrow range.** The next minor may change what it uses, so its `core` range takes no later minor: `~1.16.0`, not `^1.16.0`. `checkPack` reports a wider range in a pack that uses an experimental API, naming what it uses and the range to declare; the pack still loads. `describePacks` lists the experimental APIs each pack uses (`experimental`). Once they're stable, the pack can widen its range again.
 
 There is no switch to turn them on: they work as any other API does.
 
-| API | What it is | Since | Stable or removed by |
-| --- | ---------- | ----- | -------------------- |
-| Requirement laws | A requirement asked for under only some of its standard's laws: its `laws` in `standard.procedures` (and on a requirement in standard data). A profile whose law isn't among them, or that serves none, neither lists nor judges it, and `engine.profileExcludes.requirements` names it ([`PACKS.md`](./PACKS.md#the-law-a-profile-is-used-for)). Brought in 1.16.0 with the standard's laws, which are stable since 1.18.0; the scan honours it since 1.18.0, so it is listed apart until a pack (BITV-Test's, the EAA's) proves it. | 1.18.0 | 1.20.0 |
+None at present.
 
 The list is `src/experimental.js`, which `checkPack` and `describePacks` read.
 

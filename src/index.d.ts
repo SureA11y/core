@@ -623,7 +623,7 @@ export interface EngineInfo {
     criteria: string[];
     /**
      * The requirements of the profile's standard its law doesn't ask for,
-     * whose rollups were left out. @experimental Until 1.20.0.
+     * whose rollups were left out.
      */
     requirements?: string[];
   };
