@@ -35653,7 +35653,7 @@ const RUNTIME_CATALOG = {
       {
         "severity": "moderate",
         "key": "spacingBlocked",
-        "when": "An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.",
+        "when": "An inline style forces a line, letter or word spacing below the values a reader must be able to set, with !important.",
         "why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
         "i18n": {
           "whenKey": "avoidInlineSpacing_severity_spacingBlocked_when",
@@ -36473,8 +36473,8 @@ const RUNTIME_CATALOG = {
       {
         "severity": "minor",
         "key": "meetsMinimum",
-        "when": "The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
-        "why": "Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.",
+        "when": "The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
+        "why": "Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.",
         "i18n": {
           "whenKey": "contrastEnhanced_severity_meetsMinimum_when",
           "whyKey": "contrastEnhanced_severity_meetsMinimum_why"
@@ -36483,8 +36483,8 @@ const RUNTIME_CATALOG = {
       {
         "severity": "moderate",
         "key": "reachesThreeToOne",
-        "when": "The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.",
-        "why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
+        "when": "The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large.",
+        "why": "It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.",
         "i18n": {
           "whenKey": "contrastEnhanced_severity_reachesThreeToOne_when",
           "whyKey": "contrastEnhanced_severity_reachesThreeToOne_why"
@@ -36494,7 +36494,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "belowThreeToOne",
         "when": "The text is below 3:1.",
-        "why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+        "why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
         "i18n": {
           "whenKey": "contrastEnhanced_severity_belowThreeToOne_when",
           "whyKey": "contrastEnhanced_severity_belowThreeToOne_why"
@@ -36606,7 +36606,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "reachesThreeToOne",
         "when": "The text is below the ratio its size needs, but reaches 3:1.",
-        "why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
+        "why": "It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.",
         "i18n": {
           "whenKey": "contrastMinimum_severity_reachesThreeToOne_when",
           "whyKey": "contrastMinimum_severity_reachesThreeToOne_why"
@@ -36616,7 +36616,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "belowThreeToOne",
         "when": "The text is below 3:1.",
-        "why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+        "why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
         "i18n": {
           "whenKey": "contrastMinimum_severity_belowThreeToOne_when",
           "whyKey": "contrastMinimum_severity_belowThreeToOne_why"
@@ -37984,8 +37984,8 @@ const RUNTIME_CATALOG = {
           "FOCUS_OBSCURED_ENTIRELY"
         ],
         "i18n": {
-          "whenKey": "focusNotObscuredEnhanced_severity_entirely_when",
-          "whyKey": "focusNotObscuredEnhanced_severity_entirely_why"
+          "whenKey": "focusNotObscuredMinimum_severity_entirely_when",
+          "whyKey": "focusNotObscuredMinimum_severity_entirely_why"
         }
       },
       {
@@ -37997,8 +37997,8 @@ const RUNTIME_CATALOG = {
           "FOCUS_OBSCURED_PARTLY"
         ],
         "i18n": {
-          "whenKey": "focusNotObscuredEnhanced_severity_partly_when",
-          "whyKey": "focusNotObscuredEnhanced_severity_partly_why"
+          "whenKey": "focusNotObscuredMinimum_severity_partly_when",
+          "whyKey": "focusNotObscuredMinimum_severity_partly_why"
         }
       },
       {
@@ -38010,8 +38010,8 @@ const RUNTIME_CATALOG = {
           "FOCUS_OBSCURED_BEHIND_MODAL"
         ],
         "i18n": {
-          "whenKey": "focusNotObscuredEnhanced_severity_behindModal_when",
-          "whyKey": "focusNotObscuredEnhanced_severity_behindModal_why"
+          "whenKey": "focusNotObscuredMinimum_severity_behindModal_when",
+          "whyKey": "focusNotObscuredMinimum_severity_behindModal_why"
         }
       }
     ],
@@ -41657,8 +41657,8 @@ const RUNTIME_CATALOG = {
           "AMBIGUOUS_FORMAT_NAME"
         ],
         "i18n": {
-          "whenKey": "linkNameQualityLinkOnly_severity_purposeUnclear_when",
-          "whyKey": "linkNameQualityLinkOnly_severity_purposeUnclear_why"
+          "whenKey": "linkNameQuality_severity_purposeUnclear_when",
+          "whyKey": "linkNameQuality_severity_purposeUnclear_why"
         }
       },
       {
@@ -41670,8 +41670,8 @@ const RUNTIME_CATALOG = {
           "GENERIC_LINK_TEXT_IN_CONTEXT"
         ],
         "i18n": {
-          "whenKey": "linkNameQualityLinkOnly_severity_contextOnly_when",
-          "whyKey": "linkNameQualityLinkOnly_severity_contextOnly_why"
+          "whenKey": "linkNameQuality_severity_contextOnly_when",
+          "whyKey": "linkNameQuality_severity_contextOnly_why"
         }
       }
     ],
@@ -42645,7 +42645,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "zoomCapped",
         "when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
-        "why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+        "why": "People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.",
         "i18n": {
           "whenKey": "metaViewportLarge_severity_zoomCapped_when",
           "whyKey": "metaViewportLarge_severity_zoomCapped_why"
@@ -42752,7 +42752,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "zoomCapped",
         "when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
-        "why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+        "why": "People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.",
         "i18n": {
           "whenKey": "metaViewportZoomEnabled_severity_zoomCapped_when",
           "whyKey": "metaViewportZoomEnabled_severity_zoomCapped_why"
@@ -42946,6 +42946,16 @@ const RUNTIME_CATALOG = {
         "i18n": {
           "whenKey": "mouseOnlyEventHandlers_severity_pointerOnly_when",
           "whyKey": "mouseOnlyEventHandlers_severity_pointerOnly_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "hoverOnly",
+        "when": "Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent.",
+        "why": "What the element shows on hover doesn't appear for a person using only a keyboard, who misses it.",
+        "i18n": {
+          "whenKey": "mouseOnlyEventHandlers_severity_hoverOnly_when",
+          "whyKey": "mouseOnlyEventHandlers_severity_hoverOnly_why"
         }
       }
     ]
@@ -45520,7 +45530,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "belowThreshold",
         "when": "Symbols that carry information are under 3:1 against their background.",
-        "why": "Users with low vision may not make out the symbols, which miss the lowest contrast WCAG sets for any text or graphic.",
+        "why": "Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic.",
         "i18n": {
           "whenKey": "symbolGraphicContrast_severity_belowThreshold_when",
           "whyKey": "symbolGraphicContrast_severity_belowThreshold_why"
@@ -46063,7 +46073,7 @@ const RUNTIME_CATALOG = {
       {
         "severity": "moderate",
         "key": "underMinimum",
-        "when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets at level AA.",
+        "when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the minimum target size.",
         "why": "People with a tremor or limited precision often need several tries to hit it, though they can use it in the end.",
         "i18n": {
           "whenKey": "targetSizeEnhanced_severity_underMinimum_when",
@@ -46073,8 +46083,8 @@ const RUNTIME_CATALOG = {
       {
         "severity": "minor",
         "key": "meetsMinimum",
-        "when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but no 44 by 44 square.",
-        "why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
+        "when": "The target fits a 24 by 24 CSS px square, the minimum target size, but no 44 by 44 square.",
+        "why": "Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.",
         "i18n": {
           "whenKey": "targetSizeEnhanced_severity_meetsMinimum_when",
           "whyKey": "targetSizeEnhanced_severity_meetsMinimum_why"
@@ -46187,8 +46197,8 @@ const RUNTIME_CATALOG = {
       {
         "severity": "minor",
         "key": "meetsMinimum",
-        "when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require.",
-        "why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
+        "when": "The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require.",
+        "why": "Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.",
         "i18n": {
           "whenKey": "targetSizeMinimum_severity_meetsMinimum_when",
           "whyKey": "targetSizeMinimum_severity_meetsMinimum_why"
@@ -49101,9 +49111,9 @@ const RUNTIME_CATALOG = {
       "contrast_hint_colorScheme_light": "Im hellen Farbschema der Seite hat dieser Text ein Kontrastverhältnis von {{ratio}}:1 zu {{backgroundHex}}, unter {{threshold}}:1. Ändern Sie seine Farben in diesem Farbschema, sodass das Verhältnis diesen Wert erreicht.",
       "contrastMinimum_title": "Text erfüllt den Mindestfarbkontrast (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "Der Text liegt unter dem Kontrastverhältnis, das seine Größe verlangt, erreicht aber 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, den WCAG für großen Text und für Grafiken verlangt.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, der für großen Text und für Grafiken verlangt wird.",
       "contrastMinimum_severity_belowThreeToOne_when": "Der Text liegt unter 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder seine Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, den WCAG für Text verlangt.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder die Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, der für Text verlangt wird.",
       "contrastMinimum_severity_notMeasured_when": "Der Kontrast, in dem die Buchstaben zu sehen sind, ist nicht bekannt: Sie werden mit einer Kontur oder einem Schatten gezeichnet, deren beste Farbe das Verhältnis erreicht, oder die Messung ging verloren oder wurde nicht abgeschlossen.",
       "contrastMinimum_severity_notMeasured_why": "Erreicht der Text das Verhältnis nicht, kann er so schwer lesbar sein wie Text unter 3:1, den viele Menschen mit Sehbehinderung ohne Hilfe nicht lesen können.",
       "contrastMinimum_description": "Prüft, ob sichtbarer Text ein Kontrastverhältnis von mindestens 4,5:1 (normal) oder 3:1 (groß) aufweist, sofern der Kontrast aus CSS berechenbar ist.",
@@ -49124,12 +49134,12 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Ändern Sie die Fenstergröße, um zu sehen, welche Wörter {{pseudoElement}} zeichnet, und prüfen Sie, ob jede Farbe dort ihr Verhältnis erreicht; ändern Sie eine Farbe, die es verfehlt.",
       "contrastMinimum_hint_cantTell_outline": "Zoomen Sie hinein und messen Sie die Farbe, die den Großteil jedes Buchstabens bildet, gegen den Hintergrund; sie braucht {{threshold}}:1.",
       "contrastEnhanced_title": "Text erfüllt den erweiterten Farbkontrast (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Kontrastverhältnis, das WCAG 1.4.3 auf Stufe AA für Text seiner Größe verlangt, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
-      "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit Sehbehinderung, können Text mit dem Kontrast lesen, den WCAG auf Stufe AA verlangt; mehr Kontrast macht es nur leichter.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text erreicht 3:1, aber nicht 4,5:1, das Verhältnis, das WCAG 1.4.3 auf Stufe AA für nicht großen Text verlangt.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, den WCAG für großen Text und für Grafiken verlangt.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Mindestkontrastverhältnis für Text seiner Größe, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch mit Sehbehinderung, können Text beim Mindestkontrast lesen; mehr Kontrast erleichtert es nur.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text erreicht 3:1, aber nicht 4,5:1, das Mindestverhältnis für Text, der nicht groß ist.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, der für großen Text und für Grafiken verlangt wird.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Der Text liegt unter 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder seine Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, den WCAG für Text verlangt.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder die Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, der für Text verlangt wird.",
       "contrastEnhanced_severity_notMeasured_when": "Der Kontrast, in dem der Text zu sehen ist, ist nicht bekannt: Sein Hintergrund ließ sich nicht ermitteln, oder die Messung ging verloren oder wurde nicht abgeschlossen.",
       "contrastEnhanced_severity_notMeasured_why": "Erreicht der Text das Verhältnis nicht, kann er so schwer lesbar sein wie Text unter 3:1, den viele Menschen mit Sehbehinderung ohne Hilfe nicht lesen können.",
       "contrastEnhanced_description": "Prüft, ob sichtbarer Text ein Kontrastverhältnis von mindestens 7:1 (normal) oder 4,5:1 (groß) aufweist, sofern der Kontrast aus CSS berechenbar ist.",
@@ -49172,8 +49182,8 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_title": "Zeigerziele müssen mindestens 24x24px groß sein oder ausreichend Abstand zu anderen Zielen einhalten",
       "targetSizeMinimum_severity_underMinimum_when": "Das Ziel fasst kein Quadrat von 24 × 24 CSS-Pixeln und liegt für die Abstandsausnahme zu nah an einem anderen Ziel.",
       "targetSizeMinimum_severity_underMinimum_why": "Menschen mit Tremor oder eingeschränkter Zielgenauigkeit verfehlen es oft oder treffen das Ziel daneben und brauchen mehrere Versuche, um es zu nutzen.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, wie WCAG 2.5.8 verlangt, aber nicht die größere Größe, die die Regel verlangen soll.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit eingeschränkter Zielgenauigkeit, können ein Ziel der Größe treffen, die WCAG auf Stufe AA verlangt; ein größeres macht es nur leichter.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, die Mindestgröße eines Ziels, aber nicht die größere, auf die die Regel eingestellt ist.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "Die meisten Menschen, auch mit eingeschränkter Feinmotorik, treffen ein Ziel der Mindestgröße; ein größeres erleichtert es nur.",
       "targetSizeMinimum_description": "Prüft, ob per Zeiger bedienbare Ziele eine effektive Zielgröße von mindestens 24 mal 24 CSS-Pixel haben oder eine zulässige Ausnahme erfüllen (z. B. ausreichender Abstand).",
       "targetSizeMinimum_summary_fail": "Das Ziel ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, kleiner als 24×24, und liegt zu nah an einem anderen Ziel{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px, wo {{minDistancePx}} px nötig sind.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "Der Bereich dieses Ziels, den ein Zeiger treffen kann, ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, fasst aber nur ein Quadrat von {{squarePx}}×{{squarePx}}, kleiner als 24×24, und liegt zu nah an einem anderen Ziel{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px, wo {{minDistancePx}} px nötig sind.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
@@ -49190,10 +49200,10 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "Der Bereich dieses Ziels, den ein Zeiger treffen kann, ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, fasst aber nur ein Quadrat von {{squarePx}}×{{squarePx}}, kleiner als 24×24, in einem Kasten, der beim Scrollen der Seite an seinem Platz bleibt, und Ziele der Seite unter 24×24{{#neighbour}}, etwa {{neighbour}},{{/neighbour}} ziehen beim Scrollen in seiner Reichweite vorbei.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Scrollen Sie die Seite und prüfen Sie, ob ein anderes Ziel so nah kommt, dass ein Kreis von 24 px um die Mitte dieses Ziels es oder seinen eigenen Kreis erreicht. Wenn ja, machen Sie das Ziel mindestens 24×24 CSS-Pixel groß oder halten Sie es von den Zielen der Seite fern.",
       "targetSizeEnhanced_title": "Zeigerziele müssen mindestens 44x44px groß sein",
-      "targetSizeEnhanced_severity_underMinimum_when": "Der Teil des Ziels, den ein Zeiger treffen kann, fasst kein Quadrat von 24 × 24 CSS-Pixeln, die Größe, die WCAG 2.5.8 auf Stufe AA festlegt.",
+      "targetSizeEnhanced_severity_underMinimum_when": "Der Teil des Ziels, den ein Zeiger treffen kann, fasst kein Quadrat von 24 × 24 CSS-Pixeln, die Mindestgröße eines Ziels.",
       "targetSizeEnhanced_severity_underMinimum_why": "Menschen mit Tremor oder eingeschränkter Zielgenauigkeit brauchen oft mehrere Versuche, um es zu treffen, können es am Ende aber nutzen.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, wie WCAG 2.5.8 verlangt, aber keines von 44 × 44.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit eingeschränkter Zielgenauigkeit, können ein Ziel der Größe treffen, die WCAG auf Stufe AA verlangt; ein größeres macht es nur leichter.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, die Mindestgröße eines Ziels, aber keines von 44 × 44.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch mit eingeschränkter Feinmotorik, treffen ein Ziel der Mindestgröße; ein größeres erleichtert es nur.",
       "targetSizeEnhanced_description": "Prüft, ob per Zeiger bedienbare Ziele eine effektive Zielgröße von mindestens 44 mal 44 CSS-Pixel haben oder eine zulässige Ausnahme erfüllen (Inline, vom Browser bestimmte Größe, wesentlich).",
       "targetSizeEnhanced_summary_fail": "Das Ziel ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, kleiner als 44×44.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "Der Bereich dieses Ziels, den ein Zeiger treffen kann, ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, fasst aber nur ein Quadrat von {{squarePx}}×{{squarePx}}, kleiner als 44×44.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
@@ -49905,7 +49915,7 @@ const RUNTIME_CATALOG = {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "Das Tag schaltet das Zoomen aus: user-scalable=no oder ein maximum-scale von 1 oder weniger.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "Menschen mit Sehbehinderung können die Seite per Fingerzoom gar nicht vergrößern und sind auf Browsereinstellungen angewiesen, die das womöglich nicht aufheben.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "Das Tag erlaubt das Zoomen, begrenzt es aber auf über 100 % und unter 200 %: ein maximum-scale über 1 und unter 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf die 200 %, die WCAG verlangt, sodass mancher Text für sie zu klein bleiben kann.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf 200 %, sodass mancher Text für sie zu klein bleiben kann.",
       "metaViewportZoomEnabled_description": "Prüft, ob <meta name=\"viewport\"> nicht user-scalable=no oder maximum-scale unter 2 (200 %) setzt.",
       "metaViewportZoomEnabled_summary_fail": "Dieses viewport-Meta-Tag hindert Nutzende am Vergrößern ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Entfernen Sie user-scalable=no und jedes maximum-scale unter 2 aus dem Inhalt des Viewport-Meta-Tags.",
@@ -50167,7 +50177,7 @@ const RUNTIME_CATALOG = {
       "metaViewportLarge_severity_zoomLimited_when": "Das Tag begrenzt das Zoomen auf 200 % oder mehr, aber unter 500 %: ein maximum-scale von 2 bis unter 5.",
       "metaViewportLarge_severity_zoomLimited_why": "Wer deutlich weiter als 200 % zoomen muss, kann die Seite nicht so weit vergrößern wie nötig.",
       "metaViewportLarge_severity_zoomCapped_when": "Das Tag erlaubt das Zoomen, begrenzt es aber auf über 100 % und unter 200 %: ein maximum-scale über 1 und unter 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf die 200 %, die WCAG verlangt, sodass mancher Text für sie zu klein bleiben kann.",
+      "metaViewportLarge_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf 200 %, sodass mancher Text für sie zu klein bleiben kann.",
       "metaViewportLarge_severity_zoomDisabled_when": "Das Tag schaltet das Zoomen aus: user-scalable=no oder ein maximum-scale von 1 oder weniger.",
       "metaViewportLarge_severity_zoomDisabled_why": "Menschen mit Sehbehinderung können die Seite per Fingerzoom gar nicht vergrößern und sind auf Browsereinstellungen angewiesen, die das womöglich nicht aufheben.",
       "metaViewportLarge_description": "Prüft, ob <meta name=\"viewport\"> nicht user-scalable=no oder maximum-scale unter 5 (500 %) setzt.",
@@ -50237,7 +50247,7 @@ const RUNTIME_CATALOG = {
       "htmlXmlLangMismatch_summary_fail": "Die Attribute lang („{{lang}}“) und xml:lang („{{xmlLang}}“) deklarieren unterschiedliche Sprachen.",
       "htmlXmlLangMismatch_hint_fail": "Lassen Sie lang und xml:lang dieselbe Hauptsprache deklarieren, oder entfernen Sie das veraltete Attribut xml:lang.",
       "avoidInlineSpacing_title": "Inline-Stile dürfen Nutzende nicht daran hindern, Textabstände zu vergrößern",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "Ein Inline-Stil erzwingt mit !important einen Zeilen-, Zeichen- oder Wortabstand unterhalb dessen, was WCAG 1.4.12 verlangt.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "Ein Inline-Stil erzwingt mit !important einen Zeilen-, Zeichen- oder Wortabstand unterhalb der Werte, die Lesende einstellen können müssen.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "Wer zum Lesen größere Textabstände einstellt, wie viele Menschen mit Legasthenie, kann sie für diesen Text mit Werkzeugen, die die Seite umgestalten, nicht vergrößern, er bleibt aber so lesbar, wie er ist.",
       "avoidInlineSpacing_description": "Prüft, dass ein per !important erzwungener Wert für line-height, letter-spacing oder word-spacing bereits die Abstände erreicht, die Nutzende anwenden können müssen (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), sodass dem Nutzer nichts zu überschreiben bleibt.",
       "avoidInlineSpacing_summary_fail": "Der Inline-Stil dieses Elements erzwingt {{declarations}} mit !important{{#fontSizePx}} bei seiner Schriftgröße von {{fontSizePx}}px{{/fontSizePx}}, unterhalb der Abstände, die Nutzende anwenden können müssen ({{limits}}), daher können sie sie nicht vergrößern.",
@@ -50614,7 +50624,7 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_lean_caution_radio": "Die Beschriftung jeder Option kann die ganze Frage schon selbst sagen.",
       "symbolGraphicContrast_title": "Als Grafik verwendete Symbole sollten einen Kontrast von mindestens 3:1 haben",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbole, die Informationen tragen, liegen unter 3:1 gegenüber ihrem Hintergrund.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Menschen mit Sehbehinderung können die Symbole womöglich nicht erkennen, die den niedrigsten Kontrast verfehlen, den WCAG für Text oder Grafik festlegt.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Menschen mit Sehbehinderung können die Symbole womöglich nicht erkennen, die 3:1 verfehlen, den niedrigsten Kontrast, der für Text oder Grafik verlangt wird.",
       "symbolGraphicContrast_description": "Fragt nach Symbolen, die als Text ohne Buchstaben oder Ziffern gezeichnet sind, etwa Bewertungssterne, Punkte, Pfeile oder Häkchen, deren Kontrast zu ihrem Hintergrund unter den 3:1 liegt, die eine zum Verständnis des Inhalts nötige Grafik erreichen muss.",
       "symbolGraphicContrast_summary_cantTell": "Diese Symbole, „{{symbols}}“, haben einen Kontrast von {{ratio}}:1 zu ihrem Hintergrund, unter den 3:1, die eine zum Verständnis des Inhalts nötige Grafik erreichen muss.",
       "symbolGraphicContrast_hint_cantTell": "Wenn die Symbole Informationen zeigen, etwa eine Bewertung oder einen Status, geben Sie ihnen eine Farbe, die 3:1 zu ihrem Hintergrund erreicht. Wenn sie nur schmücken oder ein Text daneben dasselbe sagt, ist das nicht nötig.",
@@ -50686,6 +50696,8 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_title": "Nur für den Zeiger bestimmte Event-Handler sollten ein per Tastatur erreichbares Äquivalent haben",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Ein Zeiger-Handler am Element bewirkt etwas, das sich per Tastatur nicht auslösen lässt: Es gibt keinen Tasten-Handler, oder das Element kann keinen Fokus erhalten, um ihn auszuführen.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "Wer nur die Tastatur nutzt, kann diese Aktion am Element nicht auslösen.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Nur Hover- oder Zeigerbewegungs-Handler (mouseover, mouseout, mouseenter, mouseleave, mousemove) haben keine Tastatur-Entsprechung.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "Was das Element beim Überfahren mit der Maus zeigt, erscheint für eine Person, die nur die Tastatur nutzt, nicht, sodass sie es verpasst.",
       "mouseOnlyEventHandlers_description": "Markiert Elemente mit einem nur für den Zeiger bestimmten Event-Handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline oder, mit dem Listener-Hook, per Skript hinzugefügt, ohne per Tastatur erreichbares Äquivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), zur manuellen Überprüfung.",
       "mouseOnlyEventHandlers_summary_cantTell": "Dieses Element hat {{attrs}}, aber keinen entsprechenden, per Tastatur erreichbaren Handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Prüfen Sie mit der Tastatur, ob sich dieses Verhalten auslösen lässt: Ein per Skript hinzugefügter Tastatur-Handler zählt, und ein rein visueller Hover-Effekt braucht keinen. Falls nicht, fügen Sie eine Tastaturbedienung hinzu, die dasselbe bewirkt (onkeydown oder onfocus/onblur für Hover-Verhalten).",
@@ -51352,9 +51364,9 @@ const RUNTIME_CATALOG = {
       "contrast_hint_colorScheme_light": "In the page's light color scheme, this text has a contrast ratio of {{ratio}}:1 against {{backgroundHex}}, below {{threshold}}:1. Change its colors in that scheme so the ratio reaches it.",
       "contrastMinimum_title": "Text meets minimum color contrast (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "The text is below the ratio its size needs, but reaches 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.",
       "contrastMinimum_severity_belowThreeToOne_when": "The text is below 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
       "contrastMinimum_severity_notMeasured_when": "The contrast the letters are seen at is not known: they are drawn by an outline or a shadow whose best color reaches the ratio, or the measurement was lost or not completed.",
       "contrastMinimum_severity_notMeasured_why": "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
       "contrastMinimum_description": "Checks that visible text has a contrast ratio of at least 4.5:1 (normal) or 3:1 (large), when contrast is computable from CSS.",
@@ -51375,12 +51387,12 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Resize the window to see which words {{pseudoElement}} paints, and check that each color reaches its ratio there; if one falls short, change it.",
       "contrastMinimum_hint_cantTell_outline": "Zoom in and measure the color that forms most of each letter against the background; it needs {{threshold}}:1.",
       "contrastEnhanced_title": "Text meets enhanced color contrast (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
-      "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
+      "contrastEnhanced_severity_meetsMinimum_when": "The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.",
       "contrastEnhanced_severity_belowThreeToOne_when": "The text is below 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
       "contrastEnhanced_severity_notMeasured_when": "The contrast the text is seen at is not known: its background could not be worked out, or the measurement was lost or not completed.",
       "contrastEnhanced_severity_notMeasured_why": "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
       "contrastEnhanced_description": "Checks that visible text has a contrast ratio of at least 7:1 (normal) or 4.5:1 (large), when contrast is computable from CSS.",
@@ -51423,8 +51435,8 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_title": "Pointer targets must be at least 24x24px large, or leave sufficient distance to other targets",
       "targetSizeMinimum_severity_underMinimum_when": "The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.",
       "targetSizeMinimum_severity_underMinimum_why": "People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.",
       "targetSizeMinimum_description": "Checks that pointer-operable targets have an effective hit region of at least 24 by 24 CSS pixels, or meet an allowed exception (e.g. sufficient spacing).",
       "targetSizeMinimum_summary_fail": "Target is {{widthPx}}×{{heightPx}} CSS px at a {{viewportWidth}}px-wide viewport, under 24×24, and too close to another target{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px where {{minDistancePx}} px is needed.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "The part of this target a pointer can hit spans {{widthPx}}×{{heightPx}} CSS px but fits only a {{squarePx}}×{{squarePx}} square at a {{viewportWidth}}px-wide viewport, under 24×24, and too close to another target{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px where {{minDistancePx}} px is needed.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
@@ -51441,10 +51453,10 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "The part of this target a pointer can hit spans {{widthPx}}×{{heightPx}} CSS px but fits only a {{squarePx}}×{{squarePx}} square at a {{viewportWidth}}px-wide viewport, smaller than 24×24, in a box that stays in place as the page scrolls, and the page's targets under 24×24{{#neighbour}}, such as {{neighbour}},{{/neighbour}} pass within its reach as it scrolls.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Scroll the page and check whether another target comes so close that a 24 px circle centred on this one reaches it, or its own circle. If one does, make the target at least 24×24 CSS px or keep it clear of the page's targets.",
       "targetSizeEnhanced_title": "Pointer targets must be at least 44x44px large",
-      "targetSizeEnhanced_severity_underMinimum_when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets at level AA.",
+      "targetSizeEnhanced_severity_underMinimum_when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the minimum target size.",
       "targetSizeEnhanced_severity_underMinimum_why": "People with a tremor or limited precision often need several tries to hit it, though they can use it in the end.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but no 44 by 44 square.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, the minimum target size, but no 44 by 44 square.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.",
       "targetSizeEnhanced_description": "Checks that pointer-operable targets have an effective hit region of at least 44 by 44 CSS pixels, or meet an allowed exception (inline, user-agent sizing, essential).",
       "targetSizeEnhanced_summary_fail": "Target is {{widthPx}}×{{heightPx}} CSS px at a {{viewportWidth}}px-wide viewport, under 44×44.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "The part of this target a pointer can hit spans {{widthPx}}×{{heightPx}} CSS px but fits only a {{squarePx}}×{{squarePx}} square at a {{viewportWidth}}px-wide viewport, under 44×44.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
@@ -52156,7 +52168,7 @@ const RUNTIME_CATALOG = {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.",
       "metaViewportZoomEnabled_description": "Checks that <meta name=\"viewport\"> does not set user-scalable=no or maximum-scale below 2 (200%).",
       "metaViewportZoomEnabled_summary_fail": "This viewport meta tag stops users from zooming in ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Remove user-scalable=no and any maximum-scale below 2 from the viewport meta content.",
@@ -52418,7 +52430,7 @@ const RUNTIME_CATALOG = {
       "metaViewportLarge_severity_zoomLimited_when": "The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5.",
       "metaViewportLarge_severity_zoomLimited_why": "People who need to zoom well past 200% can't enlarge the page as far as they need.",
       "metaViewportLarge_severity_zoomCapped_when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+      "metaViewportLarge_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.",
       "metaViewportLarge_severity_zoomDisabled_when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
       "metaViewportLarge_severity_zoomDisabled_why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
       "metaViewportLarge_description": "Checks that <meta name=\"viewport\"> does not set user-scalable=no or maximum-scale below 5 (500%).",
@@ -52488,7 +52500,7 @@ const RUNTIME_CATALOG = {
       "htmlXmlLangMismatch_summary_fail": "The lang (\"{{lang}}\") and xml:lang (\"{{xmlLang}}\") attributes declare different languages.",
       "htmlXmlLangMismatch_hint_fail": "Make lang and xml:lang declare the same primary language, or remove the deprecated xml:lang attribute.",
       "avoidInlineSpacing_title": "Inline style must not keep users from increasing text spacing",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "An inline style forces a line, letter or word spacing below the values a reader must be able to set, with !important.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       "avoidInlineSpacing_description": "Checks that where inline style forces line-height, letter-spacing or word-spacing with !important, the value already reaches the spacing users must be able to apply (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), so the user has nothing left to override.",
       "avoidInlineSpacing_summary_fail": "This element's inline style forces {{declarations}} with !important{{#fontSizePx}} at its {{fontSizePx}}px font size{{/fontSizePx}}, below the spacing users must be able to apply ({{limits}}), so they can't increase it.",
@@ -52865,7 +52877,7 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_lean_caution_radio": "Each option’s own label may say the whole question.",
       "symbolGraphicContrast_title": "Symbols used as a graphic should have a contrast of at least 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbols that carry information are under 3:1 against their background.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Users with low vision may not make out the symbols, which miss the lowest contrast WCAG sets for any text or graphic.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic.",
       "symbolGraphicContrast_description": "Asks about symbols drawn as text with no letter or digit, such as rating stars, dots, arrows or check marks, whose contrast against their background is under the 3:1 a graphic needed to understand the content must reach.",
       "symbolGraphicContrast_summary_cantTell": "These symbols, “{{symbols}}”, have a contrast of {{ratio}}:1 against their background, under the 3:1 a graphic needed to understand the content must reach.",
       "symbolGraphicContrast_hint_cantTell": "If the symbols show information, such as a rating or a status, give them a colour that reaches 3:1 against their background. If they only decorate, or a text beside them says the same, they need not.",
@@ -52937,6 +52949,8 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_title": "Pointer-only event handlers should have a keyboard-reachable equivalent",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "A person using only a keyboard can't trigger this action on the element.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "What the element shows on hover doesn't appear for a person using only a keyboard, who misses it.",
       "mouseOnlyEventHandlers_description": "Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline or, with the listener hook, added from script, and no keyboard-reachable equivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), for manual review.",
       "mouseOnlyEventHandlers_summary_cantTell": "This element has {{attrs}} but no keyboard-reachable equivalent handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Check with the keyboard whether this behavior can be triggered: a keyboard handler added from script counts, and a purely visual hover effect needs none. If it can’t be, add keyboard handling that does the same thing (onkeydown, or onfocus/onblur for hover behavior).",
@@ -53603,9 +53617,9 @@ const RUNTIME_CATALOG = {
       "contrast_hint_colorScheme_light": "En el esquema de color claro de la página, este texto tiene una relación de contraste de {{ratio}}:1 sobre {{backgroundHex}}, inferior a {{threshold}}:1. Cambiar sus colores en ese esquema para que la relación lo alcance.",
       "contrastMinimum_title": "El texto cumple el contraste de color mínimo (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "El texto está por debajo de la relación de contraste que exige su tamaño, pero alcanza 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que las WCAG piden al texto grande y a los gráficos.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que se pide al texto grande y a los gráficos.",
       "contrastMinimum_severity_belowThreeToOne_when": "El texto está por debajo de 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliarlo o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que las WCAG piden a cualquier texto.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliar o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que se pide a cualquier texto.",
       "contrastMinimum_severity_notMeasured_when": "No se sabe con qué contraste se ven las letras: se dibujan con un contorno o una sombra cuyo mejor color alcanza la relación, o la medición se perdió o no se completó.",
       "contrastMinimum_severity_notMeasured_why": "Si el texto no llega, podría ser tan difícil de leer como un texto por debajo de 3:1, que muchas personas con baja visión no pueden leer sin ayuda.",
       "contrastMinimum_description": "Comprueba que el texto visible tenga una relación de contraste de al menos 4,5:1 (normal) o 3:1 (grande), cuando el contraste es computable a partir de CSS.",
@@ -53626,12 +53640,12 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Cambiar el tamaño de la ventana para ver qué palabras dibuja {{pseudoElement}} y comprobar que cada color alcanza allí su relación; si uno no la alcanza, cambiarlo.",
       "contrastMinimum_hint_cantTell_outline": "Ampliar y medir frente al fondo el color que forma la mayor parte de cada letra; necesita {{threshold}}:1.",
       "contrastEnhanced_title": "El texto cumple el contraste de color mejorado (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación de contraste que WCAG 1.4.3 pide en el nivel AA al texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
-      "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen baja visión, pueden leer texto con el contraste que WCAG pide en el nivel AA; más contraste solo lo facilita.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto alcanza 3:1, pero no 4,5:1, la relación que WCAG 1.4.3 pide en el nivel AA al texto que no es grande.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que las WCAG piden al texto grande y a los gráficos.",
+      "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación mínima para el texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de baja visión, pueden leer texto con el contraste mínimo; más contraste solo lo facilita.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto alcanza 3:1, pero no 4,5:1, la relación mínima para el texto que no es grande.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que se pide al texto grande y a los gráficos.",
       "contrastEnhanced_severity_belowThreeToOne_when": "El texto está por debajo de 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliarlo o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que las WCAG piden a cualquier texto.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliar o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que se pide a cualquier texto.",
       "contrastEnhanced_severity_notMeasured_when": "No se sabe con qué contraste se ve el texto: no se pudo deducir su fondo, o la medición se perdió o no se completó.",
       "contrastEnhanced_severity_notMeasured_why": "Si el texto no llega, podría ser tan difícil de leer como un texto por debajo de 3:1, que muchas personas con baja visión no pueden leer sin ayuda.",
       "contrastEnhanced_description": "Comprueba que el texto visible tenga una relación de contraste de al menos 7:1 (normal) o 4,5:1 (grande), cuando el contraste es computable a partir de CSS.",
@@ -53674,8 +53688,8 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_title": "Los objetivos de puntero deben tener al menos 24x24px de tamaño, o dejar suficiente distancia respecto a otros objetivos",
       "targetSizeMinimum_severity_underMinimum_when": "El objetivo no admite un cuadrado de 24 por 24 px CSS y está demasiado cerca de otro objetivo para la excepción de espaciado.",
       "targetSizeMinimum_severity_underMinimum_why": "Las personas con temblor o poca precisión a menudo no lo alcanzan o pulsan el objetivo de al lado, y necesitan varios intentos para usarlo.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, como pide WCAG 2.5.8, pero no el tamaño mayor que la regla está configurada para exigir.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen poca precisión, pueden alcanzar un objetivo del tamaño que WCAG pide en el nivel AA; uno mayor solo lo facilita.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, el tamaño mínimo de un objetivo, pero no el tamaño mayor que la regla está configurada para exigir.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de precisión limitada, pueden acertar un objetivo del tamaño mínimo; uno mayor solo lo facilita.",
       "targetSizeMinimum_description": "Comprueba que los objetivos operables por puntero tengan una zona de contacto efectiva de al menos 24 por 24 píxeles CSS, o cumplan una excepción permitida (por ejemplo, espaciado suficiente).",
       "targetSizeMinimum_summary_fail": "El objetivo mide {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, menos de 24×24, y está demasiado cerca de otro objetivo{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px cuando se necesitan {{minDistancePx}}.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "La parte de este objetivo que un puntero puede alcanzar abarca {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, pero solo cabe en ella un cuadrado de {{squarePx}}×{{squarePx}}, menos de 24×24, y está demasiado cerca de otro objetivo{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px cuando se necesitan {{minDistancePx}}.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
@@ -53692,10 +53706,10 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "La parte de este objetivo que un puntero puede alcanzar abarca {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, pero solo cabe en ella un cuadrado de {{squarePx}}×{{squarePx}}, menos de 24×24, en una caja que se queda en su sitio al desplazar la página, y objetivos de la página de menos de 24×24{{#neighbour}}, como {{neighbour}},{{/neighbour}} pasan a su alcance durante el desplazamiento.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Desplazar la página y comprobar si otro objetivo se acerca tanto que un círculo de 24 px centrado en este lo alcanza, o alcanza su propio círculo. Si es así, hacer el objetivo de al menos 24×24 px CSS o mantenerlo apartado de los objetivos de la página.",
       "targetSizeEnhanced_title": "Los objetivos de puntero deben tener al menos 44x44px de tamaño",
-      "targetSizeEnhanced_severity_underMinimum_when": "La parte del objetivo que un puntero puede alcanzar no admite un cuadrado de 24 por 24 px CSS, el tamaño que fija WCAG 2.5.8 en el nivel AA.",
+      "targetSizeEnhanced_severity_underMinimum_when": "La parte del objetivo que un puntero puede alcanzar no admite ningún cuadrado de 24 por 24 px CSS, el tamaño mínimo de un objetivo.",
       "targetSizeEnhanced_severity_underMinimum_why": "Las personas con temblor o poca precisión a menudo necesitan varios intentos para alcanzarlo, aunque al final pueden usarlo.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, como pide WCAG 2.5.8, pero no uno de 44 por 44.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen poca precisión, pueden alcanzar un objetivo del tamaño que WCAG pide en el nivel AA; uno mayor solo lo facilita.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, el tamaño mínimo de un objetivo, pero no uno de 44 por 44.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de precisión limitada, pueden acertar un objetivo del tamaño mínimo; uno mayor solo lo facilita.",
       "targetSizeEnhanced_description": "Comprueba que los objetivos operables por puntero tengan una zona de contacto efectiva de al menos 44 por 44 píxeles CSS, o cumplan una excepción permitida (en línea, tamaño fijado por el navegador, esencial).",
       "targetSizeEnhanced_summary_fail": "El objetivo mide {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, menos de 44×44.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "La parte de este objetivo que un puntero puede alcanzar abarca {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, pero solo cabe en ella un cuadrado de {{squarePx}}×{{squarePx}}, menos de 44×44.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
@@ -54407,7 +54421,7 @@ const RUNTIME_CATALOG = {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "La etiqueta desactiva el zoom: user-scalable=no, o un maximum-scale de 1 o menos.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "Las personas con baja visión no pueden ampliar la página en absoluto con el gesto de pellizcar, y dependen de ajustes del navegador que quizá no lo anulen.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "La etiqueta permite el zoom pero lo limita por encima del 100 % y por debajo del 200 %: un maximum-scale mayor que 1 y menor que 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 % que pide WCAG, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 %, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
       "metaViewportZoomEnabled_description": "Comprueba que <meta name=\"viewport\"> no establezca user-scalable=no ni maximum-scale por debajo de 2 (200%).",
       "metaViewportZoomEnabled_summary_fail": "Esta etiqueta meta viewport impide que se amplíe la página ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Eliminar user-scalable=no y cualquier maximum-scale por debajo de 2 del contenido de la etiqueta meta viewport.",
@@ -54669,7 +54683,7 @@ const RUNTIME_CATALOG = {
       "metaViewportLarge_severity_zoomLimited_when": "La etiqueta limita el zoom al 200 % o más, pero por debajo del 500 %: un maximum-scale de 2 a menos de 5.",
       "metaViewportLarge_severity_zoomLimited_why": "Quien necesita ampliar mucho más allá del 200 % no puede agrandar la página tanto como necesita.",
       "metaViewportLarge_severity_zoomCapped_when": "La etiqueta permite el zoom pero lo limita por encima del 100 % y por debajo del 200 %: un maximum-scale mayor que 1 y menor que 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 % que pide WCAG, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
+      "metaViewportLarge_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 %, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
       "metaViewportLarge_severity_zoomDisabled_when": "La etiqueta desactiva el zoom: user-scalable=no, o un maximum-scale de 1 o menos.",
       "metaViewportLarge_severity_zoomDisabled_why": "Las personas con baja visión no pueden ampliar la página en absoluto con el gesto de pellizcar, y dependen de ajustes del navegador que quizá no lo anulen.",
       "metaViewportLarge_description": "Comprueba que <meta name=\"viewport\"> no establezca user-scalable=no ni maximum-scale por debajo de 5 (500%).",
@@ -54739,7 +54753,7 @@ const RUNTIME_CATALOG = {
       "htmlXmlLangMismatch_summary_fail": "Los atributos lang (\"{{lang}}\") y xml:lang (\"{{xmlLang}}\") declaran idiomas diferentes.",
       "htmlXmlLangMismatch_hint_fail": "Hacer que lang y xml:lang declaren el mismo idioma principal, o eliminar el atributo obsoleto xml:lang.",
       "avoidInlineSpacing_title": "El estilo en línea no debe impedir que el usuario aumente el espaciado del texto",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "Un estilo en línea fuerza con !important un interlineado, espaciado entre letras o entre palabras por debajo de lo que pide WCAG 1.4.12.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "Un estilo en línea fuerza con !important un interlineado, espaciado entre letras o entre palabras por debajo de los valores que quien lee debe poder fijar.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "Quienes amplían el espaciado del texto para leer, como muchas personas con dislexia, no pueden ampliarlo en este texto con herramientas que cambian el estilo de la página, aunque sigue siendo legible tal como está.",
       "avoidInlineSpacing_description": "Comprueba que cuando el estilo en línea fuerza line-height, letter-spacing o word-spacing con !important, el valor ya alcanza el espaciado que el usuario debe poder aplicar (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), por lo que al usuario no le queda nada que anular.",
       "avoidInlineSpacing_summary_fail": "El estilo en línea de este elemento fuerza {{declarations}} con !important{{#fontSizePx}} con su tamaño de fuente de {{fontSizePx}}px{{/fontSizePx}}, por debajo del espaciado que el usuario debe poder aplicar ({{limits}}), así que no se puede aumentar.",
@@ -55116,7 +55130,7 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_lean_caution_radio": "La etiqueta de cada opción puede decir por sí sola la pregunta entera.",
       "symbolGraphicContrast_title": "Los símbolos usados como gráfico deberían tener un contraste de al menos 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Unos símbolos que transmiten información tienen menos de 3:1 respecto a su fondo.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Las personas con baja visión pueden no distinguir los símbolos, que no alcanzan el contraste más bajo que WCAG fija para cualquier texto o gráfico.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Las personas con baja visión pueden no distinguir los símbolos, que no alcanzan 3:1, el contraste más bajo que se pide a cualquier texto o gráfico.",
       "symbolGraphicContrast_description": "Pregunta por símbolos dibujados como texto sin ninguna letra ni cifra, como estrellas de valoración, puntos, flechas o marcas de verificación, cuyo contraste con su fondo está por debajo del 3:1 que debe alcanzar un gráfico necesario para entender el contenido.",
       "symbolGraphicContrast_summary_cantTell": "Estos símbolos, «{{symbols}}», tienen un contraste de {{ratio}}:1 con su fondo, por debajo del 3:1 que debe alcanzar un gráfico necesario para entender el contenido.",
       "symbolGraphicContrast_hint_cantTell": "Si los símbolos muestran información, como una valoración o un estado, darles un color que alcance 3:1 con su fondo. Si solo decoran, o un texto a su lado dice lo mismo, no hace falta.",
@@ -55188,6 +55202,8 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_title": "Los controladores de eventos exclusivos de puntero deberían tener un equivalente alcanzable por teclado",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un controlador de puntero del elemento hace algo que no se puede activar con el teclado: no hay controlador de teclas, o el elemento no puede recibir el foco para ejecutarlo.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "Quien usa solo el teclado no puede activar esta acción en el elemento.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Solo los controladores de paso del puntero o de movimiento (mouseover, mouseout, mouseenter, mouseleave, mousemove) carecen de equivalente de teclado.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "Lo que el elemento muestra al pasar el puntero no aparece para una persona que solo usa el teclado, que se lo pierde.",
       "mouseOnlyEventHandlers_description": "Señala elementos con un controlador de eventos exclusivo de puntero (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en línea o, con el hook de detectores, añadido por script, y sin un controlador equivalente alcanzable por teclado (onkeydown/onkeyup/onkeypress/onfocus/onblur), para su revisión manual.",
       "mouseOnlyEventHandlers_summary_cantTell": "Este elemento tiene {{attrs}} pero ningún controlador equivalente alcanzable por teclado.",
       "mouseOnlyEventHandlers_hint_cantTell": "Comprobar con el teclado si este comportamiento se puede activar: un manejador de teclado añadido por script cuenta, y un efecto puramente visual al pasar el ratón no necesita ninguno. Si no se puede, añadir un manejo de teclado que haga lo mismo (onkeydown, u onfocus/onblur para el comportamiento al pasar el ratón).",
@@ -55854,9 +55870,9 @@ const RUNTIME_CATALOG = {
       "contrast_hint_colorScheme_light": "Dans le jeu de couleurs clair de la page, ce texte a un ratio de contraste de {{ratio}}:1 sur {{backgroundHex}}, inférieur à {{threshold}}:1. Modifiez ses couleurs dans ce jeu de couleurs pour que le ratio l’atteigne.",
       "contrastMinimum_title": "Le texte respecte le contraste minimum (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "Le texte est sous le ratio de contraste que demande sa taille, mais atteint 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste que les WCAG demandent au texte de grande taille et aux éléments graphiques.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste demandé au texte de grande taille et aux éléments graphiques.",
       "contrastMinimum_severity_belowThreeToOne_when": "Le texte est sous 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas que les WCAG demandent à un texte.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas demandé à un texte.",
       "contrastMinimum_severity_notMeasured_when": "Le contraste auquel les lettres sont vues n’est pas connu : elles sont dessinées par un contour ou une ombre dont la meilleure couleur atteint le ratio, ou la mesure a été perdue ou n’a pas abouti.",
       "contrastMinimum_severity_notMeasured_why": "Si le texte n’atteint pas le ratio, il peut être aussi difficile à lire qu’un texte sous 3:1, que beaucoup de personnes malvoyantes ne peuvent pas lire sans aide.",
       "contrastMinimum_description": "Vérifie que le texte visible atteint un ratio de contraste d’au moins 4,5:1 (texte normal) ou 3:1 (grand texte), lorsque le contraste est calculable à partir du CSS.",
@@ -55877,12 +55893,12 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Redimensionnez la fenêtre pour voir quels mots {{pseudoElement}} peint, et vérifiez que chaque couleur y atteint son ratio ; si l’une n’y parvient pas, modifiez-la.",
       "contrastMinimum_hint_cantTell_outline": "Zoomez et mesurez la couleur qui forme l’essentiel de chaque lettre par rapport à l’arrière-plan ; elle doit atteindre {{threshold}}:1.",
       "contrastEnhanced_title": "Le texte respecte le contraste renforcé (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio de contraste que le WCAG 1.4.3 demande au niveau AA pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
-      "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris les personnes malvoyantes, peuvent lire un texte au contraste que le WCAG demande au niveau AA ; plus de contraste ne fait que faciliter la lecture.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte atteint 3:1, mais pas 4,5:1, le ratio que le WCAG 1.4.3 demande au niveau AA pour un texte qui n’est pas de grande taille.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste que les WCAG demandent au texte de grande taille et aux éléments graphiques.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio minimal pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, malvoyantes comprises, peuvent lire un texte au contraste minimal ; davantage de contraste ne fait que faciliter la lecture.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte atteint 3:1, mais pas 4,5:1, le ratio minimal pour un texte qui n’est pas de grande taille.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste demandé au texte de grande taille et aux éléments graphiques.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Le texte est sous 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas que les WCAG demandent à un texte.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas demandé à un texte.",
       "contrastEnhanced_severity_notMeasured_when": "Le contraste auquel le texte est vu n’est pas connu : son arrière-plan n’a pas pu être déterminé, ou la mesure a été perdue ou n’a pas abouti.",
       "contrastEnhanced_severity_notMeasured_why": "Si le texte n’atteint pas le ratio, il peut être aussi difficile à lire qu’un texte sous 3:1, que beaucoup de personnes malvoyantes ne peuvent pas lire sans aide.",
       "contrastEnhanced_description": "Vérifie que le texte visible atteint un ratio de contraste d’au moins 7:1 (texte normal) ou 4,5:1 (grand texte), lorsque le contraste est calculable à partir du CSS.",
@@ -55925,8 +55941,8 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_title": "Les cibles activables au pointeur doivent mesurer au moins 24×24px ou être suffisamment espacées des autres cibles",
       "targetSizeMinimum_severity_underMinimum_when": "La cible ne contient aucun carré de 24 × 24 px CSS et est trop proche d’une autre cible pour l’exception d’espacement.",
       "targetSizeMinimum_severity_underMinimum_why": "Les personnes ayant un tremblement ou une précision réduite le manquent souvent ou atteignent la cible voisine, et doivent s’y reprendre plusieurs fois pour l’utiliser.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, comme le demande le WCAG 2.5.8, mais pas la taille plus grande que la règle est réglée pour exiger.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est réduite, peuvent atteindre une cible de la taille que le WCAG demande au niveau AA ; une cible plus grande ne fait que faciliter la tâche.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, la taille minimale d’une cible, mais pas la taille plus grande que la règle est réglée pour exiger.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est limitée, peuvent atteindre une cible de taille minimale ; une plus grande ne fait que faciliter la tâche.",
       "targetSizeMinimum_description": "Vérifie que les cibles activables au pointeur ont une zone cliquable effective d’au moins 24×24 pixels CSS, ou respectent une exception autorisée (par ex. un espacement suffisant).",
       "targetSizeMinimum_summary_fail": "La cible mesure {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, moins de 24×24, et est trop proche d’une autre cible{{#neighbour}} ({{neighbour}}){{/neighbour}} : {{distancePx}} px là où il en faut {{minDistancePx}}.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "La partie de cette cible qu’un pointeur peut atteindre s’étend sur {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, mais ne contient qu’un carré de {{squarePx}}×{{squarePx}}, moins de 24×24, et est trop proche d’une autre cible{{#neighbour}} ({{neighbour}}){{/neighbour}} : {{distancePx}} px là où il en faut {{minDistancePx}}.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
@@ -55943,10 +55959,10 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "La partie de cette cible qu’un pointeur peut atteindre s’étend sur {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, mais ne contient qu’un carré de {{squarePx}}×{{squarePx}}, moins de 24×24, dans une boîte qui reste en place quand la page défile, et des cibles de la page de moins de 24×24{{#neighbour}}, comme {{neighbour}},{{/neighbour}} passent à sa portée pendant le défilement.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Faites défiler la page et vérifiez si une autre cible s’approche au point qu’un cercle de 24 px centré sur celle-ci l’atteigne, ou atteigne son propre cercle. Si c’est le cas, agrandissez la cible à au moins 24×24 px CSS ou tenez-la à l’écart des cibles de la page.",
       "targetSizeEnhanced_title": "Les cibles activables au pointeur doivent mesurer au moins 44×44px",
-      "targetSizeEnhanced_severity_underMinimum_when": "La partie de la cible qu’un pointeur peut atteindre ne contient aucun carré de 24 × 24 px CSS, la taille que fixe le WCAG 2.5.8 au niveau AA.",
+      "targetSizeEnhanced_severity_underMinimum_when": "La partie de la cible qu’un pointeur peut atteindre ne contient aucun carré de 24 × 24 px CSS, la taille minimale d’une cible.",
       "targetSizeEnhanced_severity_underMinimum_why": "Les personnes ayant un tremblement ou une précision réduite doivent souvent s’y reprendre plusieurs fois pour l’atteindre, mais finissent par pouvoir l’utiliser.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, comme le demande le WCAG 2.5.8, mais aucun carré de 44 × 44.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est réduite, peuvent atteindre une cible de la taille que le WCAG demande au niveau AA ; une cible plus grande ne fait que faciliter la tâche.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, la taille minimale d’une cible, mais aucun carré de 44 × 44.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est limitée, peuvent atteindre une cible de taille minimale ; une plus grande ne fait que faciliter la tâche.",
       "targetSizeEnhanced_description": "Vérifie que les cibles activables au pointeur ont une zone cliquable effective d’au moins 44×44 pixels CSS, ou respectent une exception autorisée (contenu en ligne, taille fixée par le navigateur, essentielle).",
       "targetSizeEnhanced_summary_fail": "La cible mesure {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, moins de 44×44.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "La partie de cette cible qu’un pointeur peut atteindre s’étend sur {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, mais ne contient qu’un carré de {{squarePx}}×{{squarePx}}, moins de 44×44.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
@@ -56658,7 +56674,7 @@ const RUNTIME_CATALOG = {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "La balise désactive le zoom : user-scalable=no, ou un maximum-scale de 1 ou moins.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "Les personnes malvoyantes ne peuvent pas du tout agrandir la page en pinçant l’écran, et dépendent de réglages du navigateur qui ne passent pas toujours outre.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "La balise permet le zoom mais le plafonne au-dessus de 100 % et en dessous de 200 % : un maximum-scale supérieur à 1 et inférieur à 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’aux 200 % que demande le WCAG : une partie du texte peut rester trop petite pour elles.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’à 200 % : une partie du texte peut rester trop petite pour elles.",
       "metaViewportZoomEnabled_description": "Vérifie que <meta name=\"viewport\"> ne définit pas user-scalable=no ni maximum-scale en dessous de 2 (200 %).",
       "metaViewportZoomEnabled_summary_fail": "Cette balise meta viewport empêche de zoomer ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Retirez user-scalable=no et tout maximum-scale inférieur à 2 du contenu de la balise meta viewport.",
@@ -56920,7 +56936,7 @@ const RUNTIME_CATALOG = {
       "metaViewportLarge_severity_zoomLimited_when": "La balise plafonne le zoom à 200 % ou plus, mais en dessous de 500 % : un maximum-scale de 2 à moins de 5.",
       "metaViewportLarge_severity_zoomLimited_why": "Les personnes qui doivent zoomer bien au-delà de 200 % ne peuvent pas agrandir la page autant que nécessaire.",
       "metaViewportLarge_severity_zoomCapped_when": "La balise permet le zoom mais le plafonne au-dessus de 100 % et en dessous de 200 % : un maximum-scale supérieur à 1 et inférieur à 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’aux 200 % que demande le WCAG : une partie du texte peut rester trop petite pour elles.",
+      "metaViewportLarge_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’à 200 % : une partie du texte peut rester trop petite pour elles.",
       "metaViewportLarge_severity_zoomDisabled_when": "La balise désactive le zoom : user-scalable=no, ou un maximum-scale de 1 ou moins.",
       "metaViewportLarge_severity_zoomDisabled_why": "Les personnes malvoyantes ne peuvent pas du tout agrandir la page en pinçant l’écran, et dépendent de réglages du navigateur qui ne passent pas toujours outre.",
       "metaViewportLarge_description": "Vérifie que <meta name=\"viewport\"> ne définit pas user-scalable=no ni maximum-scale en dessous de 5 (500 %).",
@@ -56990,7 +57006,7 @@ const RUNTIME_CATALOG = {
       "htmlXmlLangMismatch_summary_fail": "Les attributs lang (« {{lang}} ») et xml:lang (« {{xmlLang}} ») déclarent des langues différentes.",
       "htmlXmlLangMismatch_hint_fail": "Faites en sorte que lang et xml:lang déclarent la même langue principale, ou retirez l’attribut obsolète xml:lang.",
       "avoidInlineSpacing_title": "Un style en ligne ne doit pas empêcher l’utilisateur d’augmenter l’espacement du texte",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "Un style en ligne force avec !important un interlignage, un espacement des lettres ou des mots inférieur à ce que demande le WCAG 1.4.12.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "Un style en ligne force avec !important un interlignage, un espacement des lettres ou des mots inférieur aux valeurs que la personne qui lit doit pouvoir régler.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "Les personnes qui élargissent l’espacement du texte pour lire, comme beaucoup de personnes dyslexiques, ne peuvent pas l’élargir pour ce texte avec des outils qui modifient le style de la page, mais il reste lisible tel quel.",
       "avoidInlineSpacing_description": "Vérifie que lorsqu’un style en ligne force line-height, letter-spacing ou word-spacing avec !important, la valeur atteint déjà l’espacement que l’utilisateur doit pouvoir appliquer (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), ne laissant rien à surcharger à l’utilisateur.",
       "avoidInlineSpacing_summary_fail": "Le style en ligne de cet élément force {{declarations}} avec !important{{#fontSizePx}} pour sa taille de police de {{fontSizePx}}px{{/fontSizePx}}, en dessous de l’espacement que l’utilisateur doit pouvoir appliquer ({{limits}}) : on ne peut donc pas l’augmenter.",
@@ -57367,7 +57383,7 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_lean_caution_radio": "L’étiquette de chaque option peut formuler à elle seule toute la question.",
       "symbolGraphicContrast_title": "Les symboles utilisés comme graphique devraient avoir un contraste d’au moins 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Des symboles porteurs d’information sont sous 3:1 par rapport à leur arrière-plan.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Les personnes malvoyantes peuvent ne pas distinguer les symboles, qui n’atteignent pas le contraste le plus bas que les WCAG fixent pour un texte ou un graphique.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Les personnes malvoyantes peuvent ne pas distinguer les symboles, qui n’atteignent pas 3:1, le contraste le plus bas demandé à un texte ou à un graphique.",
       "symbolGraphicContrast_description": "Signale les symboles dessinés comme du texte sans lettre ni chiffre, comme des étoiles de notation, des points, des flèches ou des coches, dont le contraste avec leur arrière-plan est inférieur au 3:1 que doit atteindre un graphique nécessaire pour comprendre le contenu.",
       "symbolGraphicContrast_summary_cantTell": "Ces symboles, « {{symbols}} », ont un contraste de {{ratio}}:1 avec leur arrière-plan, inférieur au 3:1 que doit atteindre un graphique nécessaire pour comprendre le contenu.",
       "symbolGraphicContrast_hint_cantTell": "Si les symboles donnent une information, comme une note ou un état, donnez-leur une couleur qui atteint 3:1 avec leur arrière-plan. S’ils ne font que décorer, ou si un texte à côté dit la même chose, ce n’est pas nécessaire.",
@@ -57439,6 +57455,8 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_title": "Les gestionnaires d’événements réservés au pointeur devraient avoir un équivalent accessible au clavier",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un gestionnaire de pointeur de l’élément fait quelque chose qu’on ne peut pas déclencher au clavier : il n’y a pas de gestionnaire de touches, ou l’élément ne peut pas recevoir le focus pour l’exécuter.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "Une personne qui n’utilise que le clavier ne peut pas déclencher cette action sur l’élément.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Seuls des gestionnaires de survol ou de déplacement du pointeur (mouseover, mouseout, mouseenter, mouseleave, mousemove) n’ont pas d’équivalent clavier.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "Ce que l’élément affiche au survol n’apparaît pas pour une personne qui n’utilise que le clavier, qui le manque.",
       "mouseOnlyEventHandlers_description": "Signale les éléments ayant un gestionnaire d’événement réservé au pointeur (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en ligne ou, avec le hook d’écouteurs, ajouté par script, sans équivalent accessible au clavier (onkeydown/onkeyup/onkeypress/onfocus/onblur), pour une vérification manuelle.",
       "mouseOnlyEventHandlers_summary_cantTell": "Cet élément a {{attrs}} mais aucun gestionnaire équivalent accessible au clavier.",
       "mouseOnlyEventHandlers_hint_cantTell": "Vérifiez au clavier si ce comportement peut être déclenché : un gestionnaire clavier ajouté par script compte, et un simple effet visuel au survol n’en demande aucun. Sinon, ajoutez une gestion du clavier qui fait la même chose (onkeydown, ou onfocus/onblur pour un comportement au survol).",
@@ -58105,9 +58123,9 @@ const RUNTIME_CATALOG = {
       "contrast_hint_colorScheme_light": "ページのライトな配色では、このテキストの {{backgroundHex}} に対するコントラスト比は {{ratio}}:1 で、{{threshold}}:1 を下回ります。比がこの値に達するよう、その配色でのテキストの色を変更してください。",
       "contrastMinimum_title": "テキストが最低限の色のコントラスト (AA) を満たしていること",
       "contrastMinimum_severity_reachesThreeToOne_when": "テキストはそのサイズに必要なコントラスト比を下回っていますが、3:1 には達しています。",
-      "contrastMinimum_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。WCAG が大きなテキストとグラフィックに求める 3:1 は満たしています。",
+      "contrastMinimum_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。大きなテキストとグラフィックに求められる 3:1 は満たしています。",
       "contrastMinimum_severity_belowThreeToOne_when": "テキストのコントラスト比が 3:1 未満です。",
-      "contrastMinimum_severity_belowThreeToOne_why": "ロービジョンの人の多くは、拡大したり色を変えたりしなければ読めません。WCAG がテキストに求める最も低いコントラストである 3:1 を下回っています。",
+      "contrastMinimum_severity_belowThreeToOne_why": "多くのロービジョンの人は、拡大するか色を変えなければ読めません。どのテキストにも求められる最も低いコントラストである 3:1 を下回っています。",
       "contrastMinimum_severity_notMeasured_when": "文字がどのコントラストで見えるかわかりません。最も良い色が基準に達する輪郭線や影で描画されているか、測定が失われたか完了しませんでした。",
       "contrastMinimum_severity_notMeasured_why": "テキストが基準に達していない場合、3:1 未満のテキストと同じくらい読みにくい可能性があり、ロービジョンの人の多くは支援なしでは読めません。",
       "contrastMinimum_description": "CSS からコントラストを計算できる場合に、表示されているテキストのコントラスト比が 4.5:1 以上 (通常のテキスト) または 3:1 以上 (大きなテキスト) であるかを確認します。",
@@ -58128,12 +58146,12 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "ウィンドウの大きさを変えて {{pseudoElement}} がどの単語を描画するか確認し、そこでそれぞれの色が必要な比に達しているか確かめてください。達していない色があれば変更してください。",
       "contrastMinimum_hint_cantTell_outline": "拡大して、各文字の大部分を形作っている色を背景に対して測定してください。{{threshold}}:1 が必要です。",
       "contrastEnhanced_title": "テキストが高度な色のコントラスト (AAA) を満たしていること",
-      "contrastEnhanced_severity_meetsMinimum_when": "テキストは、WCAG 1.4.3 がレベル AA でそのサイズのテキストに求めるコントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
-      "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人も含め、ほとんどの人は WCAG がレベル AA で求めるコントラストのテキストを読めます。コントラストが高ければ読みやすくなるだけです。",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストは 3:1 に達していますが、WCAG 1.4.3 がレベル AA で大きくないテキストに求める 4.5:1 には達していません。",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。WCAG が大きなテキストとグラフィックに求める 3:1 は満たしています。",
+      "contrastEnhanced_severity_meetsMinimum_when": "テキストは、そのサイズのテキストの最低コントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
+      "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人を含むほとんどの人は、最低コントラストのテキストを読めます。コントラストが高いほど読みやすくなるだけです。",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストは 3:1 に達していますが、大きくないテキストの最低コントラスト比である 4.5:1 には達していません。",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。大きなテキストとグラフィックに求められる 3:1 は満たしています。",
       "contrastEnhanced_severity_belowThreeToOne_when": "テキストのコントラスト比が 3:1 未満です。",
-      "contrastEnhanced_severity_belowThreeToOne_why": "ロービジョンの人の多くは、拡大したり色を変えたりしなければ読めません。WCAG がテキストに求める最も低いコントラストである 3:1 を下回っています。",
+      "contrastEnhanced_severity_belowThreeToOne_why": "多くのロービジョンの人は、拡大するか色を変えなければ読めません。どのテキストにも求められる最も低いコントラストである 3:1 を下回っています。",
       "contrastEnhanced_severity_notMeasured_when": "テキストがどのコントラストで見えるかわかりません。背景を割り出せなかったか、測定が失われたか完了しませんでした。",
       "contrastEnhanced_severity_notMeasured_why": "テキストが基準に達していない場合、3:1 未満のテキストと同じくらい読みにくい可能性があり、ロービジョンの人の多くは支援なしでは読めません。",
       "contrastEnhanced_description": "CSS からコントラストを計算できる場合に、表示されているテキストのコントラスト比が 7:1 以上 (通常のテキスト) または 4.5:1 以上 (大きなテキスト) であるかを確認します。",
@@ -58176,8 +58194,8 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_title": "ポインターのターゲットは 24×24px 以上の大きさか、ほかのターゲットとの間に十分な間隔が必要",
       "targetSizeMinimum_severity_underMinimum_when": "ターゲットに 24×24 CSS px の正方形が収まらず、間隔の例外が適用されるには別のターゲットに近すぎます。",
       "targetSizeMinimum_severity_underMinimum_why": "震えがある人や細かい操作が難しい人は、よく押し損ねたり隣のターゲットを押したりして、使うまでに何度も試す必要があります。",
-      "targetSizeMinimum_severity_meetsMinimum_when": "ターゲットには WCAG 2.5.8 が求める 24×24 CSS px の正方形は収まりますが、このルールに設定された、より大きなサイズは収まりません。",
-      "targetSizeMinimum_severity_meetsMinimum_why": "細かい操作が難しい人も含め、ほとんどの人は WCAG がレベル AA で求める大きさのターゲットを押せます。より大きければ押しやすくなるだけです。",
+      "targetSizeMinimum_severity_meetsMinimum_when": "ターゲットには最小サイズである 24×24 CSS px の正方形は収まりますが、ルールに設定されたより大きなサイズは満たしていません。",
+      "targetSizeMinimum_severity_meetsMinimum_why": "操作の精度が限られる人を含むほとんどの人は、最小サイズのターゲットを押せます。大きいほど押しやすくなるだけです。",
       "targetSizeMinimum_description": "ポインターで操作できるターゲットの実効的なヒット領域が 24×24 CSS ピクセル以上であるか、または認められている例外 (十分な間隔など) に該当するかを確認します。",
       "targetSizeMinimum_summary_fail": "幅 {{viewportWidth}}px のビューポートで、このターゲットは {{widthPx}}×{{heightPx}} CSS px と 24×24 未満で、ほかのターゲット{{#neighbour}} ({{neighbour}}){{/neighbour}}に近すぎます ({{distancePx}} px、必要なのは {{minDistancePx}} px)。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "幅 {{viewportWidth}}px のビューポートで、このターゲットのポインターが当たる部分は {{widthPx}}×{{heightPx}} CSS px の範囲ですが、収まる正方形は {{squarePx}}×{{squarePx}} と 24×24 未満で、ほかのターゲット{{#neighbour}} ({{neighbour}}){{/neighbour}}に近すぎます ({{distancePx}} px、必要なのは {{minDistancePx}} px)。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
@@ -58194,10 +58212,10 @@ const RUNTIME_CATALOG = {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "幅 {{viewportWidth}}px のビューポートで、このターゲットのポインターが当たる部分は {{widthPx}}×{{heightPx}} CSS px の範囲ですが、収まる正方形は {{squarePx}}×{{squarePx}} と 24×24 未満で、ページのスクロール中も位置が変わらないボックス内にあり、24×24 未満のページのターゲット{{#neighbour}} ({{neighbour}} など){{/neighbour}}がスクロールに伴ってその届く範囲を通過します。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "ページをスクロールし、このターゲットを中心とする 24 px の円が別のターゲット、またはその円に届くほど近づくかどうか確認してください。近づく場合は、ターゲットを 24×24 CSS px 以上にするか、ページのターゲットから離してください。",
       "targetSizeEnhanced_title": "ポインターのターゲットは 44×44px 以上の大きさが必要",
-      "targetSizeEnhanced_severity_underMinimum_when": "ポインターで押せるターゲットの部分に、WCAG 2.5.8 がレベル AA で定める 24×24 CSS px の正方形が収まりません。",
+      "targetSizeEnhanced_severity_underMinimum_when": "ポインターで押せるターゲットの部分には、最小サイズである 24×24 CSS px の正方形が収まりません。",
       "targetSizeEnhanced_severity_underMinimum_why": "震えがある人や細かい操作が難しい人は、押せるまでに何度も試すことがよくありますが、最終的には使えます。",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "ターゲットには WCAG 2.5.8 が求める 24×24 CSS px の正方形は収まりますが、44×44 の正方形は収まりません。",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "細かい操作が難しい人も含め、ほとんどの人は WCAG がレベル AA で求める大きさのターゲットを押せます。より大きければ押しやすくなるだけです。",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "ターゲットには最小サイズである 24×24 CSS px の正方形は収まりますが、44×44 の正方形は収まりません。",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "操作の精度が限られる人を含むほとんどの人は、最小サイズのターゲットを押せます。大きいほど押しやすくなるだけです。",
       "targetSizeEnhanced_description": "ポインターで操作できるターゲットの実効的なヒット領域が 44×44 CSS ピクセル以上であるか、または認められている例外 (インライン、ユーザエージェントによる大きさ、必要不可欠) に該当するかを確認します。",
       "targetSizeEnhanced_summary_fail": "幅 {{viewportWidth}}px のビューポートで、このターゲットは {{widthPx}}×{{heightPx}} CSS px と 44×44 未満です。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "幅 {{viewportWidth}}px のビューポートで、このターゲットのポインターが当たる部分は {{widthPx}}×{{heightPx}} CSS px の範囲ですが、収まる正方形は {{squarePx}}×{{squarePx}} と 44×44 未満です。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
@@ -58909,7 +58927,7 @@ const RUNTIME_CATALOG = {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "タグがズームを無効にしています（user-scalable=no、または 1 以下の maximum-scale）。",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "ロービジョンの人はピンチズームでページをまったく拡大できず、それを無効にできるとは限らないブラウザーの設定に頼るしかありません。",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "タグはズームを許可していますが、100% を超え 200% 未満に制限しています（1 より大きく 2 未満の maximum-scale）。",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、WCAG が求める 200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
       "metaViewportZoomEnabled_description": "<meta name=\"viewport\"> で user-scalable=no や 2 (200%) 未満の maximum-scale が指定されていないかを確認します。",
       "metaViewportZoomEnabled_summary_fail": "この viewport の meta タグは、利用者による拡大を妨げています ({{reasons}})。",
       "metaViewportZoomEnabled_hint_fail": "viewport の meta の content から、user-scalable=no と 2 未満の maximum-scale を削除してください。",
@@ -59171,7 +59189,7 @@ const RUNTIME_CATALOG = {
       "metaViewportLarge_severity_zoomLimited_when": "タグはズームを 200% 以上 500% 未満に制限しています（2 以上 5 未満の maximum-scale）。",
       "metaViewportLarge_severity_zoomLimited_why": "200% を大きく超えてズームする必要がある人は、必要なところまでページを拡大できません。",
       "metaViewportLarge_severity_zoomCapped_when": "タグはズームを許可していますが、100% を超え 200% 未満に制限しています（1 より大きく 2 未満の maximum-scale）。",
-      "metaViewportLarge_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、WCAG が求める 200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
+      "metaViewportLarge_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
       "metaViewportLarge_severity_zoomDisabled_when": "タグがズームを無効にしています（user-scalable=no、または 1 以下の maximum-scale）。",
       "metaViewportLarge_severity_zoomDisabled_why": "ロービジョンの人はピンチズームでページをまったく拡大できず、それを無効にできるとは限らないブラウザーの設定に頼るしかありません。",
       "metaViewportLarge_description": "<meta name=\"viewport\"> で user-scalable=no や 5 (500%) 未満の maximum-scale が指定されていないかを確認します。",
@@ -59241,7 +59259,7 @@ const RUNTIME_CATALOG = {
       "htmlXmlLangMismatch_summary_fail": "lang 属性 (「{{lang}}」) と xml:lang 属性 (「{{xmlLang}}」) が異なる言語を宣言しています。",
       "htmlXmlLangMismatch_hint_fail": "lang と xml:lang で同じ主言語を宣言するか、非推奨の xml:lang 属性を削除してください。",
       "avoidInlineSpacing_title": "インラインスタイルで、利用者がテキストの間隔を広げるのを妨げてはならない",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "インラインスタイルが、WCAG 1.4.12 が求める値より小さい行間、文字間隔、または単語間隔を !important で固定しています。",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "インラインスタイルが、読み手が設定できなければならない値より小さい行間、文字間隔、または単語間隔を !important で固定しています。",
       "avoidInlineSpacing_severity_spacingBlocked_why": "読むために文字の間隔を広げる人（ディスレクシアの人の多くなど）は、ページのスタイルを変えるツールではこのテキストの間隔を広げられませんが、テキストはそのままで読めます。",
       "avoidInlineSpacing_description": "インラインスタイルで line-height、letter-spacing、word-spacing を !important 付きで固定している場合に、その値がすでに利用者が適用できるべき間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em）に達していて、利用者が上書きする必要がないかを確認します。",
       "avoidInlineSpacing_summary_fail": "この要素のインラインスタイルは{{#fontSizePx}}、フォントサイズ {{fontSizePx}}px に対して{{/fontSizePx}} {{declarations}} を !important で、利用者が適用できるべき間隔（{{limits}}）より小さく固定しているため、利用者が間隔を広げられません。",
@@ -59618,7 +59636,7 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_lean_caution_radio": "各選択肢のラベルだけで質問全体を伝えている場合もあります。",
       "symbolGraphicContrast_title": "グラフィックとして使われる記号は、少なくとも 3:1 のコントラストを持つべきです",
       "symbolGraphicContrast_severity_belowThreshold_when": "情報を伝える記号の、背景に対するコントラストが 3:1 未満です。",
-      "symbolGraphicContrast_severity_belowThreshold_why": "ロービジョンの利用者は記号を識別できないおそれがあります。WCAG がテキストやグラフィックに定める最も低いコントラストにも届いていません。",
+      "symbolGraphicContrast_severity_belowThreshold_why": "ロービジョンの利用者は記号を識別できないおそれがあります。テキストやグラフィックに求められる最も低いコントラストである 3:1 にも届いていません。",
       "symbolGraphicContrast_description": "評価の星、点、矢印、チェックマークなど、文字も数字も含まないテキストとして描かれた記号で、背景とのコントラストが、内容の理解に必要なグラフィックが満たすべき 3:1 を下回るものについて確認を求めます。",
       "symbolGraphicContrast_summary_cantTell": "これらの記号「{{symbols}}」の背景とのコントラストは {{ratio}}:1 で、内容の理解に必要なグラフィックが満たすべき 3:1 を下回っています。",
       "symbolGraphicContrast_hint_cantTell": "記号が評価や状態などの情報を示しているなら、背景に対して 3:1 に達する色にしてください。装飾にすぎない場合や、横のテキストが同じことを伝えている場合は不要です。",
@@ -59690,6 +59708,8 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_title": "ポインター専用のイベントハンドラーには、キーボードで操作できる同等の手段があることが望ましい",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "要素のポインターハンドラーが、キーボードでは起動できない動作をします。キーハンドラーがないか、要素がフォーカスを受け取れずハンドラーが実行されません。",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "キーボードだけを使う人は、この要素でこの動作を起動できません。",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "ホバーまたはポインター移動のハンドラー（mouseover、mouseout、mouseenter、mouseleave、mousemove）だけにキーボードの代替がありません。",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "要素がホバー時に表示する内容は、キーボードだけを使う人には表示されず、その人はそれを見逃します。",
       "mouseOnlyEventHandlers_description": "ポインター専用のイベントハンドラー (onmouseover、onmouseout、onmousedown、onmouseup、ondblclick、onmousemove、onmouseenter、onmouseleave) を、インラインで、またはリスナー フックがある場合はスクリプトで追加されたものとして持ち、キーボードで操作できる同等のハンドラー (onkeydown/onkeyup/onkeypress/onfocus/onblur) がない要素を検出し、人が確認できるようにします。",
       "mouseOnlyEventHandlers_summary_cantTell": "この要素には {{attrs}} がありますが、キーボードで操作できる同等のハンドラーがありません。",
       "mouseOnlyEventHandlers_hint_cantTell": "キーボードでこの動作を実行できるか確認してください。スクリプトで追加したキーボードのハンドラーも有効で、見た目だけのホバー効果には不要です。実行できない場合は、同じ動作をするキーボード操作 (onkeydown、ホバー時の動作には onfocus/onblur) を追加してください。",
@@ -64964,8 +64984,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           "FOCUS_OBSCURED_ENTIRELY"
         ],
         "i18n": {
-          "whenKey": "focusNotObscuredEnhanced_severity_entirely_when",
-          "whyKey": "focusNotObscuredEnhanced_severity_entirely_why"
+          "whenKey": "focusNotObscuredMinimum_severity_entirely_when",
+          "whyKey": "focusNotObscuredMinimum_severity_entirely_why"
         }
       },
       {
@@ -64975,8 +64995,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           "FOCUS_OBSCURED_PARTLY"
         ],
         "i18n": {
-          "whenKey": "focusNotObscuredEnhanced_severity_partly_when",
-          "whyKey": "focusNotObscuredEnhanced_severity_partly_why"
+          "whenKey": "focusNotObscuredMinimum_severity_partly_when",
+          "whyKey": "focusNotObscuredMinimum_severity_partly_why"
         }
       },
       {
@@ -64986,8 +65006,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           "FOCUS_OBSCURED_BEHIND_MODAL"
         ],
         "i18n": {
-          "whenKey": "focusNotObscuredEnhanced_severity_behindModal_when",
-          "whyKey": "focusNotObscuredEnhanced_severity_behindModal_why"
+          "whenKey": "focusNotObscuredMinimum_severity_behindModal_when",
+          "whyKey": "focusNotObscuredMinimum_severity_behindModal_why"
         }
       }
     ],
@@ -68527,8 +68547,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           "AMBIGUOUS_FORMAT_NAME"
         ],
         "i18n": {
-          "whenKey": "linkNameQualityLinkOnly_severity_purposeUnclear_when",
-          "whyKey": "linkNameQualityLinkOnly_severity_purposeUnclear_why"
+          "whenKey": "linkNameQuality_severity_purposeUnclear_when",
+          "whyKey": "linkNameQuality_severity_purposeUnclear_why"
         }
       },
       {
@@ -68538,8 +68558,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           "GENERIC_LINK_TEXT_IN_CONTEXT"
         ],
         "i18n": {
-          "whenKey": "linkNameQualityLinkOnly_severity_contextOnly_when",
-          "whyKey": "linkNameQualityLinkOnly_severity_contextOnly_why"
+          "whenKey": "linkNameQuality_severity_contextOnly_when",
+          "whyKey": "linkNameQuality_severity_contextOnly_why"
         }
       }
     ],
@@ -69780,6 +69800,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         "i18n": {
           "whenKey": "mouseOnlyEventHandlers_severity_pointerOnly_when",
           "whyKey": "mouseOnlyEventHandlers_severity_pointerOnly_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "hoverOnly",
+        "i18n": {
+          "whenKey": "mouseOnlyEventHandlers_severity_hoverOnly_when",
+          "whyKey": "mouseOnlyEventHandlers_severity_hoverOnly_why"
         }
       }
     ]
@@ -75593,7 +75621,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'critical',
     occurrences
   };
 }), applicability: null },
@@ -79604,7 +79632,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const resolved = helpers.resolveTieredOutcome(
     failOccurrences,
     uncertainOccurrences,
-    rule.defaultSeverity || 'minor'
+    rule.defaultSeverity || 'serious'
   );
   return { ruleId: rule.ruleId, ...resolved };
 }), applicability: null },
@@ -79800,7 +79828,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome(fails, questions, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome(fails, questions, rule.defaultSeverity || 'moderate')
   };
 }), applicability: null },
     "aria-prohibited-attr": { run: (function runInPage(ctx) {
@@ -82216,7 +82244,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ...helpers.resolveTieredOutcome(
       [],
       [...occurrences, ...questions],
-      rule.defaultSeverity || 'minor'
+      rule.defaultSeverity || 'serious'
     )
   };
 }), applicability: null },
@@ -84828,14 +84856,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -85894,7 +85922,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -87197,14 +87225,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -93881,7 +93909,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -95474,7 +95502,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ...helpers.resolveTieredOutcome(
       [],
       [...occurrences, ...questions],
-      rule.defaultSeverity || 'minor'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }), applicability: null },
@@ -96224,7 +96252,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -100693,7 +100721,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -100977,7 +101005,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences,
       data: { details: { metrics } }
     };
@@ -102120,7 +102148,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -104114,7 +104142,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'serious',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -105226,7 +105254,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -106029,7 +106057,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const resolved = helpers.resolveTieredOutcome(
     occurrences,
     cantTellOccurrences,
-    rule.defaultSeverity || 'minor'
+    rule.defaultSeverity || 'critical'
   );
   return { ruleId: rule.ruleId, ...resolved };
 }), applicability: null },
@@ -108024,7 +108052,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: anyFail ? 'fail' : 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences: tiered
     };
   }
@@ -113839,14 +113867,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -115940,14 +115968,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -116132,10 +116160,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       ? helpers.getEligibilityInfo(el, ctx, { targetSet: 'acc' })
       : null;
 
+    // A mousedown, mouseup or double-click action blocks a task; hover only hides what it shows.
+    const severityKey = presentMouseAttrs.some(
+      (a) => ACTION_ATTRS.indexOf(a) !== -1 && isActionHandler(el, a)
+    )
+      ? 'pointerOnly'
+      : 'hoverOnly';
+
     if (unreachable) {
       const nothingInside = !focusableInside(el);
       occurrences.push(
         helpers.reportOccurrence(el, {
+          severityBasis: { key: severityKey },
           ...(nothingInside
             ? {
                 lean: {
@@ -116189,6 +116225,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       !keyListenerAbove(el);
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: severityKey },
         ...(noKeyboardPath
           ? {
               lean: {
@@ -117371,7 +117408,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -117903,14 +117940,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -118738,7 +118775,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -119157,7 +119194,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         return {
           ruleId: rule.ruleId,
           outcome: 'cantTell',
-          severity: rule.defaultSeverity || 'minor',
+          severity: rule.defaultSeverity || 'moderate',
           occurrences
         };
       }
@@ -119491,7 +119528,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -120921,14 +120958,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -123767,7 +123804,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (!occurrences.length) {
@@ -123777,7 +123814,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -124068,7 +124105,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -124275,14 +124312,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -124865,7 +124902,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -125083,14 +125120,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -125282,14 +125319,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -125509,14 +125546,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -125844,7 +125881,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -126168,7 +126205,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -126867,7 +126904,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -127100,14 +127137,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -127262,7 +127299,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -136494,14 +136531,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -136735,7 +136772,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ...helpers.resolveTieredOutcome(
       [],
       [...occurrences, ...questions],
-      rule.defaultSeverity || 'minor'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }), applicability: null },
@@ -136968,14 +137005,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -137583,14 +137620,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       ...helpers.resolveTieredOutcome(
         occurrences,
         cantTellOccurrences,
-        rule.defaultSeverity || 'minor'
+        rule.defaultSeverity || 'moderate'
       )
     };
   }
   return {
     ruleId: rule.ruleId,
     outcome: occurrences.length ? 'fail' : 'cantTell',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'moderate',
     occurrences: occurrences.concat(cantTellOccurrences)
   };
 }), applicability: null },
@@ -138005,7 +138042,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'serious',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }
@@ -138382,9 +138419,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrast_hint_colorScheme_light": "Im hellen Farbschema der Seite hat dieser Text ein Kontrastverhältnis von {{ratio}}:1 zu {{backgroundHex}}, unter {{threshold}}:1. Ändern Sie seine Farben in diesem Farbschema, sodass das Verhältnis diesen Wert erreicht.",
       "contrastMinimum_title": "Text erfüllt den Mindestfarbkontrast (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "Der Text liegt unter dem Kontrastverhältnis, das seine Größe verlangt, erreicht aber 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, den WCAG für großen Text und für Grafiken verlangt.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, der für großen Text und für Grafiken verlangt wird.",
       "contrastMinimum_severity_belowThreeToOne_when": "Der Text liegt unter 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder seine Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, den WCAG für Text verlangt.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder die Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, der für Text verlangt wird.",
       "contrastMinimum_severity_notMeasured_when": "Der Kontrast, in dem die Buchstaben zu sehen sind, ist nicht bekannt: Sie werden mit einer Kontur oder einem Schatten gezeichnet, deren beste Farbe das Verhältnis erreicht, oder die Messung ging verloren oder wurde nicht abgeschlossen.",
       "contrastMinimum_severity_notMeasured_why": "Erreicht der Text das Verhältnis nicht, kann er so schwer lesbar sein wie Text unter 3:1, den viele Menschen mit Sehbehinderung ohne Hilfe nicht lesen können.",
       "contrastMinimum_description": "Prüft, ob sichtbarer Text ein Kontrastverhältnis von mindestens 4,5:1 (normal) oder 3:1 (groß) aufweist, sofern der Kontrast aus CSS berechenbar ist.",
@@ -138405,12 +138442,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Ändern Sie die Fenstergröße, um zu sehen, welche Wörter {{pseudoElement}} zeichnet, und prüfen Sie, ob jede Farbe dort ihr Verhältnis erreicht; ändern Sie eine Farbe, die es verfehlt.",
       "contrastMinimum_hint_cantTell_outline": "Zoomen Sie hinein und messen Sie die Farbe, die den Großteil jedes Buchstabens bildet, gegen den Hintergrund; sie braucht {{threshold}}:1.",
       "contrastEnhanced_title": "Text erfüllt den erweiterten Farbkontrast (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Kontrastverhältnis, das WCAG 1.4.3 auf Stufe AA für Text seiner Größe verlangt, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
-      "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit Sehbehinderung, können Text mit dem Kontrast lesen, den WCAG auf Stufe AA verlangt; mehr Kontrast macht es nur leichter.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text erreicht 3:1, aber nicht 4,5:1, das Verhältnis, das WCAG 1.4.3 auf Stufe AA für nicht großen Text verlangt.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, den WCAG für großen Text und für Grafiken verlangt.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Mindestkontrastverhältnis für Text seiner Größe, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch mit Sehbehinderung, können Text beim Mindestkontrast lesen; mehr Kontrast erleichtert es nur.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text erreicht 3:1, aber nicht 4,5:1, das Mindestverhältnis für Text, der nicht groß ist.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, der für großen Text und für Grafiken verlangt wird.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Der Text liegt unter 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder seine Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, den WCAG für Text verlangt.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder die Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, der für Text verlangt wird.",
       "contrastEnhanced_severity_notMeasured_when": "Der Kontrast, in dem der Text zu sehen ist, ist nicht bekannt: Sein Hintergrund ließ sich nicht ermitteln, oder die Messung ging verloren oder wurde nicht abgeschlossen.",
       "contrastEnhanced_severity_notMeasured_why": "Erreicht der Text das Verhältnis nicht, kann er so schwer lesbar sein wie Text unter 3:1, den viele Menschen mit Sehbehinderung ohne Hilfe nicht lesen können.",
       "contrastEnhanced_description": "Prüft, ob sichtbarer Text ein Kontrastverhältnis von mindestens 7:1 (normal) oder 4,5:1 (groß) aufweist, sofern der Kontrast aus CSS berechenbar ist.",
@@ -138453,8 +138490,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_title": "Zeigerziele müssen mindestens 24x24px groß sein oder ausreichend Abstand zu anderen Zielen einhalten",
       "targetSizeMinimum_severity_underMinimum_when": "Das Ziel fasst kein Quadrat von 24 × 24 CSS-Pixeln und liegt für die Abstandsausnahme zu nah an einem anderen Ziel.",
       "targetSizeMinimum_severity_underMinimum_why": "Menschen mit Tremor oder eingeschränkter Zielgenauigkeit verfehlen es oft oder treffen das Ziel daneben und brauchen mehrere Versuche, um es zu nutzen.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, wie WCAG 2.5.8 verlangt, aber nicht die größere Größe, die die Regel verlangen soll.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit eingeschränkter Zielgenauigkeit, können ein Ziel der Größe treffen, die WCAG auf Stufe AA verlangt; ein größeres macht es nur leichter.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, die Mindestgröße eines Ziels, aber nicht die größere, auf die die Regel eingestellt ist.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "Die meisten Menschen, auch mit eingeschränkter Feinmotorik, treffen ein Ziel der Mindestgröße; ein größeres erleichtert es nur.",
       "targetSizeMinimum_description": "Prüft, ob per Zeiger bedienbare Ziele eine effektive Zielgröße von mindestens 24 mal 24 CSS-Pixel haben oder eine zulässige Ausnahme erfüllen (z. B. ausreichender Abstand).",
       "targetSizeMinimum_summary_fail": "Das Ziel ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, kleiner als 24×24, und liegt zu nah an einem anderen Ziel{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px, wo {{minDistancePx}} px nötig sind.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "Der Bereich dieses Ziels, den ein Zeiger treffen kann, ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, fasst aber nur ein Quadrat von {{squarePx}}×{{squarePx}}, kleiner als 24×24, und liegt zu nah an einem anderen Ziel{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px, wo {{minDistancePx}} px nötig sind.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
@@ -138471,10 +138508,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "Der Bereich dieses Ziels, den ein Zeiger treffen kann, ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, fasst aber nur ein Quadrat von {{squarePx}}×{{squarePx}}, kleiner als 24×24, in einem Kasten, der beim Scrollen der Seite an seinem Platz bleibt, und Ziele der Seite unter 24×24{{#neighbour}}, etwa {{neighbour}},{{/neighbour}} ziehen beim Scrollen in seiner Reichweite vorbei.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Scrollen Sie die Seite und prüfen Sie, ob ein anderes Ziel so nah kommt, dass ein Kreis von 24 px um die Mitte dieses Ziels es oder seinen eigenen Kreis erreicht. Wenn ja, machen Sie das Ziel mindestens 24×24 CSS-Pixel groß oder halten Sie es von den Zielen der Seite fern.",
       "targetSizeEnhanced_title": "Zeigerziele müssen mindestens 44x44px groß sein",
-      "targetSizeEnhanced_severity_underMinimum_when": "Der Teil des Ziels, den ein Zeiger treffen kann, fasst kein Quadrat von 24 × 24 CSS-Pixeln, die Größe, die WCAG 2.5.8 auf Stufe AA festlegt.",
+      "targetSizeEnhanced_severity_underMinimum_when": "Der Teil des Ziels, den ein Zeiger treffen kann, fasst kein Quadrat von 24 × 24 CSS-Pixeln, die Mindestgröße eines Ziels.",
       "targetSizeEnhanced_severity_underMinimum_why": "Menschen mit Tremor oder eingeschränkter Zielgenauigkeit brauchen oft mehrere Versuche, um es zu treffen, können es am Ende aber nutzen.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, wie WCAG 2.5.8 verlangt, aber keines von 44 × 44.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit eingeschränkter Zielgenauigkeit, können ein Ziel der Größe treffen, die WCAG auf Stufe AA verlangt; ein größeres macht es nur leichter.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, die Mindestgröße eines Ziels, aber keines von 44 × 44.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch mit eingeschränkter Feinmotorik, treffen ein Ziel der Mindestgröße; ein größeres erleichtert es nur.",
       "targetSizeEnhanced_description": "Prüft, ob per Zeiger bedienbare Ziele eine effektive Zielgröße von mindestens 44 mal 44 CSS-Pixel haben oder eine zulässige Ausnahme erfüllen (Inline, vom Browser bestimmte Größe, wesentlich).",
       "targetSizeEnhanced_summary_fail": "Das Ziel ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, kleiner als 44×44.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "Der Bereich dieses Ziels, den ein Zeiger treffen kann, ist bei einem {{viewportWidth}} px breiten Viewport {{widthPx}}×{{heightPx}} CSS-Pixel groß, fasst aber nur ein Quadrat von {{squarePx}}×{{squarePx}}, kleiner als 44×44.{{#clippedBy}} Sein Vorfahr {{clippedBy}} schneidet es mit {{clipProperty}} auf diese Größe zu.{{/clippedBy}}",
@@ -139186,7 +139223,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "Das Tag schaltet das Zoomen aus: user-scalable=no oder ein maximum-scale von 1 oder weniger.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "Menschen mit Sehbehinderung können die Seite per Fingerzoom gar nicht vergrößern und sind auf Browsereinstellungen angewiesen, die das womöglich nicht aufheben.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "Das Tag erlaubt das Zoomen, begrenzt es aber auf über 100 % und unter 200 %: ein maximum-scale über 1 und unter 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf die 200 %, die WCAG verlangt, sodass mancher Text für sie zu klein bleiben kann.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf 200 %, sodass mancher Text für sie zu klein bleiben kann.",
       "metaViewportZoomEnabled_description": "Prüft, ob <meta name=\"viewport\"> nicht user-scalable=no oder maximum-scale unter 2 (200 %) setzt.",
       "metaViewportZoomEnabled_summary_fail": "Dieses viewport-Meta-Tag hindert Nutzende am Vergrößern ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Entfernen Sie user-scalable=no und jedes maximum-scale unter 2 aus dem Inhalt des Viewport-Meta-Tags.",
@@ -139448,7 +139485,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportLarge_severity_zoomLimited_when": "Das Tag begrenzt das Zoomen auf 200 % oder mehr, aber unter 500 %: ein maximum-scale von 2 bis unter 5.",
       "metaViewportLarge_severity_zoomLimited_why": "Wer deutlich weiter als 200 % zoomen muss, kann die Seite nicht so weit vergrößern wie nötig.",
       "metaViewportLarge_severity_zoomCapped_when": "Das Tag erlaubt das Zoomen, begrenzt es aber auf über 100 % und unter 200 %: ein maximum-scale über 1 und unter 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf die 200 %, die WCAG verlangt, sodass mancher Text für sie zu klein bleiben kann.",
+      "metaViewportLarge_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf 200 %, sodass mancher Text für sie zu klein bleiben kann.",
       "metaViewportLarge_severity_zoomDisabled_when": "Das Tag schaltet das Zoomen aus: user-scalable=no oder ein maximum-scale von 1 oder weniger.",
       "metaViewportLarge_severity_zoomDisabled_why": "Menschen mit Sehbehinderung können die Seite per Fingerzoom gar nicht vergrößern und sind auf Browsereinstellungen angewiesen, die das womöglich nicht aufheben.",
       "metaViewportLarge_description": "Prüft, ob <meta name=\"viewport\"> nicht user-scalable=no oder maximum-scale unter 5 (500 %) setzt.",
@@ -139518,7 +139555,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "htmlXmlLangMismatch_summary_fail": "Die Attribute lang („{{lang}}“) und xml:lang („{{xmlLang}}“) deklarieren unterschiedliche Sprachen.",
       "htmlXmlLangMismatch_hint_fail": "Lassen Sie lang und xml:lang dieselbe Hauptsprache deklarieren, oder entfernen Sie das veraltete Attribut xml:lang.",
       "avoidInlineSpacing_title": "Inline-Stile dürfen Nutzende nicht daran hindern, Textabstände zu vergrößern",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "Ein Inline-Stil erzwingt mit !important einen Zeilen-, Zeichen- oder Wortabstand unterhalb dessen, was WCAG 1.4.12 verlangt.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "Ein Inline-Stil erzwingt mit !important einen Zeilen-, Zeichen- oder Wortabstand unterhalb der Werte, die Lesende einstellen können müssen.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "Wer zum Lesen größere Textabstände einstellt, wie viele Menschen mit Legasthenie, kann sie für diesen Text mit Werkzeugen, die die Seite umgestalten, nicht vergrößern, er bleibt aber so lesbar, wie er ist.",
       "avoidInlineSpacing_description": "Prüft, dass ein per !important erzwungener Wert für line-height, letter-spacing oder word-spacing bereits die Abstände erreicht, die Nutzende anwenden können müssen (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), sodass dem Nutzer nichts zu überschreiben bleibt.",
       "avoidInlineSpacing_summary_fail": "Der Inline-Stil dieses Elements erzwingt {{declarations}} mit !important{{#fontSizePx}} bei seiner Schriftgröße von {{fontSizePx}}px{{/fontSizePx}}, unterhalb der Abstände, die Nutzende anwenden können müssen ({{limits}}), daher können sie sie nicht vergrößern.",
@@ -139895,7 +139932,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_lean_caution_radio": "Die Beschriftung jeder Option kann die ganze Frage schon selbst sagen.",
       "symbolGraphicContrast_title": "Als Grafik verwendete Symbole sollten einen Kontrast von mindestens 3:1 haben",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbole, die Informationen tragen, liegen unter 3:1 gegenüber ihrem Hintergrund.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Menschen mit Sehbehinderung können die Symbole womöglich nicht erkennen, die den niedrigsten Kontrast verfehlen, den WCAG für Text oder Grafik festlegt.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Menschen mit Sehbehinderung können die Symbole womöglich nicht erkennen, die 3:1 verfehlen, den niedrigsten Kontrast, der für Text oder Grafik verlangt wird.",
       "symbolGraphicContrast_description": "Fragt nach Symbolen, die als Text ohne Buchstaben oder Ziffern gezeichnet sind, etwa Bewertungssterne, Punkte, Pfeile oder Häkchen, deren Kontrast zu ihrem Hintergrund unter den 3:1 liegt, die eine zum Verständnis des Inhalts nötige Grafik erreichen muss.",
       "symbolGraphicContrast_summary_cantTell": "Diese Symbole, „{{symbols}}“, haben einen Kontrast von {{ratio}}:1 zu ihrem Hintergrund, unter den 3:1, die eine zum Verständnis des Inhalts nötige Grafik erreichen muss.",
       "symbolGraphicContrast_hint_cantTell": "Wenn die Symbole Informationen zeigen, etwa eine Bewertung oder einen Status, geben Sie ihnen eine Farbe, die 3:1 zu ihrem Hintergrund erreicht. Wenn sie nur schmücken oder ein Text daneben dasselbe sagt, ist das nicht nötig.",
@@ -139967,6 +140004,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_title": "Nur für den Zeiger bestimmte Event-Handler sollten ein per Tastatur erreichbares Äquivalent haben",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Ein Zeiger-Handler am Element bewirkt etwas, das sich per Tastatur nicht auslösen lässt: Es gibt keinen Tasten-Handler, oder das Element kann keinen Fokus erhalten, um ihn auszuführen.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "Wer nur die Tastatur nutzt, kann diese Aktion am Element nicht auslösen.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Nur Hover- oder Zeigerbewegungs-Handler (mouseover, mouseout, mouseenter, mouseleave, mousemove) haben keine Tastatur-Entsprechung.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "Was das Element beim Überfahren mit der Maus zeigt, erscheint für eine Person, die nur die Tastatur nutzt, nicht, sodass sie es verpasst.",
       "mouseOnlyEventHandlers_description": "Markiert Elemente mit einem nur für den Zeiger bestimmten Event-Handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline oder, mit dem Listener-Hook, per Skript hinzugefügt, ohne per Tastatur erreichbares Äquivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), zur manuellen Überprüfung.",
       "mouseOnlyEventHandlers_summary_cantTell": "Dieses Element hat {{attrs}}, aber keinen entsprechenden, per Tastatur erreichbaren Handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Prüfen Sie mit der Tastatur, ob sich dieses Verhalten auslösen lässt: Ein per Skript hinzugefügter Tastatur-Handler zählt, und ein rein visueller Hover-Effekt braucht keinen. Falls nicht, fügen Sie eine Tastaturbedienung hinzu, die dasselbe bewirkt (onkeydown oder onfocus/onblur für Hover-Verhalten).",
@@ -140633,9 +140672,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrast_hint_colorScheme_light": "In the page's light color scheme, this text has a contrast ratio of {{ratio}}:1 against {{backgroundHex}}, below {{threshold}}:1. Change its colors in that scheme so the ratio reaches it.",
       "contrastMinimum_title": "Text meets minimum color contrast (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "The text is below the ratio its size needs, but reaches 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.",
       "contrastMinimum_severity_belowThreeToOne_when": "The text is below 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
       "contrastMinimum_severity_notMeasured_when": "The contrast the letters are seen at is not known: they are drawn by an outline or a shadow whose best color reaches the ratio, or the measurement was lost or not completed.",
       "contrastMinimum_severity_notMeasured_why": "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
       "contrastMinimum_description": "Checks that visible text has a contrast ratio of at least 4.5:1 (normal) or 3:1 (large), when contrast is computable from CSS.",
@@ -140656,12 +140695,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Resize the window to see which words {{pseudoElement}} paints, and check that each color reaches its ratio there; if one falls short, change it.",
       "contrastMinimum_hint_cantTell_outline": "Zoom in and measure the color that forms most of each letter against the background; it needs {{threshold}}:1.",
       "contrastEnhanced_title": "Text meets enhanced color contrast (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
-      "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
+      "contrastEnhanced_severity_meetsMinimum_when": "The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.",
       "contrastEnhanced_severity_belowThreeToOne_when": "The text is below 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
       "contrastEnhanced_severity_notMeasured_when": "The contrast the text is seen at is not known: its background could not be worked out, or the measurement was lost or not completed.",
       "contrastEnhanced_severity_notMeasured_why": "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
       "contrastEnhanced_description": "Checks that visible text has a contrast ratio of at least 7:1 (normal) or 4.5:1 (large), when contrast is computable from CSS.",
@@ -140704,8 +140743,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_title": "Pointer targets must be at least 24x24px large, or leave sufficient distance to other targets",
       "targetSizeMinimum_severity_underMinimum_when": "The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.",
       "targetSizeMinimum_severity_underMinimum_why": "People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.",
       "targetSizeMinimum_description": "Checks that pointer-operable targets have an effective hit region of at least 24 by 24 CSS pixels, or meet an allowed exception (e.g. sufficient spacing).",
       "targetSizeMinimum_summary_fail": "Target is {{widthPx}}×{{heightPx}} CSS px at a {{viewportWidth}}px-wide viewport, under 24×24, and too close to another target{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px where {{minDistancePx}} px is needed.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "The part of this target a pointer can hit spans {{widthPx}}×{{heightPx}} CSS px but fits only a {{squarePx}}×{{squarePx}} square at a {{viewportWidth}}px-wide viewport, under 24×24, and too close to another target{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px where {{minDistancePx}} px is needed.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
@@ -140722,10 +140761,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "The part of this target a pointer can hit spans {{widthPx}}×{{heightPx}} CSS px but fits only a {{squarePx}}×{{squarePx}} square at a {{viewportWidth}}px-wide viewport, smaller than 24×24, in a box that stays in place as the page scrolls, and the page's targets under 24×24{{#neighbour}}, such as {{neighbour}},{{/neighbour}} pass within its reach as it scrolls.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Scroll the page and check whether another target comes so close that a 24 px circle centred on this one reaches it, or its own circle. If one does, make the target at least 24×24 CSS px or keep it clear of the page's targets.",
       "targetSizeEnhanced_title": "Pointer targets must be at least 44x44px large",
-      "targetSizeEnhanced_severity_underMinimum_when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets at level AA.",
+      "targetSizeEnhanced_severity_underMinimum_when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the minimum target size.",
       "targetSizeEnhanced_severity_underMinimum_why": "People with a tremor or limited precision often need several tries to hit it, though they can use it in the end.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but no 44 by 44 square.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, the minimum target size, but no 44 by 44 square.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.",
       "targetSizeEnhanced_description": "Checks that pointer-operable targets have an effective hit region of at least 44 by 44 CSS pixels, or meet an allowed exception (inline, user-agent sizing, essential).",
       "targetSizeEnhanced_summary_fail": "Target is {{widthPx}}×{{heightPx}} CSS px at a {{viewportWidth}}px-wide viewport, under 44×44.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "The part of this target a pointer can hit spans {{widthPx}}×{{heightPx}} CSS px but fits only a {{squarePx}}×{{squarePx}} square at a {{viewportWidth}}px-wide viewport, under 44×44.{{#clippedBy}} Its ancestor {{clippedBy}} cuts it to that size with {{clipProperty}}.{{/clippedBy}}",
@@ -141437,7 +141476,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.",
       "metaViewportZoomEnabled_description": "Checks that <meta name=\"viewport\"> does not set user-scalable=no or maximum-scale below 2 (200%).",
       "metaViewportZoomEnabled_summary_fail": "This viewport meta tag stops users from zooming in ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Remove user-scalable=no and any maximum-scale below 2 from the viewport meta content.",
@@ -141699,7 +141738,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportLarge_severity_zoomLimited_when": "The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5.",
       "metaViewportLarge_severity_zoomLimited_why": "People who need to zoom well past 200% can't enlarge the page as far as they need.",
       "metaViewportLarge_severity_zoomCapped_when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+      "metaViewportLarge_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.",
       "metaViewportLarge_severity_zoomDisabled_when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
       "metaViewportLarge_severity_zoomDisabled_why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
       "metaViewportLarge_description": "Checks that <meta name=\"viewport\"> does not set user-scalable=no or maximum-scale below 5 (500%).",
@@ -141769,7 +141808,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "htmlXmlLangMismatch_summary_fail": "The lang (\"{{lang}}\") and xml:lang (\"{{xmlLang}}\") attributes declare different languages.",
       "htmlXmlLangMismatch_hint_fail": "Make lang and xml:lang declare the same primary language, or remove the deprecated xml:lang attribute.",
       "avoidInlineSpacing_title": "Inline style must not keep users from increasing text spacing",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "An inline style forces a line, letter or word spacing below the values a reader must be able to set, with !important.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       "avoidInlineSpacing_description": "Checks that where inline style forces line-height, letter-spacing or word-spacing with !important, the value already reaches the spacing users must be able to apply (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), so the user has nothing left to override.",
       "avoidInlineSpacing_summary_fail": "This element's inline style forces {{declarations}} with !important{{#fontSizePx}} at its {{fontSizePx}}px font size{{/fontSizePx}}, below the spacing users must be able to apply ({{limits}}), so they can't increase it.",
@@ -142146,7 +142185,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_lean_caution_radio": "Each option’s own label may say the whole question.",
       "symbolGraphicContrast_title": "Symbols used as a graphic should have a contrast of at least 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbols that carry information are under 3:1 against their background.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Users with low vision may not make out the symbols, which miss the lowest contrast WCAG sets for any text or graphic.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic.",
       "symbolGraphicContrast_description": "Asks about symbols drawn as text with no letter or digit, such as rating stars, dots, arrows or check marks, whose contrast against their background is under the 3:1 a graphic needed to understand the content must reach.",
       "symbolGraphicContrast_summary_cantTell": "These symbols, “{{symbols}}”, have a contrast of {{ratio}}:1 against their background, under the 3:1 a graphic needed to understand the content must reach.",
       "symbolGraphicContrast_hint_cantTell": "If the symbols show information, such as a rating or a status, give them a colour that reaches 3:1 against their background. If they only decorate, or a text beside them says the same, they need not.",
@@ -142218,6 +142257,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_title": "Pointer-only event handlers should have a keyboard-reachable equivalent",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "A person using only a keyboard can't trigger this action on the element.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "What the element shows on hover doesn't appear for a person using only a keyboard, who misses it.",
       "mouseOnlyEventHandlers_description": "Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline or, with the listener hook, added from script, and no keyboard-reachable equivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), for manual review.",
       "mouseOnlyEventHandlers_summary_cantTell": "This element has {{attrs}} but no keyboard-reachable equivalent handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Check with the keyboard whether this behavior can be triggered: a keyboard handler added from script counts, and a purely visual hover effect needs none. If it can’t be, add keyboard handling that does the same thing (onkeydown, or onfocus/onblur for hover behavior).",
@@ -142884,9 +142925,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrast_hint_colorScheme_light": "En el esquema de color claro de la página, este texto tiene una relación de contraste de {{ratio}}:1 sobre {{backgroundHex}}, inferior a {{threshold}}:1. Cambiar sus colores en ese esquema para que la relación lo alcance.",
       "contrastMinimum_title": "El texto cumple el contraste de color mínimo (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "El texto está por debajo de la relación de contraste que exige su tamaño, pero alcanza 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que las WCAG piden al texto grande y a los gráficos.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que se pide al texto grande y a los gráficos.",
       "contrastMinimum_severity_belowThreeToOne_when": "El texto está por debajo de 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliarlo o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que las WCAG piden a cualquier texto.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliar o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que se pide a cualquier texto.",
       "contrastMinimum_severity_notMeasured_when": "No se sabe con qué contraste se ven las letras: se dibujan con un contorno o una sombra cuyo mejor color alcanza la relación, o la medición se perdió o no se completó.",
       "contrastMinimum_severity_notMeasured_why": "Si el texto no llega, podría ser tan difícil de leer como un texto por debajo de 3:1, que muchas personas con baja visión no pueden leer sin ayuda.",
       "contrastMinimum_description": "Comprueba que el texto visible tenga una relación de contraste de al menos 4,5:1 (normal) o 3:1 (grande), cuando el contraste es computable a partir de CSS.",
@@ -142907,12 +142948,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Cambiar el tamaño de la ventana para ver qué palabras dibuja {{pseudoElement}} y comprobar que cada color alcanza allí su relación; si uno no la alcanza, cambiarlo.",
       "contrastMinimum_hint_cantTell_outline": "Ampliar y medir frente al fondo el color que forma la mayor parte de cada letra; necesita {{threshold}}:1.",
       "contrastEnhanced_title": "El texto cumple el contraste de color mejorado (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación de contraste que WCAG 1.4.3 pide en el nivel AA al texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
-      "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen baja visión, pueden leer texto con el contraste que WCAG pide en el nivel AA; más contraste solo lo facilita.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto alcanza 3:1, pero no 4,5:1, la relación que WCAG 1.4.3 pide en el nivel AA al texto que no es grande.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que las WCAG piden al texto grande y a los gráficos.",
+      "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación mínima para el texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de baja visión, pueden leer texto con el contraste mínimo; más contraste solo lo facilita.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto alcanza 3:1, pero no 4,5:1, la relación mínima para el texto que no es grande.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que se pide al texto grande y a los gráficos.",
       "contrastEnhanced_severity_belowThreeToOne_when": "El texto está por debajo de 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliarlo o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que las WCAG piden a cualquier texto.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliar o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que se pide a cualquier texto.",
       "contrastEnhanced_severity_notMeasured_when": "No se sabe con qué contraste se ve el texto: no se pudo deducir su fondo, o la medición se perdió o no se completó.",
       "contrastEnhanced_severity_notMeasured_why": "Si el texto no llega, podría ser tan difícil de leer como un texto por debajo de 3:1, que muchas personas con baja visión no pueden leer sin ayuda.",
       "contrastEnhanced_description": "Comprueba que el texto visible tenga una relación de contraste de al menos 7:1 (normal) o 4,5:1 (grande), cuando el contraste es computable a partir de CSS.",
@@ -142955,8 +142996,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_title": "Los objetivos de puntero deben tener al menos 24x24px de tamaño, o dejar suficiente distancia respecto a otros objetivos",
       "targetSizeMinimum_severity_underMinimum_when": "El objetivo no admite un cuadrado de 24 por 24 px CSS y está demasiado cerca de otro objetivo para la excepción de espaciado.",
       "targetSizeMinimum_severity_underMinimum_why": "Las personas con temblor o poca precisión a menudo no lo alcanzan o pulsan el objetivo de al lado, y necesitan varios intentos para usarlo.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, como pide WCAG 2.5.8, pero no el tamaño mayor que la regla está configurada para exigir.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen poca precisión, pueden alcanzar un objetivo del tamaño que WCAG pide en el nivel AA; uno mayor solo lo facilita.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, el tamaño mínimo de un objetivo, pero no el tamaño mayor que la regla está configurada para exigir.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de precisión limitada, pueden acertar un objetivo del tamaño mínimo; uno mayor solo lo facilita.",
       "targetSizeMinimum_description": "Comprueba que los objetivos operables por puntero tengan una zona de contacto efectiva de al menos 24 por 24 píxeles CSS, o cumplan una excepción permitida (por ejemplo, espaciado suficiente).",
       "targetSizeMinimum_summary_fail": "El objetivo mide {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, menos de 24×24, y está demasiado cerca de otro objetivo{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px cuando se necesitan {{minDistancePx}}.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "La parte de este objetivo que un puntero puede alcanzar abarca {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, pero solo cabe en ella un cuadrado de {{squarePx}}×{{squarePx}}, menos de 24×24, y está demasiado cerca de otro objetivo{{#neighbour}} ({{neighbour}}){{/neighbour}}: {{distancePx}} px cuando se necesitan {{minDistancePx}}.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
@@ -142973,10 +143014,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "La parte de este objetivo que un puntero puede alcanzar abarca {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, pero solo cabe en ella un cuadrado de {{squarePx}}×{{squarePx}}, menos de 24×24, en una caja que se queda en su sitio al desplazar la página, y objetivos de la página de menos de 24×24{{#neighbour}}, como {{neighbour}},{{/neighbour}} pasan a su alcance durante el desplazamiento.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Desplazar la página y comprobar si otro objetivo se acerca tanto que un círculo de 24 px centrado en este lo alcanza, o alcanza su propio círculo. Si es así, hacer el objetivo de al menos 24×24 px CSS o mantenerlo apartado de los objetivos de la página.",
       "targetSizeEnhanced_title": "Los objetivos de puntero deben tener al menos 44x44px de tamaño",
-      "targetSizeEnhanced_severity_underMinimum_when": "La parte del objetivo que un puntero puede alcanzar no admite un cuadrado de 24 por 24 px CSS, el tamaño que fija WCAG 2.5.8 en el nivel AA.",
+      "targetSizeEnhanced_severity_underMinimum_when": "La parte del objetivo que un puntero puede alcanzar no admite ningún cuadrado de 24 por 24 px CSS, el tamaño mínimo de un objetivo.",
       "targetSizeEnhanced_severity_underMinimum_why": "Las personas con temblor o poca precisión a menudo necesitan varios intentos para alcanzarlo, aunque al final pueden usarlo.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, como pide WCAG 2.5.8, pero no uno de 44 por 44.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen poca precisión, pueden alcanzar un objetivo del tamaño que WCAG pide en el nivel AA; uno mayor solo lo facilita.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, el tamaño mínimo de un objetivo, pero no uno de 44 por 44.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de precisión limitada, pueden acertar un objetivo del tamaño mínimo; uno mayor solo lo facilita.",
       "targetSizeEnhanced_description": "Comprueba que los objetivos operables por puntero tengan una zona de contacto efectiva de al menos 44 por 44 píxeles CSS, o cumplan una excepción permitida (en línea, tamaño fijado por el navegador, esencial).",
       "targetSizeEnhanced_summary_fail": "El objetivo mide {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, menos de 44×44.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "La parte de este objetivo que un puntero puede alcanzar abarca {{widthPx}}×{{heightPx}} px CSS en una ventana de {{viewportWidth}} px de ancho, pero solo cabe en ella un cuadrado de {{squarePx}}×{{squarePx}}, menos de 44×44.{{#clippedBy}} Su ancestro {{clippedBy}} lo recorta a ese tamaño con {{clipProperty}}.{{/clippedBy}}",
@@ -143688,7 +143729,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "La etiqueta desactiva el zoom: user-scalable=no, o un maximum-scale de 1 o menos.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "Las personas con baja visión no pueden ampliar la página en absoluto con el gesto de pellizcar, y dependen de ajustes del navegador que quizá no lo anulen.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "La etiqueta permite el zoom pero lo limita por encima del 100 % y por debajo del 200 %: un maximum-scale mayor que 1 y menor que 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 % que pide WCAG, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 %, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
       "metaViewportZoomEnabled_description": "Comprueba que <meta name=\"viewport\"> no establezca user-scalable=no ni maximum-scale por debajo de 2 (200%).",
       "metaViewportZoomEnabled_summary_fail": "Esta etiqueta meta viewport impide que se amplíe la página ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Eliminar user-scalable=no y cualquier maximum-scale por debajo de 2 del contenido de la etiqueta meta viewport.",
@@ -143950,7 +143991,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportLarge_severity_zoomLimited_when": "La etiqueta limita el zoom al 200 % o más, pero por debajo del 500 %: un maximum-scale de 2 a menos de 5.",
       "metaViewportLarge_severity_zoomLimited_why": "Quien necesita ampliar mucho más allá del 200 % no puede agrandar la página tanto como necesita.",
       "metaViewportLarge_severity_zoomCapped_when": "La etiqueta permite el zoom pero lo limita por encima del 100 % y por debajo del 200 %: un maximum-scale mayor que 1 y menor que 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 % que pide WCAG, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
+      "metaViewportLarge_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 %, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
       "metaViewportLarge_severity_zoomDisabled_when": "La etiqueta desactiva el zoom: user-scalable=no, o un maximum-scale de 1 o menos.",
       "metaViewportLarge_severity_zoomDisabled_why": "Las personas con baja visión no pueden ampliar la página en absoluto con el gesto de pellizcar, y dependen de ajustes del navegador que quizá no lo anulen.",
       "metaViewportLarge_description": "Comprueba que <meta name=\"viewport\"> no establezca user-scalable=no ni maximum-scale por debajo de 5 (500%).",
@@ -144020,7 +144061,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "htmlXmlLangMismatch_summary_fail": "Los atributos lang (\"{{lang}}\") y xml:lang (\"{{xmlLang}}\") declaran idiomas diferentes.",
       "htmlXmlLangMismatch_hint_fail": "Hacer que lang y xml:lang declaren el mismo idioma principal, o eliminar el atributo obsoleto xml:lang.",
       "avoidInlineSpacing_title": "El estilo en línea no debe impedir que el usuario aumente el espaciado del texto",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "Un estilo en línea fuerza con !important un interlineado, espaciado entre letras o entre palabras por debajo de lo que pide WCAG 1.4.12.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "Un estilo en línea fuerza con !important un interlineado, espaciado entre letras o entre palabras por debajo de los valores que quien lee debe poder fijar.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "Quienes amplían el espaciado del texto para leer, como muchas personas con dislexia, no pueden ampliarlo en este texto con herramientas que cambian el estilo de la página, aunque sigue siendo legible tal como está.",
       "avoidInlineSpacing_description": "Comprueba que cuando el estilo en línea fuerza line-height, letter-spacing o word-spacing con !important, el valor ya alcanza el espaciado que el usuario debe poder aplicar (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), por lo que al usuario no le queda nada que anular.",
       "avoidInlineSpacing_summary_fail": "El estilo en línea de este elemento fuerza {{declarations}} con !important{{#fontSizePx}} con su tamaño de fuente de {{fontSizePx}}px{{/fontSizePx}}, por debajo del espaciado que el usuario debe poder aplicar ({{limits}}), así que no se puede aumentar.",
@@ -144397,7 +144438,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_lean_caution_radio": "La etiqueta de cada opción puede decir por sí sola la pregunta entera.",
       "symbolGraphicContrast_title": "Los símbolos usados como gráfico deberían tener un contraste de al menos 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Unos símbolos que transmiten información tienen menos de 3:1 respecto a su fondo.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Las personas con baja visión pueden no distinguir los símbolos, que no alcanzan el contraste más bajo que WCAG fija para cualquier texto o gráfico.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Las personas con baja visión pueden no distinguir los símbolos, que no alcanzan 3:1, el contraste más bajo que se pide a cualquier texto o gráfico.",
       "symbolGraphicContrast_description": "Pregunta por símbolos dibujados como texto sin ninguna letra ni cifra, como estrellas de valoración, puntos, flechas o marcas de verificación, cuyo contraste con su fondo está por debajo del 3:1 que debe alcanzar un gráfico necesario para entender el contenido.",
       "symbolGraphicContrast_summary_cantTell": "Estos símbolos, «{{symbols}}», tienen un contraste de {{ratio}}:1 con su fondo, por debajo del 3:1 que debe alcanzar un gráfico necesario para entender el contenido.",
       "symbolGraphicContrast_hint_cantTell": "Si los símbolos muestran información, como una valoración o un estado, darles un color que alcance 3:1 con su fondo. Si solo decoran, o un texto a su lado dice lo mismo, no hace falta.",
@@ -144469,6 +144510,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_title": "Los controladores de eventos exclusivos de puntero deberían tener un equivalente alcanzable por teclado",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un controlador de puntero del elemento hace algo que no se puede activar con el teclado: no hay controlador de teclas, o el elemento no puede recibir el foco para ejecutarlo.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "Quien usa solo el teclado no puede activar esta acción en el elemento.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Solo los controladores de paso del puntero o de movimiento (mouseover, mouseout, mouseenter, mouseleave, mousemove) carecen de equivalente de teclado.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "Lo que el elemento muestra al pasar el puntero no aparece para una persona que solo usa el teclado, que se lo pierde.",
       "mouseOnlyEventHandlers_description": "Señala elementos con un controlador de eventos exclusivo de puntero (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en línea o, con el hook de detectores, añadido por script, y sin un controlador equivalente alcanzable por teclado (onkeydown/onkeyup/onkeypress/onfocus/onblur), para su revisión manual.",
       "mouseOnlyEventHandlers_summary_cantTell": "Este elemento tiene {{attrs}} pero ningún controlador equivalente alcanzable por teclado.",
       "mouseOnlyEventHandlers_hint_cantTell": "Comprobar con el teclado si este comportamiento se puede activar: un manejador de teclado añadido por script cuenta, y un efecto puramente visual al pasar el ratón no necesita ninguno. Si no se puede, añadir un manejo de teclado que haga lo mismo (onkeydown, u onfocus/onblur para el comportamiento al pasar el ratón).",
@@ -145135,9 +145178,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrast_hint_colorScheme_light": "Dans le jeu de couleurs clair de la page, ce texte a un ratio de contraste de {{ratio}}:1 sur {{backgroundHex}}, inférieur à {{threshold}}:1. Modifiez ses couleurs dans ce jeu de couleurs pour que le ratio l’atteigne.",
       "contrastMinimum_title": "Le texte respecte le contraste minimum (AA)",
       "contrastMinimum_severity_reachesThreeToOne_when": "Le texte est sous le ratio de contraste que demande sa taille, mais atteint 3:1.",
-      "contrastMinimum_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste que les WCAG demandent au texte de grande taille et aux éléments graphiques.",
+      "contrastMinimum_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste demandé au texte de grande taille et aux éléments graphiques.",
       "contrastMinimum_severity_belowThreeToOne_when": "Le texte est sous 3:1.",
-      "contrastMinimum_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas que les WCAG demandent à un texte.",
+      "contrastMinimum_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas demandé à un texte.",
       "contrastMinimum_severity_notMeasured_when": "Le contraste auquel les lettres sont vues n’est pas connu : elles sont dessinées par un contour ou une ombre dont la meilleure couleur atteint le ratio, ou la mesure a été perdue ou n’a pas abouti.",
       "contrastMinimum_severity_notMeasured_why": "Si le texte n’atteint pas le ratio, il peut être aussi difficile à lire qu’un texte sous 3:1, que beaucoup de personnes malvoyantes ne peuvent pas lire sans aide.",
       "contrastMinimum_description": "Vérifie que le texte visible atteint un ratio de contraste d’au moins 4,5:1 (texte normal) ou 3:1 (grand texte), lorsque le contraste est calculable à partir du CSS.",
@@ -145158,12 +145201,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Redimensionnez la fenêtre pour voir quels mots {{pseudoElement}} peint, et vérifiez que chaque couleur y atteint son ratio ; si l’une n’y parvient pas, modifiez-la.",
       "contrastMinimum_hint_cantTell_outline": "Zoomez et mesurez la couleur qui forme l’essentiel de chaque lettre par rapport à l’arrière-plan ; elle doit atteindre {{threshold}}:1.",
       "contrastEnhanced_title": "Le texte respecte le contraste renforcé (AAA)",
-      "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio de contraste que le WCAG 1.4.3 demande au niveau AA pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
-      "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris les personnes malvoyantes, peuvent lire un texte au contraste que le WCAG demande au niveau AA ; plus de contraste ne fait que faciliter la lecture.",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte atteint 3:1, mais pas 4,5:1, le ratio que le WCAG 1.4.3 demande au niveau AA pour un texte qui n’est pas de grande taille.",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste que les WCAG demandent au texte de grande taille et aux éléments graphiques.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio minimal pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, malvoyantes comprises, peuvent lire un texte au contraste minimal ; davantage de contraste ne fait que faciliter la lecture.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte atteint 3:1, mais pas 4,5:1, le ratio minimal pour un texte qui n’est pas de grande taille.",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste demandé au texte de grande taille et aux éléments graphiques.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Le texte est sous 3:1.",
-      "contrastEnhanced_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas que les WCAG demandent à un texte.",
+      "contrastEnhanced_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas demandé à un texte.",
       "contrastEnhanced_severity_notMeasured_when": "Le contraste auquel le texte est vu n’est pas connu : son arrière-plan n’a pas pu être déterminé, ou la mesure a été perdue ou n’a pas abouti.",
       "contrastEnhanced_severity_notMeasured_why": "Si le texte n’atteint pas le ratio, il peut être aussi difficile à lire qu’un texte sous 3:1, que beaucoup de personnes malvoyantes ne peuvent pas lire sans aide.",
       "contrastEnhanced_description": "Vérifie que le texte visible atteint un ratio de contraste d’au moins 7:1 (texte normal) ou 4,5:1 (grand texte), lorsque le contraste est calculable à partir du CSS.",
@@ -145206,8 +145249,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_title": "Les cibles activables au pointeur doivent mesurer au moins 24×24px ou être suffisamment espacées des autres cibles",
       "targetSizeMinimum_severity_underMinimum_when": "La cible ne contient aucun carré de 24 × 24 px CSS et est trop proche d’une autre cible pour l’exception d’espacement.",
       "targetSizeMinimum_severity_underMinimum_why": "Les personnes ayant un tremblement ou une précision réduite le manquent souvent ou atteignent la cible voisine, et doivent s’y reprendre plusieurs fois pour l’utiliser.",
-      "targetSizeMinimum_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, comme le demande le WCAG 2.5.8, mais pas la taille plus grande que la règle est réglée pour exiger.",
-      "targetSizeMinimum_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est réduite, peuvent atteindre une cible de la taille que le WCAG demande au niveau AA ; une cible plus grande ne fait que faciliter la tâche.",
+      "targetSizeMinimum_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, la taille minimale d’une cible, mais pas la taille plus grande que la règle est réglée pour exiger.",
+      "targetSizeMinimum_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est limitée, peuvent atteindre une cible de taille minimale ; une plus grande ne fait que faciliter la tâche.",
       "targetSizeMinimum_description": "Vérifie que les cibles activables au pointeur ont une zone cliquable effective d’au moins 24×24 pixels CSS, ou respectent une exception autorisée (par ex. un espacement suffisant).",
       "targetSizeMinimum_summary_fail": "La cible mesure {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, moins de 24×24, et est trop proche d’une autre cible{{#neighbour}} ({{neighbour}}){{/neighbour}} : {{distancePx}} px là où il en faut {{minDistancePx}}.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "La partie de cette cible qu’un pointeur peut atteindre s’étend sur {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, mais ne contient qu’un carré de {{squarePx}}×{{squarePx}}, moins de 24×24, et est trop proche d’une autre cible{{#neighbour}} ({{neighbour}}){{/neighbour}} : {{distancePx}} px là où il en faut {{minDistancePx}}.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
@@ -145224,10 +145267,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "La partie de cette cible qu’un pointeur peut atteindre s’étend sur {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, mais ne contient qu’un carré de {{squarePx}}×{{squarePx}}, moins de 24×24, dans une boîte qui reste en place quand la page défile, et des cibles de la page de moins de 24×24{{#neighbour}}, comme {{neighbour}},{{/neighbour}} passent à sa portée pendant le défilement.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "Faites défiler la page et vérifiez si une autre cible s’approche au point qu’un cercle de 24 px centré sur celle-ci l’atteigne, ou atteigne son propre cercle. Si c’est le cas, agrandissez la cible à au moins 24×24 px CSS ou tenez-la à l’écart des cibles de la page.",
       "targetSizeEnhanced_title": "Les cibles activables au pointeur doivent mesurer au moins 44×44px",
-      "targetSizeEnhanced_severity_underMinimum_when": "La partie de la cible qu’un pointeur peut atteindre ne contient aucun carré de 24 × 24 px CSS, la taille que fixe le WCAG 2.5.8 au niveau AA.",
+      "targetSizeEnhanced_severity_underMinimum_when": "La partie de la cible qu’un pointeur peut atteindre ne contient aucun carré de 24 × 24 px CSS, la taille minimale d’une cible.",
       "targetSizeEnhanced_severity_underMinimum_why": "Les personnes ayant un tremblement ou une précision réduite doivent souvent s’y reprendre plusieurs fois pour l’atteindre, mais finissent par pouvoir l’utiliser.",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, comme le demande le WCAG 2.5.8, mais aucun carré de 44 × 44.",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est réduite, peuvent atteindre une cible de la taille que le WCAG demande au niveau AA ; une cible plus grande ne fait que faciliter la tâche.",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, la taille minimale d’une cible, mais aucun carré de 44 × 44.",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est limitée, peuvent atteindre une cible de taille minimale ; une plus grande ne fait que faciliter la tâche.",
       "targetSizeEnhanced_description": "Vérifie que les cibles activables au pointeur ont une zone cliquable effective d’au moins 44×44 pixels CSS, ou respectent une exception autorisée (contenu en ligne, taille fixée par le navigateur, essentielle).",
       "targetSizeEnhanced_summary_fail": "La cible mesure {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, moins de 44×44.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "La partie de cette cible qu’un pointeur peut atteindre s’étend sur {{widthPx}}×{{heightPx}} px CSS dans une zone d’affichage de {{viewportWidth}} px de large, mais ne contient qu’un carré de {{squarePx}}×{{squarePx}}, moins de 44×44.{{#clippedBy}} Son ancêtre {{clippedBy}} la rogne à cette taille avec {{clipProperty}}.{{/clippedBy}}",
@@ -145939,7 +145982,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "La balise désactive le zoom : user-scalable=no, ou un maximum-scale de 1 ou moins.",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "Les personnes malvoyantes ne peuvent pas du tout agrandir la page en pinçant l’écran, et dépendent de réglages du navigateur qui ne passent pas toujours outre.",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "La balise permet le zoom mais le plafonne au-dessus de 100 % et en dessous de 200 % : un maximum-scale supérieur à 1 et inférieur à 2.",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’aux 200 % que demande le WCAG : une partie du texte peut rester trop petite pour elles.",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’à 200 % : une partie du texte peut rester trop petite pour elles.",
       "metaViewportZoomEnabled_description": "Vérifie que <meta name=\"viewport\"> ne définit pas user-scalable=no ni maximum-scale en dessous de 2 (200 %).",
       "metaViewportZoomEnabled_summary_fail": "Cette balise meta viewport empêche de zoomer ({{reasons}}).",
       "metaViewportZoomEnabled_hint_fail": "Retirez user-scalable=no et tout maximum-scale inférieur à 2 du contenu de la balise meta viewport.",
@@ -146201,7 +146244,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportLarge_severity_zoomLimited_when": "La balise plafonne le zoom à 200 % ou plus, mais en dessous de 500 % : un maximum-scale de 2 à moins de 5.",
       "metaViewportLarge_severity_zoomLimited_why": "Les personnes qui doivent zoomer bien au-delà de 200 % ne peuvent pas agrandir la page autant que nécessaire.",
       "metaViewportLarge_severity_zoomCapped_when": "La balise permet le zoom mais le plafonne au-dessus de 100 % et en dessous de 200 % : un maximum-scale supérieur à 1 et inférieur à 2.",
-      "metaViewportLarge_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’aux 200 % que demande le WCAG : une partie du texte peut rester trop petite pour elles.",
+      "metaViewportLarge_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’à 200 % : une partie du texte peut rester trop petite pour elles.",
       "metaViewportLarge_severity_zoomDisabled_when": "La balise désactive le zoom : user-scalable=no, ou un maximum-scale de 1 ou moins.",
       "metaViewportLarge_severity_zoomDisabled_why": "Les personnes malvoyantes ne peuvent pas du tout agrandir la page en pinçant l’écran, et dépendent de réglages du navigateur qui ne passent pas toujours outre.",
       "metaViewportLarge_description": "Vérifie que <meta name=\"viewport\"> ne définit pas user-scalable=no ni maximum-scale en dessous de 5 (500 %).",
@@ -146271,7 +146314,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "htmlXmlLangMismatch_summary_fail": "Les attributs lang (« {{lang}} ») et xml:lang (« {{xmlLang}} ») déclarent des langues différentes.",
       "htmlXmlLangMismatch_hint_fail": "Faites en sorte que lang et xml:lang déclarent la même langue principale, ou retirez l’attribut obsolète xml:lang.",
       "avoidInlineSpacing_title": "Un style en ligne ne doit pas empêcher l’utilisateur d’augmenter l’espacement du texte",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "Un style en ligne force avec !important un interlignage, un espacement des lettres ou des mots inférieur à ce que demande le WCAG 1.4.12.",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "Un style en ligne force avec !important un interlignage, un espacement des lettres ou des mots inférieur aux valeurs que la personne qui lit doit pouvoir régler.",
       "avoidInlineSpacing_severity_spacingBlocked_why": "Les personnes qui élargissent l’espacement du texte pour lire, comme beaucoup de personnes dyslexiques, ne peuvent pas l’élargir pour ce texte avec des outils qui modifient le style de la page, mais il reste lisible tel quel.",
       "avoidInlineSpacing_description": "Vérifie que lorsqu’un style en ligne force line-height, letter-spacing ou word-spacing avec !important, la valeur atteint déjà l’espacement que l’utilisateur doit pouvoir appliquer (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), ne laissant rien à surcharger à l’utilisateur.",
       "avoidInlineSpacing_summary_fail": "Le style en ligne de cet élément force {{declarations}} avec !important{{#fontSizePx}} pour sa taille de police de {{fontSizePx}}px{{/fontSizePx}}, en dessous de l’espacement que l’utilisateur doit pouvoir appliquer ({{limits}}) : on ne peut donc pas l’augmenter.",
@@ -146648,7 +146691,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_lean_caution_radio": "L’étiquette de chaque option peut formuler à elle seule toute la question.",
       "symbolGraphicContrast_title": "Les symboles utilisés comme graphique devraient avoir un contraste d’au moins 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Des symboles porteurs d’information sont sous 3:1 par rapport à leur arrière-plan.",
-      "symbolGraphicContrast_severity_belowThreshold_why": "Les personnes malvoyantes peuvent ne pas distinguer les symboles, qui n’atteignent pas le contraste le plus bas que les WCAG fixent pour un texte ou un graphique.",
+      "symbolGraphicContrast_severity_belowThreshold_why": "Les personnes malvoyantes peuvent ne pas distinguer les symboles, qui n’atteignent pas 3:1, le contraste le plus bas demandé à un texte ou à un graphique.",
       "symbolGraphicContrast_description": "Signale les symboles dessinés comme du texte sans lettre ni chiffre, comme des étoiles de notation, des points, des flèches ou des coches, dont le contraste avec leur arrière-plan est inférieur au 3:1 que doit atteindre un graphique nécessaire pour comprendre le contenu.",
       "symbolGraphicContrast_summary_cantTell": "Ces symboles, « {{symbols}} », ont un contraste de {{ratio}}:1 avec leur arrière-plan, inférieur au 3:1 que doit atteindre un graphique nécessaire pour comprendre le contenu.",
       "symbolGraphicContrast_hint_cantTell": "Si les symboles donnent une information, comme une note ou un état, donnez-leur une couleur qui atteint 3:1 avec leur arrière-plan. S’ils ne font que décorer, ou si un texte à côté dit la même chose, ce n’est pas nécessaire.",
@@ -146720,6 +146763,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_title": "Les gestionnaires d’événements réservés au pointeur devraient avoir un équivalent accessible au clavier",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un gestionnaire de pointeur de l’élément fait quelque chose qu’on ne peut pas déclencher au clavier : il n’y a pas de gestionnaire de touches, ou l’élément ne peut pas recevoir le focus pour l’exécuter.",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "Une personne qui n’utilise que le clavier ne peut pas déclencher cette action sur l’élément.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "Seuls des gestionnaires de survol ou de déplacement du pointeur (mouseover, mouseout, mouseenter, mouseleave, mousemove) n’ont pas d’équivalent clavier.",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "Ce que l’élément affiche au survol n’apparaît pas pour une personne qui n’utilise que le clavier, qui le manque.",
       "mouseOnlyEventHandlers_description": "Signale les éléments ayant un gestionnaire d’événement réservé au pointeur (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en ligne ou, avec le hook d’écouteurs, ajouté par script, sans équivalent accessible au clavier (onkeydown/onkeyup/onkeypress/onfocus/onblur), pour une vérification manuelle.",
       "mouseOnlyEventHandlers_summary_cantTell": "Cet élément a {{attrs}} mais aucun gestionnaire équivalent accessible au clavier.",
       "mouseOnlyEventHandlers_hint_cantTell": "Vérifiez au clavier si ce comportement peut être déclenché : un gestionnaire clavier ajouté par script compte, et un simple effet visuel au survol n’en demande aucun. Sinon, ajoutez une gestion du clavier qui fait la même chose (onkeydown, ou onfocus/onblur pour un comportement au survol).",
@@ -147386,9 +147431,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrast_hint_colorScheme_light": "ページのライトな配色では、このテキストの {{backgroundHex}} に対するコントラスト比は {{ratio}}:1 で、{{threshold}}:1 を下回ります。比がこの値に達するよう、その配色でのテキストの色を変更してください。",
       "contrastMinimum_title": "テキストが最低限の色のコントラスト (AA) を満たしていること",
       "contrastMinimum_severity_reachesThreeToOne_when": "テキストはそのサイズに必要なコントラスト比を下回っていますが、3:1 には達しています。",
-      "contrastMinimum_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。WCAG が大きなテキストとグラフィックに求める 3:1 は満たしています。",
+      "contrastMinimum_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。大きなテキストとグラフィックに求められる 3:1 は満たしています。",
       "contrastMinimum_severity_belowThreeToOne_when": "テキストのコントラスト比が 3:1 未満です。",
-      "contrastMinimum_severity_belowThreeToOne_why": "ロービジョンの人の多くは、拡大したり色を変えたりしなければ読めません。WCAG がテキストに求める最も低いコントラストである 3:1 を下回っています。",
+      "contrastMinimum_severity_belowThreeToOne_why": "多くのロービジョンの人は、拡大するか色を変えなければ読めません。どのテキストにも求められる最も低いコントラストである 3:1 を下回っています。",
       "contrastMinimum_severity_notMeasured_when": "文字がどのコントラストで見えるかわかりません。最も良い色が基準に達する輪郭線や影で描画されているか、測定が失われたか完了しませんでした。",
       "contrastMinimum_severity_notMeasured_why": "テキストが基準に達していない場合、3:1 未満のテキストと同じくらい読みにくい可能性があり、ロービジョンの人の多くは支援なしでは読めません。",
       "contrastMinimum_description": "CSS からコントラストを計算できる場合に、表示されているテキストのコントラスト比が 4.5:1 以上 (通常のテキスト) または 3:1 以上 (大きなテキスト) であるかを確認します。",
@@ -147409,12 +147454,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "ウィンドウの大きさを変えて {{pseudoElement}} がどの単語を描画するか確認し、そこでそれぞれの色が必要な比に達しているか確かめてください。達していない色があれば変更してください。",
       "contrastMinimum_hint_cantTell_outline": "拡大して、各文字の大部分を形作っている色を背景に対して測定してください。{{threshold}}:1 が必要です。",
       "contrastEnhanced_title": "テキストが高度な色のコントラスト (AAA) を満たしていること",
-      "contrastEnhanced_severity_meetsMinimum_when": "テキストは、WCAG 1.4.3 がレベル AA でそのサイズのテキストに求めるコントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
-      "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人も含め、ほとんどの人は WCAG がレベル AA で求めるコントラストのテキストを読めます。コントラストが高ければ読みやすくなるだけです。",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストは 3:1 に達していますが、WCAG 1.4.3 がレベル AA で大きくないテキストに求める 4.5:1 には達していません。",
-      "contrastEnhanced_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。WCAG が大きなテキストとグラフィックに求める 3:1 は満たしています。",
+      "contrastEnhanced_severity_meetsMinimum_when": "テキストは、そのサイズのテキストの最低コントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
+      "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人を含むほとんどの人は、最低コントラストのテキストを読めます。コントラストが高いほど読みやすくなるだけです。",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストは 3:1 に達していますが、大きくないテキストの最低コントラスト比である 4.5:1 には達していません。",
+      "contrastEnhanced_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。大きなテキストとグラフィックに求められる 3:1 は満たしています。",
       "contrastEnhanced_severity_belowThreeToOne_when": "テキストのコントラスト比が 3:1 未満です。",
-      "contrastEnhanced_severity_belowThreeToOne_why": "ロービジョンの人の多くは、拡大したり色を変えたりしなければ読めません。WCAG がテキストに求める最も低いコントラストである 3:1 を下回っています。",
+      "contrastEnhanced_severity_belowThreeToOne_why": "多くのロービジョンの人は、拡大するか色を変えなければ読めません。どのテキストにも求められる最も低いコントラストである 3:1 を下回っています。",
       "contrastEnhanced_severity_notMeasured_when": "テキストがどのコントラストで見えるかわかりません。背景を割り出せなかったか、測定が失われたか完了しませんでした。",
       "contrastEnhanced_severity_notMeasured_why": "テキストが基準に達していない場合、3:1 未満のテキストと同じくらい読みにくい可能性があり、ロービジョンの人の多くは支援なしでは読めません。",
       "contrastEnhanced_description": "CSS からコントラストを計算できる場合に、表示されているテキストのコントラスト比が 7:1 以上 (通常のテキスト) または 4.5:1 以上 (大きなテキスト) であるかを確認します。",
@@ -147457,8 +147502,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_title": "ポインターのターゲットは 24×24px 以上の大きさか、ほかのターゲットとの間に十分な間隔が必要",
       "targetSizeMinimum_severity_underMinimum_when": "ターゲットに 24×24 CSS px の正方形が収まらず、間隔の例外が適用されるには別のターゲットに近すぎます。",
       "targetSizeMinimum_severity_underMinimum_why": "震えがある人や細かい操作が難しい人は、よく押し損ねたり隣のターゲットを押したりして、使うまでに何度も試す必要があります。",
-      "targetSizeMinimum_severity_meetsMinimum_when": "ターゲットには WCAG 2.5.8 が求める 24×24 CSS px の正方形は収まりますが、このルールに設定された、より大きなサイズは収まりません。",
-      "targetSizeMinimum_severity_meetsMinimum_why": "細かい操作が難しい人も含め、ほとんどの人は WCAG がレベル AA で求める大きさのターゲットを押せます。より大きければ押しやすくなるだけです。",
+      "targetSizeMinimum_severity_meetsMinimum_when": "ターゲットには最小サイズである 24×24 CSS px の正方形は収まりますが、ルールに設定されたより大きなサイズは満たしていません。",
+      "targetSizeMinimum_severity_meetsMinimum_why": "操作の精度が限られる人を含むほとんどの人は、最小サイズのターゲットを押せます。大きいほど押しやすくなるだけです。",
       "targetSizeMinimum_description": "ポインターで操作できるターゲットの実効的なヒット領域が 24×24 CSS ピクセル以上であるか、または認められている例外 (十分な間隔など) に該当するかを確認します。",
       "targetSizeMinimum_summary_fail": "幅 {{viewportWidth}}px のビューポートで、このターゲットは {{widthPx}}×{{heightPx}} CSS px と 24×24 未満で、ほかのターゲット{{#neighbour}} ({{neighbour}}){{/neighbour}}に近すぎます ({{distancePx}} px、必要なのは {{minDistancePx}} px)。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
       "targetSizeMinimum_summary_fail_shape": "幅 {{viewportWidth}}px のビューポートで、このターゲットのポインターが当たる部分は {{widthPx}}×{{heightPx}} CSS px の範囲ですが、収まる正方形は {{squarePx}}×{{squarePx}} と 24×24 未満で、ほかのターゲット{{#neighbour}} ({{neighbour}}){{/neighbour}}に近すぎます ({{distancePx}} px、必要なのは {{minDistancePx}} px)。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
@@ -147475,10 +147520,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "targetSizeMinimum_summary_cantTell_pinnedOverPage_shape": "幅 {{viewportWidth}}px のビューポートで、このターゲットのポインターが当たる部分は {{widthPx}}×{{heightPx}} CSS px の範囲ですが、収まる正方形は {{squarePx}}×{{squarePx}} と 24×24 未満で、ページのスクロール中も位置が変わらないボックス内にあり、24×24 未満のページのターゲット{{#neighbour}} ({{neighbour}} など){{/neighbour}}がスクロールに伴ってその届く範囲を通過します。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
       "targetSizeMinimum_hint_cantTell_pinnedOverPage": "ページをスクロールし、このターゲットを中心とする 24 px の円が別のターゲット、またはその円に届くほど近づくかどうか確認してください。近づく場合は、ターゲットを 24×24 CSS px 以上にするか、ページのターゲットから離してください。",
       "targetSizeEnhanced_title": "ポインターのターゲットは 44×44px 以上の大きさが必要",
-      "targetSizeEnhanced_severity_underMinimum_when": "ポインターで押せるターゲットの部分に、WCAG 2.5.8 がレベル AA で定める 24×24 CSS px の正方形が収まりません。",
+      "targetSizeEnhanced_severity_underMinimum_when": "ポインターで押せるターゲットの部分には、最小サイズである 24×24 CSS px の正方形が収まりません。",
       "targetSizeEnhanced_severity_underMinimum_why": "震えがある人や細かい操作が難しい人は、押せるまでに何度も試すことがよくありますが、最終的には使えます。",
-      "targetSizeEnhanced_severity_meetsMinimum_when": "ターゲットには WCAG 2.5.8 が求める 24×24 CSS px の正方形は収まりますが、44×44 の正方形は収まりません。",
-      "targetSizeEnhanced_severity_meetsMinimum_why": "細かい操作が難しい人も含め、ほとんどの人は WCAG がレベル AA で求める大きさのターゲットを押せます。より大きければ押しやすくなるだけです。",
+      "targetSizeEnhanced_severity_meetsMinimum_when": "ターゲットには最小サイズである 24×24 CSS px の正方形は収まりますが、44×44 の正方形は収まりません。",
+      "targetSizeEnhanced_severity_meetsMinimum_why": "操作の精度が限られる人を含むほとんどの人は、最小サイズのターゲットを押せます。大きいほど押しやすくなるだけです。",
       "targetSizeEnhanced_description": "ポインターで操作できるターゲットの実効的なヒット領域が 44×44 CSS ピクセル以上であるか、または認められている例外 (インライン、ユーザエージェントによる大きさ、必要不可欠) に該当するかを確認します。",
       "targetSizeEnhanced_summary_fail": "幅 {{viewportWidth}}px のビューポートで、このターゲットは {{widthPx}}×{{heightPx}} CSS px と 44×44 未満です。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
       "targetSizeEnhanced_summary_fail_shape": "幅 {{viewportWidth}}px のビューポートで、このターゲットのポインターが当たる部分は {{widthPx}}×{{heightPx}} CSS px の範囲ですが、収まる正方形は {{squarePx}}×{{squarePx}} と 44×44 未満です。{{#clippedBy}}祖先要素 {{clippedBy}} の {{clipProperty}} によって、このサイズに切り取られています。{{/clippedBy}}",
@@ -148190,7 +148235,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportZoomEnabled_severity_zoomDisabled_when": "タグがズームを無効にしています（user-scalable=no、または 1 以下の maximum-scale）。",
       "metaViewportZoomEnabled_severity_zoomDisabled_why": "ロービジョンの人はピンチズームでページをまったく拡大できず、それを無効にできるとは限らないブラウザーの設定に頼るしかありません。",
       "metaViewportZoomEnabled_severity_zoomCapped_when": "タグはズームを許可していますが、100% を超え 200% 未満に制限しています（1 より大きく 2 未満の maximum-scale）。",
-      "metaViewportZoomEnabled_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、WCAG が求める 200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
+      "metaViewportZoomEnabled_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
       "metaViewportZoomEnabled_description": "<meta name=\"viewport\"> で user-scalable=no や 2 (200%) 未満の maximum-scale が指定されていないかを確認します。",
       "metaViewportZoomEnabled_summary_fail": "この viewport の meta タグは、利用者による拡大を妨げています ({{reasons}})。",
       "metaViewportZoomEnabled_hint_fail": "viewport の meta の content から、user-scalable=no と 2 未満の maximum-scale を削除してください。",
@@ -148452,7 +148497,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "metaViewportLarge_severity_zoomLimited_when": "タグはズームを 200% 以上 500% 未満に制限しています（2 以上 5 未満の maximum-scale）。",
       "metaViewportLarge_severity_zoomLimited_why": "200% を大きく超えてズームする必要がある人は、必要なところまでページを拡大できません。",
       "metaViewportLarge_severity_zoomCapped_when": "タグはズームを許可していますが、100% を超え 200% 未満に制限しています（1 より大きく 2 未満の maximum-scale）。",
-      "metaViewportLarge_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、WCAG が求める 200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
+      "metaViewportLarge_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
       "metaViewportLarge_severity_zoomDisabled_when": "タグがズームを無効にしています（user-scalable=no、または 1 以下の maximum-scale）。",
       "metaViewportLarge_severity_zoomDisabled_why": "ロービジョンの人はピンチズームでページをまったく拡大できず、それを無効にできるとは限らないブラウザーの設定に頼るしかありません。",
       "metaViewportLarge_description": "<meta name=\"viewport\"> で user-scalable=no や 5 (500%) 未満の maximum-scale が指定されていないかを確認します。",
@@ -148522,7 +148567,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "htmlXmlLangMismatch_summary_fail": "lang 属性 (「{{lang}}」) と xml:lang 属性 (「{{xmlLang}}」) が異なる言語を宣言しています。",
       "htmlXmlLangMismatch_hint_fail": "lang と xml:lang で同じ主言語を宣言するか、非推奨の xml:lang 属性を削除してください。",
       "avoidInlineSpacing_title": "インラインスタイルで、利用者がテキストの間隔を広げるのを妨げてはならない",
-      "avoidInlineSpacing_severity_spacingBlocked_when": "インラインスタイルが、WCAG 1.4.12 が求める値より小さい行間、文字間隔、または単語間隔を !important で固定しています。",
+      "avoidInlineSpacing_severity_spacingBlocked_when": "インラインスタイルが、読み手が設定できなければならない値より小さい行間、文字間隔、または単語間隔を !important で固定しています。",
       "avoidInlineSpacing_severity_spacingBlocked_why": "読むために文字の間隔を広げる人（ディスレクシアの人の多くなど）は、ページのスタイルを変えるツールではこのテキストの間隔を広げられませんが、テキストはそのままで読めます。",
       "avoidInlineSpacing_description": "インラインスタイルで line-height、letter-spacing、word-spacing を !important 付きで固定している場合に、その値がすでに利用者が適用できるべき間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em）に達していて、利用者が上書きする必要がないかを確認します。",
       "avoidInlineSpacing_summary_fail": "この要素のインラインスタイルは{{#fontSizePx}}、フォントサイズ {{fontSizePx}}px に対して{{/fontSizePx}} {{declarations}} を !important で、利用者が適用できるべき間隔（{{limits}}）より小さく固定しているため、利用者が間隔を広げられません。",
@@ -148899,7 +148944,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_lean_caution_radio": "各選択肢のラベルだけで質問全体を伝えている場合もあります。",
       "symbolGraphicContrast_title": "グラフィックとして使われる記号は、少なくとも 3:1 のコントラストを持つべきです",
       "symbolGraphicContrast_severity_belowThreshold_when": "情報を伝える記号の、背景に対するコントラストが 3:1 未満です。",
-      "symbolGraphicContrast_severity_belowThreshold_why": "ロービジョンの利用者は記号を識別できないおそれがあります。WCAG がテキストやグラフィックに定める最も低いコントラストにも届いていません。",
+      "symbolGraphicContrast_severity_belowThreshold_why": "ロービジョンの利用者は記号を識別できないおそれがあります。テキストやグラフィックに求められる最も低いコントラストである 3:1 にも届いていません。",
       "symbolGraphicContrast_description": "評価の星、点、矢印、チェックマークなど、文字も数字も含まないテキストとして描かれた記号で、背景とのコントラストが、内容の理解に必要なグラフィックが満たすべき 3:1 を下回るものについて確認を求めます。",
       "symbolGraphicContrast_summary_cantTell": "これらの記号「{{symbols}}」の背景とのコントラストは {{ratio}}:1 で、内容の理解に必要なグラフィックが満たすべき 3:1 を下回っています。",
       "symbolGraphicContrast_hint_cantTell": "記号が評価や状態などの情報を示しているなら、背景に対して 3:1 に達する色にしてください。装飾にすぎない場合や、横のテキストが同じことを伝えている場合は不要です。",
@@ -148971,6 +149016,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_title": "ポインター専用のイベントハンドラーには、キーボードで操作できる同等の手段があることが望ましい",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "要素のポインターハンドラーが、キーボードでは起動できない動作をします。キーハンドラーがないか、要素がフォーカスを受け取れずハンドラーが実行されません。",
       "mouseOnlyEventHandlers_severity_pointerOnly_why": "キーボードだけを使う人は、この要素でこの動作を起動できません。",
+      "mouseOnlyEventHandlers_severity_hoverOnly_when": "ホバーまたはポインター移動のハンドラー（mouseover、mouseout、mouseenter、mouseleave、mousemove）だけにキーボードの代替がありません。",
+      "mouseOnlyEventHandlers_severity_hoverOnly_why": "要素がホバー時に表示する内容は、キーボードだけを使う人には表示されず、その人はそれを見逃します。",
       "mouseOnlyEventHandlers_description": "ポインター専用のイベントハンドラー (onmouseover、onmouseout、onmousedown、onmouseup、ondblclick、onmousemove、onmouseenter、onmouseleave) を、インラインで、またはリスナー フックがある場合はスクリプトで追加されたものとして持ち、キーボードで操作できる同等のハンドラー (onkeydown/onkeyup/onkeypress/onfocus/onblur) がない要素を検出し、人が確認できるようにします。",
       "mouseOnlyEventHandlers_summary_cantTell": "この要素には {{attrs}} がありますが、キーボードで操作できる同等のハンドラーがありません。",
       "mouseOnlyEventHandlers_hint_cantTell": "キーボードでこの動作を実行できるか確認してください。スクリプトで追加したキーボードのハンドラーも有効で、見た目だけのホバー効果には不要です。実行できない場合は、同じ動作をするキーボード操作 (onkeydown、ホバー時の動作には onfocus/onblur) を追加してください。",

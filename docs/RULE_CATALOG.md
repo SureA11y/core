@@ -1044,7 +1044,7 @@ Checks that where inline style forces line-height, letter-spacing or word-spacin
 
 | Severity | Key | When | Why |
 |---|---|---|---|
-| moderate | `spacingBlocked` | An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important. | People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is. |
+| moderate | `spacingBlocked` | An inline style forces a line, letter or word spacing below the values a reader must be able to set, with !important. | People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is. |
 
 ### `binary-control-name-present`
 
@@ -1372,9 +1372,9 @@ Checks that visible text has a contrast ratio of at least 7:1 (normal) or 4.5:1 
 
 | Severity | Key | When | Why |
 |---|---|---|---|
-| minor | `meetsMinimum` | The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio. | Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier. |
-| moderate | `reachesThreeToOne` | The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large. | It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics. |
-| serious | `belowThreeToOne` | The text is below 3:1. | Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text. |
+| minor | `meetsMinimum` | The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio. | Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier. |
+| moderate | `reachesThreeToOne` | The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large. | It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics. |
+| serious | `belowThreeToOne` | The text is below 3:1. | Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text. |
 | serious | `notMeasured` | The contrast the text is seen at is not known: its background could not be worked out, or the measurement was lost or not completed. | If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help. |
 
 **Margin.** `contrast-ratio`, in a ratio: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 10% of the threshold.
@@ -1429,8 +1429,8 @@ Checks that visible text has a contrast ratio of at least 4.5:1 (normal) or 3:1 
 
 | Severity | Key | When | Why |
 |---|---|---|---|
-| moderate | `reachesThreeToOne` | The text is below the ratio its size needs, but reaches 3:1. | It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics. |
-| serious | `belowThreeToOne` | The text is below 3:1. | Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text. |
+| moderate | `reachesThreeToOne` | The text is below the ratio its size needs, but reaches 3:1. | It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics. |
+| serious | `belowThreeToOne` | The text is below 3:1. | Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text. |
 | serious | `notMeasured` | The contrast the letters are seen at is not known: they are drawn by an outline or a shadow whose best color reaches the ratio, or the measurement was lost or not completed. | If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help. |
 
 **Margin.** `contrast-ratio`, in a ratio: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 10% of the threshold.
@@ -3574,7 +3574,7 @@ Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximu
 | Severity | Key | When | Why |
 |---|---|---|---|
 | minor | `zoomLimited` | The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5. | People who need to zoom well past 200% can't enlarge the page as far as they need. |
-| moderate | `zoomCapped` | The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2. | People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them. |
+| moderate | `zoomCapped` | The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2. | People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them. |
 | serious | `zoomDisabled` | The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less. | People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it. |
 
 ### `meta-viewport-zoom-enabled`
@@ -3605,7 +3605,7 @@ Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximu
 | Severity | Key | When | Why |
 |---|---|---|---|
 | serious | `zoomDisabled` | The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less. | People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it. |
-| moderate | `zoomCapped` | The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2. | People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them. |
+| moderate | `zoomCapped` | The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2. | People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them. |
 
 ### `meter-name-present`
 
@@ -3661,6 +3661,7 @@ Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmou
 | Severity | Key | When | Why |
 |---|---|---|---|
 | critical | `pointerOnly` | A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it. | A person using only a keyboard can't trigger this action on the element. |
+| serious | `hoverOnly` | Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent. | What the element shows on hover doesn't appear for a person using only a keyboard, who misses it. |
 
 ### `moving-content-pausable`
 
@@ -4641,7 +4642,7 @@ Elements whose whole visible text is made of symbols, with no letter or digit at
 
 | Severity | Key | When | Why |
 |---|---|---|---|
-| serious | `belowThreshold` | Symbols that carry information are under 3:1 against their background. | Users with low vision may not make out the symbols, which miss the lowest contrast WCAG sets for any text or graphic. |
+| serious | `belowThreshold` | Symbols that carry information are under 3:1 against their background. | Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic. |
 
 ### `tab-name-present`
 
@@ -4833,8 +4834,8 @@ Checks that pointer-operable targets have an effective hit region of at least 44
 
 | Severity | Key | When | Why |
 |---|---|---|---|
-| moderate | `underMinimum` | The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets at level AA. | People with a tremor or limited precision often need several tries to hit it, though they can use it in the end. |
-| minor | `meetsMinimum` | The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but no 44 by 44 square. | Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier. |
+| moderate | `underMinimum` | The part of the target a pointer can hit fits no 24 by 24 CSS px square, the minimum target size. | People with a tremor or limited precision often need several tries to hit it, though they can use it in the end. |
+| minor | `meetsMinimum` | The target fits a 24 by 24 CSS px square, the minimum target size, but no 44 by 44 square. | Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier. |
 
 **Margin.** `target-size-px`, in CSS pixels: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 6 px of the threshold.
 
@@ -4877,7 +4878,7 @@ Checks that pointer-operable targets have an effective hit region of at least 24
 | Severity | Key | When | Why |
 |---|---|---|---|
 | serious | `underMinimum` | The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception. | People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it. |
-| minor | `meetsMinimum` | The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require. | Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier. |
+| minor | `meetsMinimum` | The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require. | Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier. |
 
 **Margin.** `target-size-px`, in CSS pixels: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 6 px of the threshold.
 
