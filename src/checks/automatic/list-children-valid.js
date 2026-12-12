@@ -131,6 +131,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notListItem',
+      when: 'The list holds something that is not one of its items: another element, text, or an li whose role replaces listitem.',
+      why: "A screen reader user is told the wrong number of items or meets content outside any item, so the list's length and grouping can't be relied on without reading it all through.",
+      i18n: {
+        whenKey: 'listChildrenValid_severity_notListItem_when',
+        whyKey: 'listChildrenValid_severity_notListItem_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

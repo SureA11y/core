@@ -100,6 +100,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'describesNothing',
+      when: 'A header cell has no data cell to describe: the table has none, or none is assigned to the header.',
+      why: 'A screen reader user hears a header that labels nothing, which misrepresents how the table is built, though all its content can still be read.',
+      i18n: {
+        whenKey: 'tableThHasDataCells_severity_describesNothing_when',
+        whyKey: 'tableThHasDataCells_severity_describesNothing_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

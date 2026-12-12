@@ -209,3 +209,26 @@ test(`${RULE_ID}: with several bad ids, the hint lists what each one reaches`, (
     'None of these ids reaches a header cell for it: "h1" (<th> › <span>), "h2" (—), "x" (<th>), where — marks an id no element has. Each id must be on another <th> or <td> of this same table: not on an element inside a cell, and not in another table.'
   );
 });
+
+test(`${RULE_ID}: the severity follows whether any id still reaches a cell`, () => {
+  const html = `<!doctype html><html><body><table><tr><th id="h1">Name</th><th id="h2">Age</th></tr><tr><td id="some" headers="h1 missing">Alice</td><td id="none" headers="gone gone">30</td></tr></table></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
+  const byId = Object.fromEntries(
+    rule.occurrences.map((o) => [
+      (String(o.html).match(/id="([^"]+)"/) || [])[1],
+      [o.severity, o.severityBasis && o.severityBasis.key]
+    ])
+  );
+  assert.deepEqual(byId.some, ['moderate', 'someHeaders']);
+  assert.deepEqual(byId.none, ['serious', 'noHeader']);
+  assert.equal(rule.severity, 'serious');
+});
+
+test(`${RULE_ID}: a table whose cells all keep some header is moderate`, () => {
+  const html = `<!doctype html><html><body><table><tr><th id="h1">Name</th></tr><tr><td id="a" headers="h1 missing">Alice</td></tr></table></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  assert.equal(rule.severity, 'moderate');
+  assert.ok(rule.occurrences[0].severityBasis.why);
+});

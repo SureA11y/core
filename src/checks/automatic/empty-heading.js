@@ -82,6 +82,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'noName',
+      when: 'A heading has no accessible name.',
+      why: 'A screen reader user moving by headings lands on one that announces nothing, a wasted step that hides no content.',
+      i18n: {
+        whenKey: 'emptyHeading_severity_noName_when',
+        whyKey: 'emptyHeading_severity_noName_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',

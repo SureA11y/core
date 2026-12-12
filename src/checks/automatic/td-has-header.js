@@ -97,6 +97,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noHeader',
+      when: 'A data cell has no header: no headers attribute, no header cell above it in its column or before it in its row, or none in the table at all.',
+      why: "A screen reader user is not told the cell's headers, so what its value means must be worked out by moving along its row and column.",
+      i18n: {
+        whenKey: 'tdHasHeader_severity_noHeader_when',
+        whyKey: 'tdHasHeader_severity_noHeader_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

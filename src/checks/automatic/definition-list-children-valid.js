@@ -94,6 +94,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'unpaired',
+      when: 'The description list holds something other than terms and their descriptions, a term with no description, or a description before any term.',
+      why: 'A screen reader user is not reliably told which description belongs to which term, so the pairs must be worked out from the text alone.',
+      i18n: {
+        whenKey: 'definitionListChildrenValid_severity_unpaired_when',
+        whyKey: 'definitionListChildrenValid_severity_unpaired_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
