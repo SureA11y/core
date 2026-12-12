@@ -70,7 +70,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'noKeyboardRoute',
+      when: 'The destinations of a server-side image map are not also offered as links a keyboard can reach.',
+      why: "A server-side map picks its destination from where the mouse clicks, so a person using a keyboard can't reach those destinations.",
+      i18n: {
+        whenKey: 'serverSideImageMapAbsent_severity_noKeyboardRoute_when',
+        whyKey: 'serverSideImageMapAbsent_severity_noKeyboardRoute_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -139,7 +151,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'serious',
+    severity: rule.defaultSeverity || 'critical',
     occurrences
   };
 }

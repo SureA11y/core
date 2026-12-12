@@ -28,6 +28,22 @@ test(`${RULE_ID}: fail when delay is positive`, () => {
   assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
 });
 
+test(`${RULE_ID}: the severity follows the delay, with 20 hours as the boundary`, () => {
+  for (const [delay, severity, key] of [
+    ['1', 'serious', 'withinTwentyHours'],
+    ['72000', 'serious', 'withinTwentyHours'],
+    ['72001', 'minor', 'overTwentyHours']
+  ]) {
+    const html = `<!doctype html><html><head><meta http-equiv="refresh" content="${delay}"></head><body></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+    const o = rule.occurrences[0];
+    assert.deepEqual([o.severity, o.severityBasis.key], [severity, key], delay);
+    assert.ok(o.severityBasis.why, delay);
+    assert.equal(rule.severity, severity, delay);
+  }
+});
+
 test(`${RULE_ID}: notApplicable for a meta refresh nested inside noscript`, () => {
   // Regression for a false positive: a meta refresh nested inside <noscript>,
   // e.g. <noscript><meta http-equiv="refresh" content="0; URL=/?nojsmode=1"></noscript>,
