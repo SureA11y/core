@@ -161,7 +161,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'headingNotMarked',
+      when: 'Text that is shown as a heading is not marked up as one.',
+      why: "Screen reader users can't find or jump to that section by its heading, and must read on to find where it starts.",
+      i18n: {
+        whenKey: 'pAsHeading_severity_headingNotMarked_when',
+        whyKey: 'pAsHeading_severity_headingNotMarked_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -990,7 +1002,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

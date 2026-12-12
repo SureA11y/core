@@ -62,6 +62,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'nameMissing',
+      when: 'The combobox has no accessible name, or its name could not be read.',
+      why: "Screen reader users can't tell what the combobox asks for without working it out from what is around it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'comboboxNamePresent_severity_nameMissing_when',
+        whyKey: 'comboboxNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -267,14 +279,14 @@ function runInPage(ctx) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

@@ -93,7 +93,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'unpaired',
+      when: 'The description list holds something other than terms and their descriptions, a term with no description, or a description before any term.',
+      why: 'A screen reader user may not be told which description belongs to which term, though the text usually makes the pairs clear.',
+      i18n: {
+        whenKey: 'definitionListChildrenValid_severity_unpaired_when',
+        whyKey: 'definitionListChildrenValid_severity_unpaired_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -316,7 +328,7 @@ function runInPage(ctx) {
   // a person to say (see @expectation).
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'moderate')
   };
 }
 

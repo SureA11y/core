@@ -144,6 +144,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'labelProhibited',
+      when: 'aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it.',
+      why: "A screen reader user may not hear the label or role description the attribute gives, though the element's content is still read.",
+      i18n: {
+        whenKey: 'ariaProhibitedAttr_severity_labelProhibited_when',
+        whyKey: 'ariaProhibitedAttr_severity_labelProhibited_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -92,7 +92,35 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'placeholderOnly',
+      when: "The field's only label is its placeholder, which disappears once someone types.",
+      why: 'The label shows until someone types; after that, people who see the page must remember it or clear the field to read it again.',
+      reasonCodes: ['label_from_placeholder_primary'],
+      i18n: {
+        whenKey: 'formControl_programmaticLabelQuality_severity_placeholderOnly_when',
+        whyKey: 'formControl_programmaticLabelQuality_severity_placeholderOnly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'noVisibleLabel',
+      when: 'The field shows no label: its name comes only from aria-label, hidden elements or a title.',
+      why: 'Screen readers read its name, but people who see the page get no label and have to work out what to enter from what is around it.',
+      reasonCodes: [
+        'label_from_aria_label_only',
+        'label_from_hidden_labelledby',
+        'label_from_title_primary'
+      ],
+      i18n: {
+        whenKey: 'formControl_programmaticLabelQuality_severity_noVisibleLabel_when',
+        whyKey: 'formControl_programmaticLabelQuality_severity_noVisibleLabel_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -440,7 +468,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences,
       data: { details: { metrics } }
     };

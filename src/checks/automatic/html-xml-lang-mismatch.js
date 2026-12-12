@@ -60,7 +60,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'conflict',
+      when: 'The lang and xml:lang attributes of the html element name different primary languages.',
+      why: 'If the language browsers use is the wrong one, a screen reader reads the page with the wrong pronunciation.',
+      i18n: {
+        whenKey: 'htmlXmlLangMismatch_severity_conflict_when',
+        whyKey: 'htmlXmlLangMismatch_severity_conflict_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -141,7 +153,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'serious',
+    severity: rule.defaultSeverity || 'moderate',
     occurrences
   };
 }

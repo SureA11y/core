@@ -130,7 +130,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'notListItem',
+      when: 'The list holds something that is not one of its items: another element, text, or an li whose role replaces listitem.',
+      why: 'A screen reader user may be told the wrong number of items or meet content outside any item, though the content itself can still be read.',
+      i18n: {
+        whenKey: 'listChildrenValid_severity_notListItem_when',
+        whyKey: 'listChildrenValid_severity_notListItem_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -369,7 +381,7 @@ function runInPage(ctx) {
     ...helpers.resolveTieredOutcome(
       failOccurrences,
       cantTellOccurrences,
-      rule.defaultSeverity || 'serious'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }

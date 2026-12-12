@@ -57,6 +57,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noTextAlternative',
+      when: 'An <embed> that may show an image, audio or video has no name from aria-label, aria-labelledby or title.',
+      why: 'A screen reader user gets no text for what the embedded content shows, so it is lost to them unless nearby text says the same.',
+      i18n: {
+        whenKey: 'embed_textAltPresent_severity_noTextAlternative_when',
+        whyKey: 'embed_textAltPresent_severity_noTextAlternative_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -285,7 +297,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }

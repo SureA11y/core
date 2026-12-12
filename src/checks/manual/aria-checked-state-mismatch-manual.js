@@ -74,7 +74,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'stateMismatch',
+      when: 'Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in.',
+      why: 'A screen reader user is told the wrong state, so may leave the wrong choice unless they confirm it some other way.',
+      i18n: {
+        whenKey: 'ariaCheckedStateMismatch_severity_stateMismatch_when',
+        whyKey: 'ariaCheckedStateMismatch_severity_stateMismatch_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -183,7 +195,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

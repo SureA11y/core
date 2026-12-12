@@ -60,6 +60,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'roleNotAllowed',
+      when: 'An explicit role that ARIA in HTML does not allow on the element.',
+      why: 'Assistive technology announces the role given, which can conflict with how the element behaves, so a screen reader user may expect it to act otherwise; its content stays reachable.',
+      i18n: {
+        whenKey: 'ariaAllowedRole_severity_roleNotAllowed_when',
+        whyKey: 'ariaAllowedRole_severity_roleNotAllowed_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

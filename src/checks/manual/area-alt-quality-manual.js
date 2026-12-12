@@ -80,7 +80,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notDescriptive',
+      when: "The link's text alternative does not say where the link leads.",
+      why: "A screen reader user can't tell where the link goes, or tell it from the map's other links, without following it.",
+      i18n: {
+        whenKey: 'area_altQuality_severity_notDescriptive_when',
+        whyKey: 'area_altQuality_severity_notDescriptive_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

@@ -92,6 +92,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'focusableInside',
+      when: 'An element whose children are presentational, such as a button or a tab, contains a tab stop.',
+      why: 'Keyboard focus reaches the inner element but it has no role or name to announce, so a screen reader user lands on something silent and has to work out what it is some other way.',
+      i18n: {
+        whenKey: 'presentationalChildrenFocusableAbsent_severity_focusableInside_when',
+        whyKey: 'presentationalChildrenFocusableAbsent_severity_focusableInside_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

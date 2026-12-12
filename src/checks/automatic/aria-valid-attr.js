@@ -64,7 +64,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'attrUnknown',
+      when: 'An aria-* attribute name that WAI-ARIA does not define, such as a misspelling.',
+      why: 'Assistive technology ignores it, so a screen reader user misses the property it was meant to give, though the element and its content are still exposed.',
+      i18n: {
+        whenKey: 'ariaValidAttr_severity_attrUnknown_when',
+        whyKey: 'ariaValidAttr_severity_attrUnknown_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -354,7 +366,11 @@ function runInPage(ctx) {
   if (applicableCount === 0) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
   }
-  const resolved = helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'serious');
+  const resolved = helpers.resolveTieredOutcome(
+    [],
+    occurrences,
+    rule.defaultSeverity || 'moderate'
+  );
   return { ruleId: rule.ruleId, ...resolved };
 }
 

@@ -214,3 +214,28 @@ test(`${RULE_ID}: quotes the name under review, and the ids aria-labelledby take
     'Prüfen Sie, ob die Textalternative dieses <svg>, „Figure 2“, die aria-labelledby aus #c übernimmt, zutrifft.'
   );
 });
+
+test(`${RULE_ID}: an <svg> is graded serious whether it shows a graphic or names a control`, () => {
+  const svg = '<svg role="img"><title>Group 3</title><rect width="10" height="10"/></svg>';
+  const graded = (body) => {
+    const html = `<!doctype html><html><body>${body}</body></html>`;
+    const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+      minOccurrences: 1,
+      maxOccurrences: 1
+    });
+    const o = rule.occurrences[0];
+    return [o.data.details.reasonCode, o.severity, o.severityBasis.key, rule.severity];
+  };
+  assert.deepStrictEqual(graded(svg), [
+    'TEXT_ALTERNATIVE_REVIEW',
+    'serious',
+    'alternativeInadequate',
+    'serious'
+  ]);
+  assert.deepStrictEqual(graded(`<button>${svg}</button>`), [
+    'IMAGE_ONLY_CONTROL_CONTENT',
+    'serious',
+    'controlNameInadequate',
+    'serious'
+  ]);
+});

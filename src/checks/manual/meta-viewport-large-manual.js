@@ -50,7 +50,39 @@ const meta = {
   tags: ['best-practice', 'structure', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'zoomLimited',
+      when: 'The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5.',
+      why: "People who need to zoom well past 200% can't enlarge the page as far as they need.",
+      i18n: {
+        whenKey: 'metaViewportLarge_severity_zoomLimited_when',
+        whyKey: 'metaViewportLarge_severity_zoomLimited_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'zoomCapped',
+      when: 'The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.',
+      why: 'People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.',
+      i18n: {
+        whenKey: 'metaViewportLarge_severity_zoomCapped_when',
+        whyKey: 'metaViewportLarge_severity_zoomCapped_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'zoomDisabled',
+      when: 'The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.',
+      why: 'People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.',
+      i18n: {
+        whenKey: 'metaViewportLarge_severity_zoomDisabled_when',
+        whyKey: 'metaViewportLarge_severity_zoomDisabled_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -96,9 +128,17 @@ function runInPage(ctx) {
     }
 
     if (!reasons.length) continue;
+    // Zoom turned off, capped short of 200%, or short of 500% (meta.severities).
+    const severityKey =
+      viewport.userScalable === false || viewport.maximumScale <= 1
+        ? 'zoomDisabled'
+        : viewport.maximumScale < 2
+          ? 'zoomCapped'
+          : 'zoomLimited';
 
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: severityKey },
         summary: 'This viewport meta tag keeps users from zooming in to 500%, as recommended.',
         hint: 'Remove user-scalable=no, and set maximum-scale to at least 5 or leave it out.',
         i18n: {
@@ -126,7 +166,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

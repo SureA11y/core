@@ -45,6 +45,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'retired',
+      when: 'Never: the rule is deprecated and reports nothing; form-control-programmatic-label-quality reports a field labelled only by its title.',
+      why: 'A rule that reports nothing has no finding to grade.',
+      i18n: {
+        whenKey: 'labelTitleOnly_severity_retired_when',
+        whyKey: 'labelTitleOnly_severity_retired_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'manual',
   defaultConfidence: 'medium',

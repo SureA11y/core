@@ -792,8 +792,20 @@ function severitiesProblems(pack, rule, where) {
   const english =
     isObject(pack.dictionaries) && isObject(pack.dictionaries.en) ? pack.dictionaries.en : {};
   const seen = new Set();
+  const codeAt = new Map();
+  const ownCodes =
+    isObject(rule.meta) && Array.isArray(rule.meta.reasonCodes)
+      ? new Set(rule.meta.reasonCodes)
+      : null;
   list.forEach((g, i) => {
     const at = `${where}: ${rule.id}'s meta.severities[${i}]`;
+    for (const c of isObject(g) && Array.isArray(g.reasonCodes) ? g.reasonCodes : []) {
+      if (typeof c !== 'string' || !c) continue;
+      if (codeAt.has(c)) problems.push(`${at}: reason code ${c} is already in [${codeAt.get(c)}]`);
+      else codeAt.set(c, i);
+      if (ownCodes && !ownCodes.has(c))
+        problems.push(`${at}: reason code ${c} is not in the rule's meta.reasonCodes`);
+    }
     if (!isObject(g)) return problems.push(`${at} must be { severity, key, when, why }`);
     if (!SEVERITY_LEVELS.includes(g.severity))
       problems.push(`${at}: severity must be one of ${SEVERITY_LEVELS.join(', ')}`);
@@ -803,6 +815,12 @@ function severitiesProblems(pack, rule, where) {
     else seen.add(g.key);
     for (const f of ['when', 'why']) {
       if (typeof g[f] !== 'string' || !g[f].trim()) problems.push(`${at}: ${f} must be a sentence`);
+    }
+    if (
+      g.reasonCodes !== undefined &&
+      (!Array.isArray(g.reasonCodes) || !g.reasonCodes.every((c) => typeof c === 'string' && c))
+    ) {
+      problems.push(`${at}: reasonCodes must be a list of reason codes`);
     }
     if (g.i18n !== undefined) {
       if (!isObject(g.i18n)) return problems.push(`${at}: i18n must be { whenKey, whyKey }`);
@@ -1943,6 +1961,9 @@ function withWcagSc(mod) {
 // field is the core rule's when it doesn't give it.
 const OVERRIDE_GROUPS = [
   ['title', 'description', 'i18n'],
+  // An override's own grading replaces core's whole: core's criteria may
+  // name codes its code never gives.
+  ['severities', 'defaultSeverity'],
   ['wcagSc', 'normativeMappings', 'coverage'],
   ['tags']
 ];
@@ -1953,6 +1974,9 @@ function overrideOf(coreMod, mod) {
     if (!group.some((f) => own[f] !== undefined)) continue;
     for (const f of group) if (own[f] === undefined) delete meta[f];
   }
+  // Core's code names the key of a criterion among several; an override's code doesn't.
+  if (own.severities === undefined && Array.isArray(meta.severities) && meta.severities.length > 1)
+    delete meta.severities;
   return { ...mod, meta };
 }
 

@@ -58,6 +58,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noTextAlternative',
+      when: 'A <canvas> has no name from aria-label, aria-labelledby or title, and no fallback content with text, or has role="img", which makes that content not count.',
+      why: 'A screen reader user gets no text for what the canvas draws, so its content is lost to them unless nearby text says the same.',
+      i18n: {
+        whenKey: 'canvas_textAltPresent_severity_noTextAlternative_when',
+        whyKey: 'canvas_textAltPresent_severity_noTextAlternative_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -318,7 +330,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }

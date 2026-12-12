@@ -195,6 +195,14 @@ function normalizeRuleMeta(ruleId, id, meta, engineTag) {
       const why = typeof s.why === 'string' ? s.why.trim() : '';
       if (!when || !why) continue;
       const entry = { severity: s.severity, key, when, why };
+      // The reason codes whose findings meet this criterion, so the engine
+      // can name it for them.
+      if (Array.isArray(s.reasonCodes)) {
+        const codes = s.reasonCodes
+          .filter((c) => typeof c === 'string' && c.trim())
+          .map((c) => c.trim());
+        if (codes.length) entry.reasonCodes = codes;
+      }
       const si = s.i18n;
       if (si && typeof si === 'object' && !Array.isArray(si)) {
         const keys = {};
@@ -230,7 +238,13 @@ function normalizeRuleMeta(ruleId, id, meta, engineTag) {
     wcagSc,
     normativeMappings,
     informativeReferences,
-    defaultSeverity,
+    // A rule that grades but names no default takes its highest level.
+    defaultSeverity:
+      m.defaultSeverity === undefined && severities
+        ? ['critical', 'serious', 'moderate', 'minor'].find((l) =>
+            severities.some((s) => s.severity === l)
+          )
+        : defaultSeverity,
     defaultConfidence,
     type,
     coverage,

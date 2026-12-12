@@ -99,6 +99,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'requiredParentMissing',
+      when: 'An element whose role needs a context role, such as a list item, has no ancestor or owner with one.',
+      why: 'A screen reader user loses the group the element belongs to, such as a list and its count, though its content stays reachable.',
+      i18n: {
+        whenKey: 'ariaRequiredParent_severity_requiredParentMissing_when',
+        whyKey: 'ariaRequiredParent_severity_requiredParentMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'medium',

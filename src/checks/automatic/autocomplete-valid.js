@@ -72,6 +72,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'purposeUnknown',
+      when: "A field's autocomplete value is not on, off or a valid list of autofill tokens.",
+      why: "The browser can't fill the field in or tell what it asks for, so a person who relies on autofill must type it all, which takes more effort but stays possible.",
+      i18n: {
+        whenKey: 'autocompleteValid_severity_purposeUnknown_when',
+        whyKey: 'autocompleteValid_severity_purposeUnknown_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

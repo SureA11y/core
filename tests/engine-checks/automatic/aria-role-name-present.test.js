@@ -677,3 +677,37 @@ test(`${RULE_ID}: the summary names the role that needs a name`, () => {
   assert.strictEqual(occ.summary, 'This radiogroup element has no accessible name.');
   assert.strictEqual(occ.i18n.hintKey, 'nameCause_hint_labelledbyEmpty');
 });
+
+test(`${RULE_ID}: an unnamed choice or value is serious, an unnamed container moderate`, () => {
+  const html = `<!doctype html><html lang="en"><body>
+      <div id="rg" role="radiogroup"></div>
+      <div id="mt" role="meter" aria-valuenow="5"></div>
+      <div id="pb" role="progressbar" aria-valuenow="5"></div>
+      <div id="gr" role="grid"></div>
+      <div id="tr" role="tree"></div>
+    </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  const graded = Object.fromEntries(
+    rule.occurrences.map((o) => [
+      (o.html.match(/id="([^"]+)"/) || [])[1],
+      [o.severity, o.severityBasis.key]
+    ])
+  );
+  assert.deepEqual(graded, {
+    rg: ['serious', 'choiceOrValueUnnamed'],
+    mt: ['serious', 'choiceOrValueUnnamed'],
+    pb: ['serious', 'choiceOrValueUnnamed'],
+    gr: ['moderate', 'containerUnnamed'],
+    tr: ['moderate', 'containerUnnamed']
+  });
+  assert.equal(rule.severity, 'serious');
+});
+
+test(`${RULE_ID}: a page with only unnamed containers is moderate`, () => {
+  const html = `<!doctype html><html lang="en"><body><div role="grid"></div></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  assert.equal(rule.severity, 'moderate');
+  assert.ok(rule.occurrences[0].severityBasis.why);
+});

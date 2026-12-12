@@ -1591,3 +1591,61 @@ test(`${RULE_ID}: text in a control in a disabled fieldset's first legend is che
     { minOccurrences: 0, maxOccurrences: 1 }
   );
 });
+
+const gradeOf = (rule, id) => {
+  const o = rule.occurrences.find(
+    (x) => typeof x.html === 'string' && x.html.includes(`id="${id}"`)
+  );
+  assert.ok(o && o.severityBasis && o.severityBasis.why, id);
+  return [o.severity, o.severityBasis.key];
+};
+
+test(`${RULE_ID}: the severity follows the ratio, 3:1 parting moderate from serious`, () => {
+  // rgb(148,148,148) on white is 3.03:1, rgb(149,149,149) 2.99:1.
+  const html = `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:#fff"><main>
+    <p id="near" style="color:rgb(148,148,148)">Just above three to one</p>
+    <p id="low" style="color:rgb(149,149,149)">Just below three to one</p>
+    <p id="large" style="color:rgb(149,149,149);font-size:24px">Large text just below</p>
+  </main></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail', {
+    minOccurrences: 3,
+    maxOccurrences: 3
+  });
+  assert.deepStrictEqual(gradeOf(rule, 'near'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf(rule, 'low'), ['serious', 'belowThreeToOne']);
+  assert.deepStrictEqual(gradeOf(rule, 'large'), ['serious', 'belowThreeToOne']);
+});
+
+test(`${RULE_ID}: a variant's findings are graded by the same 3:1 line, whatever its ratios`, () => {
+  const html = `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:#fff"><main>
+    <p id="aa" style="color:#767676">Meets the AA ratio</p>
+    <p id="near" style="color:rgb(148,148,148)">Just above three to one</p>
+    <p id="low" style="color:rgb(149,149,149)">Just below three to one</p>
+  </main></body></html>`;
+  const result = runa11yCoreOnHtml(html, {
+    runOnly: ['ratios-contrast'],
+    engineOptions: { packs: [ratioVariant({ normalTextRatio: 7 })] }
+  });
+  const rule = result.checksResults.find((c) => c.ruleId === 'ratios-contrast');
+  assert.strictEqual(rule.outcome, 'fail');
+  assert.deepStrictEqual(gradeOf(rule, 'aa'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf(rule, 'near'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf(rule, 'low'), ['serious', 'belowThreeToOne']);
+});
+
+test(`${RULE_ID}: text whose letters' color is unknown is graded notMeasured`, () => {
+  const { rule } = shadowScan('#999', { largeTextRatio: 2.5 });
+  const occ = rule.occurrences[0];
+  assert.strictEqual(occ.data.details.reasonCode, 'TEXT_SHADOW');
+  assert.deepStrictEqual([occ.severity, occ.severityBasis.key], ['serious', 'notMeasured']);
+});
+
+test('contrast-minimum: text past the listing cap still grades the result', () => {
+  const grey = Array.from({ length: 50 }, (_, i) => `<p style="color:#777">Grey ${i}</p>`).join('');
+  const html = `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:#fff">${grey}<p style="color:#ccc">Faint</p></body></html>`;
+  const check = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }).checksResults[0];
+  assert.equal(check.data.details.truncated, true);
+  assert.ok(check.occurrences.every((o) => o.severity === 'moderate'));
+  assert.equal(check.severity, 'serious');
+  assert.ok(!('unlistedSeverity' in check));
+});

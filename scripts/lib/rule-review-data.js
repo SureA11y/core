@@ -289,6 +289,8 @@ function messagesFor(messages, prefix, source) {
     if (suffix === 'title' || suffix === 'description') continue;
     if (/(^|_)hint(_|$)/.test(suffix)) continue;
     if (/^guidance(_|$)/.test(suffix)) continue;
+    // A severity criterion's text explains a finding's grade; it is no finding message.
+    if (/^severity_/.test(suffix)) continue;
 
     const t = tierForKey(source, stackAt, key);
     const hintKey = [

@@ -157,6 +157,41 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'entirely',
+      when: 'Elements can take focus entirely hidden behind a box the page keeps in place.',
+      why: "A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use.",
+      reasonCodes: ['FOCUS_OBSCURED_ENTIRELY'],
+      i18n: {
+        whenKey: 'focusNotObscuredMinimum_severity_entirely_when',
+        whyKey: 'focusNotObscuredMinimum_severity_entirely_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'partly',
+      when: 'Elements can take focus partly hidden behind such a box, none entirely.',
+      why: 'Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.',
+      reasonCodes: ['FOCUS_OBSCURED_PARTLY'],
+      i18n: {
+        whenKey: 'focusNotObscuredMinimum_severity_partly_when',
+        whyKey: 'focusNotObscuredMinimum_severity_partly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'behindModal',
+      when: 'A modal dialog is open, and elements behind it can still take focus.',
+      why: "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
+      reasonCodes: ['FOCUS_OBSCURED_BEHIND_MODAL'],
+      i18n: {
+        whenKey: 'focusNotObscuredMinimum_severity_behindModal_when',
+        whyKey: 'focusNotObscuredMinimum_severity_behindModal_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -1026,11 +1061,19 @@ function runInPage(ctx) {
   const MAX_CHECKS = MAX_OCCURRENCES * SAMPLES;
   let checks = 0;
   let uncheckedCount = 0;
+  // The codes of boxes left unchecked, from what is already known of them, so they grade the result.
+  const unlistedSeverity = new Map();
   const occurrences = [];
   try {
     for (const entry of byRoot.values()) {
       if (occurrences.length >= MAX_OCCURRENCES || checks >= MAX_CHECKS) {
         uncheckedCount += 1;
+        const reasonCode = entry.behindModal
+          ? 'FOCUS_OBSCURED_BEHIND_MODAL'
+          : [...entry.hits.values()].some((h) => h.kind === 'entirely')
+            ? 'FOCUS_OBSCURED_ENTIRELY'
+            : 'FOCUS_OBSCURED_PARTLY';
+        unlistedSeverity.set(reasonCode, { outcome: 'cantTell', reasonCode });
         continue;
       }
       const hits = [...entry.hits.values()];
@@ -1217,6 +1260,7 @@ function runInPage(ctx) {
     outcome: 'cantTell',
     severity: rule.defaultSeverity || 'serious',
     occurrences,
+    unlistedSeverity: [...unlistedSeverity.values()],
     ...listing
   };
 }

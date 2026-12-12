@@ -131,6 +131,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'errorNotTold',
+      when: 'A field marked invalid has no error message in text tied to it, or the one it names is hidden, empty, missing, or hidden from assistive technology.',
+      why: "A person the error doesn't reach, a screen reader user at least, must guess what is wrong with the field before they can correct it and go on.",
+      i18n: {
+        whenKey: 'invalidFieldErrorMessage_severity_errorNotTold_when',
+        whyKey: 'invalidFieldErrorMessage_severity_errorNotTold_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'automatic',
   defaultConfidence: 'high',

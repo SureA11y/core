@@ -106,7 +106,31 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notDecorative',
+      when: 'The image hidden from assistive technology conveys information.',
+      why: 'A screen reader user does not get what the image conveys, unless nearby text says the same.',
+      reasonCodes: ['EXCLUDED_ELEMENT_REVIEW'],
+      i18n: {
+        whenKey: 'img_altDecorative_severity_notDecorative_when',
+        whyKey: 'img_altDecorative_severity_notDecorative_why'
+      }
+    },
+    {
+      severity: 'critical',
+      key: 'controlUnnamed',
+      when: 'The hidden image is the only content of a link or button that has no other name.',
+      why: "A screen reader user is not told what the link or button does, so can't choose to use it.",
+      reasonCodes: ['IMAGE_ONLY_CONTROL_CONTENT'],
+      i18n: {
+        whenKey: 'img_altDecorative_severity_controlUnnamed_when',
+        whyKey: 'img_altDecorative_severity_controlUnnamed_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

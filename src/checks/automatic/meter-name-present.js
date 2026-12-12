@@ -61,6 +61,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noName',
+      when: 'A meter gets no name from aria-label, aria-labelledby or title.',
+      why: 'A screen reader user hears the value but not what it measures, and has to guess that from the text around it.',
+      i18n: {
+        whenKey: 'meterNamePresent_severity_noName_when',
+        whyKey: 'meterNamePresent_severity_noName_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -232,14 +244,14 @@ function runInPage(ctx) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

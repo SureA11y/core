@@ -660,3 +660,24 @@ test(`${RULE_ID}: an integer attribute says it takes a whole number`, () => {
   assert.strictEqual(occ.summary, 'aria-level="h2" is not a valid value for this attribute.');
   assert.strictEqual(occ.hint, 'aria-level takes a whole number, such as 2.');
 });
+
+test(`${RULE_ID}: a wrong position in a set is moderate, an invalid value serious`, () => {
+  const html = `<!doctype html><html lang="en"><body>
+    <div role="listbox" aria-label="Fruit">
+      <div role="option" aria-selected="false" aria-posinset="5" aria-setsize="3">Apple</div>
+    </div>
+    <div role="checkbox" aria-checked="maybe" tabindex="0">Agree</div>
+  </body></html>`;
+  const one = runa11yCoreOnHtml(html.replace(/<div role="checkbox"[^\n]*/, ''), {
+    runOnly: [RULE_ID]
+  });
+  const position = assertRule(one, RULE_ID, 'fail');
+  assert.deepStrictEqual(
+    position.occurrences.map((o) => [o.severity, o.severityBasis.key]),
+    [['moderate', 'positionWrong']]
+  );
+  assert.equal(position.severity, 'moderate');
+  const both = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail');
+  assert.equal(both.severity, 'serious');
+  assert.ok(!both.error, both.error);
+});

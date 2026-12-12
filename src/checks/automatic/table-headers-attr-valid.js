@@ -66,6 +66,28 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'someHeaders',
+      when: "At least one id in the cell's headers attribute points at another cell of its table, and at least one does not.",
+      why: 'The cell is still announced with some of its headers, so a screen reader user misses only part of what it means and can usually find the rest along its row or column.',
+      i18n: {
+        whenKey: 'tableHeadersAttrValid_severity_someHeaders_when',
+        whyKey: 'tableHeadersAttrValid_severity_someHeaders_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'noHeader',
+      when: "None of the ids in the cell's headers attribute points at another cell of its table.",
+      why: "A screen reader user is not told the cell's headers, so what its value means must be worked out by moving along its row and column.",
+      i18n: {
+        whenKey: 'tableHeadersAttrValid_severity_noHeader_when',
+        whyKey: 'tableHeadersAttrValid_severity_noHeader_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -158,6 +180,8 @@ function runInPage(ctx) {
     if (!invalid.length) continue;
 
     const dedupedInvalidIds = [...new Set(invalid.map((i) => i.id))];
+    // A cell some of whose ids still reach a cell keeps part of its headers.
+    const severityKey = new Set(ids).size > dedupedInvalidIds.length ? 'someHeaders' : 'noHeader';
 
     const tag = dom.tagName(el).toLowerCase();
 
@@ -221,6 +245,7 @@ function runInPage(ctx) {
 
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: severityKey },
         summary: 'This cell’s headers attribute references one or more invalid header cells.',
         hint: one
           ? one.hint

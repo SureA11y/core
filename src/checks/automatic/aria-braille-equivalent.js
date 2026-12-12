@@ -74,6 +74,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'brailleOnly',
+      when: 'aria-braillelabel on an element with no other accessible name, or aria-brailleroledescription without aria-roledescription.',
+      why: "A screen reader user listening by speech, or using braille where it isn't supported, gets no label or role description from it.",
+      i18n: {
+        whenKey: 'ariaBrailleEquivalent_severity_brailleOnly_when',
+        whyKey: 'ariaBrailleEquivalent_severity_brailleOnly_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

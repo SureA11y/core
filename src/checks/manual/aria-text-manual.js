@@ -57,7 +57,19 @@ const meta = {
   tags: ['best-practice', 'aria', 'structure', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'focusableInside',
+      when: 'Content inside a role="text" element can take keyboard focus.',
+      why: 'A screen reader that honours role="text" may read the control inside as plain text, so its user may not know it is a control, though it can still be reached.',
+      i18n: {
+        whenKey: 'ariaText_severity_focusableInside_when',
+        whyKey: 'ariaText_severity_focusableInside_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -162,7 +174,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

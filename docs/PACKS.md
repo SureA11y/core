@@ -124,6 +124,8 @@ occurrences.push(
 return { outcome: occurrences.length ? 'fail' : 'pass', occurrences };
 ```
 
+**How bad each finding is.** A rule may grade its findings, so each carries its own `severity` and a `severityBasis` saying why: declare the levels in `meta.severities`, each with `when` and `why` (and their message keys in `i18n`), as core's rules do ([`RULE_AUTHORING.md`](./RULE_AUTHORING.md#metaseverities)). The result then takes the highest level among its findings. A criterion lists the `reasonCodes` it covers, each code in one criterion and among the rule's own; `definePack` refuses any other. A rule without `meta.severities` reports as it always has: one severity, the one it returns or its `defaultSeverity`. Core ignores `meta.severities` before 1.20.0, where every result of such a rule takes its `defaultSeverity`, its highest level, so a pack that grades asks for `@surea11y/core` 1.20.0 or later.
+
 **How a person checks a `cantTell`.** A rule that can leave a finding undecided may say, per reason code, how a person answers it, as core's rules do (`howToCheck` in [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md#how-to-check)): a few steps starting from the element the finding names, then what they see if it passes and if it fails.
 
 ```js
@@ -204,8 +206,8 @@ A code it doesn't file is under no facet: it still has its steps on its findings
 
 **Three shortcuts to a rule:**
 
-- **A variant** runs a core rule at other settings, with no code of its own: `{ id, from: 'contrast-minimum', config: { normalTextRatio: 7, largeTextRatio: 4.5 }, meta }`. [`RULE_SETTINGS.md`](./RULE_SETTINGS.md) lists every setting core's rules offer, with its default, the values it takes and what it changes; `getChecksCatalog()` gives the same as each rule's `variantSettings`. A core rule that can be varied declares its `settings` (see [`RULE_AUTHORING.md`, "Rule variants"](./RULE_AUTHORING.md#rule-variants)); a threshold takes a finite number above 0, a choice one of its listed values, and `definePack` refuses anything else. A fix to the core rule reaches the variant.
-- **An override** replaces a core rule: list its id in `overrides` and give a rule with that id. It runs where the core rule ran, keeps its texts, mapping and tags unless it gives its own, and results list it in `overriddenBuiltinIds`.
+- **A variant** runs a core rule at other settings, with no code of its own: `{ id, from: 'contrast-minimum', config: { normalTextRatio: 7, largeTextRatio: 4.5 }, meta }`. [`RULE_SETTINGS.md`](./RULE_SETTINGS.md) lists every setting core's rules offer, with its default, the values it takes and what it changes; `getChecksCatalog()` gives the same as each rule's `variantSettings`. A core rule that can be varied declares its `settings` (see [`RULE_AUTHORING.md`, "Rule variants"](./RULE_AUTHORING.md#rule-variants)); a threshold takes a finite number above 0, a choice one of its listed values, and `definePack` refuses anything else. A fix to the core rule reaches the variant. It grades its findings by the core rule's `meta.severities`, unless it gives a `defaultSeverity` other than the core rule's, which keeps that one severity, or its own `severities`, which must name every key the core rule's code gives.
+- **An override** replaces a core rule: list its id in `overrides` and give a rule with that id. It runs where the core rule ran, keeps its texts, mapping and tags unless it gives its own, and results list it in `overriddenBuiltinIds`. It keeps the core rule's grading only where that rule has a single criterion, which needs nothing from the code; otherwise its findings take the severity it returns or its `defaultSeverity`, as before grading, unless it declares its own `meta.severities`.
 - **A core rule as it is** needs nothing: name it in a profile or a rollup.
 
 List every rule (and variant) in `rules` in `index.js`.

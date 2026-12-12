@@ -63,6 +63,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noName',
+      when: 'A progress bar gets no name from aria-label, aria-labelledby, title or an associated label.',
+      why: 'A screen reader user hears the progress but not what is progressing, and has to guess that from the text around it.',
+      i18n: {
+        whenKey: 'progressbarNamePresent_severity_noName_when',
+        whyKey: 'progressbarNamePresent_severity_noName_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -254,14 +266,14 @@ function runInPage(ctx) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

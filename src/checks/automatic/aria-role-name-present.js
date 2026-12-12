@@ -98,6 +98,28 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'choiceOrValueUnnamed',
+      when: 'A radio group, meter or progress bar has no accessible name, or its name could not be read.',
+      why: 'Screen reader users hear the choices or the value but not the question or what is measured, and must work it out from what is around it.',
+      i18n: {
+        whenKey: 'ariaRoleNamePresent_severity_choiceOrValueUnnamed_when',
+        whyKey: 'ariaRoleNamePresent_severity_choiceOrValueUnnamed_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'containerUnnamed',
+      when: 'A grid, tree or other container role WAI-ARIA requires a name for (table, treegrid, tabpanel, application or marquee) has no accessible name, or its name could not be read.',
+      why: 'Screen reader users hear what kind of container it is but not what it holds; its items keep their own names, so its content usually tells them.',
+      i18n: {
+        whenKey: 'ariaRoleNamePresent_severity_containerUnnamed_when',
+        whyKey: 'ariaRoleNamePresent_severity_containerUnnamed_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -228,6 +250,12 @@ function runInPage(ctx) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
   }
 
+  // A radio group's question or what a meter measures is lost without a name;
+  // the other roles hold items named on their own.
+  const CHOICE_OR_VALUE_ROLES = new Set(['meter', 'progressbar', 'radiogroup']);
+  const severityKeyOf = (role) =>
+    CHOICE_OR_VALUE_ROLES.has(role) ? 'choiceOrValueUnnamed' : 'containerUnnamed';
+
   const occurrences = [];
   // Custom elements whose internals no script can read (internalsQuestion).
   const questions = [];
@@ -281,7 +309,12 @@ function runInPage(ctx) {
         : null;
     if (internalsName && internalsName.status === 'named') continue;
     if (internalsName && internalsName.status === 'unknown') {
-      questions.push(helpers.reportOccurrence(el, helpers.internalsQuestion(el, 'name')));
+      questions.push(
+        helpers.reportOccurrence(el, {
+          ...helpers.internalsQuestion(el, 'name'),
+          severityBasis: { key: severityKeyOf(role) }
+        })
+      );
       continue;
     }
 
@@ -299,6 +332,7 @@ function runInPage(ctx) {
     // see from the element alone (helpers.nameCause): the hint says so.
     const cause = helpers.nameCause ? helpers.nameCause(el, { content: false }) : null;
     const baseOccurrence = {
+      severityBasis: { key: severityKeyOf(role) },
       summary: `This ${role} element has no accessible name.`,
       hint: cause
         ? cause.hint
@@ -346,7 +380,7 @@ function runInPage(ctx) {
     ...helpers.resolveTieredOutcome(
       [],
       [...occurrences, ...questions],
-      rule.defaultSeverity || 'minor'
+      rule.defaultSeverity || 'serious'
     )
   };
 }

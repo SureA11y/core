@@ -71,6 +71,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'errorMessageNotExposed',
+      when: 'aria-errormessage on an element whose aria-invalid is absent or false.',
+      why: 'The error message is not tied to the field for assistive technology, so a screen reader user may not hear it on the field, though it can still be found on the page.',
+      i18n: {
+        whenKey: 'ariaConditionalAttr_severity_errorMessageNotExposed_when',
+        whyKey: 'ariaConditionalAttr_severity_errorMessageNotExposed_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

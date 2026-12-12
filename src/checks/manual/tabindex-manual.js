@@ -48,7 +48,19 @@ const meta = {
   tags: ['best-practice', 'keyboard', 'structure', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'orderChanged',
+      when: "A positive tabindex moves the element ahead of the page's natural tab order, so focus leaves the reading order.",
+      why: 'Keyboard users meet controls in an unexpected order and must work out where focus went, though they can still reach everything.',
+      i18n: {
+        whenKey: 'tabindex_severity_orderChanged_when',
+        whyKey: 'tabindex_severity_orderChanged_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -204,7 +216,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

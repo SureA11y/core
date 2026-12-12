@@ -114,7 +114,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'titleNotDescriptive',
+      when: "The page's title doesn't say what the page is: a placeholder, a generic word, a site name alone, or a title other pages share.",
+      why: "Users who move between tabs or windows, or hear the title first with a screen reader, can't tell which page they are on without reading it.",
+      i18n: {
+        whenKey: 'pageTitlePatterns_severity_titleNotDescriptive_when',
+        whyKey: 'pageTitlePatterns_severity_titleNotDescriptive_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -320,7 +332,7 @@ function runInPage(ctx) {
         return {
           ruleId: rule.ruleId,
           outcome: 'cantTell',
-          severity: rule.defaultSeverity || 'minor',
+          severity: rule.defaultSeverity || 'moderate',
           occurrences
         };
       }
@@ -654,7 +666,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

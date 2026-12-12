@@ -263,6 +263,28 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'underMinimum',
+      when: 'The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.',
+      why: 'People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.',
+      i18n: {
+        whenKey: 'targetSizeMinimum_severity_underMinimum_when',
+        whyKey: 'targetSizeMinimum_severity_underMinimum_why'
+      }
+    },
+    {
+      severity: 'minor',
+      key: 'meetsMinimum',
+      when: 'The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require.',
+      why: 'Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.',
+      i18n: {
+        whenKey: 'targetSizeMinimum_severity_meetsMinimum_when',
+        whyKey: 'targetSizeMinimum_severity_meetsMinimum_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'medium',
@@ -305,6 +327,12 @@ function runInPage(ctx) {
   // The spacing exception's circle is 24px across, whatever size is needed.
   const SPACING = 24;
   const RADIUS = SPACING / 2;
+  // The criterion of meta.severities a finding meets: under 2.5.8's 24, or
+  // meeting it but under a variant's larger size.
+  const AA_SIZE = 24;
+  const severityBasisOf = (it) => ({
+    key: MIN > AA_SIZE && it.square >= AA_SIZE - 1e-3 ? 'meetsMinimum' : 'underMinimum'
+  });
 
   // What doesn't depend on the settings (whether a target can be hit, where
   // it can be hit at most, its region, the text around it) is kept for the
@@ -2671,6 +2699,7 @@ function runInPage(ctx) {
         const clipped = clipParams(it);
         cantTellOccurrences.push(
           helpers.reportOccurrence(it.el, {
+            severityBasis: severityBasisOf(it),
             occurrenceOutcome: 'cantTell',
             summary: `${sized} at a ${size.viewportWidth}px-wide viewport, smaller than ${MIN}×${MIN}, in a box that stays in place as the page scrolls, and the page's targets under ${MIN}×${MIN}${pageNeighbour ? `, such as ${pageNeighbour},` : ''} pass within its reach as it scrolls.${clipText(clipped)}`,
             hint: `Scroll the page and check whether another target comes so close that a ${SPACING} px circle centred on this one reaches it, or its own circle. If one does, make the target at least ${MIN}×${MIN} CSS px or keep it clear of the page's targets.`,
@@ -2721,6 +2750,7 @@ function runInPage(ctx) {
         // cantTell rather than dropping it.
         cantTellOccurrences.push(
           helpers.reportOccurrence(it.el, {
+            severityBasis: severityBasisOf(it),
             occurrenceOutcome: 'cantTell',
             summary: `${sized} at a ${size.viewportWidth}px-wide viewport, under ${MIN}×${MIN}${tooClose}, but may be exempt as part of an essential graphic or image-map region.${clipText(clip)}`,
             hint: 'Check whether this size is essential, as it can be for a region of a map or a diagram. If not, make the target larger or give it more space.',
@@ -2760,6 +2790,7 @@ function runInPage(ctx) {
         const linkNeighbour = neighbourOf(info.conflictEl);
         cantTellOccurrences.push(
           helpers.reportOccurrence(it.el, {
+            severityBasis: severityBasisOf(it),
             occurrenceOutcome: 'cantTell',
             summary: `${sized} at a ${size.viewportWidth}px-wide viewport, smaller than ${MIN}×${MIN}, and close to another inline link${linkNeighbour ? ` (${linkNeighbour})` : ''} in the same run of text, where the inline exception may apply.${clipText(clip)}`,
             hint: `Check whether these links sit inside a sentence or paragraph, which is exempt. If not, make the target at least ${MIN}×${MIN} CSS px or give it more space.`,
@@ -2795,6 +2826,7 @@ function runInPage(ctx) {
       const spacing = SPACING_APPLIES ? spacingParams(info) : { minSizePx: String(MIN) };
       failOccurrences.push(
         helpers.reportOccurrence(it.el, {
+          severityBasis: severityBasisOf(it),
           occurrenceOutcome: 'fail',
           summary: `${sized} at a ${size.viewportWidth}px-wide viewport, under ${MIN}×${MIN}${
             SPACING_APPLIES

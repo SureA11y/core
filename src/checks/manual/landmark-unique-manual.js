@@ -68,6 +68,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'sameName',
+      when: 'Landmarks with the same role share one name, or have none, though their content or purpose differs.',
+      why: "Screen reader users can't tell the landmarks apart from their names, but can still reach each one and read it.",
+      i18n: {
+        whenKey: 'landmarkUnique_severity_sameName_when',
+        whyKey: 'landmarkUnique_severity_sameName_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

@@ -188,3 +188,30 @@ test(`${RULE_ID}: no lean for a deprecated role`, () => {
     undefined
   );
 });
+
+test(`${RULE_ID}: a deprecated role is minor, a role reserved for browsers moderate`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="directory"></div>
+    <span role="generic">x</span>
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 2, maxOccurrences: 2 });
+  const graded = rule.occurrences
+    .map((o) => [o.data.details.reasonCode, o.severity, o.severityBasis.key])
+    .sort();
+  assert.deepEqual(graded, [
+    ['ARIA_ROLE_AUTHOR_DISCOURAGED', 'moderate', 'reservedRole'],
+    ['ARIA_ROLE_DEPRECATED', 'minor', 'deprecatedRole']
+  ]);
+  assert.equal(rule.severity, 'moderate');
+});
+
+test(`${RULE_ID}: a page with only a deprecated role is minor`, () => {
+  const html = `<!doctype html><html><body><div role="directory"></div></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 1,
+    maxOccurrences: 1
+  });
+  assert.equal(rule.occurrences[0].severity, 'minor');
+  assert.equal(rule.severity, 'minor');
+});

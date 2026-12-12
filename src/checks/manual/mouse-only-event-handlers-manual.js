@@ -111,7 +111,29 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'pointerOnly',
+      when: "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
+      why: "A person using only a keyboard can't trigger this action on the element.",
+      i18n: {
+        whenKey: 'mouseOnlyEventHandlers_severity_pointerOnly_when',
+        whyKey: 'mouseOnlyEventHandlers_severity_pointerOnly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'hoverOnly',
+      when: 'Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent.',
+      why: "What the element shows on hover doesn't appear for a person using only a keyboard, who misses it.",
+      i18n: {
+        whenKey: 'mouseOnlyEventHandlers_severity_hoverOnly_when',
+        whyKey: 'mouseOnlyEventHandlers_severity_hoverOnly_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -302,10 +324,18 @@ function runInPage(ctx) {
       ? helpers.getEligibilityInfo(el, ctx, { targetSet: 'acc' })
       : null;
 
+    // A mousedown, mouseup or double-click action blocks a task; hover only hides what it shows.
+    const severityKey = presentMouseAttrs.some(
+      (a) => ACTION_ATTRS.indexOf(a) !== -1 && isActionHandler(el, a)
+    )
+      ? 'pointerOnly'
+      : 'hoverOnly';
+
     if (unreachable) {
       const nothingInside = !focusableInside(el);
       occurrences.push(
         helpers.reportOccurrence(el, {
+          severityBasis: { key: severityKey },
           ...(nothingInside
             ? {
                 lean: {
@@ -359,6 +389,7 @@ function runInPage(ctx) {
       !keyListenerAbove(el);
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: severityKey },
         ...(noKeyboardPath
           ? {
               lean: {
@@ -405,7 +436,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }

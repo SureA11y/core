@@ -781,3 +781,44 @@ test(`${RULE_ID}: a background painted by an ancestor names the ancestor`, () =>
     /The background #777777 is painted by its ancestor <section id="band">\.$/
   );
 });
+
+test(`${RULE_ID}: the severity follows the ratio, 3:1 and the AA ratio parting the levels`, () => {
+  // On white: #767676 is 4.54:1, #777777 4.48:1, rgb(148,148,148) 3.03:1,
+  // rgb(149,149,149) 2.99:1. Large text needs 3:1 at AA.
+  const html = `<!doctype html><html style="background-color:#fff"><body style="background-color:#fff">
+    <p id="aa" style="color:#767676">Meets the AA ratio</p>
+    <p id="underAa" style="color:#777777">Just below the AA ratio</p>
+    <p id="near" style="color:rgb(148,148,148)">Just above three to one</p>
+    <p id="low" style="color:rgb(149,149,149)">Just below three to one</p>
+    <p id="largeAa" style="color:rgb(148,148,148);font-size:32px">Large text at three to one</p>
+    <p id="largeLow" style="color:rgb(149,149,149);font-size:32px">Large text below three to one</p>
+    <div style="background-image:linear-gradient(90deg, #fff, #000)">
+      <p id="unknown" style="color:#777777">Gray text on a gradient</p>
+    </div>
+  </body></html>`;
+  const rule = assertRule(run(html), RULE_ID, 'fail', { minOccurrences: 7, maxOccurrences: 7 });
+  const gradeOf = (id) => {
+    const o = rule.occurrences.find((x) => x.html.includes(`id="${id}"`));
+    assert.ok(o.severityBasis.why, id);
+    return [o.severity, o.severityBasis.key];
+  };
+  assert.deepStrictEqual(gradeOf('aa'), ['minor', 'meetsMinimum']);
+  assert.deepStrictEqual(gradeOf('underAa'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf('near'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf('low'), ['serious', 'belowThreeToOne']);
+  assert.deepStrictEqual(gradeOf('largeAa'), ['minor', 'meetsMinimum']);
+  assert.deepStrictEqual(gradeOf('largeLow'), ['serious', 'belowThreeToOne']);
+  assert.deepStrictEqual(gradeOf('unknown'), ['serious', 'notMeasured']);
+});
+
+test(`${RULE_ID}: text past the listing cap still grades the result`, () => {
+  const aa = Array.from({ length: 50 }, (_, i) => `<p style="color:#767676">AA ${i}</p>`).join('');
+  const html = `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:#fff">${aa}<p style="color:#ccc">Faint</p></body></html>`;
+  const check = require('../../../src/testing.js')
+    .runa11yCoreOnHtml(html, { runOnly: [RULE_ID] })
+    .checksResults.find((c) => c.ruleId === RULE_ID);
+  assert.equal(check.data.details.truncated, true);
+  assert.ok(check.occurrences.every((o) => o.severity === 'minor'));
+  assert.equal(check.severity, 'serious');
+  assert.ok(!('unlistedSeverity' in check));
+});

@@ -74,7 +74,31 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'alternativeInadequate',
+      when: "The <svg>'s text alternative doesn't convey what the graphic shows, as a drawing tool's layer name, a file name or a placeholder doesn't.",
+      why: "Users who can't see the graphic know it is there but get little of what it shows, and must work it out from the text around it.",
+      reasonCodes: ['TEXT_ALTERNATIVE_REVIEW'],
+      i18n: {
+        whenKey: 'svg_textAltQuality_severity_alternativeInadequate_when',
+        whyKey: 'svg_textAltQuality_severity_alternativeInadequate_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'controlNameInadequate',
+      when: "The <svg> is the only content of a link or button, and its text alternative doesn't say what the control does.",
+      why: "Screen reader users can't tell what the control does without trying it, so they may avoid it or set off the wrong action.",
+      reasonCodes: ['IMAGE_ONLY_CONTROL_CONTENT'],
+      i18n: {
+        whenKey: 'svg_textAltQuality_severity_controlNameInadequate_when',
+        whyKey: 'svg_textAltQuality_severity_controlNameInadequate_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

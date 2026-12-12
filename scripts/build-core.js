@@ -411,6 +411,24 @@ function generateCore(
 
   const defs = toCheckDefs(mods, { helpUrl: helpUrlOf });
 
+  // The page's copy leaves out a criterion's English text where the built-in
+  // English dictionary holds it under its key: t() reads it from there.
+  const enMessages = (i18nAll && i18nAll.en) || {};
+  const inPageDefs = defs.map((d) =>
+    !Array.isArray(d.severities)
+      ? d
+      : {
+          ...d,
+          severities: d.severities.map((g) => {
+            const keys = g.i18n || {};
+            const out = { ...g };
+            if (keys.whenKey && enMessages[keys.whenKey] === g.when) delete out.when;
+            if (keys.whyKey && enMessages[keys.whyKey] === g.why) delete out.why;
+            return out;
+          })
+        }
+  );
+
   const COMPOSITE_RULES = Array.isArray(compositeRulesCatalog) ? compositeRulesCatalog : [];
 
   // The catalog's data besides the rules and rollups: what the shared runtime
@@ -2512,6 +2530,22 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
   // Uncertainty codes outside the closed set, dropped and noted in error.
   const __invalidUncertaintyCodes = [];
   const __unknownSeverityKeys = [];
+  const __unmatchedSeverityCodes = [];
+  // Each criterion translated once per result, not once per finding.
+  const __severityBands = new Map();
+  const bandFor = (key) => {
+    if (!__severityBands.has(key)) {
+      const g = def.severities.find((x) => x.key === key) || null;
+      __severityBands.set(key, g ? { g, entry: severityEntry(g, out.engineOptions || null) } : null);
+    }
+    return __severityBands.get(key);
+  };
+  const byReasonCode = new Map();
+  if (Array.isArray(def.severities)) {
+    for (const g of def.severities) {
+      for (const c of Array.isArray(g.reasonCodes) ? g.reasonCodes : []) byReasonCode.set(c, g.key);
+    }
+  }
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -2647,19 +2681,31 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     } else delete o.lean;
 
     // A rule that grades its findings (meta.severities) names the criterion
-    // each one meets; the finding takes its severity and its reason. Only a
-    // failing or undecided finding has one.
-    const basisKey =
+    // each one meets, or lets the engine pick it: a rule's only criterion, or
+    // the one whose reasonCodes hold the finding's. The finding takes its
+    // severity and its reason. Only a failing or undecided finding has one.
+    const named =
       o.severityBasis && typeof o.severityBasis === 'object' && typeof o.severityBasis.key === 'string'
         ? o.severityBasis.key
         : null;
     const graded = o.occurrenceOutcome !== 'pass' && (occTier === 'fail' || occTier === 'cantTell');
-    const band =
-      graded && basisKey && Array.isArray(def.severities)
-        ? def.severities.find((g) => g.key === basisKey) || null
-        : null;
-    if (band) {
-      const entry = severityEntry(band, out.engineOptions || null);
+    const findingCode = o.data && o.data.details && typeof o.data.details.reasonCode === 'string'
+      ? o.data.details.reasonCode
+      : null;
+    let basisKey = named;
+    if (!basisKey && graded && Array.isArray(def.severities)) {
+      if (def.severities.length === 1) basisKey = def.severities[0].key;
+      else {
+        const byCode = findingCode ? byReasonCode.get(findingCode) : null;
+        if (byCode) basisKey = byCode;
+        else if (findingCode !== 'FAIL_WITHOUT_OCCURRENCE' && !__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
+          __unmatchedSeverityCodes.push(findingCode || '(none)');
+        }
+      }
+    }
+    const cached = graded && basisKey && Array.isArray(def.severities) ? bandFor(basisKey) : null;
+    if (cached) {
+      const { g: band, entry } = cached;
       o.severity = entry.severity;
       o.severityBasis = {
         key: entry.key,
@@ -2667,11 +2713,17 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
         ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
       };
     } else {
-      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+      if (basisKey && graded && Array.isArray(def.severities) && !__unknownSeverityKeys.includes(basisKey)) {
         __unknownSeverityKeys.push(basisKey);
       }
-      delete o.severity;
-      delete o.severityBasis;
+      // A rule that declares no levels keeps what it put on its findings, but a variant's
+      // keys are its base's code's, not its own.
+      if (Array.isArray(def.severities)) {
+        delete o.severity;
+        delete o.severityBasis;
+      } else if (def.variant) {
+        delete o.severityBasis;
+      }
     }
 
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
@@ -2718,7 +2770,24 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       const rank = ranks.indexOf(o.severity || def.defaultSeverity);
       if (rank > highest) highest = rank;
     }
+    // Findings a rule counted past its own cap still grade the result: it names their levels.
+    for (const u of Array.isArray(out.unlistedSeverity) ? out.unlistedSeverity : []) {
+      if (!u || typeof u !== 'object' || u.outcome !== out.outcome) continue;
+      const key =
+        typeof u.key === 'string' ? u.key : typeof u.reasonCode === 'string' ? byReasonCode.get(u.reasonCode) : null;
+      const g = key ? def.severities.find((x) => x.key === key) : null;
+      const rank = g ? ranks.indexOf(g.severity) : -1;
+      if (rank > highest) highest = rank;
+    }
     if (highest >= 0) out.severity = ranks[highest];
+  }
+  delete out.unlistedSeverity;
+
+  if (__unmatchedSeverityCodes.length) {
+    out.error =
+      (out.error ? String(out.error) + ' | ' : '') +
+      'No criterion of the rule covers reason code ' + __unmatchedSeverityCodes.join(', ') +
+      '; those findings keep the severity of the rule.';
   }
 
   if (__unknownSeverityKeys.length) {
@@ -2781,6 +2850,7 @@ function severityEntry(g, engineOptions) {
     key: g.key,
     when: keys.whenKey ? t(keys.whenKey, g.when, null, engineOptions) : g.when,
     why: keys.whyKey ? t(keys.whyKey, g.why, null, engineOptions) : g.why,
+    ...(Array.isArray(g.reasonCodes) ? { reasonCodes: g.reasonCodes.slice() } : {}),
     ...(g.i18n ? { i18n: { ...g.i18n } } : {})
   };
 }
@@ -2986,7 +3056,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly${loa
   // The catalog built in: the rules (data only), their code, the rollups, and
   // the rest of the data the shared runtime below reads.
   const BUILT_IN_CATALOG = {
-    checkDefs: ${jsStringify(defs)},
+    checkDefs: ${jsStringify(inPageDefs)},
     composites: ${jsStringify(COMPOSITE_RULES)},
     impls: {
 ${implEntriesInPage.join(',\n')}

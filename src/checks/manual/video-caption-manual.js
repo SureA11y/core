@@ -71,7 +71,31 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'captionsMissing',
+      when: 'A video whose sound carries information has no captions.',
+      why: "Deaf and hard-of-hearing users miss the video's dialogue and sounds unless a transcript or captioned version is offered elsewhere.",
+      reasonCodes: ['CAPTIONS_TRACK_NOT_DETECTED'],
+      i18n: {
+        whenKey: 'videoCaption_severity_captionsMissing_when',
+        whyKey: 'videoCaption_severity_captionsMissing_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'captionsIncomplete',
+      when: "A video's captions or subtitles leave out dialogue, who is speaking, or sounds that matter.",
+      why: 'Deaf and hard-of-hearing users follow most of the video but miss what the captions leave out.',
+      reasonCodes: ['CAPTIONS_REVIEW', 'SUBTITLES_TRACK_ONLY'],
+      i18n: {
+        whenKey: 'videoCaption_severity_captionsIncomplete_when',
+        whyKey: 'videoCaption_severity_captionsIncomplete_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -205,7 +229,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }

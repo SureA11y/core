@@ -95,6 +95,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'invalidLanguage',
+      when: 'An element below html has a lang whose primary subtag is not an accepted language code.',
+      why: 'The text it covers is read in the surrounding or default language and may be mispronounced, while the rest of the page is unaffected and context usually carries it.',
+      i18n: {
+        whenKey: 'validLang_severity_invalidLanguage_when',
+        whyKey: 'validLang_severity_invalidLanguage_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'automatic',
   defaultConfidence: 'high',

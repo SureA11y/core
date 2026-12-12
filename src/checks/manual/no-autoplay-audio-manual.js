@@ -98,7 +98,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'soundUnstoppable',
+      when: 'Sound starts playing by itself for more than 3 seconds, with no control on the page to pause or stop it or turn it down.',
+      why: 'Screen reader users struggle to hear their screen reader over the sound, and can stop it only with system or browser controls that are hard to reach without hearing.',
+      i18n: {
+        whenKey: 'noAutoplayAudio_severity_soundUnstoppable_when',
+        whyKey: 'noAutoplayAudio_severity_soundUnstoppable_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -348,7 +360,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

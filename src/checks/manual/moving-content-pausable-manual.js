@@ -99,7 +99,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'cannotStop',
+      when: "Content starts moving by itself, for more than five seconds or without end, and can't be paused, stopped or hidden.",
+      why: 'People with attention or reading difficulties find the moving content, and the page around it, hard to read.',
+      i18n: {
+        whenKey: 'movingContentPausable_severity_cannotStop_when',
+        whyKey: 'movingContentPausable_severity_cannotStop_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -369,7 +381,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }

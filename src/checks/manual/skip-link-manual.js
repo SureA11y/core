@@ -109,7 +109,19 @@ const meta = {
   tags: ['best-practice', 'keyboard', 'navigation', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'targetBroken',
+      when: "A skip link's target is missing, hidden from assistive technology, not rendered, or has no area.",
+      why: 'Keyboard users who follow it stay where they are, and must tab through the repeated blocks to reach the content.',
+      i18n: {
+        whenKey: 'skipLink_severity_targetBroken_when',
+        whyKey: 'skipLink_severity_targetBroken_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -632,7 +644,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

@@ -177,6 +177,28 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'valueInvalid',
+      when: 'An aria-* attribute whose value is not valid, is out of range, refers to no element, or names a popup or active element that does not match.',
+      why: "Assistive technology gets no value or a wrong one, so a screen reader user may not learn a control's state, value or related content without considerable effort.",
+      i18n: {
+        whenKey: 'ariaValidAttrValue_severity_valueInvalid_when',
+        whyKey: 'ariaValidAttrValue_severity_valueInvalid_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'positionWrong',
+      when: "An item's aria-posinset is greater than its aria-setsize.",
+      why: 'A screen reader user may be told the wrong position or number of items, though the items themselves can still be read.',
+      i18n: {
+        whenKey: 'ariaValidAttrValue_severity_positionWrong_when',
+        whyKey: 'ariaValidAttrValue_severity_positionWrong_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -898,6 +920,13 @@ function runInPage(ctx) {
   // See helpers.resolveTieredOutcome's own header comment
   // (src/core/dom-helpers.js): a fail-tier finding never silently discards
   // cantTell-tier findings from the same run.
+  // A wrong position in a set is the list rules' wrong count; every other finding loses a value.
+  for (const o of failOccurrences.concat(cantTellOccurrences)) {
+    const code = o && o.data && o.data.details && o.data.details.reasonCode;
+    o.severityBasis = {
+      key: code === 'ARIA_POSINSET_EXCEEDS_SETSIZE' ? 'positionWrong' : 'valueInvalid'
+    };
+  }
   const resolved = helpers.resolveTieredOutcome(
     failOccurrences,
     cantTellOccurrences,

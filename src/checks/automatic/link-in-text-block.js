@@ -310,6 +310,40 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'contrastOnly',
+      when: 'The link differs from the text around it only in color, by 3:1 or more.',
+      why: 'Most people can pick it out by its lightness, but with no underline or other mark some may miss it or not know it is a link.',
+      reasonCodes: ['LINK_COLOR_CONTRAST_ONLY'],
+      i18n: {
+        whenKey: 'linkInTextBlock_severity_contrastOnly_when',
+        whyKey: 'linkInTextBlock_severity_contrastOnly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'colorOnly',
+      when: 'The link differs from the text around it only in color, by less than 3:1.',
+      why: "People who can't tell those colors apart, as with many color vision deficiencies, can't see where the link is unless they point at it or move focus to it.",
+      reasonCodes: ['COLOR_ONLY_DIFFERENTIATION'],
+      i18n: {
+        whenKey: 'linkInTextBlock_severity_colorOnly_when',
+        whyKey: 'linkInTextBlock_severity_colorOnly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'notMeasured',
+      when: 'Whether the link differs from the text around it by more than color, or by how much, could not be worked out.',
+      why: "If it differs only in color, people who can't tell the colors apart may not see where the link is, as with a link set apart by color alone.",
+      i18n: {
+        whenKey: 'linkInTextBlock_severity_notMeasured_when',
+        whyKey: 'linkInTextBlock_severity_notMeasured_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -2765,9 +2799,11 @@ function runInPage(ctx) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
   }
 
+  // Graded notMeasured whatever the code: some are the contrast helpers' own.
   const cantTellOccurrences = undecided.map(({ el, reasonCode, lean, detail }) =>
     helpers.reportOccurrence(el, {
       occurrenceOutcome: 'cantTell',
+      severityBasis: { key: 'notMeasured' },
       ...(lean ? { lean } : {}),
       summary:
         'Whether this link is distinguishable from the surrounding text by non-color means could not be determined.',
@@ -2811,6 +2847,8 @@ function runInPage(ctx) {
           hintKey: 'linkInTextBlock_hint_cantTell_contrastOnly',
           params: { ratio: String(ratioStr), threshold: '3' }
         },
+        // The ratio as drawn is not known to reach 3:1 under an ancestor's opacity.
+        ...(beforeOpacity ? { severityBasis: { key: 'notMeasured' } } : {}),
         uncertainty: {
           code: 'runtime-dependent',
           needed: 'Whether hovering and focusing the link add a non-color cue.',

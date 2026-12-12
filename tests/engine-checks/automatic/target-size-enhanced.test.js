@@ -143,3 +143,33 @@ test(`${RULE_ID}: run with target-size-minimum, which reads the same regions, ea
   assert.match(minimum.occurrences[0].html, /id="b"/);
   assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
 });
+
+test(`${RULE_ID}: a target under 24 is moderate, one of 24 or more minor`, () => {
+  const html = `<!doctype html><html><body>
+    <button id="under" data-rect="10,10,23.9,23.9">A</button>
+    <button id="at" data-rect="200,10,24,24">B</button>
+    <button id="near" data-rect="400,10,43.9,43.9">C</button>
+  </body></html>`;
+  const rule = assertRule(run(html), RULE_ID, 'fail', { minOccurrences: 3, maxOccurrences: 3 });
+  assert.deepStrictEqual(
+    rule.occurrences.map((o) => [o.html.match(/id="(\w+)"/)[1], o.severity, o.severityBasis.key]),
+    [
+      ['under', 'moderate', 'underMinimum'],
+      ['at', 'minor', 'meetsMinimum'],
+      ['near', 'minor', 'meetsMinimum']
+    ]
+  );
+  assert.strictEqual(rule.severity, 'moderate');
+  assert.strictEqual(
+    rule.occurrences[1].severityBasis.why,
+    'Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.'
+  );
+});
+
+test(`${RULE_ID}: a page whose targets all meet 24 is minor`, () => {
+  const html = `<!doctype html><html><body>
+    <button id="a" data-rect="10,10,30,30">A</button>
+  </body></html>`;
+  const rule = assertRule(run(html), RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  assert.strictEqual(rule.severity, 'minor');
+});

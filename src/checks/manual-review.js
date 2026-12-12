@@ -39,7 +39,19 @@ const meta = {
 
   helpUrl: null,
   tags: ['wcag2a', 'wcag2aa', 'wcag211', 'wcag243', 'wcag247', 'nontext', 'atomic', 'manual'],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'keyboardReview',
+      when: "A person's review finds part of the page that can't be used by keyboard, a focus order that doesn't follow the reading order, or focus that isn't visible.",
+      why: 'A keyboard user may be unable to reach or operate part of the page at all, lose track of focus, or meet controls out of reading order.',
+      i18n: {
+        whenKey: 'manualReview_severity_keyboardReview_when',
+        whyKey: 'manualReview_severity_keyboardReview_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -141,7 +153,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'critical',
     occurrences: [
       {
         selector: contextSelector || 'html',

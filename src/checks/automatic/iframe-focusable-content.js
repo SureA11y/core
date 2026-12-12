@@ -104,7 +104,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'unreachable',
+      when: 'A frame with a negative tabindex holds a link, a control or another element in the tab order.',
+      why: "Tab skips everything in the frame, so a person using a keyboard can't reach or operate what it holds.",
+      i18n: {
+        whenKey: 'iframeFocusableContent_severity_unreachable_when',
+        whyKey: 'iframeFocusableContent_severity_unreachable_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -637,7 +649,7 @@ function runInPage(ctx) {
   const resolved = helpers.resolveTieredOutcome(
     failOccurrences,
     cantTellOccurrences,
-    rule.defaultSeverity || 'moderate'
+    rule.defaultSeverity || 'critical'
   );
   return { ruleId: rule.ruleId, ...resolved };
 }

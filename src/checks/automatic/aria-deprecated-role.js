@@ -70,6 +70,30 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'deprecatedRole',
+      reasonCodes: ['ARIA_ROLE_DEPRECATED'],
+      when: 'An explicit role that WAI-ARIA has deprecated, such as directory.',
+      why: 'The role is still supported, so nothing is lost today; support may end in a later version.',
+      i18n: {
+        whenKey: 'ariaDeprecatedRole_severity_deprecatedRole_when',
+        whyKey: 'ariaDeprecatedRole_severity_deprecatedRole_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'reservedRole',
+      reasonCodes: ['ARIA_ROLE_AUTHOR_DISCOURAGED', 'ARIA_ROLE_AUTHOR_PROHIBITED'],
+      when: 'An explicit role that WAI-ARIA reserves for browsers, such as generic, or says authors must not use.',
+      why: "It can replace the element's own role with one that tells a screen reader user nothing about what the element is, though its content stays reachable.",
+      i18n: {
+        whenKey: 'ariaDeprecatedRole_severity_reservedRole_when',
+        whyKey: 'ariaDeprecatedRole_severity_reservedRole_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

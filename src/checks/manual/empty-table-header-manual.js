@@ -78,7 +78,29 @@ const meta = {
   tags: ['best-practice', 'tables', 'structure', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'unnamed',
+      when: 'The header cell has no name, or only an ARIA name, which some screen readers ignore on header cells.',
+      why: 'A screen reader user hears the cells under it without the header that says what they are, and has to work it out from the data.',
+      i18n: {
+        whenKey: 'emptyTableHeader_severity_unnamed_when',
+        whyKey: 'emptyTableHeader_severity_unnamed_why'
+      }
+    },
+    {
+      severity: 'minor',
+      key: 'namedByContent',
+      when: 'The header cell shows no text, but a control or image in it gives it a name.',
+      why: 'Screen readers announce the header by that name; only the visible text is missing, which matters little to access.',
+      i18n: {
+        whenKey: 'emptyTableHeader_severity_namedByContent_when',
+        whyKey: 'emptyTableHeader_severity_namedByContent_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -273,6 +295,7 @@ function runInPage(ctx) {
     if (ariaName) {
       occurrences.push(
         helpers.reportOccurrence(el, {
+          severityBasis: { key: 'unnamed' },
           summary:
             'This table header cell has no visible text. Its only name comes from aria-label or aria-labelledby, which some screen reader and browser pairs, such as NVDA with Firefox and VoiceOver on iOS, ignore on <th>.',
           hint: 'Add visible text to the header cell, alongside or instead of the ARIA name. Visible text is the only name every tested screen reader reads.',
@@ -308,6 +331,7 @@ function runInPage(ctx) {
     if (contentName) {
       occurrences.push(
         helpers.reportOccurrence(el, {
+          severityBasis: { key: 'namedByContent' },
           summary: `This table header cell has no visible text. Its only name, "${contentName}", comes from what it holds, such as a control or an image.`,
           hint: "Give the header cell text, or name it with aria-label or aria-labelledby; remove it if it isn't needed.",
           i18n: {
@@ -330,6 +354,7 @@ function runInPage(ctx) {
     occurrences.push(
       helpers.reportOccurrence(el, {
         ...(lean ? { lean } : {}),
+        severityBasis: { key: 'unnamed' },
         summary: 'This table header cell has no accessible name.',
         hint: "Give the header cell text, or name it with aria-label or aria-labelledby; remove it if it isn't needed.",
         i18n: {
@@ -351,7 +376,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

@@ -80,6 +80,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'roleUnusable',
+      when: 'The role attribute names no known concrete role, only unknown or abstract ones.',
+      why: 'The role meant is not exposed, so a screen reader user hears the element as something else or as nothing, and a control left with no role is hard to identify and use.',
+      i18n: {
+        whenKey: 'ariaRolesValid_severity_roleUnusable_when',
+        whyKey: 'ariaRolesValid_severity_roleUnusable_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -51,6 +51,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'duplicateLandmark',
+      when: 'The page exposes more than one main landmark.',
+      why: 'Screen reader users jumping to the main content may land on the wrong one, but can still reach all of it.',
+      i18n: {
+        whenKey: 'landmarkNoDuplicateMain_severity_duplicateLandmark_when',
+        whyKey: 'landmarkNoDuplicateMain_severity_duplicateLandmark_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

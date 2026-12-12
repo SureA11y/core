@@ -49,6 +49,7 @@ const { CORE_I18N_DIR, i18nDirs, loadDictionaries } = require('./lib/dictionarie
 const { isOptInRule, runOnlyForRule } = require('./lib/rule-run-selection.js');
 const { ruleDirs } = require('./lib/rule-dirs');
 const { isVariant, resolveVariants } = require('../src/core/rule-variants');
+const { parseReasonCodes, jsdocTag } = require('../src/rule-docs');
 
 // The file of the rule with this id, in any rules folder.
 function findRuleFile(id) {
@@ -394,12 +395,24 @@ function validateMarginDeclaration(meta, runFilePath) {
 // is translated through its i18n keys, whose English must be the text the
 // meta gives, so the catalog, the docs and the findings say the same; and
 // each key appears in the source outside the meta, or nothing gives it.
+// Every rule declares how its findings are graded (meta.severities). A rule with one
+// criterion gives it to every finding; one with several names a finding's in
+// severityBasis, or lists the reason codes each covers, all its failing and
+// undecided codes covered.
 function validateSeverities(meta, enDict, runFilePath) {
-  if (!meta || meta.severities === undefined) return;
+  assert.ok(
+    meta && meta.severities !== undefined,
+    'meta.severities is required: the criteria for the severity of each finding'
+  );
   const list = meta.severities;
   assert.ok(Array.isArray(list) && list.length, 'meta.severities must be a non-empty array');
   const src = fs.readFileSync(runFilePath, 'utf8');
+  const declared = (parseReasonCodes(jsdocTag(src, 'reason-codes')) || []).filter((c) => c.code);
+  const declaredCodes = new Set(declared.map((c) => c.code).concat(meta.reasonCodes || []));
+  // Code that sets a finding's key, not a comment that mentions one.
+  const namesKeys = /severityBasis\s*[:=]/.test(src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''));
   const keys = new Set();
+  const covered = new Set();
   for (const g of list) {
     const at = `meta.severities ${JSON.stringify(g && g.key)}`;
     assert.ok(
@@ -419,8 +432,36 @@ function validateSeverities(meta, enDict, runFilePath) {
       validateI18nKeyExists(enDict, i18nKey, `${at} ${field}`);
       assert.equal(enDict[i18nKey], g[field], `${at}: ${field} differs from ${i18nKey} in English`);
     }
-    const uses = src.split(`'${g.key}'`).length - 1;
-    assert.ok(uses >= 2, `${at}: the rule never gives this key in severityBasis`);
+    if (g.reasonCodes !== undefined) {
+      assert.ok(
+        Array.isArray(g.reasonCodes) && g.reasonCodes.length,
+        `${at}: reasonCodes must be a non-empty list`
+      );
+      for (const code of g.reasonCodes) {
+        assert.ok(declaredCodes.has(code), `${at}: ${code} is not one of the rule's reason codes`);
+        assert.ok(!covered.has(code), `${at}: ${code} is covered by two criteria`);
+        covered.add(code);
+      }
+    } else if (list.length > 1) {
+      const uses = src.split(`'${g.key}'`).length - 1;
+      assert.ok(
+        uses >= 2,
+        `${at}: the rule never gives this key in severityBasis, and lists no reasonCodes`
+      );
+    }
+  }
+  const ranks = ['minor', 'moderate', 'serious', 'critical'];
+  const highest = ranks[Math.max(...list.map((g) => ranks.indexOf(g.severity)))];
+  assert.equal(
+    meta.defaultSeverity,
+    highest,
+    `meta.defaultSeverity must be the highest severity meta.severities declares (${highest})`
+  );
+  if (list.length > 1 && !namesKeys) {
+    for (const c of declared) {
+      if (!c.outcomes.some((o) => o === 'fail' || o === 'cantTell')) continue;
+      assert.ok(covered.has(c.code), `meta.severities: no criterion covers ${c.code}`);
+    }
   }
 }
 

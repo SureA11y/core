@@ -141,6 +141,28 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'partlyCut',
+      when: 'A line reaches past the edge of the box that hides it by less than half its size.',
+      why: "Only part of the line's letters is cut off, so the text can usually still be read.",
+      i18n: {
+        whenKey: 'resizeTextContentLoss_severity_partlyCut_when',
+        whyKey: 'resizeTextContentLoss_severity_partlyCut_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'contentLost',
+      when: 'At least half a line lies past the edge of the box that hides it, or the box shortens the text with an ellipsis or a line clamp.',
+      why: 'Words of the text can no longer be read at the zoom a user needs.',
+      i18n: {
+        whenKey: 'resizeTextContentLoss_severity_contentLost_when',
+        whyKey: 'resizeTextContentLoss_severity_contentLost_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -978,6 +1000,8 @@ function runInPage(ctx) {
     questions.push(
       helpers.reportOccurrence(f.el, {
         ...(lean ? { lean } : {}),
+        // Truncated text counts as lost: the ellipsis or clamp hides whole words.
+        severityBasis: { key: f.lost ? 'contentLost' : 'partlyCut' },
         summary: msg.summary(params, f.edge),
         hint: msg.hint(params),
         i18n: {

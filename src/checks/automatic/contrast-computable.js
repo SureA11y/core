@@ -305,6 +305,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notMeasured',
+      when: "The text's contrast could not be worked out from its colors and what lies behind it.",
+      why: "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
+      i18n: {
+        whenKey: 'contrastComputable_severity_notMeasured_when',
+        whyKey: 'contrastComputable_severity_notMeasured_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

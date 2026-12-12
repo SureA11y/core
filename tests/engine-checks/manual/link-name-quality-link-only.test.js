@@ -111,3 +111,24 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/link-name-quality-link-only-a
     assert.ok(!hasOccurrenceForId(rule, id), `Did not expect occurrence for id="${id}"`);
   }
 });
+
+test(`${RULE_ID}: a link its context explains is graded below one nothing explains`, () => {
+  const html = page(
+    '<div><a id="a" href="/more">Read more</a></div><p>Our plans changed. <a id="b" href="/plans">Read more</a> about them.</p>'
+  );
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID, BASE_ID] });
+  const own = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  const base = assertRule(result, BASE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  const graded = (o) => [o.severity, o.severityBasis.key, o.severityBasis.i18n.whyKey];
+  assert.deepStrictEqual(graded(own.occurrences[0]), [
+    'minor',
+    'contextOnly',
+    'linkNameQuality_severity_contextOnly_why'
+  ]);
+  assert.strictEqual(own.severity, 'minor');
+  assert.deepStrictEqual(graded(base.occurrences[0]), [
+    'serious',
+    'purposeUnclear',
+    'linkNameQuality_severity_purposeUnclear_why'
+  ]);
+});

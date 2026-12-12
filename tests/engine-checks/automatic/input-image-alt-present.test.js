@@ -337,3 +337,36 @@ test(`${RULE_ID}: a fail says a value is not an image button's name`, () => {
   assert.strictEqual(occ('b').i18n.hintKey, 'inputImage_altPresent_hint_fail_value');
   assert.strictEqual(occ('b').data.details.reasonCode, 'empty_alt');
 });
+
+test(`${RULE_ID}: an unnamed image button is critical, a default name moderate`, () => {
+  const html = `<!doctype html><html><body>
+    <input type="image" src="x.png" alt="Submit">
+    <input type="image" src="x.png">
+    <input type="image" src="x.png" alt="">
+  </body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail', {
+    minOccurrences: 3,
+    maxOccurrences: 3
+  });
+  const graded = rule.occurrences.map((o) => [
+    o.data.details.reasonCode,
+    o.severity,
+    o.severityBasis.key
+  ]);
+  assert.deepStrictEqual(graded, [
+    ['missing_alt', 'critical', 'unnamedButton'],
+    ['empty_alt', 'critical', 'unnamedButton'],
+    ['default_name', 'moderate', 'defaultName']
+  ]);
+  for (const o of rule.occurrences) assert.ok(o.severityBasis.why, o.severityBasis.key);
+  assert.strictEqual(rule.severity, 'critical');
+});
+
+test(`${RULE_ID}: a result with only default names is moderate`, () => {
+  const html = `<!doctype html><html><body><input type="image" src="x.png" alt="Submit"></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 1,
+    maxOccurrences: 1
+  });
+  assert.strictEqual(rule.severity, 'moderate');
+});

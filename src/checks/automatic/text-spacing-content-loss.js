@@ -258,7 +258,7 @@ const meta = {
       severity: 'moderate',
       key: 'partlyCut',
       when: 'A line reaches past the edge of its box by less than half its size.',
-      why: "If it can't be read, only part of its letters is lost, not whole words.",
+      why: "Only part of the line's letters is cut off, so the text can usually still be read.",
       i18n: {
         whenKey: 'textSpacingContentLoss_severity_partlyCut_when',
         whyKey: 'textSpacingContentLoss_severity_partlyCut_why'
@@ -275,10 +275,10 @@ const meta = {
       }
     },
     {
-      severity: 'serious',
+      severity: 'moderate',
       key: 'spacingBlocked',
       when: 'A style sheet forces a spacing with !important.',
-      why: "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      why: "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       i18n: {
         whenKey: 'textSpacingContentLoss_severity_spacingBlocked_when',
         whyKey: 'textSpacingContentLoss_severity_spacingBlocked_why'
@@ -288,7 +288,7 @@ const meta = {
       severity: 'serious',
       key: 'notChecked',
       when: 'The spacing could not be applied, or not all the text was measured.',
-      why: 'Text left unchecked could be cut off anywhere, as badly as any.',
+      why: 'Some text was not checked, so words in it may be cut off for people who widen text spacing.',
       i18n: {
         whenKey: 'textSpacingContentLoss_severity_notChecked_when',
         whyKey: 'textSpacingContentLoss_severity_notChecked_why'
@@ -326,6 +326,19 @@ function runInPage(ctx) {
   const CSS_STYLE_RULE = 1;
   const CSS_IMPORT_RULE = 3;
   const LAYER = 'surea11y-text-spacing';
+  // One segmenter per granularity for the scan: building one is far dearer than using it.
+  const segmenters = {};
+  function segmenterFor(granularity) {
+    if (granularity in segmenters) return segmenters[granularity];
+    const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
+    try {
+      segmenters[granularity] =
+        typeof Segmenter === 'function' ? new Segmenter(undefined, { granularity }) : null;
+    } catch {
+      segmenters[granularity] = null;
+    }
+    return segmenters[granularity];
+  }
 
   function styleOf(el, pseudo) {
     try {
@@ -1506,6 +1519,21 @@ function runInPage(ctx) {
       }
       return nodesByClipper.get(el) || [];
     }
+    // The same, only for the text judged and shown before the spacing, whose boxes are already known.
+    let judgedByClipper = null;
+    function judgedClippedBy(el) {
+      if (!judgedByClipper) {
+        judgedByClipper = new Map();
+        for (const m of nodes) {
+          if (!visibleBefore.has(m) || !judged.has(m)) continue;
+          for (const x of clippersOf(textEl(m))) {
+            if (!judgedByClipper.has(x.el)) judgedByClipper.set(x.el, []);
+            judgedByClipper.get(x.el).push(m);
+          }
+        }
+      }
+      return judgedByClipper.get(el) || [];
+    }
     // The characters box c hides with the spacing applied: each counts as
     // hidden when at least half of it is outside, as a line does. A text
     // whose lines are all inside or all outside is read whole; only one
@@ -1565,6 +1593,27 @@ function runInPage(ctx) {
         } else if (ch.hidden) add(ch.text);
         else if (ch.shown) end();
       };
+      // The offsets where value's characters start, and its length.
+      const graphemeBounds = (value) => {
+        const out = [];
+        // Text with nothing that joins characters is one character per code unit, read without a segmenter.
+        const joins = /[\p{M}\p{Cf}\u1100-\u11ff\ua960-\ua97f\ud7b0-\ud7ff\ud800-\udfff\r]/u.test(
+          value
+        );
+        const graphemes = joins ? segmenterFor('grapheme') : null;
+        if (graphemes) {
+          try {
+            for (const seg of graphemes.segment(value)) out.push(seg.index);
+          } catch {
+            out.length = 0;
+          }
+        }
+        if (!out.length) {
+          for (let i = 0; i < value.length; i += value.codePointAt(i) > 0xffff ? 2 : 1) out.push(i);
+        }
+        out.push(value.length);
+        return out;
+      };
       // Whether [from, to) of text m is all inside the box, read as one range.
       const shownWhole = (m, from, to) => {
         if (hiddenMeasures >= HIDDEN_MEASURES) return false;
@@ -1585,11 +1634,11 @@ function runInPage(ctx) {
         return true;
       };
       try {
-        for (const m of nodesClippedBy(c.el)) {
-          if (!visibleBefore.has(m) || !judged.has(m)) continue;
+        for (const m of judgedClippedBy(c.el)) {
           const value = dom.nodeValue(m) || '';
           all += value;
-          const lines = linesOf(m);
+          // The lines the spacing pass measured, when it measured this text.
+          const lines = (after && after.lines.get(m)) || linesOf(m);
           if (!lines.length) continue;
           if (lines.every(inside)) {
             end();
@@ -1602,36 +1651,39 @@ function runInPage(ctx) {
           // Hidden text sits at the ends of a text the box cuts off: read
           // inward from each end to a character in view, and what lies
           // between as one range.
+          // Characters as a reader sees them: a letter with its accents, an
+          // emoji sequence, read as one.
+          const bounds = graphemeBounds(value);
           const tail = [];
-          let j = value.length;
+          let b = bounds.length - 1;
           let tailShown = false;
-          while (j > 0) {
-            const k = j >= 2 && /[\udc00-\udfff]/.test(value[j - 1]) ? j - 2 : j - 1;
-            const ch = charAt(m, k, j);
+          while (b > 0) {
+            const ch = charAt(m, bounds[b - 1], bounds[b]);
             if (!ch) return null;
-            j = k;
+            b -= 1;
             if (ch.shown) {
               tailShown = true;
               break;
             }
             tail.unshift(ch);
           }
-          let i = 0;
-          while (i < j) {
-            const ch = charAt(m, i, i + (value.codePointAt(i) > 0xffff ? 2 : 1));
+          const j = bounds[b];
+          let a = 0;
+          while (bounds[a] < j) {
+            const ch = charAt(m, bounds[a], bounds[a + 1]);
             if (!ch) return null;
-            i += ch.text.length;
+            a += 1;
             take(ch);
             if (ch.shown) break;
           }
           // Between the first and last characters in view: the box cuts one
           // only where the range crosses it.
-          if (i < j && !shownWhole(m, i, j)) {
-            while (i < j) {
-              const ch = charAt(m, i, i + (value.codePointAt(i) > 0xffff ? 2 : 1));
+          if (bounds[a] < j && !shownWhole(m, bounds[a], j)) {
+            while (bounds[a] < j) {
+              const ch = charAt(m, bounds[a], bounds[a + 1]);
               if (!ch) return null;
               take(ch);
-              i += ch.text.length;
+              a += 1;
             }
           }
           if (tailShown) end();
@@ -1665,15 +1717,15 @@ function runInPage(ctx) {
     function endsLastWord(shown, text) {
       const head = shown.slice(0, -text.length);
       if (!/[\p{L}\p{M}]$/u.test(head)) return false;
-      const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
-      if (typeof Segmenter !== 'function') {
-        return !/[\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(
-          text
-        );
-      }
+      // Letters on both sides of the cut, in a script that spaces its words, are one word.
+      const unspaced =
+        /[\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;
+      if (!unspaced.test(text) && !unspaced.test(head.slice(-2))) return true;
+      const words = segmenterFor('word');
+      if (!words) return false;
       try {
         let last = null;
-        for (const seg of new Segmenter(undefined, { granularity: 'word' }).segment(shown)) {
+        for (const seg of words.segment(shown)) {
           if (seg.isWordLike) last = seg;
         }
         return (

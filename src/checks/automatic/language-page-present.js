@@ -81,6 +81,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noLanguage',
+      when: 'The html element declares no language: no lang attribute, an empty one, or one whose primary subtag is not a registered language.',
+      why: "Screen readers read the page in the user's default language, which mispronounces a page in any other, so a listener must switch the language by hand to follow it.",
+      i18n: {
+        whenKey: 'html_lang_attr_severity_noLanguage_when',
+        whyKey: 'html_lang_attr_severity_noLanguage_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'automatic',
   defaultConfidence: 'high',

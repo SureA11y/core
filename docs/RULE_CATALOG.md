@@ -16,7 +16,7 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 
 | Rule ID | Title | WCAG SC | Level | Confidence | Default severity |
 |---|---|---|---|---|---|
-| [`area-alt-present`](#area-alt-present) | &lt;area&gt; must have an accessible name | 1.1.1 | A | high | serious |
+| [`area-alt-present`](#area-alt-present) | &lt;area&gt; must have an accessible name | 1.1.1 | A | high | critical |
 | [`aria-allowed-attr`](#aria-allowed-attr) | aria-* attributes must be permitted for the element’s role | 4.1.2 | A | medium | moderate |
 | [`aria-allowed-role`](#aria-allowed-role) | Explicit role must be permitted for its host element | — | — | high | moderate |
 | [`aria-braille-equivalent`](#aria-braille-equivalent) | aria-braillelabel/aria-brailleroledescription must have a non-braille equivalent | 4.1.2 | A | high | moderate |
@@ -24,7 +24,7 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`aria-deprecated-role`](#aria-deprecated-role) | role attribute should not use a deprecated or author-discouraged ARIA role | 4.1.2 | A | high | moderate |
 | [`aria-hidden-body`](#aria-hidden-body) | The document &lt;body&gt; must not be aria-hidden | 1.3.1, 4.1.2 | A | high | critical |
 | [`aria-hidden-focus`](#aria-hidden-focus) | ARIA hidden elements must not be focusable | 4.1.2 | A | high | serious |
-| [`aria-owns-valid`](#aria-owns-valid) | aria-owns must give each element one owner, and never an ancestor of the owner | 1.3.1 | A | high | serious |
+| [`aria-owns-valid`](#aria-owns-valid) | aria-owns must give each element one owner, and never an ancestor of the owner | 1.3.1 | A | high | moderate |
 | [`aria-prohibited-attr`](#aria-prohibited-attr) | ARIA naming attributes must not be used on roles that prohibit them | 4.1.2 | A | high | moderate |
 | [`aria-prohibited-children`](#aria-prohibited-children) | Container roles must not own a child with a disallowed role | 1.3.1 | A | medium | moderate |
 | [`aria-required-attr`](#aria-required-attr) | Roles with a required ARIA state/property must carry it | 4.1.2 | A | high | serious |
@@ -32,60 +32,60 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`aria-required-parent`](#aria-required-parent) | Roles requiring a specific context role must be in that context | 1.3.1 | A | medium | moderate |
 | [`aria-role-name-present`](#aria-role-name-present) | ARIA roles that require an accessible name have one | 4.1.2 | A | high | serious |
 | [`aria-roles-valid`](#aria-roles-valid) | role attribute must be a valid, non-abstract ARIA role | 1.3.1, 4.1.2 | A | high | serious |
-| [`aria-valid-attr`](#aria-valid-attr) | aria-* attributes must be real, defined ARIA attributes | 4.1.2 | A | high | serious |
+| [`aria-valid-attr`](#aria-valid-attr) | aria-* attributes must be real, defined ARIA attributes | 4.1.2 | A | high | moderate |
 | [`aria-valid-attr-value`](#aria-valid-attr-value) | aria-* attribute values must match their declared type | 4.1.2 | A | high | serious |
 | [`autocomplete-valid`](#autocomplete-valid) | autocomplete attribute must be a valid autofill value | 1.3.5 | AA | high | moderate |
 | [`avoid-inline-spacing`](#avoid-inline-spacing) | Inline style must not keep users from increasing text spacing | 1.4.12 | AA | high | moderate |
 | [`binary-control-name-present`](#binary-control-name-present) | Binary controls have an accessible name | 4.1.2 | A | high | serious |
-| [`button-name-present`](#button-name-present) | Buttons have an accessible name | 4.1.2 | A | high | serious |
+| [`button-name-present`](#button-name-present) | Buttons have an accessible name | 4.1.2 | A | high | critical |
 | [`canvas-text-alternative-present`](#canvas-text-alternative-present) | &lt;canvas&gt; must provide a text alternative | 1.1.1 | A | high | serious |
-| [`click-handler-keyboard-operable`](#click-handler-keyboard-operable) | Click handlers on elements that are not native controls must work by keyboard | 2.1.1, 2.1.3 | A, AAA | medium | serious |
+| [`click-handler-keyboard-operable`](#click-handler-keyboard-operable) | Click handlers on elements that are not native controls must work by keyboard | 2.1.1, 2.1.3 | A, AAA | medium | critical |
 | [`combobox-name-present`](#combobox-name-present) | Comboboxes have an accessible name | 4.1.2 | A | high | serious |
 | [`contrast-computable`](#contrast-computable) | Color contrast is computable for rendered text | 1.4.3, 1.4.6 | AA, AAA | high | serious |
 | [`contrast-enhanced`](#contrast-enhanced) | Text meets enhanced color contrast (AAA) | 1.4.6 | AAA | high | serious |
 | [`contrast-minimum`](#contrast-minimum) | Text meets minimum color contrast (AA) | 1.4.3 | AA | high | serious |
-| [`css-orientation-lock`](#css-orientation-lock) | CSS must not lock the page to a single orientation | 1.3.4 | AA | high | serious |
-| [`definition-list-children-valid`](#definition-list-children-valid) | Description lists must be structured correctly | 1.3.1 | A | high | serious |
+| [`css-orientation-lock`](#css-orientation-lock) | CSS must not lock the page to a single orientation | 1.3.4 | AA | high | critical |
+| [`definition-list-children-valid`](#definition-list-children-valid) | Description lists must be structured correctly | 1.3.1 | A | high | moderate |
 | [`deprecated-elements-not-used`](#deprecated-elements-not-used) | Scrolling &lt;marquee&gt; content must be possible to pause, stop, or hide | 2.2.2 | A | high | serious |
-| [`dialog-name-present`](#dialog-name-present) | Dialogs have an accessible name | 4.1.2 | A | high | serious |
-| [`dlitem-parent-valid`](#dlitem-parent-valid) | Description-list items must be inside a description list | 1.3.1 | A | high | serious |
-| [`duplicate-id`](#duplicate-id) | IDs must be unique | 4.1.1 | A | high | moderate |
+| [`dialog-name-present`](#dialog-name-present) | Dialogs have an accessible name | 4.1.2 | A | high | moderate |
+| [`dlitem-parent-valid`](#dlitem-parent-valid) | Description-list items must be inside a description list | 1.3.1 | A | high | moderate |
+| [`duplicate-id`](#duplicate-id) | IDs must be unique | 4.1.1 | A | high | minor |
 | [`duplicate-id-aria`](#duplicate-id-aria) | IDs referenced by ARIA must be unique | 4.1.2 | A | high | serious |
 | [`embed-text-alternative-present`](#embed-text-alternative-present) | &lt;embed&gt; must provide a text alternative | 1.1.1 | A | high | serious |
 | [`empty-heading`](#empty-heading) | Headings must not be empty | — | — | high | minor |
-| [`focus-not-removed-by-script`](#focus-not-removed-by-script) | A script must not remove focus from an element as it receives it | 2.1.1, 2.1.3, 2.4.13, 2.4.7 | A, AAA, AAA, AA | medium | serious |
+| [`focus-not-removed-by-script`](#focus-not-removed-by-script) | A script must not remove focus from an element as it receives it | 2.1.1, 2.1.3, 2.4.13, 2.4.7 | A, AAA, AAA, AA | medium | critical |
 | [`form-control-programmatic-label-present`](#form-control-programmatic-label-present) | Form controls must have a programmatic label | 1.3.1, 3.3.2, 4.1.2 | A | medium | serious |
 | [`form-control-single-label`](#form-control-single-label) | Form controls should not have multiple labels | 3.3.2 | A | high | moderate |
 | [`html-lang-attr-present`](#html-lang-attr-present) | Page language is declared | 3.1.1 | A | high | serious |
-| [`html-xml-lang-mismatch`](#html-xml-lang-mismatch) | lang and xml:lang must not disagree | 3.1.1 | A | high | serious |
+| [`html-xml-lang-mismatch`](#html-xml-lang-mismatch) | lang and xml:lang must not disagree | 3.1.1 | A | high | moderate |
 | [`identical-iframes-same-purpose`](#identical-iframes-same-purpose) | Frames with the same name embed the same resource | 4.1.2 | A | medium | moderate |
-| [`iframe-focusable-content`](#iframe-focusable-content) | Frames with tabindex="-1" must not contain focusable content | 2.1.1, 2.1.3 | A, AAA | high | moderate |
-| [`iframe-name-present`](#iframe-name-present) | Frames have an accessible name | 4.1.2 | A | high | serious |
-| [`iframe-title-unique`](#iframe-title-unique) | Frame title uniqueness (deprecated) | 4.1.2 | A | high | moderate |
+| [`iframe-focusable-content`](#iframe-focusable-content) | Frames with tabindex="-1" must not contain focusable content | 2.1.1, 2.1.3 | A, AAA | high | critical |
+| [`iframe-name-present`](#iframe-name-present) | Frames have an accessible name | 4.1.2 | A | high | moderate |
+| [`iframe-title-unique`](#iframe-title-unique) | Frame title uniqueness (deprecated) | 4.1.2 | A | high | minor |
 | [`img-alt-present`](#img-alt-present) | &lt;img&gt; must have an alt attribute | 1.1.1 | A | high | serious |
-| [`input-image-alt-present`](#input-image-alt-present) | &lt;input type="image"&gt; must have an alt attribute | 1.1.1, 4.1.2 | A | high | serious |
+| [`input-image-alt-present`](#input-image-alt-present) | &lt;input type="image"&gt; must have an alt attribute | 1.1.1, 4.1.2 | A | high | critical |
 | [`invalid-field-error-message`](#invalid-field-error-message) | Fields marked invalid should have a shown error message | 3.3.1 | A | high | serious |
 | [`label-in-name`](#label-in-name) | Label in Name: accessible name contains visible text | 2.5.3 | A | high | serious |
 | [`landmark-role-name-present`](#landmark-role-name-present) | Region and form roles must have an accessible name | — | — | high | minor |
 | [`link-in-text-block`](#link-in-text-block) | Links in text blocks must be distinguishable from surrounding text without relying on color alone | 1.4.1 | A | high | serious |
-| [`link-name-present`](#link-name-present) | Links have an accessible name | 2.4.4, 2.4.9, 4.1.2 | A, AAA, A | high | serious |
-| [`list-children-valid`](#list-children-valid) | Lists must only directly contain list items | 1.3.1 | A | high | serious |
+| [`link-name-present`](#link-name-present) | Links have an accessible name | 2.4.4, 2.4.9, 4.1.2 | A, AAA, A | high | critical |
+| [`list-children-valid`](#list-children-valid) | Lists must only directly contain list items | 1.3.1 | A | high | moderate |
 | [`listbox-name-present`](#listbox-name-present) | Listboxes have an accessible name | 4.1.2 | A | high | serious |
-| [`listitem-parent-valid`](#listitem-parent-valid) | List items must be inside a list container | 1.3.1 | A | high | serious |
-| [`menuitem-name-present`](#menuitem-name-present) | Menu items have an accessible name | 4.1.2 | A | high | serious |
-| [`meta-refresh-no-exceptions`](#meta-refresh-no-exceptions) | Page must not use a timed meta refresh (AAA) | 2.2.4, 3.2.5 | AAA | high | moderate |
+| [`listitem-parent-valid`](#listitem-parent-valid) | List items must be inside a list container | 1.3.1 | A | high | moderate |
+| [`menuitem-name-present`](#menuitem-name-present) | Menu items have an accessible name | 4.1.2 | A | high | critical |
+| [`meta-refresh-no-exceptions`](#meta-refresh-no-exceptions) | Page must not use a timed meta refresh (AAA) | 2.2.4, 3.2.5 | AAA | high | serious |
 | [`meta-refresh-timing-absent`](#meta-refresh-timing-absent) | Page must not use a timed meta refresh | 2.2.1, 2.2.4, 3.2.5 | A, AAA, AAA | high | serious |
 | [`meta-viewport-zoom-enabled`](#meta-viewport-zoom-enabled) | Viewport meta tag must not disable zoom | 1.4.4 | AA | high | serious |
 | [`meter-name-present`](#meter-name-present) | Meters have an accessible name | 1.1.1 | A | high | serious |
 | [`nested-interactive-controls-absent`](#nested-interactive-controls-absent) | Interactive controls must not be nested | 4.1.2 | A | high | serious |
 | [`object-text-alternative-present`](#object-text-alternative-present) | &lt;object&gt; must provide a text alternative | 1.1.1 | A | high | serious |
 | [`option-name-present`](#option-name-present) | Options have an accessible name | 4.1.2 | A | high | serious |
-| [`page-title-present`](#page-title-present) | Page has a non-empty title | 2.4.2 | A | high | serious |
+| [`page-title-present`](#page-title-present) | Page has a non-empty title | 2.4.2 | A | high | moderate |
 | [`presentational-children-focusable-absent`](#presentational-children-focusable-absent) | Roles with presentational children must not contain focusable content | 4.1.2 | A | high | serious |
 | [`progressbar-name-present`](#progressbar-name-present) | Progress bars have an accessible name | 1.1.1 | A | high | serious |
 | [`role-img-text-alternative-present`](#role-img-text-alternative-present) | [role="img"/"graphics-symbol"/"graphics-document"] must have an accessible text alternative | 1.1.1 | A | high | serious |
 | [`searchbox-name-present`](#searchbox-name-present) | Searchboxes have an accessible name | 4.1.2 | A | high | serious |
-| [`server-side-image-map-absent`](#server-side-image-map-absent) | Server-side image maps must have a keyboard-operable alternative | 2.1.1, 2.1.3 | A, AAA | high | serious |
+| [`server-side-image-map-absent`](#server-side-image-map-absent) | Server-side image maps must have a keyboard-operable alternative | 2.1.1, 2.1.3 | A, AAA | high | critical |
 | [`slider-name-present`](#slider-name-present) | Sliders have an accessible name | 4.1.2 | A | high | serious |
 | [`spinbutton-name-present`](#spinbutton-name-present) | Spinbuttons have an accessible name | 4.1.2 | A | high | serious |
 | [`summary-name-present`](#summary-name-present) | Summary elements have an accessible name | 4.1.2 | A | high | serious |
@@ -99,42 +99,42 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`td-has-header`](#td-has-header) | Data cells in tables must have an associated header | 1.3.1 | A | high | serious |
 | [`text-spacing-content-loss`](#text-spacing-content-loss) | Text stays readable when the user increases text spacing | 1.4.12 | AA | medium | serious |
 | [`textbox-name-present`](#textbox-name-present) | Textboxes have an accessible name | 4.1.2 | A | high | serious |
-| [`tooltip-name-present`](#tooltip-name-present) | Tooltips have an accessible name | 4.1.2 | A | high | serious |
+| [`tooltip-name-present`](#tooltip-name-present) | Tooltips have an accessible name | 4.1.2 | A | high | moderate |
 | [`treeitem-name-present`](#treeitem-name-present) | Tree items have an accessible name | 4.1.2 | A | high | serious |
 | [`valid-lang`](#valid-lang) | Element lang attribute must be syntactically valid | 3.1.2 | AA | high | moderate |
-| [`video-poster-text-alternative-present`](#video-poster-text-alternative-present) | &lt;video&gt; poster must have a text alternative | 1.1.1 | A | medium | serious |
+| [`video-poster-text-alternative-present`](#video-poster-text-alternative-present) | &lt;video&gt; poster must have a text alternative | 1.1.1 | A | medium | moderate |
 
 ## Manual rules (67), never `fail`
 
 | Rule ID | Title | WCAG SC | Level | Confidence | Default severity |
 |---|---|---|---|---|---|
 | [`accesskeys`](#accesskeys) | accesskey values must be unique | — | — | medium | minor |
-| [`area-alt-quality`](#area-alt-quality) | &lt;area&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`aria-checked-state-mismatch`](#aria-checked-state-mismatch) | Native checkbox/radio aria-checked should match its actual state | 4.1.2 | A | medium | moderate |
+| [`area-alt-quality`](#area-alt-quality) | &lt;area&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`aria-checked-state-mismatch`](#aria-checked-state-mismatch) | Native checkbox/radio aria-checked should match its actual state | 4.1.2 | A | medium | serious |
 | [`aria-expanded-state-mismatch`](#aria-expanded-state-mismatch) | aria-expanded should match whether the controlled content is shown | 4.1.2 | A | medium | moderate |
-| [`aria-text`](#aria-text) | role="text" elements should have no focusable descendants | — | — | medium | minor |
+| [`aria-text`](#aria-text) | role="text" elements should have no focusable descendants | — | — | medium | moderate |
 | [`bypass-blocks-present`](#bypass-blocks-present) | Page must provide a way to bypass repeated blocks | 2.4.1 | A | medium | moderate |
-| [`canvas-text-alternative-quality`](#canvas-text-alternative-quality) | &lt;canvas&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
+| [`canvas-text-alternative-quality`](#canvas-text-alternative-quality) | &lt;canvas&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`control-name-title-only`](#control-name-title-only) | A button or link should not take its name only from its title | — | — | medium | minor |
 | [`css-focus-indicator-suppressed`](#css-focus-indicator-suppressed) | Focus indicator must not be removed without a replacement | 1.4.11, 2.4.13, 2.4.7 | AA, AAA, AA | medium | serious |
 | [`css-hidden-focus`](#css-hidden-focus) | Focusable elements must not be visually hidden | 2.4.7 | AA | low | serious |
-| [`embed-text-alternative-quality`](#embed-text-alternative-quality) | &lt;embed&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`empty-table-header`](#empty-table-header) | Table header cells must not be empty | — | — | medium | minor |
-| [`focus-not-obscured-enhanced`](#focus-not-obscured-enhanced) | No part of a focused element should be hidden | 2.4.12 | AAA | low | moderate |
+| [`embed-text-alternative-quality`](#embed-text-alternative-quality) | &lt;embed&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`empty-table-header`](#empty-table-header) | Table header cells must not be empty | — | — | medium | serious |
+| [`focus-not-obscured-enhanced`](#focus-not-obscured-enhanced) | No part of a focused element should be hidden | 2.4.12 | AAA | low | serious |
 | [`focus-not-obscured-minimum`](#focus-not-obscured-minimum) | A focused element must not be entirely hidden | 2.4.11 | AA | low | serious |
 | [`focus-order-semantics`](#focus-order-semantics) | Elements added to the tab order should have interactive semantics | — | — | medium | minor |
-| [`form-control-label-quality`](#form-control-label-quality) | Form field labels should be descriptive and distinguishable | 2.4.6 | AA | medium | minor |
-| [`form-control-programmatic-label-quality`](#form-control-programmatic-label-quality) | Form controls should have a label shown on screen | 3.3.2 | A | medium | moderate |
-| [`form-group-name-present`](#form-group-name-present) | Radio buttons and checkboxes that share a name should be in a named group | 1.3.1 | A | medium | moderate |
-| [`heading-order`](#heading-order) | Heading levels must not skip a level | — | — | medium | minor |
-| [`heading-quality`](#heading-quality) | Heading text should be descriptive, not a placeholder | 2.4.6 | AA | medium | minor |
+| [`form-control-label-quality`](#form-control-label-quality) | Form field labels should be descriptive and distinguishable | 2.4.6 | AA | medium | serious |
+| [`form-control-programmatic-label-quality`](#form-control-programmatic-label-quality) | Form controls should have a label shown on screen | 3.3.2 | A | medium | serious |
+| [`form-group-name-present`](#form-group-name-present) | Radio buttons and checkboxes that share a name should be in a named group | 1.3.1 | A | medium | serious |
+| [`heading-order`](#heading-order) | Heading levels must not skip a level | — | — | medium | moderate |
+| [`heading-quality`](#heading-quality) | Heading text should be descriptive, not a placeholder | 2.4.6 | AA | medium | moderate |
 | [`identical-links-same-purpose`](#identical-links-same-purpose) | Links with the same accessible name should lead to the same destination | 2.4.9 | AAA | low | minor |
 | [`image-of-text`](#image-of-text) | Text should be real text, not an image of text | 1.4.5 | AA | low | moderate |
 | [`image-redundant-alt`](#image-redundant-alt) | Image alt text must not duplicate adjacent visible text | — | — | medium | minor |
-| [`img-alt-decorative`](#img-alt-decorative) | Excluded &lt;img&gt;/&lt;canvas&gt;/&lt;svg&gt; must be decorative (manual review) | 1.1.1 | A | medium | minor |
-| [`img-alt-quality`](#img-alt-quality) | &lt;img&gt; alt text must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`input-image-alt-decorative`](#input-image-alt-decorative) | &lt;input type="image"&gt; with alt="" must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`input-image-alt-quality`](#input-image-alt-quality) | &lt;input type="image"&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
+| [`img-alt-decorative`](#img-alt-decorative) | Excluded &lt;img&gt;/&lt;canvas&gt;/&lt;svg&gt; must be decorative (manual review) | 1.1.1 | A | medium | critical |
+| [`img-alt-quality`](#img-alt-quality) | &lt;img&gt; alt text must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`input-image-alt-decorative`](#input-image-alt-decorative) | &lt;input type="image"&gt; with alt="" must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`input-image-alt-quality`](#input-image-alt-quality) | &lt;input type="image"&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`label-for-valid`](#label-for-valid) | A label’s for attribute should name a control it can label | — | — | medium | minor |
 | [`label-title-only`](#label-title-only) | Title-only form labels (deprecated) | — | — | medium | minor |
 | [`landmark-banner-is-top-level`](#landmark-banner-is-top-level) | Banner landmark must be top-level | — | — | medium | minor |
@@ -146,19 +146,19 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`landmark-no-duplicate-main`](#landmark-no-duplicate-main) | Page must not have more than one main landmark | — | — | medium | minor |
 | [`landmark-one-main`](#landmark-one-main) | Page should have a main landmark | — | — | medium | minor |
 | [`landmark-unique`](#landmark-unique) | Landmarks with the same role must have unique names | — | — | medium | minor |
-| [`link-name-quality`](#link-name-quality) | Link text should be descriptive, not generic | 2.4.4, 2.4.9 | A, AAA | medium | minor |
-| [`link-name-quality-link-only`](#link-name-quality-link-only) | A link's text should say where it leads on its own | 2.4.9 | AAA | medium | minor |
+| [`link-name-quality`](#link-name-quality) | Link text should be descriptive, not generic | 2.4.4, 2.4.9 | A, AAA | medium | serious |
+| [`link-name-quality-link-only`](#link-name-quality-link-only) | A link's text should say where it leads on its own | 2.4.9 | AAA | medium | serious |
 | [`live-region-announcements`](#live-region-announcements) | Live regions should be able to announce status messages | 4.1.3 | AA | medium | moderate |
-| [`manual-review`](#manual-review) | Manual review: keyboard navigation and focus order | 2.1.1, 2.4.3, 2.4.7 | A, A, AA | medium | moderate |
-| [`media-alternative-transcript-evidence`](#media-alternative-transcript-evidence) | Time-based media: transcript or text alternative evidence | 1.2.1 | A | low | moderate |
-| [`meta-viewport-large`](#meta-viewport-large) | Viewport meta tag should allow zooming up to 500% | — | — | medium | minor |
-| [`mouse-only-event-handlers`](#mouse-only-event-handlers) | Pointer-only event handlers should have a keyboard-reachable equivalent | 2.1.1, 2.1.3 | A, AAA | low | moderate |
-| [`moving-content-pausable`](#moving-content-pausable) | Content that moves by itself should be possible to pause, stop or hide | 2.2.2 | A | low | moderate |
-| [`no-autoplay-audio`](#no-autoplay-audio) | Autoplaying audio should provide a pause/stop or volume-control mechanism | 1.4.2 | A | low | moderate |
-| [`object-text-alternative-quality`](#object-text-alternative-quality) | &lt;object&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`p-as-heading`](#p-as-heading) | Text styled to look like a heading should probably be a real heading | 1.3.1 | A | low | minor |
+| [`manual-review`](#manual-review) | Manual review: keyboard navigation and focus order | 2.1.1, 2.4.3, 2.4.7 | A, A, AA | medium | critical |
+| [`media-alternative-transcript-evidence`](#media-alternative-transcript-evidence) | Time-based media: transcript or text alternative evidence | 1.2.1 | A | low | serious |
+| [`meta-viewport-large`](#meta-viewport-large) | Viewport meta tag should allow zooming up to 500% | — | — | medium | serious |
+| [`mouse-only-event-handlers`](#mouse-only-event-handlers) | Pointer-only event handlers should have a keyboard-reachable equivalent | 2.1.1, 2.1.3 | A, AAA | low | critical |
+| [`moving-content-pausable`](#moving-content-pausable) | Content that moves by itself should be possible to pause, stop or hide | 2.2.2 | A | low | serious |
+| [`no-autoplay-audio`](#no-autoplay-audio) | Autoplaying audio should provide a pause/stop or volume-control mechanism | 1.4.2 | A | low | serious |
+| [`object-text-alternative-quality`](#object-text-alternative-quality) | &lt;object&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`p-as-heading`](#p-as-heading) | Text styled to look like a heading should probably be a real heading | 1.3.1 | A | low | moderate |
 | [`page-has-heading-one`](#page-has-heading-one) | Page should have a level-one heading | — | — | medium | minor |
-| [`page-title-patterns`](#page-title-patterns) | Page title patterns that may be insufficiently descriptive | 2.4.2 | A | medium | minor |
+| [`page-title-patterns`](#page-title-patterns) | Page title patterns that may be insufficiently descriptive | 2.4.2 | A | medium | moderate |
 | [`page-zones-landmark`](#page-zones-landmark) | The page's header, navigation, search and footer are landmarks | — | — | medium | minor |
 | [`password-paste-enabled`](#password-paste-enabled) | Authentication fields must not block pasting | 3.3.8 | AA | medium | serious |
 | [`presentation-role-conflict`](#presentation-role-conflict) | Presentational role must not conflict with a global ARIA attribute or focusability | — | — | medium | minor |
@@ -166,15 +166,15 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`region`](#region) | Page content should be inside a landmark region | — | — | medium | minor |
 | [`resize-text-content-loss`](#resize-text-content-loss) | Text is not cut off at 640 CSS pixels wide (200% zoom) | 1.4.4 | AA | medium | serious |
 | [`scope-attr-valid`](#scope-attr-valid) | scope attribute must have a valid value | — | — | medium | minor |
-| [`scrollable-region-focusable`](#scrollable-region-focusable) | Scrollable regions with no focusable content should be keyboard-focusable | 2.1.1, 2.1.3 | A, AAA | low | moderate |
-| [`skip-link`](#skip-link) | Skip link must have a resolvable, usable target | — | — | medium | minor |
-| [`svg-text-alternative-quality`](#svg-text-alternative-quality) | &lt;svg&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`symbol-graphic-contrast`](#symbol-graphic-contrast) | Symbols used as a graphic should have a contrast of at least 3:1 | 1.4.11 | AA | medium | moderate |
-| [`tabindex`](#tabindex) | tabindex should not be greater than 0 | — | — | medium | minor |
+| [`scrollable-region-focusable`](#scrollable-region-focusable) | Scrollable regions with no focusable content should be keyboard-focusable | 2.1.1, 2.1.3 | A, AAA | low | serious |
+| [`skip-link`](#skip-link) | Skip link must have a resolvable, usable target | — | — | medium | moderate |
+| [`svg-text-alternative-quality`](#svg-text-alternative-quality) | &lt;svg&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`symbol-graphic-contrast`](#symbol-graphic-contrast) | Symbols used as a graphic should have a contrast of at least 3:1 | 1.4.11 | AA | medium | serious |
+| [`tabindex`](#tabindex) | tabindex should not be greater than 0 | — | — | medium | moderate |
 | [`table-duplicate-name`](#table-duplicate-name) | Table caption must not duplicate its summary attribute | — | — | medium | minor |
 | [`table-fake-caption`](#table-fake-caption) | A table's first row should not stand in for a real &lt;caption&gt; | 1.3.1 | A | low | minor |
-| [`video-caption`](#video-caption) | Prerecorded video should provide complete captions | 1.2.2 | A | low | moderate |
-| [`widget-keyboard-focusable`](#widget-keyboard-focusable) | Widgets should be reachable with the keyboard | 2.1.1, 2.1.3 | A, AAA | medium | serious |
+| [`video-caption`](#video-caption) | Prerecorded video should provide complete captions | 1.2.2 | A | low | serious |
+| [`widget-keyboard-focusable`](#widget-keyboard-focusable) | Widgets should be reachable with the keyboard | 2.1.1, 2.1.3 | A, AAA | medium | critical |
 
 ## Composite (WCAG-SC rollup) rules (43)
 
@@ -254,11 +254,17 @@ Checks that no two elements on the page share the same accesskey attribute value
 |---|---|---|---|
 | `ACCESSKEY_DUPLICATE` | cantTell | This element's accesskey value is also used by another element on the page, so the shortcut may not reach it. It leans fail: the page states it. | WCAG 2.1.1 (best practice); HTML accesskey attribute (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `duplicateKey` | Another element on the page has the same accesskey, so the shortcut may reach that one instead. | The element can still be reached and used in other ways; only its keyboard shortcut is unreliable. |
+
 ### `area-alt-present`
 
 **&lt;area&gt; must have an accessible name**
 
-automatic · WCAG 1.1.1 (A) · confidence high · default severity serious
+automatic · WCAG 1.1.1 (A) · confidence high · default severity critical
 
 Checks that &lt;area&gt; elements have a non-empty accessible name via alt, aria-label/aria-labelledby, or title.
 
@@ -273,11 +279,17 @@ Checks that &lt;area&gt; elements have a non-empty accessible name via alt, aria
 | `TEXT_ALTERNATIVE_MISSING` | fail | An &lt;area&gt; link in an image map that is in use has no alt attribute and no name from aria-label, aria-labelledby or title. | WCAG 1.1.1; H24; F65; HTML area alt (MUST) |
 | `TEXT_ALTERNATIVE_EMPTY` | fail | An &lt;area&gt; link in an image map that is in use has an empty alt and no name from aria-label, aria-labelledby or title, so the link has no name. | WCAG 1.1.1; H24; HTML area alt (MUST) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `unnamedLink` | A link area of an image map has no alt text and no name from aria-label, aria-labelledby or title. | The link has no name and no text of its own, so a screen reader user cannot tell where it leads or choose it from the other links. |
+
 ### `area-alt-quality`
 
 **&lt;area&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;area&gt; elements with a non-empty text alternative (alt, aria-label, aria-labelledby or title) for human review of appropriateness. Says when the name looks like a file name, a web address, a placeholder, an "image of" opening or is very long.
 
@@ -298,6 +310,12 @@ Flags &lt;area&gt; elements with a non-empty text alternative (alt, aria-label, 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;area&gt; link has a text alternative, and a person checks that it says where the link leads. It leans fail when the name is a file name or a placeholder word. | WCAG 1.1.1 (not settled); H24 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The link's text alternative does not say where the link leads. | A screen reader user can't tell where the link goes, or tell it from the map's other links, without following it. |
 
 ### `aria-allowed-attr`
 
@@ -324,6 +342,13 @@ Checks that every recognized aria-* attribute present on an element with an expl
 | `ARIA_ATTR_NOT_ALLOWED_ROLELESS` | cantTell | A role-specific aria-* attribute on an element that has no role at all, so nothing supports it and assistive technology ignores it. A WAI-ARIA violation; whether it also fails SC 4.1.2 depends on what the attribute was meant to convey. | WAI-ARIA 1.2 supported states and properties; HTML-AAM; ACT 5c01ea; WCAG 4.1.2 (not settled) |
 | `ARIA_ATTR_DEPRECATED` | cantTell | An aria-* attribute that ARIA deprecates on the element's role, or that ARIA 1.2 stopped making global, used on an element with no role; it is still allowed. | WAI-ARIA 1.2 deprecated states and properties; WCAG 4.1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notSupported` | An aria-* attribute that the element's role does not support, or a role-specific one on an element with no role. | Assistive technology may ignore the attribute, so a screen reader user can miss the state or property it gives, though the element keeps its role and name. |
+| minor | `deprecated` | An aria-* attribute that WAI-ARIA deprecates on the element's role, or no longer makes global, on an element with no role. | The attribute is still supported, so nothing is lost today; support may end in a later version. |
+
 ### `aria-allowed-role`
 
 **Explicit role must be permitted for its host element**
@@ -345,6 +370,12 @@ Checks that an explicit role="" attribute is one of the roles the ARIA-in-HTML s
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `ARIA_ROLE_NOT_ALLOWED_FOR_ELEMENT` | cantTell | An explicit role that ARIA in HTML does not permit on that element, which assistive technology still exposes. It leans fail when the element takes keyboard focus and the role is not a widget role, and pass when the role is none or presentation on a focusable element, which browsers ignore. | ARIA in HTML (MUST) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `roleNotAllowed` | An explicit role that ARIA in HTML does not allow on the element. | Assistive technology announces the role given, which can conflict with how the element behaves, so a screen reader user may expect it to act otherwise; its content stays reachable. |
 
 ### `aria-braille-equivalent`
 
@@ -376,11 +407,17 @@ Using either braille-specific attribute as the ONLY naming mechanism leaves non-
 |---|---|---|---|
 | `BRAILLE_ATTR_WITHOUT_EQUIVALENT` | cantTell | An element with aria-braillelabel but no other accessible name, or with aria-brailleroledescription but no aria-roledescription, so the braille text supplements nothing. It leans pass for aria-brailleroledescription, which browsers do not expose without aria-roledescription, and fail for aria-braillelabel on a role that requires a name. | WAI-ARIA 1.3 aria-braillelabel; WAI-ARIA 1.3 aria-brailleroledescription; WCAG 4.1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `brailleOnly` | aria-braillelabel on an element with no other accessible name, or aria-brailleroledescription without aria-roledescription. | A screen reader user listening by speech, or using braille where it isn't supported, gets no label or role description from it. |
+
 ### `aria-checked-state-mismatch`
 
 **Native checkbox/radio aria-checked should match its actual state**
 
-manual · WCAG 4.1.2 (A) · confidence medium · default severity moderate
+manual · WCAG 4.1.2 (A) · confidence medium · default severity serious
 
 Flags a native &lt;input type="checkbox"&gt;/&lt;input type="radio"&gt; whose explicit aria-checked value disagrees with its actual checked/indeterminate state, for manual review.
 
@@ -399,6 +436,12 @@ Flags a native &lt;input type="checkbox"&gt;/&lt;input type="radio"&gt; whose ex
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `ARIA_CHECKED_STATE_MISMATCH` | cantTell | A native checkbox or radio button whose aria-checked says a different state from the one the control is in; a script may still set them to agree. It leans pass: browsers expose the native state, not aria-checked. | WCAG 4.1.2 (not settled); ARIA in HTML; HTML-AAM input |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `stateMismatch` | Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in. | A screen reader user is told the wrong state, so may leave the wrong choice unless they confirm it some other way. |
 
 ### `aria-conditional-attr`
 
@@ -421,6 +464,12 @@ Checks that elements with aria-errormessage also have aria-invalid set to "true"
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `ARIA_ERRORMESSAGE_WITHOUT_TRUTHY_INVALID` | cantTell | An element with aria-errormessage whose aria-invalid is absent or false, so the error message is not exposed. It leans fail when the message it names is shown with text and is not also in aria-describedby, and pass when it is in aria-describedby. | WAI-ARIA 1.2 aria-errormessage; WCAG 4.1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `errorMessageNotExposed` | aria-errormessage on an element whose aria-invalid is absent or false. | The error message is not tied to the field for assistive technology, so a screen reader user may not hear it on the field, though it can still be found on the page. |
 
 ### `aria-deprecated-role`
 
@@ -453,6 +502,13 @@ Distinct, atomic decision from aria-roles-valid (existence/ abstractness): a rol
 | `ARIA_ROLE_DEPRECATED` | cantTell | An explicit role that WAI-ARIA has deprecated, such as directory; it still works, and a replacement role is suggested. | WAI-ARIA 1.2 directory; WCAG 4.1.2 (not settled) |
 | `ARIA_ROLE_AUTHOR_DISCOURAGED` | cantTell | An explicit role that WAI-ARIA reserves for user agents and says authors should not use, such as generic. It leans pass when the element is a plain container (div, span, b, i and the like) whose native role is already generic. | WAI-ARIA 1.2 generic (SHOULD); WCAG 4.1.2 (not settled) |
 | `ARIA_ROLE_AUTHOR_PROHIBITED` | fail | An explicit role that WAI-ARIA says authors must not use; no current concrete role is listed, so this code is not given yet. | WAI-ARIA 1.2 role definitions (MUST); WCAG 4.1.2 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `deprecatedRole` | An explicit role that WAI-ARIA has deprecated, such as directory. | The role is still supported, so nothing is lost today; support may end in a later version. |
+| moderate | `reservedRole` | An explicit role that WAI-ARIA reserves for browsers, such as generic, or says authors must not use. | It can replace the element's own role with one that tells a screen reader user nothing about what the element is, though its content stays reachable. |
 
 ### `aria-expanded-state-mismatch`
 
@@ -492,6 +548,12 @@ An element counts as hidden when it is out of the accessibility tree: `display: 
 | `EXPANDED_FALSE_CONTROLLED_SHOWN` | cantTell | An element says aria-expanded="false" while every element its aria-controls names is shown. It leans fail when the element is not visually hidden and each element it controls is shown in full: not clamped, cut by a max-height, moved by a transform, visually hidden or, in a browser, off screen to the side. | WAI-ARIA 1.2 aria-expanded; WCAG 4.1.2 (not settled) |
 | `EXPANDED_TRUE_CONTROLLED_HIDDEN` | cantTell | An element says aria-expanded="true" while every element its aria-controls names is hidden. It leans fail when each element it controls is not displayed at all (display: none or the hidden attribute), which no animation is midway through. | WAI-ARIA 1.2 aria-expanded; WCAG 4.1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `stateMismatch` | aria-expanded says the opposite of whether the content it controls is shown. | A screen reader user is told the content is open when it is not, or closed when it is, and has to look for it, though it can still be reached. |
+
 ### `aria-hidden-body`
 
 **The document &lt;body&gt; must not be aria-hidden**
@@ -510,6 +572,12 @@ Checks that &lt;body&gt; does not have aria-hidden="true", which would remove th
 |---|---|---|---|
 | `ARIA_HIDDEN_BODY` | fail | The &lt;body&gt; has aria-hidden="true", which removes the whole page from the accessibility tree. | WCAG 1.3.1; WCAG 4.1.2; WAI-ARIA 1.2 aria-hidden |
 | `ARIA_HIDDEN_HTML` | fail | The &lt;html&gt; element has aria-hidden="true", which asks for the whole page to be removed from the accessibility tree. | WCAG 1.3.1; WCAG 4.1.2; WAI-ARIA 1.2 aria-hidden |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `pageHidden` | The &lt;body&gt; or &lt;html&gt; element has aria-hidden="true". | The whole page is hidden from assistive technology, so a screen reader user cannot perceive any of its content. |
 
 ### `aria-hidden-focus`
 
@@ -543,11 +611,17 @@ Checks that aria-hidden="true" elements are not focusable and do not contain foc
 | `ariaHiddenFocusable_modalOpen_needsReview` | cantTell | Focusable content inside aria-hidden="true" while a modal dialog is open elsewhere; it is fine if the dialog keeps focus inside it. | WCAG 4.1.2 (not settled); ACT 6cfa84; WAI-ARIA 1.2 aria-modal |
 | `ariaHiddenFocusable_runtimeRedirect_needsReview` | cantTell | The one focusable element inside aria-hidden="true" passed focus straight on to another element when focused, as a focus trap sentinel does. | WCAG 4.1.2 (not settled); ACT 6cfa84; WAI-ARIA 1.2 aria-hidden |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `focusableHidden` | An element that can take keyboard focus has aria-hidden="true", or is inside an element that has it. | Keyboard focus reaches it but screen readers announce nothing, so a screen reader user lands on something silent and has to work out what it is some other way. |
+
 ### `aria-owns-valid`
 
 **aria-owns must give each element one owner, and never an ancestor of the owner**
 
-automatic · WCAG 1.3.1 (A) · confidence high · default severity serious
+automatic · WCAG 1.3.1 (A) · confidence high · default severity moderate
 
 Checks that no element is named by more than one aria-owns, and that no aria-owns names the element itself or one of its ancestors.
 
@@ -574,6 +648,12 @@ WAI-ARIA: an element has only one owner, so its id is in no more than one `aria-
 | `ARIA_OWNS_DUPLICATE` | fail | An element named in the aria-owns of two or more elements, so the browser gives it to one owner and the structure the others state is lost. | WCAG 1.3.1; WAI-ARIA 1.2 aria-owns (MUST) |
 | `ARIA_OWNS_ANCESTOR` | cantTell | An aria-owns that names the element itself or one of its ancestors, in the document or through a cycle of aria-owns, an ownership that is ignored, leaving the document's own structure. A WAI-ARIA violation; whether it also fails SC 1.3.1 depends on the relationship the page shows. | WAI-ARIA 1.2 aria-owns (MUST); WCAG 1.3.1 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `ownershipLost` | An element is named in two or more aria-owns, or an aria-owns names its own element or an ancestor of it. | The browser drops the stated ownership, so a screen reader user meets the element under another parent than the one meant, though its content stays reachable. |
+
 ### `aria-prohibited-attr`
 
 **ARIA naming attributes must not be used on roles that prohibit them**
@@ -598,6 +678,12 @@ Checks that aria-label/aria-labelledby are not present on WAI-ARIA roles whose s
 | `ARIA_ATTR_PROHIBITED` | fail, cantTell | Aria-label or aria-labelledby on an element whose role cannot be named, such as paragraph, generic or presentation, or a role description on generic. It fails where the element has no other source for a name, and is asked about where its own text already names it, or for a role description. | WAI-ARIA 1.2 prohibited states and properties (MUST); ACT kb1m8s; WCAG 4.1.2 |
 | `ARIA_ATTR_PROHIBITED_ROLELESS` | fail, cantTell | A naming attribute on an element with no role and no other source for a name (fail), or a role description on an element with no role (cantTell: it refines no control). | WAI-ARIA 1.2 generic (MUST); HTML-AAM; ACT kb1m8s; WCAG 4.1.2 |
 | `ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW` | cantTell | A naming attribute on an element with no role whose own text gives it a name, so the attribute may be a deliberate override. It leans pass when the label's words already appear, in order, in the element's text, and fail when the label has words the text lacks. | WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `labelProhibited` | aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it. | A screen reader user may not hear the label or role description the attribute gives, though the element's content is still read. |
 
 ### `aria-prohibited-children`
 
@@ -626,6 +712,12 @@ Checks that every accessible-tree-owned child of a container role (list, listbox
 | `ARIA_PROHIBITED_CHILD` | fail | A container role other than radiogroup owns a child whose role is not one the container may own, such as a button among list items. | WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements |
 | `ARIA_PROHIBITED_CHILD_ROLELESS` | fail | A container role other than radiogroup owns a child with no role that is still a node of its own, because it carries a global aria-* attribute or can take focus. | WCAG 1.3.1; ACT bc4a75; WAI-ARIA 1.2 required owned elements |
 | `ARIA_PROHIBITED_CHILD_RADIOGROUP` | cantTell | A role="radiogroup" owns a child that is not a radio, with or without a role of its own. ACT bc4a75 reads WAI-ARIA 1.2's required owned elements as the only roles a container may own; WAI-ARIA 1.2 itself only requires one radio, and WAI-ARIA 1.3 gives radiogroup no allowed child roles and says it can contain other content. Whether the content breaks the group is a person's to check. | WAI-ARIA 1.3 radiogroup; ACT bc4a75; WCAG 1.3.1 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `childNotAllowed` | A container role owns a child that is not one of the roles it may own, with or without a role of its own. | A screen reader user may get a wrong count or lose the group's structure, though each item's content stays reachable. |
 
 ### `aria-required-attr`
 
@@ -658,6 +750,12 @@ Every required state/property for that role is present and non-empty. Graded by 
 | `ARIA_ATTR_REQUIRED_MISSING_IMPLICIT` | cantTell | An element whose role requires a state or property it does not have, where ARIA gives a default value, such as level 2 for a heading. It leans fail for a combobox without aria-expanded when the popup its aria-controls names is shown with content, so it is announced collapsed while open. | WAI-ARIA 1.2 required states and properties (exception: implicit value); ACT 4e8ab6; WCAG 4.1.2 (not settled) |
 | `state_internals` | cantTell | The element is a custom element that may set the required state through ElementInternals, which no script can read, so whether it is set could not be told. It leans fail when the code of the element's class and the classes it extends never calls attachInternals, and pass when it calls it and names the state's property (such as ariaChecked). | WCAG 4.1.2 (not settled); HTML ElementInternals (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `stateMissing` | An element's role requires a state or property that the element does not have, or that could not be read. | A screen reader user is given no state, or a default that may be wrong, so cannot tell, for example, whether a checkbox is checked without considerable effort. |
+
 ### `aria-required-children`
 
 **Container roles must own at least one required child role**
@@ -682,6 +780,12 @@ Checks that container roles with a documented "required owned elements" entry (l
 | `ARIA_REQUIRED_CHILD_TEXT_ONLY` | fail | A container role owns text, directly or through generic wrappers, and none of the roles it requires, such as a list whose items have no role. | WAI-ARIA 1.2 required owned elements (MUST); ACT bc4a75; WCAG 1.3.1 |
 | `ARIA_REQUIRED_CHILD_MISSING` | cantTell | A container role owns none of the roles it requires, and no text either, such as an empty list. It leans pass when the container holds no element at all, and fail when it holds content with a name, such as an image with alt text or a button, none of it with a required role. | WAI-ARIA 1.2 required owned elements (MUST); ACT bc4a75; WCAG 1.3.1 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `requiredChildMissing` | A container role owns none of the roles it requires, such as a list without list items. | A screen reader user may get no count or structure for the group. |
+
 ### `aria-required-parent`
 
 **Roles requiring a specific context role must be in that context**
@@ -705,6 +809,12 @@ Checks that roles with a documented "required context role" entry (listitem, opt
 |---|---|---|---|
 | `ARIA_REQUIRED_PARENT_MISSING` | fail | An element whose role needs a context role, such as a list item outside a list, has no ancestor or owner with one. | WCAG 1.3.1; ACT ff89c9; WAI-ARIA 1.2 required context role (MUST) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `requiredParentMissing` | An element whose role needs a context role, such as a list item, has no ancestor or owner with one. | A screen reader user loses the group the element belongs to, such as a list and its count, though its content stays reachable. |
+
 ### `aria-role-name-present`
 
 **ARIA roles that require an accessible name have one**
@@ -727,6 +837,13 @@ Checks that the ARIA roles WAI-ARIA requires an accessible name for expose a non
 |---|---|---|---|
 | `name_missing` | cantTell | An element whose role requires an accessible name has none from aria-label, aria-labelledby, title or its host element. A WAI-ARIA violation; whether it also fails a WCAG criterion depends on what the page shows. | WAI-ARIA 1.2 accessible name required (MUST); accname 1.2; WCAG 4.1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `choiceOrValueUnnamed` | A radio group, meter or progress bar has no accessible name, or its name could not be read. | Screen reader users hear the choices or the value but not the question or what is measured, and must work it out from what is around it. |
+| moderate | `containerUnnamed` | A grid, tree or other container role WAI-ARIA requires a name for (table, treegrid, tabpanel, application or marquee) has no accessible name, or its name could not be read. | Screen reader users hear what kind of container it is but not what it holds; its items keep their own names, so its content usually tells them. |
 
 **Settings a variant can change.** See [`RULE_SETTINGS.md`](./RULE_SETTINGS.md).
 
@@ -764,11 +881,17 @@ At least one role token names a concrete, non-abstract ARIA role. Graded by what
 | `ARIA_ROLE_INVALID` | fail, cantTell | No token of the role attribute is a known ARIA role; it fails on a focusable element left with no role, and is asked about where the element keeps its native role or takes no focus. Where it keeps its native role, it leans pass when the value is a near misspelling of the native role and fail when it is one of another role. | WAI-ARIA 1.2 role attribute; ACT 674b10; F59; WCAG 1.3.1; WCAG 4.1.2 |
 | `ARIA_ROLE_ABSTRACT` | fail, cantTell | The role attribute names only abstract roles, which authors must not use; it fails on a focusable element left with no role, and is asked about where the element keeps its native role or takes no focus. Where it keeps its native role, it leans pass when the native role is a kind of the abstract role named, and fail when it is not. | WAI-ARIA 1.2 abstract roles (MUST); ACT 674b10; F59; WCAG 1.3.1; WCAG 4.1.2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `roleUnusable` | The role attribute names no known concrete role, only unknown or abstract ones. | The role meant is not exposed, so a screen reader user hears the element as something else or as nothing, and a control left with no role is hard to identify and use. |
+
 ### `aria-text`
 
 **role="text" elements should have no focusable descendants**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity moderate
 
 Checks that elements with role="text" contain no focusable descendant (link, button, form control, tabindex, iframe, or contenteditable).
 
@@ -786,11 +909,17 @@ Checks that elements with role="text" contain no focusable descendant (link, but
 |---|---|---|---|
 | `ROLE_TEXT_HAS_FOCUSABLE_DESCENDANT` | cantTell | An element with role="text" contains content that can take keyboard focus. It leans fail: the page states it. | WAI-ARIA Authoring Practices (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `focusableInside` | Content inside a role="text" element can take keyboard focus. | A screen reader that honours role="text" may read the control inside as plain text, so its user may not know it is a control, though it can still be reached. |
+
 ### `aria-valid-attr`
 
 **aria-* attributes must be real, defined ARIA attributes**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 4.1.2 (A) · confidence high · default severity moderate
 
 Checks that every aria-* attribute name present in the DOM is a real attribute defined by the WAI-ARIA specification.
 
@@ -807,6 +936,12 @@ Checks that every aria-* attribute name present in the DOM is a real attribute d
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `ARIA_ATTR_INVALID` | cantTell | An aria-* attribute name that WAI-ARIA does not define, such as a typo, which assistive technology ignores. It leans fail when it misspells aria-label or aria-labelledby on an element whose role needs a name and that has none; pass when the correctly spelled attribute is there too, or when the name is near no ARIA attribute (a data hook such as aria-qa). | WAI-ARIA 1.2 states and properties; ACT 5f99a7; WCAG 4.1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `attrUnknown` | An aria-* attribute name that WAI-ARIA does not define, such as a misspelling. | Assistive technology ignores it, so a screen reader user misses the property it was meant to give, though the element and its content are still exposed. |
 
 ### `aria-valid-attr-value`
 
@@ -846,6 +981,13 @@ Each attribute's value conforms to its WAI-ARIA-declared value type: boolean ("t
 | `ARIA_HASPOPUP_ROLE_MISMATCH` | cantTell | The element aria-controls names has another role than the popup aria-haspopup announces; a script may show another popup. It leans fail when aria-controls names that one element and it is shown, or aria-expanded is true: the popup that is open has another role. | WAI-ARIA 1.2 aria-haspopup (MUST); WCAG 4.1.2 (not settled) |
 | `ARIA_ACTIVEDESCENDANT_OUTSIDE` | cantTell | Aria-activedescendant names an element that is neither inside the element nor inside one it owns or controls. | WAI-ARIA 1.2 aria-activedescendant; WCAG 4.1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `valueInvalid` | An aria-* attribute whose value is not valid, is out of range, refers to no element, or names a popup or active element that does not match. | Assistive technology gets no value or a wrong one, so a screen reader user may not learn a control's state, value or related content without considerable effort. |
+| moderate | `positionWrong` | An item's aria-posinset is greater than its aria-setsize. | A screen reader user may be told the wrong position or number of items, though the items themselves can still be read. |
+
 ### `autocomplete-valid`
 
 **autocomplete attribute must be a valid autofill value**
@@ -867,6 +1009,12 @@ Checks that a non-empty autocomplete attribute is "on"/"off" or a well-formed au
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `AUTOCOMPLETE_VALUE_INVALID` | fail | The autocomplete value is neither "on"/"off" nor a well-formed list of autofill tokens, so the field's input purpose is not identified. | WCAG 1.3.5; HTML autocomplete (MUST); H98; F107; ACT 73f2c2 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `purposeUnknown` | A field's autocomplete value is not on, off or a valid list of autofill tokens. | The browser can't fill the field in or tell what it asks for, so a person who relies on autofill must type it all, which takes more effort but stays possible. |
 
 ### `avoid-inline-spacing`
 
@@ -893,6 +1041,12 @@ Checks that where inline style forces line-height, letter-spacing or word-spacin
 | `INLINE_SPACING_SHORT_TEXT` | cantTell | Spacing forced below the metric on text short enough to fit on one line, which may never wrap. It leans fail when the text is drawn on more than one line, and pass when it is drawn on one and estimated at under half of 320 pixels; without layout, no lean. | WCAG 1.4.12 (not settled); ACT 78fd32; ACT 24afc2; ACT 9e45ec |
 | `INLINE_SPACING_NOT_RESOLVABLE` | cantTell | Spacing set with !important whose value could not be worked out, so whether it meets the metric is unknown. | WCAG 1.4.12 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `spacingBlocked` | An inline style forces a line, letter or word spacing below the values a reader must be able to set, with !important. | People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is. |
+
 ### `binary-control-name-present`
 
 **Binary controls have an accessible name**
@@ -912,11 +1066,17 @@ Checks that checkbox, radio, and switch controls expose a non-empty accessible n
 | `name_missing` | fail | The checkbox, radio or switch has no accessible name from aria-label, aria-labelledby, title, a label or its content. | WCAG 4.1.2; F68; accname 1.2; ACT e086e5 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The checkbox, radio button or switch has no accessible name, or its name could not be read. | Screen reader users can't tell what choice it sets without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `button-name-present`
 
 **Buttons have an accessible name**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 4.1.2 (A) · confidence high · default severity critical
 
 Checks that buttons expose a non-empty accessible name.
 
@@ -937,6 +1097,12 @@ Checks that buttons expose a non-empty accessible name.
 | `name_contentTooDeep` | cantTell | The button's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `nameMissing` | The button has no accessible name, or its name could not be read. | The button has no name, so a screen reader user can't tell what it does before pressing it, and speech input users can't call it by name. |
+
 ### `bypass-blocks-present`
 
 **Page must provide a way to bypass repeated blocks**
@@ -954,6 +1120,12 @@ Checks that the page has at least one recognized mechanism to bypass blocks of r
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `BYPASS_MECHANISM_ABSENT` | cantTell | No main landmark, working skip link or visible heading was found, so a person checks whether the page needs a way to bypass repeated content and offers one. It leans fail when a navigation block with links comes before the page's own text and no same-page link leads past it, and pass when nothing focusable comes before that text and the page has no header, navigation, sidebar or footer. | WCAG 2.4.1 (not settled); G1; ARIA11; H69; ACT cf77f2 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `noBypass` | The page repeats blocks of content before its main content and offers no way to skip them. | Keyboard and screen reader users must move through the repeated content on every page to reach the main content: usable, but with extra effort. |
 
 ### `canvas-text-alternative-present`
 
@@ -979,11 +1151,17 @@ Each applicable &lt;canvas&gt; provides a text alternative via fallback content 
 | `TEXT_ALTERNATIVE_MISSING` | fail | A &lt;canvas&gt; has no fallback content with text and no name from aria-label, aria-labelledby or title. | WCAG 1.1.1; HTML canvas (MUST); accname 1.2 |
 | `ROLE_IMG_NAME_MISSING` | fail | A &lt;canvas&gt; with role="img" has no name from aria-label, aria-labelledby or title; its fallback content does not count, since the img role makes it presentational. | WCAG 1.1.1; WAI-ARIA 1.2 img role (MUST); accname 1.2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | A &lt;canvas&gt; has no name from aria-label, aria-labelledby or title, and no fallback content with text, or has role="img", which makes that content not count. | A screen reader user gets no text for what the canvas draws, so its content is lost to them unless nearby text says the same. |
+
 ### `canvas-text-alternative-quality`
 
 **&lt;canvas&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;canvas&gt; elements with a detected text alternative for human review of equivalence and appropriateness.
 
@@ -1004,11 +1182,17 @@ Flags &lt;canvas&gt; elements with a detected text alternative for human review 
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | A &lt;canvas&gt; has a text alternative, and a person checks that it conveys what the canvas shows. It leans fail when the text that names it is only a note that the browser does not support canvas (English wording), or is a file name or a placeholder word. | WCAG 1.1.1 (not settled); ACT qt1vmo |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notEquivalent` | The canvas's text alternative does not convey what it shows or does. | A screen reader user does not get what the canvas conveys, unless nearby text says the same. |
+
 ### `click-handler-keyboard-operable`
 
 **Click handlers on elements that are not native controls must work by keyboard**
 
-automatic · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence medium · default severity serious
+automatic · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence medium · default severity critical
 
 Checks that an element that is not a native control and has a click handler (an inline onclick, or a click listener the listener hook saw) can take keyboard focus and that a key handler on it, an ancestor or a descendant receives its keys, so a keyboard user can run what a click runs.
 
@@ -1054,6 +1238,12 @@ A keyboard user can run what the click runs. Chromium fires `click` on Enter or 
 | `CLICK_HANDLER_FOCUS_LISTENER` | cantTell | A control (button, link, checkbox, switch, tab or menu item) with a click handler is in the tab order with no key listener, but a focus listener may add one once it has focus, or, for a tab, show its panel on focus. It leans fail when the only focus listeners are on the document or the window, none on the element, an ancestor or a shadow root it is in. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled) |
 | `CLICK_HANDLER_NOT_FOCUSABLE` | cantTell | An element with a click handler that cannot take focus, with a widget role, a pointer cursor or a control's look (a short label in a padded box with a border, a shadow or a background of its own, or a close or menu symbol); whether the action is offered by keyboard elsewhere is for a person to check. It leans pass when an ancestor keeps focus for it (aria-activedescendant, or a focusable composite widget), and fail when it has no widget role, shows a pointer cursor or is drawn as a control by a border, a shadow or a symbol, and nothing above it takes focus or handles keys. One set apart only by a background (a colored badge or tag in a sentence) gets no lean. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `notOperable` | An element with a click action can't take keyboard focus, or Enter and Space reach no handler, so the keyboard can't run the action. | A person using only a keyboard can't trigger this action on the element. |
+
 ### `combobox-name-present`
 
 **Comboboxes have an accessible name**
@@ -1072,6 +1262,12 @@ Checks that elements with role="combobox" expose a non-empty accessible name.
 |---|---|---|---|
 | `name_missing` | fail | The combobox has no accessible name from aria-label, aria-labelledby, title, an associated label or a placeholder. | WCAG 4.1.2; F68; accname 1.2; HTML-AAM 4.1.1; WAI-ARIA 1.2 combobox role; ACT e086e5 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The combobox has no accessible name, or its name could not be read. | Screen reader users can't tell what the combobox asks for without working it out from what is around it, and speech input users can't call it by name. |
 
 ### `contrast-computable`
 
@@ -1125,6 +1321,12 @@ Determines whether sufficient information is available to compute the color cont
 | `COLOR_SCHEME_NOT_RENDERED` | cantTell | The page is drawn in a color scheme (`blockerValue`: `light` or `dark`) whose colors for this text the scan can't read. An emulator such as jsdom computes the light scheme's colors and applies no prefers-color-scheme rule: on a page drawn in light, text such a rule reaches; on a page drawn in dark (`color-scheme: dark`), text whose color, or a background behind it, a prefers-color-scheme rule, a custom property or system color, or the browser's own form-control colors set. The dark scheme's CanvasText and LinkText, and light-dark() and the CanvasText, LinkText and Canvas the page gives a text color, are worked out (Chromium's colors). A browser computes the colors it draws. | WCAG 1.4.3 (not settled); WCAG 1.4.6 (not settled) |
 | `ENGINE_EXCEPTION` | cantTell | The rule stopped on an internal error; the text is to be measured by hand. | WCAG 1.4.3 (not settled); WCAG 1.4.6 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notMeasured` | The text's contrast could not be worked out from its colors and what lies behind it. | If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help. |
+
 ### `contrast-enhanced`
 
 **Text meets enhanced color contrast (AAA)**
@@ -1166,6 +1368,15 @@ Checks that visible text has a contrast ratio of at least 7:1 (normal) or 4.5:1 
 | `CONTRAST_UNREACHABLE_ANY_BACKGROUND` | fail | Normal-size text whose background could not be worked out (an image or gradient, other paint under it, or no opaque background where the page's canvas can't be known, as in a frame), in a color that cannot reach 7:1 against any background: even white or black, the best there are, give it less (relative luminance between 0.1 and 0.3). Large text never gives it, since every color reaches 4.5:1 against one of them. | WCAG 1.4.6; G17; ACT 09o5cg |
 | `ENGINE_EXCEPTION` | cantTell | The rule stopped on an internal error; the text is to be measured by hand. | WCAG 1.4.6 (not settled) |
 | `UNKNOWN` | fail | Text below its ratio whose finding lost its details; a safeguard, not expected in a normal scan. | WCAG 1.4.6 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `meetsMinimum` | The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio. | Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier. |
+| moderate | `reachesThreeToOne` | The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large. | It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics. |
+| serious | `belowThreeToOne` | The text is below 3:1. | Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text. |
+| serious | `notMeasured` | The contrast the text is seen at is not known: its background could not be worked out, or the measurement was lost or not completed. | If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help. |
 
 **Margin.** `contrast-ratio`, in a ratio: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 10% of the threshold.
 
@@ -1215,6 +1426,14 @@ Checks that visible text has a contrast ratio of at least 4.5:1 (normal) or 3:1 
 | `ENGINE_EXCEPTION` | cantTell | The rule stopped on an internal error; the text is to be measured by hand. | WCAG 1.4.3 (not settled) |
 | `UNKNOWN` | fail | Text below its ratio whose finding lost its details; a safeguard, not expected in a normal scan. | WCAG 1.4.3 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `reachesThreeToOne` | The text is below the ratio its size needs, but reaches 3:1. | It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics. |
+| serious | `belowThreeToOne` | The text is below 3:1. | Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text. |
+| serious | `notMeasured` | The contrast the letters are seen at is not known: they are drawn by an outline or a shadow whose best color reaches the ratio, or the measurement was lost or not completed. | If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help. |
+
 **Margin.** `contrast-ratio`, in a ratio: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 10% of the threshold.
 
 **Settings a variant can change.** See [`RULE_SETTINGS.md`](./RULE_SETTINGS.md).
@@ -1257,6 +1476,12 @@ The name is valid, so 4.1.2 is met, but a title is shown only on mouse hover: no
 |---|---|---|---|
 | `NAME_FROM_TITLE_ONLY` | cantTell | The button or link takes its only name from its title, which is shown only on mouse hover. | accname 1.2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `titleOnlyName` | The button's or link's only name is its title. | Sighted keyboard, touch and speech input users never see the name, so they must guess what the control does from its icon. |
+
 ### `css-focus-indicator-suppressed`
 
 **Focus indicator must not be removed without a replacement**
@@ -1286,6 +1511,12 @@ No element is matched by a rule that removes the outline (`outline: none`, `outl
 |---|---|---|---|
 | `FOCUS_INDICATOR_SUPPRESSED` | cantTell | A style sheet rule removes the element's focus outline and no focus rule draws a replacement; whether the page shows focus another way is for a person to check. It leans fail when every style sheet could be read, no :focus-within or :has(:focus) rule around the element draws a change, no inline focus or blur handler is on it or an ancestor, the removing rule doesn't name focus-visible, and the listener hook, when it ran, saw no focus listener for it. | WCAG 1.4.11 (not settled); WCAG 2.4.7 (not settled); WCAG 2.4.13 (not settled); F78; ACT oj04fd |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noIndicator` | With its outline removed, the element shows no visible change when it takes focus. | A sighted keyboard user can't see where focus is, and has to guess which element they are about to use. |
+
 ### `css-hidden-focus`
 
 **Focusable elements must not be visually hidden**
@@ -1310,11 +1541,17 @@ Checks that keyboard-focusable elements are not visually hidden by CSS technique
 | `cssHiddenTabbable_needsFocusStateVerification` | cantTell | An element in the tab order is hidden by CSS and no focus rule brings it into view, so a keyboard user may not see where focus is. It leans fail when the element is out of view where it lies: `outOfReach` (a container is positioned off screen, or, in a browser, the element's box lies where no scrolling reaches, whether its own position or a container's puts it there), `offscreen` (its own styles position it off screen; a text-indent that moves only its text leaves its box and focus ring in view, and doesn't lean) or `containerClipped` (a container clips it to nothing); no focus rule brings it into view; and no script is known to react to its focus (no `onfocus` or `onfocusin` attribute on it or a container, and no focus listener the listener hook saw). Without the hook, the lean says a script may still show it. Hidden by its own opacity, clip or lack of size alone (`opacityZero`, `clipped`, `zeroSizeOverflowHidden`), it gets no lean: a custom checkbox hides its input that way and draws focus on the box beside it. A checkbox or radio input gets none either way, as such a control may also move its input off screen and show focus on its label. | WCAG 2.4.7 (not settled) |
 | `cssHiddenTabbable_runtimeRedirect_needsReview` | cantTell | An element in the tab order is hidden by CSS, but focusing it moved focus straight to another element, as a focus trap's sentinel does; whether focus can stay on it is for a person to check. | WCAG 2.4.7 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `focusNotShown` | The element takes keyboard focus while hidden, and nothing shows it when it is focused. | A sighted keyboard user loses track of focus: they can't see where it is or what pressing a key will do. |
+
 ### `css-orientation-lock`
 
 **CSS must not lock the page to a single orientation**
 
-automatic · WCAG 1.3.4 (AA) · confidence high · default severity serious
+automatic · WCAG 1.3.4 (AA) · confidence high · default severity critical
 
 Checks that no @media (orientation: portrait|landscape) rule sets a transform: rotate(...) on the page, a known technique for defeating device orientation, and asks about any such rule that hides the page's main content.
 
@@ -1337,11 +1574,20 @@ Checks that no @media (orientation: portrait|landscape) rule sets a transform: r
 | `ORIENTATION_MEDIA_HIDES_CONTENT` | cantTell | An orientation media query hides the page's content; whether the page stays usable in that orientation, or one orientation is essential, is for a person to judge. It leans fail when the same block shows a short message about turning the device, and pass when it shows other elements with at least half as much text. | WCAG 1.3.4 (not settled); F100 |
 | `STYLESHEETS_NOT_READABLE` | cantTell | Some style sheets could not be read, so whether they lock the orientation could not be told. It leans pass when every unreadable sheet comes from a web-font host. | WCAG 1.3.4 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `contentHidden` | A style rule for one orientation hides the page's content. | People whose device is fixed in that orientation, as on a wheelchair mount, cannot reach the content at all. |
+| serious | `pageRotated` | A style rule for one orientation turns the element holding the page's content a quarter turn. | People whose device is fixed in that orientation can only read and use the page sideways, with considerable effort. |
+| moderate | `partRotated` | A style rule for one orientation turns a quarter turn an element that does not hold the page's content. | Only that part shows sideways for people whose device is fixed in that orientation; the rest of the page reads as usual. |
+| critical | `notChecked` | Some style sheets could not be read. | A style sheet that could not be read may hide or turn content for people whose device is fixed in one orientation. |
+
 ### `definition-list-children-valid`
 
 **Description lists must be structured correctly**
 
-automatic · WCAG 1.3.1 (A) · confidence high · default severity serious
+automatic · WCAG 1.3.1 (A) · confidence high · default severity moderate
 
 Checks that &lt;dl&gt; elements only directly contain &lt;dt&gt;/&lt;dd&gt; groups (optionally wrapped in one &lt;div&gt;), &lt;script&gt;, &lt;template&gt;, or &lt;style&gt;.
 
@@ -1360,6 +1606,12 @@ Checks that &lt;dl&gt; elements only directly contain &lt;dt&gt;/&lt;dd&gt; grou
 | `DL_INVALID_CHILD` | cantTell | The list holds an element, or text, that is not a dt/dd group, a single wrapping div, script, template or style. | H40; HTML dl element content model (MUST); WCAG 1.3.1 (not settled) |
 | `DL_NO_DT_DD` | cantTell | The list has terms with no definition, or definitions with no term. | H40; HTML dl element content model (MUST); WCAG 1.3.1 (not settled) |
 | `DL_DT_DD_ORDER` | cantTell | A definition comes before the first term, or the last term has no definition after it. | H40; HTML dl element content model (MUST); WCAG 1.3.1 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `unpaired` | The description list holds something other than terms and their descriptions, a term with no description, or a description before any term. | A screen reader user may not be told which description belongs to which term, though the text usually makes the pairs clear. |
 
 ### `deprecated-elements-not-used`
 
@@ -1380,11 +1632,17 @@ Asks, for each obsolete &lt;marquee&gt; element, whether the page offers a way t
 | `MARQUEE_PAUSE_MECHANISM_UNKNOWN` | cantTell | A &lt;marquee&gt; scrolls its content, and whether the page offers a control to pause, stop or hide it is for a person to check. It leans pass when scrollamount is 0 or a control is named for pausing, stopping or hiding, and fail when there is no such control and no inline script that could stop it, unless it scrolls only once. | WCAG 2.2.2 (not settled); F16 |
 | `MARQUEE_STOPS_ONLY_ON_HOVER` | cantTell | A &lt;marquee&gt; scrolls its content and stops only while the pointer is over it (its own onmouseover or onmouseenter calls this.stop(), or a handler or inline script listening only for hover stops it: addEventListener, an onmouseover property, or jQuery's .hover(), .on('mouseenter') or .on('mouseover'), also when added inside a DOMContentLoaded or load listener), which keyboard and touch users cannot do; whether the page offers another way to pause, stop or hide it is for a person to check. Given in place of `MARQUEE_PAUSE_MECHANISM_UNKNOWN` when that code would lean fail. It leans fail. | WCAG 2.2.2 (not settled); F16 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `cannotStop` | A marquee scrolls its content with no way to pause, stop or hide it, or stops only while the pointer is over it. | Text that keeps moving is hard to read and pulls attention from the rest of the page, which people with attention or reading difficulties can then use only with considerable effort. |
+
 ### `dialog-name-present`
 
 **Dialogs have an accessible name**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 4.1.2 (A) · confidence high · default severity moderate
 
 Checks that dialogs (elements with role="dialog" or role="alertdialog", and native &lt;dialog&gt; elements) expose a non-empty accessible name.
 
@@ -1399,11 +1657,17 @@ Checks that dialogs (elements with role="dialog" or role="alertdialog", and nati
 | `name_missing` | cantTell | The dialog or alertdialog has no accessible name from aria-label, aria-labelledby or title. A WAI-ARIA violation; whether it also fails a WCAG criterion depends on what the page shows. | WAI-ARIA 1.2 dialog role (MUST); WAI-ARIA 1.2 alertdialog role; accname 1.2; WCAG 4.1.2 (not settled); WCAG 1.3.1 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `nameMissing` | The dialog or alert dialog has no accessible name, or its name could not be read. | Screen reader users hear that a dialog opened but not what it is about, and must read its content to find out. |
+
 ### `dlitem-parent-valid`
 
 **Description-list items must be inside a description list**
 
-automatic · WCAG 1.3.1 (A) · confidence high · default severity serious
+automatic · WCAG 1.3.1 (A) · confidence high · default severity moderate
 
 Checks that &lt;dt&gt;/&lt;dd&gt; elements are contained by a &lt;dl&gt;, directly or via one wrapping &lt;div&gt;.
 
@@ -1421,11 +1685,17 @@ Checks that &lt;dt&gt;/&lt;dd&gt; elements are contained by a &lt;dl&gt;, direct
 |---|---|---|---|
 | `DLITEM_INVALID_PARENT` | cantTell | A dt or dd is not inside a dl, either directly or through one wrapping div. | H40; HTML dt and dd elements contexts (MUST); WCAG 1.3.1 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notInList` | A dt or dd is not inside a dl, directly or through one div. | A screen reader user is not told that the term and its description belong together, though the text usually makes it clear. |
+
 ### `duplicate-id`
 
 **IDs must be unique**
 
-automatic · WCAG 4.1.1 (A) · confidence high · default severity moderate
+automatic · WCAG 4.1.1 (A) · confidence high · default severity minor
 
 Checks that every non-empty id attribute value is unique within its own document or shadow tree.
 
@@ -1445,6 +1715,12 @@ Checks that every non-empty id attribute value is unique within its own document
 |---|---|---|---|
 | `DUPLICATE_ID` | fail, cantTell | Two or more elements in the same tree have the same id; it is asked about under WCAG 2.2, which removed 4.1.1, and under 2.0 and 2.1, whose 2023 errata count 4.1.1 as always satisfied for HTML and XML. It fails only under a standard's own profile that keeps 4.1.1's text (EN 301 549 V3.2.1). | WCAG 4.1.1; WCAG 2.1 F77; ACT 3ea0c8; HTML id attribute (MUST) |
 | `DUPLICATE_ID_IN_SHADOW_TREE` | fail, cantTell | Two or more elements in one shadow tree have the same id; it is graded as DUPLICATE_ID is. | WCAG 4.1.1; WCAG 2.1 F77; ACT 3ea0c8; HTML id attribute (MUST) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `sharedId` | Two or more elements in the same tree have the same id. | Most uses of an id don't affect access; an in-page link to it may land on the first element, not the one meant. |
 
 ### `duplicate-id-aria`
 
@@ -1468,6 +1744,12 @@ Checks that any id value referenced by an ARIA ID-reference attribute (aria-labe
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `DUPLICATE_ID_ARIA_REFERENCED` | cantTell | An id that an ARIA attribute refers to is on more than one element, so the reference goes to the first, which may not be the one meant. It leans pass when only aria-labelledby, aria-describedby or aria-errormessage refer to the id and every element carrying it has the same text; and fail when an element referring to it sits nearer a later copy than the first, as in repeated components. | HTML id attribute (MUST); WAI-ARIA 1.2 ID reference; WCAG 4.1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `referenceAmbiguous` | An id that an ARIA attribute refers to is on more than one element. | The reference goes to the first element with the id, so a screen reader user may hear the wrong name, description or relationship. |
 
 ### `embed-text-alternative-present`
 
@@ -1494,11 +1776,17 @@ Note: &lt;embed&gt; does not support fallback content in HTML, so this rule does
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_MISSING` | fail | An &lt;embed&gt; has no name from aria-label, aria-labelledby or title. | WCAG 1.1.1; accname 1.2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | An &lt;embed&gt; that may show an image, audio or video has no name from aria-label, aria-labelledby or title. | A screen reader user gets no text for what the embedded content shows, so it is lost to them unless nearby text says the same. |
+
 ### `embed-text-alternative-quality`
 
 **&lt;embed&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;embed&gt; elements with a detected name for human review of appropriateness.
 
@@ -1518,6 +1806,12 @@ Flags &lt;embed&gt; elements with a detected name for human review of appropriat
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;embed&gt; has a text alternative, and a person checks that it describes the embedded content. It leans fail when its name is the embedded file's name (or looks like a file name) or a placeholder word. | WCAG 1.1.1 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The text alternative of the embedded content does not say what it is. | A person who can't see the embedded content is not told what it is, and has to explore it to find out, where it can be explored at all. |
 
 ### `empty-heading`
 
@@ -1540,11 +1834,17 @@ Checks that heading elements (&lt;h1&gt;-&lt;h6&gt; or role="heading") have a no
 | `name_contentTooDeep` | cantTell | The heading's content is nested too deeply to work out a name from it. | accname 1.2 (not settled); ACT ffd0e9 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `noName` | A heading has no accessible name. | A screen reader user moving by headings lands on one that announces nothing, a wasted step that hides no content. |
+
 ### `empty-table-header`
 
 **Table header cells must not be empty**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity serious
 
 Checks that table header cells (&lt;th&gt;, or any element with role="columnheader"/"rowheader") have visible text content. A header named only via aria-label/aria-labelledby is also flagged, since real screen-reader/browser support for that is inconsistent.
 
@@ -1563,11 +1863,18 @@ Checks that table header cells (&lt;th&gt;, or any element with role="columnhead
 | `TABLE_HEADER_EMPTY` | cantTell | A header cell has no visible text and no name from aria-label or aria-labelledby. When a control or image inside it still names it from its content (a "Select all rows" checkbox), the message quotes that name rather than call the cell nameless. It leans fail when the cell is a &lt;th&gt; holding nothing that could name it (an svg, an element with an ARIA name or title, a control), is not the top-left corner above a column of row headers, and has a data cell with text below it or after it in a table with no spans; otherwise no lean. | HTML table model th element (best practice); WAI-ARIA 1.2 columnheader role (best practice) |
 | `TABLE_HEADER_NAME_NOT_VISIBLE_TEXT` | cantTell | A header cell has no visible text and is named only by aria-label or aria-labelledby, which some screen readers do not read on header cells. It leans fail: the page states it. | accname 1.2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `unnamed` | The header cell has no name, or only an ARIA name, which some screen readers ignore on header cells. | A screen reader user hears the cells under it without the header that says what they are, and has to work it out from the data. |
+| minor | `namedByContent` | The header cell shows no text, but a control or image in it gives it a name. | Screen readers announce the header by that name; only the visible text is missing, which matters little to access. |
+
 ### `focus-not-obscured-enhanced`
 
 **No part of a focused element should be hidden**
 
-manual · WCAG 2.4.12 (AAA) · confidence low · default severity moderate
+manual · WCAG 2.4.12 (AAA) · confidence low · default severity serious
 
 Checks that no element in the tab order can take focus with any part of it hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.
 
@@ -1586,6 +1893,14 @@ Checks that no element in the tab order can take focus with any part of it hidde
 | `FOCUS_OBSCURED_ENTIRELY` | cantTell | Elements in the tab order can take focus entirely hidden behind a box the page keeps in place over part of the window it counts as in view. It leans fail: the box covers them whatever the user does, unless the user opened it and can close it without moving focus. A box a control marks as opened (`openedByUser`) gets no lean, nor does one the rule could not check because the page did not scroll (`notScrolled`). | WCAG 2.4.12; F110; C43 |
 | `FOCUS_OBSCURED_PARTLY` | cantTell | Elements in the tab order can take focus partly hidden behind such a box, none entirely; a box that shows what is under it (translucent, or faded) obscures them in part, never entirely, however much of them it covers. It leans fail, with the same caution, but for a box a control marks as opened. | WCAG 2.4.12; C43 |
 | `FOCUS_OBSCURED_BEHIND_MODAL` | cantTell | A script-made modal dialog is open, but elements outside it still take focus, hidden behind the dialog or its backdrop. It leans fail. | WCAG 2.4.12; WAI-ARIA 1.2 aria-modal (not settled); ARIA APG Dialog (Modal) Pattern (best practice) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `entirely` | Elements can take focus entirely hidden behind a box the page keeps in place. | A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use. |
+| moderate | `partly` | Elements can take focus partly hidden behind such a box, none entirely. | Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort. |
+| serious | `behindModal` | A modal dialog is open, and elements behind it can still take focus. | Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place. |
 
 ### `focus-not-obscured-minimum`
 
@@ -1621,6 +1936,14 @@ Checks that no element in the tab order can take focus entirely hidden behind co
 | `FOCUS_OBSCURED_PARTLY` | cantTell | With `obscured: 'partly'` (focus-not-obscured-enhanced), elements in the tab order can take focus partly hidden behind such a box. It leans fail, with the same caution, but for a box a control marks as opened. | WCAG 2.4.12; C43 |
 | `FOCUS_OBSCURED_BEHIND_MODAL` | cantTell | A script-made modal dialog is open, but elements outside it still take focus, hidden behind the dialog or its backdrop. It leans fail: focus leaves the dialog for content no one can see. | WCAG 2.4.11; WAI-ARIA 1.2 aria-modal (not settled); ARIA APG Dialog (Modal) Pattern (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `entirely` | Elements can take focus entirely hidden behind a box the page keeps in place. | A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use. |
+| moderate | `partly` | Elements can take focus partly hidden behind such a box, none entirely. | Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort. |
+| serious | `behindModal` | A modal dialog is open, and elements behind it can still take focus. | Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place. |
+
 **Settings a variant can change.** See [`RULE_SETTINGS.md`](./RULE_SETTINGS.md).
 
 | Setting | Default | Takes | What it changes | Basis |
@@ -1631,7 +1954,7 @@ Checks that no element in the tab order can take focus entirely hidden behind co
 
 **A script must not remove focus from an element as it receives it**
 
-automatic · WCAG 2.1.1, 2.1.3, 2.4.13, 2.4.7 (A, AAA, AAA, AA) · confidence medium · default severity serious
+automatic · WCAG 2.1.1, 2.1.3, 2.4.13, 2.4.7 (A, AAA, AAA, AA) · confidence medium · default severity critical
 
 Fails elements in the tab order whose inline onfocus handler only calls blur() on them, and asks about other handlers that call blur(), or focus() on another element, which can remove focus as soon as the element receives it.
 
@@ -1664,6 +1987,12 @@ A handler that sends focus somewhere (a focus-trap sentinel, a redirect) is the 
 | `FOCUS_HANDLER_CALLS_BLUR` | cantTell | The element's onfocus handler calls blur() among other code or on another element; whether focus is lost depends on the script. It leans fail when the element is in the tab order and blur() is called on it as a statement of its own, outside any condition or callback, with no return before it. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); WCAG 2.4.7 (not settled); WCAG 2.4.13 (not settled); F55 |
 | `FOCUS_HANDLER_MOVES_FOCUS` | cantTell | The element's onfocus handler calls focus() on another element, so focus may move away as it arrives. It leans pass when the element is a focus-trap sentinel (a plain, empty, unnamed element in the tab order, in or beside a dialog, or at the edge of a container holding focusable content), and fail when it is a visible control with a name, in the tab order, that calls focus() as a statement of its own, outside any condition or callback. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); WCAG 2.4.7 (not settled); WCAG 2.4.13 (not settled); F55 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `focusLost` | A script takes focus away from the element as it receives it, with blur() or with focus() on another element. | A person using a keyboard can't keep focus on the element, so they can't operate it or see where they are. |
+
 ### `focus-order-semantics`
 
 **Elements added to the tab order should have interactive semantics**
@@ -1687,11 +2016,17 @@ Flags elements with tabindex &gt;= 0 whose explicit role is a non-interactive st
 |---|---|---|---|
 | `TABBABLE_WITH_NON_INTERACTIVE_ROLE` | cantTell | The element is in the tab order but carries a non-interactive role, so a keyboard user who reaches it is not told what it does. It leans pass when the element scrolls (overflow auto or scroll and content measured larger than its box) or is a document inside an application, with no click or key handler; it leans fail when a click or key handler is on it and neither holds. | WCAG 2.4.3 (best practice); WCAG 4.1.2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `noInteractiveRole` | An element in the tab order has a role that is not interactive. | A keyboard user stops on it and is not told what it is: an extra stop that slows them down a little. |
+
 ### `form-control-label-quality`
 
 **Form field labels should be descriptive and distinguishable**
 
-manual · WCAG 2.4.6 (AA) · confidence medium · default severity minor
+manual · WCAG 2.4.6 (AA) · confidence medium · default severity serious
 
 Flags a visible form-field label that is a placeholder ("Label", "Field"), or that repeats another field's label with no visible context (heading, legend, or row) telling the two apart. English placeholders are always recognized, and German, Spanish, French or Japanese ones when the field is in that language.
 
@@ -1714,6 +2049,13 @@ Flags a visible form-field label that is a placeholder ("Label", "Field"), or th
 | `PARTIALLY_HIDDEN_LABEL` | cantTell | Part of the field's programmatic label is hidden from sight, so the visible part may not identify the field on its own. | WCAG 2.4.6 (not settled); G131; ACT cc0f0a |
 | `PLACEHOLDER_LABEL_TEXT` | cantTell | The field's visible label is generic placeholder text, such as "label" or "enter text", rather than a description of the field. It leans fail when the label is a phrase only a template leaves ("label", "enter text", "untitled"); words that can be a real field's name ("text", "value", "test") have no lean. | WCAG 2.4.6 (not settled); G131; ACT cc0f0a |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `placeholderLabel` | The field's visible label is template text, such as "label" or "enter text", not a description of the field. | No one is told what the field asks for, so a person has to guess what to enter. |
+| moderate | `notDistinct` | The field's visible label repeats another field's, or part of its label is hidden from sight. | The label says what kind of field it is, but not which one, so a person has to tell it from its neighbours. |
+
 ### `form-control-programmatic-label-present`
 
 **Form controls must have a programmatic label**
@@ -1732,11 +2074,17 @@ Checks that form controls have a programmatic label via &lt;label&gt;, aria-labe
 |---|---|---|---|
 | `missing_programmatic_label` | fail | The form field has no programmatic label from a label element, aria-labelledby, aria-label, title or placeholder; aria-placeholder alone does not count. | WCAG 4.1.2; WCAG 1.3.1; WCAG 3.3.2; H44; F68; accname 1.2; HTML-AAM 4.1.1; ACT e086e5 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `labelMissing` | The form field has no programmatic label. | Screen reader users can't tell what the field asks for without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `form-control-programmatic-label-quality`
 
 **Form controls should have a label shown on screen**
 
-manual · WCAG 3.3.2 (A) · confidence medium · default severity moderate
+manual · WCAG 3.3.2 (A) · confidence medium · default severity serious
 
 Flags form controls whose accessible name comes from placeholder, title, aria-label, or aria-labelledby pointing only at hidden text, none of which is a label shown on screen. Prefer a visible &lt;label&gt;, or aria-labelledby pointing at visible text.
 
@@ -1777,6 +2125,13 @@ Prefer an associated &lt;label&gt; or aria-labelledby pointing at visible text.
 | `label_from_placeholder_primary` | cantTell | The field's only label is its placeholder, which disappears once someone types. | WCAG 3.3.2 (not settled); H44; HTML-AAM 4.1.1 |
 | `label_from_title_primary` | cantTell | The field's only label is its title, which is shown only on mouse hover. | WCAG 3.3.2 (not settled); H44; HTML-AAM 4.1.1 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `placeholderOnly` | The field's only label is its placeholder, which disappears once someone types. | The label shows until someone types; after that, people who see the page must remember it or clear the field to read it again. |
+| serious | `noVisibleLabel` | The field shows no label: its name comes only from aria-label, hidden elements or a title. | Screen readers read its name, but people who see the page get no label and have to work out what to enter from what is around it. |
+
 ### `form-control-single-label`
 
 **Form controls should not have multiple labels**
@@ -1809,11 +2164,18 @@ All-empty associations with no override are a missing-name case (the sibling rul
 | `FORM_FIELD_MULTIPLE_LABELS` | cantTell | Two or more labels with text name the field, and no aria-label or aria-labelledby overrides them; browsers join them into one name, which a person judges. It leans pass when the labels repeat each other (one's words appear in another) or the extra ones only mark the field as required. | HTML-AAM 4.1.1; WCAG 3.3.2 (not settled); WCAG 4.1.2 |
 | `FORM_FIELD_EXTRA_EMPTY_LABEL` | cantTell | One label with text and one or more empty label associations, with no override. It leans pass: browsers join the labels' text, so the empty one adds nothing. | HTML-AAM 4.1.1; WCAG 3.3.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `labelsJoined` | Two or more labels with text name the field, and nothing overrides them, so its name joins their text. | Screen reader users hear a longer, joined name that can blur what the field asks for, though the words they need are in it. |
+| minor | `emptyLabelExtra` | One label with text names the field, and the other labels tied to it are empty. | The field's name is still its one visible label, so the empty labels change little for anyone using it. |
+
 ### `form-group-name-present`
 
 **Radio buttons and checkboxes that share a name should be in a named group**
 
-manual · WCAG 1.3.1 (A) · confidence medium · default severity moderate
+manual · WCAG 1.3.1 (A) · confidence medium · default severity serious
 
 Asks about radio buttons, or checkboxes, that share a name but sit in no &lt;fieldset&gt; with a &lt;legend&gt; and no group or radiogroup with an accessible name, so the question they answer may be tied to none of them.
 
@@ -1837,11 +2199,17 @@ Asks about radio buttons, or checkboxes, that share a name but sit in no &lt;fie
 | `CHECKBOX_GROUP_NO_NAME` | cantTell | Checkboxes that share a name sit in no fieldset with a legend and no group with a name; whether they answer one question that needs a name is for a person to judge. | WCAG 1.3.1 (not settled); H71; ARIA17 |
 | `CHECKBOX_GROUP_SPLIT` | cantTell | Checkboxes that share a name are each in a named group, but the groups differ. No lean: they may answer one question that belongs in one group, or separate questions whose fields a script names alike. | WCAG 1.3.1 (not settled); H71; ARIA17 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `groupUnnamed` | Radio buttons or checkboxes that answer one question have no group name saying what it is, or are split over groups with different names. | A screen reader user hears the options without the question they answer, and has to find it in the text around them. |
+
 ### `heading-order`
 
 **Heading levels must not skip a level**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity moderate
 
 Checks that heading levels increase by at most one at a time in document order.
 
@@ -1861,11 +2229,17 @@ Checks that heading levels increase by at most one at a time in document order.
 |---|---|---|---|
 | `HEADING_ORDER_SKIPPED_LEVEL` | cantTell | A heading is more than one level deeper than the previous heading exposed to assistive technology, skipping a level. It leans fail: the page states it. | G141 (best practice); WAI-ARIA 1.2 heading role |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `skippedLevel` | A heading is more than one level deeper than the heading before it. | A screen reader user moving by headings may think a section is missing or misread how the sections nest, though the content can still be read. |
+
 ### `heading-quality`
 
 **Heading text should be descriptive, not a placeholder**
 
-manual · WCAG 2.4.6 (AA) · confidence medium · default severity minor
+manual · WCAG 2.4.6 (AA) · confidence medium · default severity moderate
 
 Flags headings whose accessible name is a placeholder rather than a description of the content that follows: a generic word ("Heading", "Untitled"), a numbered template slot ("Section 2"), a filename, or a URL. English phrases are always recognized, and German, Spanish, French or Japanese ones when the heading is in that language.
 
@@ -1885,6 +2259,12 @@ Flags headings whose accessible name is a placeholder rather than a description 
 | `PLACEHOLDER_HEADING_TEXT` | cantTell | The heading's name is a placeholder such as "heading", "lorem ipsum" or "Section 3" rather than a description of the content it introduces. It leans fail when the name is text only a template leaves ("lorem ipsum", "untitled", "heading"), not a numbered slot or a word that heads real sections. | WCAG 2.4.6 (not settled); G130; ACT b49b2e (not settled) |
 | `FILENAME_LIKE_HEADING` | cantTell | The heading's name is a file name rather than a description of the content it introduces. It leans fail when the file is an image. | WCAG 2.4.6 (not settled); G130; ACT b49b2e (not settled) |
 | `URL_LIKE_HEADING` | cantTell | The heading's name is a web address rather than a description of the content it introduces. | WCAG 2.4.6 (not settled); G130; ACT b49b2e (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notDescriptive` | The heading's text is a placeholder, a file name or a web address, not a description of what follows. | Screen reader users moving by headings can't tell what the section holds from its heading, and must read into it to find out. |
 
 ### `html-lang-attr-present`
 
@@ -1910,11 +2290,17 @@ Checks that the default language of the page is programmatically declared.
 | `lang-empty` | fail | The &lt;html&gt; element's lang attribute is empty or only whitespace, so it declares no language. | WCAG 3.1.1; ACT b5c3f8; H57; HTML lang attribute |
 | `lang-invalid-bcp47` | fail | The primary subtag of the &lt;html&gt; element's lang attribute is not a registered language subtag. | WCAG 3.1.1; ACT bf051a; H57; HTML lang attribute (MUST); BCP 47 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noLanguage` | The html element declares no language: no lang attribute, an empty one, or one whose primary subtag is not a registered language. | Screen readers read the page in the user's default language, which mispronounces a page in any other, so a listener must switch the language by hand to follow it. |
+
 ### `html-xml-lang-mismatch`
 
 **lang and xml:lang must not disagree**
 
-automatic · WCAG 3.1.1 (A) · confidence high · default severity serious
+automatic · WCAG 3.1.1 (A) · confidence high · default severity moderate
 
 Checks that the &lt;html&gt; element's lang and xml:lang attributes declare the same primary language, when both are present.
 
@@ -1931,6 +2317,12 @@ Checks that the &lt;html&gt; element's lang and xml:lang attributes declare the 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `HTML_XML_LANG_MISMATCH` | fail | The lang and xml:lang attributes on &lt;html&gt; declare different primary languages. | WCAG 3.1.1; ACT 5b7ae0; HTML lang attribute (MUST) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `conflict` | The lang and xml:lang attributes of the html element name different primary languages. | If the language browsers use is the wrong one, a screen reader reads the page with the wrong pronunciation. |
 
 ### `identical-iframes-same-purpose`
 
@@ -1956,6 +2348,12 @@ Checks that &lt;iframe&gt;/&lt;frame&gt; elements sharing an accessible name emb
 |---|---|---|---|
 | `IFRAME_RESOURCE_DIFFERS` | cantTell | Frames that share an accessible name embed different resources; a person judges whether they serve the same purpose. It leans pass when the addresses differ only in tracking or cache- busting parameters or a www. prefix, and fail when another frame embeds a different video from the same video host. | WCAG 4.1.2 (not settled); ACT 4b1c6c (not settled) |
 | `IFRAME_RESOURCE_UNRESOLVED` | cantTell | A frame shares its accessible name with other frames, but its src could not be resolved to compare what it embeds. It leans as IFRAME_RESOURCE_DIFFERS does, reading the frame's data- src, data-lazy-src or srcdoc; with none of them, no lean. | WCAG 4.1.2 (not settled); ACT 4b1c6c (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `sameNameDifferentContent` | Frames share an accessible name but embed different resources, or resources that could not be compared. | Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want. |
 
 ### `identical-links-same-purpose`
 
@@ -1983,11 +2381,17 @@ Flags groups of links that share the same accessible name but resolve to more th
 |---|---|---|---|
 | `SAME_NAME_DIFFERENT_DESTINATION` | cantTell | Links that share an accessible name lead to two or more different URLs; a person judges whether they serve the same purpose. It leans pass when the destinations are equal without tracking parameters, an index file, a trailing slash and the scheme, and fail when the name is generic ("read more") and the paths differ. | WCAG 2.4.9 (not settled); ACT b20e66; ACT fd3a94 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `differentPurpose` | Links with the same name lead to destinations that serve different purposes. | Each link still works and its context usually says where it leads; only a list of the links out of context is ambiguous. |
+
 ### `iframe-focusable-content`
 
 **Frames with tabindex="-1" must not contain focusable content**
 
-automatic · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence high · default severity moderate
+automatic · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence high · default severity critical
 
 Checks that same-origin &lt;iframe&gt;/&lt;frame&gt; elements with tabindex="-1" do not contain focusable content, which keyboard users cannot reach: the negative tabindex takes the frame’s whole content out of the tab order.
 
@@ -2002,11 +2406,17 @@ Checks that same-origin &lt;iframe&gt;/&lt;frame&gt; elements with tabindex="-1"
 | `IFRAME_TABINDEX_NEGATIVE_CONTENT_FOCUSABLE` | fail | A frame with a negative tabindex holds content in the tab order, which Tab skips, so a keyboard user cannot reach it. | WCAG 2.1.1; WCAG 2.1.3; ACT akn7bn; HTML sequential focus navigation |
 | `IFRAME_TABINDEX_NEGATIVE_CONTENT_RUNTIME_REDIRECT` | cantTell | A frame with a negative tabindex holds one focusable element, but focus moved straight on from it, so keyboard access is checked in a real browser. It leans pass when that element is an empty focus guard (a plain element made focusable by tabindex alone, with no text, content, name or role) and focus left the frame. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); ACT akn7bn (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `unreachable` | A frame with a negative tabindex holds a link, a control or another element in the tab order. | Tab skips everything in the frame, so a person using a keyboard can't reach or operate what it holds. |
+
 ### `iframe-name-present`
 
 **Frames have an accessible name**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 4.1.2 (A) · confidence high · default severity moderate
 
 Checks that &lt;iframe&gt;/&lt;frame&gt; elements expose a non-empty accessible name via aria-label, aria-labelledby, or the title attribute.
 
@@ -2020,17 +2430,29 @@ Checks that &lt;iframe&gt;/&lt;frame&gt; elements expose a non-empty accessible 
 |---|---|---|---|
 | `IFRAME_NAME_MISSING` | fail | A focusable iframe or frame has no accessible name from aria-labelledby, aria-label or title. | WCAG 4.1.2; H64; ACT cae760; HTML-AAM iframe element; accname 1.2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `nameMissing` | A focusable frame has no accessible name. | Screen reader users reach the frame without knowing what it holds, and must enter it and read its content to find out. |
+
 ### `iframe-title-unique`
 
 **Frame title uniqueness (deprecated)**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity moderate
+automatic · WCAG 4.1.2 (A) · confidence high · default severity minor
 
 Deprecated since 1.8.0 and always notApplicable: whether frames sharing a name embed the same resource is checked by identical-iframes-same-purpose.
 
 **Applies to.** Nothing. The rule is deprecated and reports notApplicable on every page. Its id stays in the catalog, with meta.deprecated set and deprecation.replacedBy naming the successor, so a runOnly list, a stored baseline or an open Code Scanning alert that holds the id keeps resolving until the file is removed in 2.0.0 (docs/API_STABILITY.md, "Rule-ID deprecation policy").
 
 **Expectation.** None. The check this rule used to make, that no two frames share a title attribute, is not a WCAG 4.1.2 requirement: the criterion asks that a frame's name be programmatically determinable, not unique, and ACT rule 4b1c6c accepts identical names on frames that embed equivalent resources. identical-iframes-same-purpose asks the question 4b1c6c does ask, of the computed accessible name, which for a frame is the title attribute unless aria-label or aria-labelledby overrides it.
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `retired` | Never: the rule is deprecated and reports nothing; identical-iframes-same-purpose asks whether frames that share a name embed the same content. | A rule that reports nothing has no finding to grade. |
 
 ### `image-of-text`
 
@@ -2058,6 +2480,12 @@ Other images are not asked about: whether an image holds text is in its pixels, 
 | `IMAGE_BUTTON_TEXT_REVIEW` | cantTell | An &lt;input type="image"&gt; draws its button as an image; a person checks whether the image holds text that could be real text. | WCAG 1.4.5 (not settled); G140; C22; ACT 0va7u6 |
 | `SVG_IMAGE_TEXT_REVIEW` | cantTell | An &lt;img&gt; shows an SVG whose markup holds &lt;text&gt;, drawn as part of the image; a person checks whether that text could be real text. | WCAG 1.4.5 (not settled); G140; C22; ACT 0va7u6 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `imageOfText` | The image shows text that could be real text. | People who enlarge text or change its colours or spacing can't do so for this text, and it blurs when zoomed, though it can still be read. |
+
 ### `image-redundant-alt`
 
 **Image alt text must not duplicate adjacent visible text**
@@ -2080,11 +2508,17 @@ Checks that an &lt;img&gt; alt text is not identical to other visible text alrea
 |---|---|---|---|
 | `IMAGE_ALT_REDUNDANT` | cantTell | An image's alt text repeats the visible text next to it in the same parent, so the same words may be read twice. It leans fail when the image has no role="none" or "presentation": the page states the repetition, and a best practice never fails. | HTML img alt (best practice); H2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `repeated` | The image's alt text repeats the text beside it. | Screen reader users hear the same words twice: tedious, but nothing is lost. |
+
 ### `img-alt-decorative`
 
 **Excluded &lt;img&gt;/&lt;canvas&gt;/&lt;svg&gt; must be decorative (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity critical
 
 Flags &lt;img&gt;, &lt;canvas&gt; and &lt;svg&gt; elements excluded from the accessibility tree (aria-hidden, role="none"/"presentation", empty alt, or an unlabeled svg/canvas) for human review that they are purely decorative.
 
@@ -2107,6 +2541,13 @@ Flags &lt;img&gt;, &lt;canvas&gt; and &lt;svg&gt; elements excluded from the acc
 | `EXCLUDED_ELEMENT_REVIEW` | cantTell | A visible image, &lt;svg&gt; or &lt;canvas&gt; is hidden from assistive technology, and a person checks that it is purely decorative. It leans pass when the element is 2 px or less wide or high, or is an &lt;img&gt; whose file is named as a spacer (spacer.gif, blank.png, 1x1.gif). | WCAG 1.1.1 (not settled); H67; ACT e88epe |
 | `IMAGE_ONLY_CONTROL_CONTENT` | cantTell | An image hidden from assistive technology is the only content of a link or button, so the control gets no name from it. It leans fail: the control has no author name either (aria-label, aria-labelledby, title or label), so nothing in it names it. | WCAG 1.1.1 (not settled); F89; ACT e88epe |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDecorative` | The image hidden from assistive technology conveys information. | A screen reader user does not get what the image conveys, unless nearby text says the same. |
+| critical | `controlUnnamed` | The hidden image is the only content of a link or button that has no other name. | A screen reader user is not told what the link or button does, so can't choose to use it. |
+
 ### `img-alt-present`
 
 **&lt;img&gt; must have an alt attribute**
@@ -2125,11 +2566,17 @@ Checks that &lt;img&gt; elements provide an alt attribute to support a text alte
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_MISSING` | fail | An &lt;img&gt; has no alt attribute (or one with only spaces) and no name from aria-label, aria-labelledby or title. | WCAG 1.1.1; H37; F65; ACT 23a2a8; HTML img alt (MUST) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | An image has no alt attribute and no name from aria-label, aria-labelledby or title. | A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same. |
+
 ### `img-alt-quality`
 
 **&lt;img&gt; alt text must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;img&gt; elements with non-empty alt text for human review of appropriateness, and says when the alt looks like a file name, a web address, a placeholder, an "image of" opening or is very long.
 
@@ -2152,11 +2599,17 @@ Flags &lt;img&gt; elements with non-empty alt text for human review of appropria
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;img&gt; has non-empty alt text, and a person checks that it conveys what the image shows. It leans fail when the alt is a file name, a web address or a placeholder word (`altSignal`). | WCAG 1.1.1 (not settled); H37; ACT qt1vmo |
 | `IMAGE_ONLY_CONTROL_CONTENT` | cantTell | The image is the only content of a link or button, so its alt text is the control's name and should say what the control does. It leans fail when the alt is a file name or a placeholder word. | WCAG 1.1.1 (not settled); H30; ACT qt1vmo |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notEquivalent` | The alt text does not convey what the image shows or, for an image that is a link's or button's only content, what the control does. | A screen reader user does not get what the image conveys, unless nearby text says the same. |
+
 ### `input-image-alt-decorative`
 
 **&lt;input type="image"&gt; with alt="" must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;input type="image"&gt; elements with empty alt for human review (usually not appropriate for functional controls).
 
@@ -2174,11 +2627,17 @@ Flags &lt;input type="image"&gt; elements with empty alt for human review (usual
 |---|---|---|---|
 | `NAME_FROM_ELSEWHERE_REVIEW` | cantTell | An image button has alt="" but takes a name from aria-label, aria-labelledby or title, and a person checks that the name says what the button does. It leans fail when that name is a file name, a web address or a placeholder word. | WCAG 1.1.1 (not settled); H36; HTML-AAM input type=image |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The image button's name, from aria-label, aria-labelledby or title, does not say what the button does. | A screen reader user can't tell what the button does without trying it. |
+
 ### `input-image-alt-present`
 
 **&lt;input type="image"&gt; must have an alt attribute**
 
-automatic · WCAG 1.1.1, 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 1.1.1, 4.1.2 (A) · confidence high · default severity critical
 
 Checks that &lt;input type="image"&gt; elements provide an alt attribute to support a text alternative mechanism.
 
@@ -2194,11 +2653,18 @@ Checks that &lt;input type="image"&gt; elements provide an alt attribute to supp
 | `empty_alt` | fail | An image button has an empty alt and no name from aria-label, aria-labelledby or title, so the button has no name. | WCAG 1.1.1; WCAG 4.1.2; H36; ACT 59796f; HTML input type=image alt (MUST) |
 | `default_name` | cantTell | An image button's author-given name is a browser default ("Submit" or "Submit Query"), and a person checks that it says what the button does. | WCAG 1.1.1 (not settled); HTML-AAM input type=image |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `defaultName` | An image button's name is a browser default, "Submit" or "Submit Query", that does not say what the button does. | The button can still be found and pressed, but a screen reader user hears a generic name and has to work out its purpose from the form around it. |
+| critical | `unnamedButton` | An image button has no alt text, or an empty one, and no name from aria-label, aria-labelledby or title. | The button has no name and no text of its own, so a screen reader user cannot tell what it does before pressing it. |
+
 ### `input-image-alt-quality`
 
 **&lt;input type="image"&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;input type="image"&gt; elements with a non-empty text alternative (alt, aria-label, aria-labelledby or title) for human review of appropriateness. Says when the name looks like a file name, a web address, a placeholder, an "image of" opening or is very long.
 
@@ -2219,6 +2685,12 @@ Flags &lt;input type="image"&gt; elements with a non-empty text alternative (alt
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An image button has a text alternative, and a person checks that it says what the button does. It leans fail when the name is a file name, a web address or a placeholder word. | WCAG 1.1.1 (not settled); H36 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The image button's text alternative does not say what the button does. | A screen reader user can't tell what the button does without trying it. |
 
 ### `invalid-field-error-message`
 
@@ -2262,6 +2734,12 @@ An element counts as hidden when nobody sees it: `display: none`, `visibility: h
 | `ERROR_MESSAGE_TARGET_MISSING` | cantTell | Aria-errormessage names no element of the page; a script may add it later. It leans fail when the field has no description; otherwise no lean. | WAI-ARIA 1.2 aria-errormessage (not settled); WCAG 3.3.1 |
 | `NO_ERROR_MESSAGE` | cantTell | Neither aria-errormessage nor aria-describedby ties a message to the field; the error may be told in text the markup doesn't tie to it. | WCAG 3.3.1 (not settled); G83 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `errorNotTold` | A field marked invalid has no error message in text tied to it, or the one it names is hidden, empty, missing, or hidden from assistive technology. | A person the error doesn't reach, a screen reader user at least, must guess what is wrong with the field before they can correct it and go on. |
+
 ### `label-for-valid`
 
 **A label’s for attribute should name a control it can label**
@@ -2294,6 +2772,12 @@ Either way the label labels nothing. Check which control it was meant for: that 
 | `LABEL_FOR_NOT_LABELABLE` | cantTell | The label's for attribute names an element that cannot be labelled, so the label labels nothing. It leans fail: the page states it. | HTML labeled control (best practice) |
 | `LABEL_FOR_TARGET_MISSING` | cantTell | The label's for attribute names no element in its tree, so the label labels nothing. It leans fail: the page states it. | HTML labeled control (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `labelsNothing` | The label's for attribute names no element, or one that can't be labelled. | Clicking the label doesn't move to a field, so people who rely on its larger click area, as many with limited dexterity do, must hit the field itself. |
+
 ### `label-in-name`
 
 **Label in Name: accessible name contains visible text**
@@ -2325,6 +2809,12 @@ Checks that when a control has a visible text label, the accessible name contain
 | `POSSIBLE_SYMBOLIC_CHARACTER` | cantTell | The visible label is a single character, or symbols only ("×", "+", "»"), missing from the accessible name, which may be a symbol rather than text. It leans pass when the character is the letter x (a close icon), and fail when it is a digit; other letters have no lean. | WCAG 2.5.3 (not settled); ACT 2ee8b8 |
 | `VISIBLE_LABEL_NOT_IN_ACCESSIBLE_NAME` | fail | The accessible name from aria-label or aria-labelledby does not contain the visible label's words, together and in order. | WCAG 2.5.3; F96; G208; ACT 2ee8b8 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `labelNotInName` | The control's accessible name does not contain its visible label's words, together and in order. | Speech input users can't operate the control by saying the label they see, and must fall back on slower ways such as numbered overlays or a mouse grid. |
+
 ### `label-title-only`
 
 **Title-only form labels (deprecated)**
@@ -2336,6 +2826,12 @@ Deprecated since 1.10.0 and always notApplicable: a form control labelled only b
 **Applies to.** Nothing. The rule is deprecated and reports notApplicable on every page. Its id stays in the catalog, with meta.deprecated set and deprecation.replacedBy naming the rule that covers it, so a runOnly list, a stored baseline or code that looks the result up by ruleId keeps resolving until the file is removed in 2.0.0 (docs/API_STABILITY.md, "Rule-ID deprecation policy").
 
 **Expectation.** None. The case it reported, a form control whose only label is its title attribute, is reported by form-control-programmatic-label-quality (label_from_title_primary), which also covers placeholder-only labels, under SC 3.3.2. Every finding this rule made was a second report of one that rule makes for the same element.
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `retired` | Never: the rule is deprecated and reports nothing; form-control-programmatic-label-quality reports a field labelled only by its title. | A rule that reports nothing has no finding to grade. |
 
 ### `landmark-banner-is-top-level`
 
@@ -2359,6 +2855,12 @@ Checks that the banner landmark (role="banner" or a non-nested &lt;header&gt;) i
 |---|---|---|---|
 | `LANDMARK_BANNER_NOT_TOP_LEVEL` | cantTell | A banner landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 banner role (best practice); HTML-AAM header element |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The banner landmark is inside another landmark. | Screen reader users can still reach it by landmark; it is only listed in an unexpected place. |
+
 ### `landmark-complementary-is-top-level`
 
 **Complementary landmark must be top-level**
@@ -2380,6 +2882,12 @@ Checks that the complementary landmark (role="complementary" or an &lt;aside&gt;
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_COMPLEMENTARY_NOT_TOP_LEVEL` | cantTell | A complementary landmark sits inside another landmark instead of at the top level of the page. | WAI-ARIA 1.2 complementary role (best practice); HTML-AAM aside element |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The complementary landmark is inside another landmark. | Screen reader users can still reach it by landmark; it is only listed in an unexpected place. |
 
 ### `landmark-contentinfo-is-top-level`
 
@@ -2403,6 +2911,12 @@ Checks that the contentinfo landmark (role="contentinfo" or a non-nested &lt;foo
 |---|---|---|---|
 | `LANDMARK_CONTENTINFO_NOT_TOP_LEVEL` | cantTell | A contentinfo landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 contentinfo role (best practice); HTML-AAM footer element |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The contentinfo landmark is inside another landmark. | Screen reader users can still reach it by landmark; it is only listed in an unexpected place. |
+
 ### `landmark-main-is-top-level`
 
 **Main landmark must be top-level**
@@ -2424,6 +2938,12 @@ Checks that the main landmark (role="main" or &lt;main&gt;) is not nested inside
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_MAIN_NOT_TOP_LEVEL` | cantTell | A main landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 main role (best practice); HTML-AAM main element |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The main landmark is inside another landmark. | Screen reader users can still jump to the main content; it is only listed in an unexpected place. |
 
 ### `landmark-no-duplicate-banner`
 
@@ -2448,6 +2968,12 @@ Checks that at most one banner landmark (role="banner" or a non-nested &lt;heade
 |---|---|---|---|
 | `LANDMARK_DUPLICATE_BANNER` | cantTell | The page exposes more than one banner landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 banner role (SHOULD) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `duplicate` | The page has more than one banner landmark. | Screen reader users looking for the banner find more than one and have to tell them apart: a small detour. |
+
 ### `landmark-no-duplicate-contentinfo`
 
 **Page must not have more than one contentinfo landmark**
@@ -2470,6 +2996,12 @@ Checks that at most one contentinfo landmark (role="contentinfo" or a non-nested
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_DUPLICATE_CONTENTINFO` | cantTell | The page exposes more than one contentinfo landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 contentinfo role (SHOULD) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `duplicateLandmark` | The page exposes more than one contentinfo landmark. | Screen reader users moving by landmarks meet more than one page footer, which is confusing but leaves all the content within reach. |
 
 ### `landmark-no-duplicate-main`
 
@@ -2494,6 +3026,12 @@ Checks that at most one main landmark (role="main" or &lt;main&gt;) exists on th
 |---|---|---|---|
 | `LANDMARK_DUPLICATE_MAIN` | cantTell | The page exposes more than one main landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 main role (SHOULD) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `duplicateLandmark` | The page exposes more than one main landmark. | Screen reader users jumping to the main content may land on the wrong one, but can still reach all of it. |
+
 ### `landmark-one-main`
 
 **Page should have a main landmark**
@@ -2511,6 +3049,12 @@ Checks that the page has at least one main landmark (role="main" or &lt;main&gt;
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_MAIN_MISSING` | cantTell | The page exposes no main landmark to assistive technology. It leans fail: the page states it. | WAI-ARIA 1.2 main role (best practice) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `mainMissing` | The page exposes no main landmark. | Screen reader users can't jump to the main content by landmark, but can still reach it by its headings or by reading on. |
 
 ### `landmark-role-name-present`
 
@@ -2533,6 +3077,12 @@ Checks that an element given role="region" or role="form" has an accessible name
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_ROLE_NAME_MISSING` | cantTell | An element given the region or form role has no accessible name, so it is not exposed as a landmark. It leans fail: the page states it. | WAI-ARIA 1.2 region role (MUST); WAI-ARIA 1.2 form role (MUST); ARIA13 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nameMissing` | An element with the region or form role has no accessible name, so it is not exposed as a landmark. | Screen reader users can't jump to that part of the page as a landmark, though they can still reach and read it. |
 
 ### `landmark-unique`
 
@@ -2558,6 +3108,12 @@ Checks that when two or more landmarks share the same role, each has a distinct 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_NOT_UNIQUE` | cantTell | Two or more landmarks with the same role share one accessible name, or are all unnamed; a person judges whether they have the same content and purpose. | WAI-ARIA 1.2 landmark roles (best practice); ARIA13 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `sameName` | Landmarks with the same role share one name, or have none, though their content or purpose differs. | Screen reader users can't tell the landmarks apart from their names, but can still reach each one and read it. |
 
 ### `link-in-text-block`
 
@@ -2610,13 +3166,21 @@ A mark that is a cue only by its color counts only where that color reaches 3:1 
 | `CONTRAST_HELPERS_UNAVAILABLE` | cantTell | The color helpers were not available in this run, so the link could not be checked. | WCAG 1.4.1 (not settled) |
 | `ENGINE_EXCEPTION` | cantTell | The rule stopped on an internal error for this link, or could not read its style (jsdom throws reading the computed style of an element a few thousand levels deep); it is to be checked by hand. | WCAG 1.4.1 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `contrastOnly` | The link differs from the text around it only in color, by 3:1 or more. | Most people can pick it out by its lightness, but with no underline or other mark some may miss it or not know it is a link. |
+| serious | `colorOnly` | The link differs from the text around it only in color, by less than 3:1. | People who can't tell those colors apart, as with many color vision deficiencies, can't see where the link is unless they point at it or move focus to it. |
+| serious | `notMeasured` | Whether the link differs from the text around it by more than color, or by how much, could not be worked out. | If it differs only in color, people who can't tell the colors apart may not see where the link is, as with a link set apart by color alone. |
+
 **Margin.** `contrast-ratio`, in a ratio: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 10% of the threshold.
 
 ### `link-name-present`
 
 **Links have an accessible name**
 
-automatic · WCAG 2.4.4, 2.4.9, 4.1.2 (A, AAA, A) · confidence high · default severity serious
+automatic · WCAG 2.4.4, 2.4.9, 4.1.2 (A, AAA, A) · confidence high · default severity critical
 
 Checks that links expose a non-empty accessible name.
 
@@ -2637,11 +3201,17 @@ Checks that links expose a non-empty accessible name.
 | `name_contentTooDeep` | cantTell | The link's content is nested too deeply to work out a name from it. | WCAG 4.1.2 (not settled); accname 1.2 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 2.4.4 (not settled); WCAG 2.4.9 (not settled); WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `nameMissing` | The link has no accessible name, or its name could not be read. | The link has no name, so a screen reader user can't tell where it leads or choose it from the other links, and speech input users can't call it by name. |
+
 ### `link-name-quality`
 
 **Link text should be descriptive, not generic**
 
-manual · WCAG 2.4.4, 2.4.9 (A, AAA) · confidence medium · default severity minor
+manual · WCAG 2.4.4, 2.4.9 (A, AAA) · confidence medium · default severity serious
 
 Flags links whose full accessible name is a known non-descriptive phrase (e.g. "click here", "read more", "more") or a bare file-format name (e.g. "HTML", "PDF") with no adjacent context naming what it leads to, for manual review of whether the purpose is clear. English phrases are always recognized, and German, Spanish, French or Japanese ones when the link is in that language.
 
@@ -2662,6 +3232,13 @@ Flags links whose full accessible name is a known non-descriptive phrase (e.g. "
 | `AMBIGUOUS_FORMAT_NAME` | cantTell | The link's whole name is a bare file format such as "PDF", with no adjacent context found that names the document. It leans pass when another link in the same list item, paragraph or cell has a descriptive name, and fail as GENERIC_LINK_TEXT does. | WCAG 2.4.4 (not settled); WCAG 2.4.9 (not settled); G91; G53; ACT 5effbb; ACT aizyf1 |
 | `GENERIC_LINK_TEXT_IN_CONTEXT` | cantTell | With the setting `whenContextFound: 'ask'` only (the variant link-name-quality-link-only sets it): the link's whole name is a generic phrase, and only the context found around it says where it leads. That context satisfies 2.4.4, not 2.4.9, which asks for the purpose from the link text alone; a person checks whether the page offers a way to make such links descriptive, which F84 allows. | WCAG 2.4.9 (not settled); F84 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `purposeUnclear` | The link's name is a generic phrase or a bare file format, and nothing around it says where it leads. | Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error. |
+| minor | `contextOnly` | The link's name is a generic phrase, and only the text around it says where it leads. | Screen reader users who browse a list of links, out of context, can't tell where this one leads. |
+
 **Settings a variant can change.** See [`RULE_SETTINGS.md`](./RULE_SETTINGS.md).
 
 | Setting | Default | Takes | What it changes | Basis |
@@ -2672,7 +3249,7 @@ Flags links whose full accessible name is a known non-descriptive phrase (e.g. "
 
 **A link's text should say where it leads on its own**
 
-manual · WCAG 2.4.9 (AAA) · confidence medium · default severity minor
+manual · WCAG 2.4.9 (AAA) · confidence medium · default severity serious
 
 Flags links whose full accessible name is a known generic phrase (e.g. "click here", "read more") that only the text around them explains, for manual review of whether the link text alone makes the purpose clear.
 
@@ -2690,11 +3267,18 @@ Flags links whose full accessible name is a known generic phrase (e.g. "click he
 |---|---|---|---|
 | `GENERIC_LINK_TEXT_IN_CONTEXT` | cantTell | The link's whole name is a generic phrase, and only the context found around it says where it leads; a person checks whether the page offers a way to make the link descriptive on its own. | WCAG 2.4.9 (not settled); F84 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `purposeUnclear` | The link's name is a generic phrase or a bare file format, and nothing around it says where it leads. | Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error. |
+| minor | `contextOnly` | The link's name is a generic phrase, and only the text around it says where it leads. | Screen reader users who browse a list of links, out of context, can't tell where this one leads. |
+
 ### `list-children-valid`
 
 **Lists must only directly contain list items**
 
-automatic · WCAG 1.3.1 (A) · confidence high · default severity serious
+automatic · WCAG 1.3.1 (A) · confidence high · default severity moderate
 
 Checks that &lt;ul&gt;/&lt;ol&gt; elements only have &lt;li&gt;, &lt;script&gt;, or &lt;template&gt; as direct children.
 
@@ -2717,6 +3301,12 @@ Checks that &lt;ul&gt;/&lt;ol&gt; elements only have &lt;li&gt;, &lt;script&gt;,
 | `LIST_INVALID_CHILD` | fail, cantTell | The list holds an element that is not a list item, script or template, or text outside any list item. It fails where that child is drawn as a list item or wraps items that are, and is asked about otherwise. | WCAG 1.3.1; H48; HTML ul and ol elements content model (MUST); WAI-ARIA 1.2 list role (MUST) |
 | `LIST_ITEM_ROLE_OVERRIDDEN` | fail, cantTell | An li in the list has a role that replaces listitem, so it is not one of the list's items. It fails where the li is still drawn as a list item, and is asked about where no marker is drawn. | WCAG 1.3.1; ARIA in HTML li element (MUST); WAI-ARIA 1.2 list role (MUST) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notListItem` | The list holds something that is not one of its items: another element, text, or an li whose role replaces listitem. | A screen reader user may be told the wrong number of items or meet content outside any item, though the content itself can still be read. |
+
 ### `listbox-name-present`
 
 **Listboxes have an accessible name**
@@ -2736,11 +3326,17 @@ Checks that elements with role="listbox" expose a non-empty accessible name.
 | `name_missing` | fail | An element with the listbox role has no accessible name from aria-label, aria-labelledby, title or a label. | WCAG 4.1.2; ACT e086e5; ARIA16; WAI-ARIA 1.2 listbox role (MUST); accname 1.2 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The list box has no accessible name, or its name could not be read. | Screen reader users can't tell what the list box asks them to choose without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `listitem-parent-valid`
 
 **List items must be inside a list container**
 
-automatic · WCAG 1.3.1 (A) · confidence high · default severity serious
+automatic · WCAG 1.3.1 (A) · confidence high · default severity moderate
 
 Checks that &lt;li&gt; elements are contained by &lt;ul&gt;, &lt;ol&gt;, &lt;menu&gt;, or an element with role="list".
 
@@ -2761,6 +3357,12 @@ Checks that &lt;li&gt; elements are contained by &lt;ul&gt;, &lt;ol&gt;, &lt;men
 |---|---|---|---|
 | `LISTITEM_INVALID_PARENT` | fail, cantTell | An li is not inside a ul, ol, menu or an element with role list, so it is not exposed as a list item. It fails where the li is drawn as a list item. | WCAG 1.3.1; H48; HTML li element contexts (MUST); WAI-ARIA 1.2 listitem role (MUST) |
 | `LIST_ROLE_OVERRIDDEN` | fail, cantTell | The li's parent is a ul, ol or menu whose explicit role replaces list, so the li is not in a list. Under a composite widget role (tablist, menu, menubar, listbox, combobox, tree, treegrid, grid, radiogroup, toolbar) the li breaks the widget: it fails where the li is drawn as a list item. Under another role, whether losing the list loses information depends on the content (a few links in a &lt;ul role="navigation"&gt; read as well without it), so it is asked about, leaning fail where the li is drawn as a list item. | WCAG 1.3.1; WAI-ARIA 1.2 listitem role (MUST) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notInList` | An li is not in a list: its parent is not a list, or is a ul, ol or menu whose role replaces list. | A screen reader user is not told the item belongs to a list, or meets it in a widget such as a tab list or menu that does not expect it, though its content can still be read. |
 
 ### `live-region-announcements`
 
@@ -2802,11 +3404,17 @@ Check whether the page uses the region for status messages, and that it is in th
 | `LIVE_REGION_INSERTED_WITH_CONTENT` | cantTell | A live region, other than role="alert", added to the page with its text already in it, which screen readers commonly do not announce. It leans fail unless the hook saw the same text announced through another live region. | WCAG 4.1.3 (not settled); WAI-ARIA 1.2 aria-live |
 | `LIVE_REGION_SHOWN_AND_FILLED` | cantTell | A hidden live region shown and given its text in the same task, so it was not in the accessibility tree when the text arrived. It leans fail unless the hook saw the same text announced through another live region. | WCAG 4.1.3 (not settled); WAI-ARIA 1.2 aria-live |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notAnnounced` | A live region is hidden, busy, or given its text in a way that screen readers don't announce. | Screen reader users aren't told of the status message and may miss the change, unless they search the page for it. |
+
 ### `manual-review`
 
 **Manual review: keyboard navigation and focus order**
 
-manual · WCAG 2.1.1, 2.4.3, 2.4.7 (A, A, AA) · confidence medium · default severity moderate
+manual · WCAG 2.1.1, 2.4.3, 2.4.7 (A, A, AA) · confidence medium · default severity critical
 
 Flags that a manual review of keyboard navigation and focus order is required.
 
@@ -2820,11 +3428,17 @@ Flags that a manual review of keyboard navigation and focus order is required.
 |---|---|---|---|
 | `KEYBOARD_REVIEW` | cantTell | Every page needs a person to check that it works by keyboard, that focus order follows reading order, and that focus stays visible. | WCAG 2.1.1 (not settled); WCAG 2.4.3 (not settled); WCAG 2.4.7 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `keyboardReview` | A person's review finds part of the page that can't be used by keyboard, a focus order that doesn't follow the reading order, or focus that isn't visible. | A keyboard user may be unable to reach or operate part of the page at all, lose track of focus, or meet controls out of reading order. |
+
 ### `media-alternative-transcript-evidence`
 
 **Time-based media: transcript or text alternative evidence**
 
-manual · WCAG 1.2.1 (A) · confidence low · default severity moderate
+manual · WCAG 1.2.1 (A) · confidence low · default severity serious
 
 Finds audio and video elements where a transcript or other text alternative is not strongly evidenced in the page content. This rule is conservative and reports cantTell when evidence is missing or cannot be verified.
 
@@ -2848,11 +3462,17 @@ Finds audio and video elements where a transcript or other text alternative is n
 | `transcriptNotDetected` | cantTell | No transcript or other text alternative was found near an &lt;audio&gt; or &lt;video&gt;. | WCAG 1.2.1 (not settled); G158; G159 |
 | `transcriptEvidenceUnverified` | cantTell | A link that may lead to a transcript was found, but the page does not show that it is one. | WCAG 1.2.1 (not settled); G158; G159 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `alternativeMissing` | An &lt;audio&gt; or &lt;video&gt; has no transcript or other text alternative, or the link that seems to lead to one doesn't. | People who can't hear the audio, or can't see or hear the video, miss its content unless a text version is offered elsewhere. |
+
 ### `menuitem-name-present`
 
 **Menu items have an accessible name**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 4.1.2 (A) · confidence high · default severity critical
 
 Checks that menu items (role="menuitem*", including checkbox/radio variants) expose a non-empty accessible name.
 
@@ -2869,11 +3489,17 @@ Checks that menu items (role="menuitem*", including checkbox/radio variants) exp
 | `name_contentTooDeep` | cantTell | The menu item's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `nameMissing` | The menu item has no accessible name, or its name could not be read. | The menu item has no name, so a screen reader user can't tell what it does before choosing it, and speech input users can't call it by name. |
+
 ### `meta-refresh-no-exceptions`
 
 **Page must not use a timed meta refresh (AAA)**
 
-automatic · WCAG 2.2.4, 3.2.5 (AAA) · confidence high · default severity moderate
+automatic · WCAG 2.2.4, 3.2.5 (AAA) · confidence high · default severity serious
 
 Checks that &lt;meta http-equiv="refresh"&gt; does not set a positive delay, however long; an immediate redirect (delay 0) passes. This is the stricter AAA-level counterpart of the A-level check, which exempts delays over 20 hours.
 
@@ -2886,6 +3512,13 @@ Checks that &lt;meta http-equiv="refresh"&gt; does not set a positive delay, how
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `META_REFRESH_PRESENT` | fail | The page's meta refresh reloads or redirects it after a positive delay, a timed change the user did not ask for. | WCAG 2.2.4; WCAG 3.2.5; ACT bisz58; F40; F41; HTML meta refresh |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `overTwentyHours` | The page reloads or redirects itself after a delay over 20 hours. | A change this far off rarely interrupts anyone, though it still happens without the user asking. |
+| serious | `withinTwentyHours` | The page reloads or redirects itself after a delay above 0 and at most 20 hours, without the user asking. | People who read slowly or use a screen reader lose their place, or the page, before they finish, and nothing on the page lets them stop it. |
 
 ### `meta-refresh-timing-absent`
 
@@ -2909,11 +3542,17 @@ Checks that &lt;meta http-equiv="refresh"&gt; does not impose a positive delay o
 |---|---|---|---|
 | `META_REFRESH_DELAYED` | fail | The page's meta refresh reloads or redirects it after a delay above 0 and at most 20 hours, which the user cannot turn off, adjust or extend. | WCAG 2.2.1; WCAG 2.2.4; WCAG 3.2.5; ACT bc659a; F40; F41; HTML meta refresh |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `timedChange` | The page reloads or redirects itself after a delay above 0 and at most 20 hours, which the user can't turn off, adjust or extend. | People who read slowly or use a screen reader lose their place, or the page, before they finish, and nothing on the page lets them stop it. |
+
 ### `meta-viewport-large`
 
 **Viewport meta tag should allow zooming up to 500%**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity serious
 
 Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximum-scale below 5 (500%).
 
@@ -2930,6 +3569,14 @@ Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximu
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `VIEWPORT_ZOOM_BELOW_500` | cantTell | The viewport meta tag blocks zoom or caps it below 500%. It leans fail: the page states it. | WCAG 1.4.4 (best practice); CSS Viewport meta viewport |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `zoomLimited` | The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5. | People who need to zoom well past 200% can't enlarge the page as far as they need. |
+| moderate | `zoomCapped` | The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2. | People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them. |
+| serious | `zoomDisabled` | The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less. | People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it. |
 
 ### `meta-viewport-zoom-enabled`
 
@@ -2954,6 +3601,13 @@ Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximu
 | `VIEWPORT_ZOOM_RESTRICTED` | fail | The viewport meta tag in effect, the last one with content, disables zoom or caps it below 200%. | WCAG 1.4.4; ACT b4f0c3; CSS Viewport meta viewport |
 | `VIEWPORT_ZOOM_RESTRICTED_OVERRIDDEN` | cantTell | A viewport meta tag that a later one replaces restricts zoom; browsers apply the last, and have not always agreed. It leans pass when the tag in effect sets each restricted setting again to a value that allows zoom. | WCAG 1.4.4 (not settled); CSS Viewport meta viewport |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `zoomDisabled` | The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less. | People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it. |
+| moderate | `zoomCapped` | The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2. | People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them. |
+
 ### `meter-name-present`
 
 **Meters have an accessible name**
@@ -2973,11 +3627,17 @@ Checks that elements with role="meter" expose a non-empty accessible name.
 | `name_missing` | fail | The meter has no accessible name from aria-label, aria-labelledby or title. | WCAG 1.1.1; accname 1.2; WAI-ARIA 1.2 meter role |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 1.1.1 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noName` | A meter gets no name from aria-label, aria-labelledby or title. | A screen reader user hears the value but not what it measures, and has to guess that from the text around it. |
+
 ### `mouse-only-event-handlers`
 
 **Pointer-only event handlers should have a keyboard-reachable equivalent**
 
-manual · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence low · default severity moderate
+manual · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence low · default severity critical
 
 Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline or, with the listener hook, added from script, and no keyboard-reachable equivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), for manual review.
 
@@ -2997,11 +3657,18 @@ Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmou
 | `MOUSE_ONLY_HANDLER_NO_KEYBOARD_EQUIVALENT` | cantTell | The element has pointer-only event handlers and no key, focus or blur handler. It leans fail when a listener hook installed before the page's scripts saw no key listener on it, an ancestor, the document or the window, a handler is a mousedown, mouseup or dblclick one that does something, and neither it, anything in it nor any ancestor can take focus. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); F54 |
 | `MOUSE_ONLY_HANDLER_KEYBOARD_EQUIVALENT_NOT_FOCUSABLE` | cantTell | The element has pointer-only event handlers, and its keyboard handlers cannot run because neither it nor anything inside it can take focus. It leans fail when nothing inside it can take focus either (a focus or blur handler alone is reported whatever its content holds). | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); F54 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `pointerOnly` | A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it. | A person using only a keyboard can't trigger this action on the element. |
+| serious | `hoverOnly` | Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent. | What the element shows on hover doesn't appear for a person using only a keyboard, who misses it. |
+
 ### `moving-content-pausable`
 
 **Content that moves by itself should be possible to pause, stop or hide**
 
-manual · WCAG 2.2.2 (A) · confidence low · default severity moderate
+manual · WCAG 2.2.2 (A) · confidence low · default severity serious
 
 Asks about elements animated when the page loads, for more than five seconds or without end, whether the movement can be paused, stopped or hidden.
 
@@ -3020,6 +3687,12 @@ Asks about elements animated when the page loads, for more than five seconds or 
 |---|---|---|---|
 | `MOVING_CONTENT_LOOPS` | cantTell | The element runs an animation that started by itself and never ends; whether it can be paused, stopped or hidden, or is essential, is for a person to check. | WCAG 2.2.2 (not settled) |
 | `MOVING_CONTENT_OVER_5S` | cantTell | The element runs an animation that started by itself and lasts more than five seconds; whether it can be paused, stopped or hidden, or is essential, is for a person to check. | WCAG 2.2.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `cannotStop` | Content starts moving by itself, for more than five seconds or without end, and can't be paused, stopped or hidden. | People with attention or reading difficulties find the moving content, and the page around it, hard to read. |
 
 ### `nested-interactive-controls-absent`
 
@@ -3043,11 +3716,17 @@ Checks that an interactive control (link, button, form control, or ARIA widget r
 |---|---|---|---|
 | `NESTED_INTERACTIVE_CONTROL` | fail, cantTell | An interactive control contains another control that can take focus, such as a button inside a link. It fails where the outer control's role has presentational children (a button, tab, checkbox, option...), which removes the nested control's role, when the nested control is in the tab order (one with tabindex="-1" is not counted there), and is asked about otherwise (a control inside a link, textbox or tree item), where both keep their roles. | WCAG 4.1.2; ACT 307n5z; HTML interactive content (MUST); WAI-ARIA 1.2 presentational children |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nestedControl` | An interactive control contains another control that can take focus, such as a button inside a link. | The inner control may be announced with no role, or only as part of the outer one, so a screen reader user may not know it is there or what it does. |
+
 ### `no-autoplay-audio`
 
 **Autoplaying audio should provide a pause/stop or volume-control mechanism**
 
-manual · WCAG 1.4.2 (A) · confidence low · default severity moderate
+manual · WCAG 1.4.2 (A) · confidence low · default severity serious
 
 Flags &lt;audio&gt;/&lt;video&gt; elements that autoplay unmuted with no native controls attribute, and &lt;embed&gt;, &lt;object&gt; or &lt;bgsound&gt; elements that may play sound, for manual review of whether the sound plays for more than 3 seconds.
 
@@ -3062,6 +3741,12 @@ Flags &lt;audio&gt;/&lt;video&gt; elements that autoplay unmuted with no native 
 | `AUTOPLAY_NO_CONTROLS_MECHANISM` | cantTell | An unmuted &lt;audio&gt; or &lt;video&gt; plays automatically with no native controls to pause, stop or turn down its sound. It leans pass when a script has muted it (the muted property) or its known duration is 3 seconds or less without loop, and fail when it has loop or its known duration is longer than 3 seconds. | WCAG 1.4.2 (not settled); F23; ACT 80f0bf; ACT 4c31df |
 | `AUTOPLAY_CONTROLS_HIDDEN` | cantTell | An unmuted &lt;audio&gt; or &lt;video&gt; plays automatically and has native controls, but it is hidden, so the controls cannot be reached. It leans as AUTOPLAY_NO_CONTROLS_MECHANISM does. | WCAG 1.4.2 (not settled); F23; ACT 4c31df |
 | `EMBEDDED_SOUND_SOURCE` | cantTell | An &lt;embed&gt;, &lt;object&gt; or &lt;bgsound&gt; may play sound when the page loads, with no controls the rule can read. It leans pass for a &lt;bgsound&gt;, and for a Flash plugin (its type, or a .swf file), which current browsers no longer play. | WCAG 1.4.2 (not settled); F23 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `soundUnstoppable` | Sound starts playing by itself for more than 3 seconds, with no control on the page to pause or stop it or turn it down. | Screen reader users struggle to hear their screen reader over the sound, and can stop it only with system or browser controls that are hard to reach without hearing. |
 
 ### `object-text-alternative-present`
 
@@ -3087,11 +3772,17 @@ Each applicable &lt;object&gt; provides a text alternative via:
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_MISSING` | fail | An &lt;object&gt; that may render non-text content has no fallback text and no name from aria-label, aria-labelledby or title. | WCAG 1.1.1; H53; ACT 8fc3b6 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | An &lt;object&gt; that may show an image, audio or video has no fallback text and no name from aria-label, aria-labelledby or title. | A screen reader user gets no text for what the embedded content shows, so it is lost to them unless nearby text says the same. |
+
 ### `object-text-alternative-quality`
 
 **&lt;object&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;object&gt; elements with detected fallback or name for human review of equivalence and appropriateness.
 
@@ -3114,6 +3805,12 @@ Flags &lt;object&gt; elements with detected fallback or name for human review of
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;object&gt; has a text alternative, and a person checks that it describes the object's content. It leans fail when the text users get (the ARIA name, else the fallback text, else the title) is the data file's name, a placeholder word, or only a note that a plugin or player is missing (English wording). | WCAG 1.1.1 (not settled); H53 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `alternativeInadequate` | The &lt;object&gt;'s text alternative doesn't describe its content, as a file name, a placeholder or a note that a plugin is missing doesn't. | Users who can't see the object know it is there but get little of what it shows, and must work it out from the page around it. |
+
 ### `option-name-present`
 
 **Options have an accessible name**
@@ -3135,11 +3832,17 @@ Checks that elements with role="option" expose a non-empty accessible name.
 | `name_contentTooDeep` | cantTell | The option's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The option has no accessible name, or its name could not be read. | Screen reader users can't tell what the option is without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `p-as-heading`
 
 **Text styled to look like a heading should probably be a real heading**
 
-manual · WCAG 1.3.1 (A) · confidence low · default severity minor
+manual · WCAG 1.3.1 (A) · confidence low · default severity moderate
 
 Flags short &lt;p&gt; and &lt;div&gt; elements whose text is all bold and rendered at &gt;=18px, and short all-bold &lt;p&gt; elements at body size that read as a title before plain text, for manual review of whether a real heading element should be used instead.
 
@@ -3162,6 +3865,12 @@ Flags short &lt;p&gt; and &lt;div&gt; elements whose text is all bold and render
 | `HEADING_LIKE_NUMBER` | cantTell | Bold, large text that is only a number, such as a year, may be a heading shown only by its style. A currency or percent sign, a plus or minus sign, a footnote star, a times sign, a tilde or a rating star doesn't stop it being a number ("$29.99", "45%", "+45%", "−5%", "$29.99*", "3×", "~30", "4.5 ★"), and digits of any script count ("٢٠٢٤", "２０２４"); text with no letter or digit at all (a star rating, a scene break, an emoji) is not asked about at any size. | WCAG 1.3.1 (not settled); H42; F2 |
 | `BOLD_SHORT_PARAGRAPH` | cantTell | A short p (8 words, or 60 characters in a script written without spaces) whose visible text is all bold, or all heavier than the paragraph's own text, at body size or no larger than the text after it, doesn't end as a sentence and is followed by lighter text, may be a heading shown only by its style. Text that is only a number or all one link is left out at this size. | WCAG 1.3.1 (not settled); H42; F2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `headingNotMarked` | Text that is shown as a heading is not marked up as one. | Screen reader users can't find or jump to that section by its heading, and must read on to find where it starts. |
+
 ### `page-has-heading-one`
 
 **Page should have a level-one heading**
@@ -3180,11 +3889,17 @@ Checks that the page has at least one level-one heading (&lt;h1&gt; or role="hea
 |---|---|---|---|
 | `HEADING_ONE_MISSING` | cantTell | The page exposes no level-one heading to assistive technology. It leans fail: the page states it. | G141 (best practice); WAI-ARIA 1.2 heading role |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `headingOneMissing` | The page exposes no level-one heading. | Screen reader users can't jump straight to the page's main heading, but can still find its content by its other headings or by reading. |
+
 ### `page-title-patterns`
 
 **Page title patterns that may be insufficiently descriptive**
 
-manual · WCAG 2.4.2 (A) · confidence medium · default severity minor
+manual · WCAG 2.4.2 (A) · confidence medium · default severity moderate
 
 Identifies page title patterns that may indicate low descriptiveness, such as generic, duplicated, or overly templated titles. This rule provides review signals and does not fail automatically.
 
@@ -3214,11 +3929,17 @@ Identifies page title patterns that may indicate low descriptiveness, such as ge
 | `templatedTitlesAcrossPages` | cantTell | The pages' titles share a long common start or end, so the part that names each page may be small. | WCAG 2.4.2 (not settled) |
 | `titleReview` | cantTell | The page has a title with none of the signals above; whether it describes the page's topic or purpose is for a person to judge. | WCAG 2.4.2 (not settled); G88 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `titleNotDescriptive` | The page's title doesn't say what the page is: a placeholder, a generic word, a site name alone, or a title other pages share. | Users who move between tabs or windows, or hear the title first with a screen reader, can't tell which page they are on without reading it. |
+
 ### `page-title-present`
 
 **Page has a non-empty title**
 
-automatic · WCAG 2.4.2 (A) · confidence high · default severity serious
+automatic · WCAG 2.4.2 (A) · confidence high · default severity moderate
 
 Checks that the page includes a non-empty &lt;title&gt; element.
 
@@ -3232,6 +3953,12 @@ Checks that the page includes a non-empty &lt;title&gt; element.
 |---|---|---|---|
 | `missingTitleElement` | fail | The page has no &lt;title&gt; element. | WCAG 2.4.2; ACT 2779a5; H25 |
 | `emptyTitleText` | fail | The page has a &lt;title&gt; element, but its text is empty or only whitespace. | WCAG 2.4.2; ACT 2779a5; H25 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `noTitle` | The page has no title element, or its title is empty or only white space. | Screen reader users hear no page name when it opens, and anyone switching tabs sees only its address, so confirming the page takes reading it. |
 
 ### `page-zones-landmark`
 
@@ -3261,6 +3988,12 @@ Asks about blocks that name themselves the page's header, a navigation or its fo
 | `CONTENTINFO_NOT_EXPOSED` | cantTell | The page exposes no contentinfo, and a block named as its footer is not a &lt;footer&gt; and has no role="contentinfo". | WCAG 1.3.1 (not settled); ARIA11; WAI-ARIA 1.2 contentinfo role (best practice) |
 | `FOOTER_NESTED` | cantTell | The page exposes no contentinfo, and its last &lt;footer&gt; is inside an &lt;article&gt;, &lt;aside&gt;, &lt;main&gt;, &lt;nav&gt; or &lt;section&gt;, where it is not a contentinfo. | WCAG 1.3.1 (not settled); ARIA11; HTML-AAM footer (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `zoneNotLandmark` | The page's header, navigation, search or footer is not exposed as a landmark. | Screen reader users can't jump to that part of the page by landmark, but can still reach it by reading or by its headings. |
+
 ### `password-paste-enabled`
 
 **Authentication fields must not block pasting**
@@ -3283,6 +4016,12 @@ Checks that a password or one-time-code field carries no inline paste handler th
 |---|---|---|---|
 | `PASTE_CANCELLED` | cantTell | The authentication field has an inline paste handler whose only effect is to cancel the paste, which may stop a password manager or the clipboard filling it. It leans fail, unless the field is a box of a split one-time code (maxlength 1, among four or more such boxes), which has no lean. Where a listener hook installed before the page's scripts saw no paste listener added from script on the field, an ancestor, a shadow root it is in, the document or the window, the lean says so and carries no caution. | WCAG 3.3.8 (not settled) |
 | `PASTE_HANDLER_OPAQUE` | cantTell | The authentication field has an inline paste handler that calls other script, so whether it blocks pasting could not be told. It leans fail when the handler calls a function named to block pasting (disablePaste) or shows an alert and cancels, and the field is not a box of a split one-time code; otherwise no lean. | WCAG 3.3.8 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `pasteBlocked` | An authentication field stops a password manager or the clipboard from filling it. | Users who rely on a password manager or on pasting must remember and type the password, which many with cognitive or motor disabilities can't do reliably. |
 
 ### `presentation-role-conflict`
 
@@ -3308,6 +4047,12 @@ Checks that role="presentation"/"none" (including an &lt;img alt=""&gt; implicit
 |---|---|---|---|
 | `PRESENTATION_ROLE_CONFLICT` | cantTell | An element with role="presentation" or "none", or an &lt;img alt=""&gt;, that carries a global aria-* attribute or can take focus, so browsers expose its own role again. It leans fail when the element has a meaningful native role. | WAI-ARIA 1.2 presentational roles conflict resolution (best practice); ACT 46ca7f; HTML-AAM img |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `roleExposed` | An element marked presentational is exposed with its own role, because it has a global ARIA attribute or can take focus. | Assistive technology announces a role the author meant to hide, which adds noise but takes nothing away. |
+
 ### `presentational-children-focusable-absent`
 
 **Roles with presentational children must not contain focusable content**
@@ -3331,6 +4076,12 @@ Checks that an element whose role makes its children presentational (button, che
 |---|---|---|---|
 | `PRESENTATIONAL_CHILDREN_FOCUSABLE_CONTENT` | fail | An element whose role makes its children presentational, such as a button or a tab, contains a tab stop, which gets focus with no role or name to announce. | WCAG 4.1.2; ACT 307n5z; WAI-ARIA 1.2 presentational children |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `focusableInside` | An element whose children are presentational, such as a button or a tab, contains a tab stop. | Keyboard focus reaches the inner element but it has no role or name to announce, so a screen reader user lands on something silent and has to work out what it is some other way. |
+
 ### `progressbar-name-present`
 
 **Progress bars have an accessible name**
@@ -3349,6 +4100,12 @@ Checks that elements with role="progressbar" expose a non-empty accessible name.
 |---|---|---|---|
 | `name_missing` | fail | The progress bar has no accessible name from aria-label, aria-labelledby, title or an associated label. | WCAG 1.1.1; accname 1.2; WAI-ARIA 1.2 progressbar role |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 1.1.1 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noName` | A progress bar gets no name from aria-label, aria-labelledby, title or an associated label. | A screen reader user hears the progress but not what is progressing, and has to guess that from the text around it. |
 
 ### `reflow-horizontal-scroll`
 
@@ -3402,6 +4159,13 @@ At most 50 elements are listed per reason code; the result's `data.omitted` says
 | `CLIPPED_BY_CONTAINER` | cantTell | A box around this element hides what overflows it (`overflow-x: hidden` or `clip`), and the element sticks out of the box, so part of it can't be reached. It leans fail, with its own reason where a field in it is cut off: whether the narrow width is what cuts it is for a person to judge. | WCAG 1.4.10 (not settled) |
 | `CLIPPED_AT_VIEWPORT_EDGE` | cantTell | The page doesn't scroll sideways, but the edge of the viewport cuts through this element, so part of it can't be reached, at the end edge or the start edge, or of a box fixed to the viewport. It leans fail, with its own reason where a field in it is cut off. | WCAG 1.4.10 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `scrollsSideways` | At 320 CSS pixels wide, content can be reached only by scrolling sideways, on the page or in a box. | Users who zoom in must scroll back and forth to read each line, which is slow and tiring, but they can still reach all the content. |
+| serious | `contentCut` | At 320 CSS pixels wide, a box or the edge of the viewport cuts off part of the content, which no scrolling brings into view. | Users who zoom in can't see or reach the cut-off part without zooming back out, which defeats the zoom they need. |
+
 ### `region`
 
 **Page content should be inside a landmark region**
@@ -3419,6 +4183,12 @@ Checks that content under &lt;body&gt; is contained within a landmark region.
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `CONTENT_OUTSIDE_LANDMARK` | cantTell | Content on the page, or an iframe whose content can't be seen from the page, is outside every landmark region. It leans fail, except for an iframe or frame. | WAI-ARIA 1.2 landmark role (best practice); ARIA11 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `outsideLandmark` | Content is outside every landmark. | Screen reader users who move by landmarks can skip past it, though they can still find it by reading the page in order. |
 
 ### `resize-text-content-loss`
 
@@ -3463,6 +4233,13 @@ The message names the zoom at which a 1280 pixel window is laid out at the scann
 | `TEXT_CLIPPED_AT_640` | cantTell | At 640 CSS pixels wide or less, a box that hides its overflow cuts off part of this text, or all of it while showing other text. It leans fail when a line is at least half outside the box; a line cut by less, or any cut below 600 pixels wide, gets no lean. | WCAG 1.4.4 (not settled); ACT 59br37; F69 (not settled) |
 | `TEXT_TRUNCATED_AT_640` | cantTell | At 640 CSS pixels wide or less, a box shortens this text with an ellipsis or a line clamp. It leans fail, from 600 pixels wide: part of the text is not shown, unless the full text is offered another way. | WCAG 1.4.4 (not settled); ACT 59br37 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `partlyCut` | A line reaches past the edge of the box that hides it by less than half its size. | Only part of the line's letters is cut off, so the text can usually still be read. |
+| serious | `contentLost` | At least half a line lies past the edge of the box that hides it, or the box shortens the text with an ellipsis or a line clamp. | Words of the text can no longer be read at the zoom a user needs. |
+
 ### `role-img-text-alternative-present`
 
 **[role="img"/"graphics-symbol"/"graphics-document"] must have an accessible text alternative**
@@ -3498,6 +4275,12 @@ Each applicable element has an accessible text alternative:
 | `nameNotResolved` | fail | The element has a non-empty aria-label or aria-labelledby, but its computed name is empty, for example because aria-labelledby points at ids that do not exist. | WCAG 1.1.1; ACT 23a2a8; ACT 7d6734; accname 1.2 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 1.1.1 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | An element with role img, graphics-symbol or graphics-document gets no name from aria-label, aria-labelledby, title or an SVG &lt;title&gt; child. | A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same. |
+
 ### `scope-attr-valid`
 
 **scope attribute must have a valid value**
@@ -3520,11 +4303,17 @@ Checks that scope="..." is one of row, col, rowgroup, or colgroup.
 |---|---|---|---|
 | `SCOPE_ATTR_INVALID` | cantTell | A th has a scope value that is not row, col, rowgroup or colgroup, so it declares no header direction. It leans fail: the page states it. | HTML table model scope attribute (best practice); H63 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `scopeInvalid` | A th has a scope value that is not row, col, rowgroup or colgroup. | Browsers then work out the header's direction themselves, usually correctly, so screen reader users rarely lose the link between header and cells. |
+
 ### `scrollable-region-focusable`
 
 **Scrollable regions with no focusable content should be keyboard-focusable**
 
-manual · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence low · default severity moderate
+manual · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence low · default severity serious
 
 Flags elements whose CSS declares overflow:auto/scroll, contain no focusable descendant, and are not themselves keyboard-focusable, for manual review of whether their content actually overflows and needs keyboard scroll access.
 
@@ -3537,6 +4326,12 @@ Flags elements whose CSS declares overflow:auto/scroll, contain no focusable des
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `SCROLLABLE_OVERFLOW_NOT_FOCUSABLE` | cantTell | The element's CSS lets it scroll, but it has no tabindex and holds nothing in the tab order (Chromium and Firefox still make a scrolling box a tab stop; Safari does not); whether its content really overflows is for a person to check. Where the page is laid out, it leans fail when the content overflows the box by more than 2px on an axis the CSS lets scroll, and pass when it fits there but overflows on an axis that does not scroll (`overflow: hidden`); in jsdom, no lean, and the message says the overflow could not be measured without a layout. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); ACT 0ssw9k |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `cannotScrollByKeyboard` | A box whose content overflows can't be scrolled with the keyboard: neither it nor anything in it can take focus. | Keyboard users can't scroll to the hidden part of its content in browsers that don't make such a box a tab stop, and have no easy way around it. |
 
 ### `searchbox-name-present`
 
@@ -3557,11 +4352,17 @@ Checks that elements with role="searchbox" expose a non-empty accessible name.
 | `name_missing` | fail | The search box has no accessible name from aria-label, aria-labelledby, title, an associated label or a placeholder; aria-placeholder alone does not count. | WCAG 4.1.2; F68; accname 1.2; HTML-AAM 4.1.1; WAI-ARIA 1.2 searchbox role; ACT e086e5 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The search box has no accessible name, or its name could not be read. | Screen reader users can't tell what the search box searches without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `server-side-image-map-absent`
 
 **Server-side image maps must have a keyboard-operable alternative**
 
-automatic · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence high · default severity serious
+automatic · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence high · default severity critical
 
 Asks, for each &lt;img ismap&gt; inside a link, whether the page offers the same destinations as links a keyboard can reach, since a server-side image map has no keyboard-operable regions of its own.
 
@@ -3575,11 +4376,17 @@ Asks, for each &lt;img ismap&gt; inside a link, whether the page offers the same
 |---|---|---|---|
 | `SERVER_SIDE_IMAGE_MAP` | cantTell | An &lt;img ismap&gt; in a link is a server-side image map, which a keyboard cannot operate; a person checks that the same destinations are offered as ordinary links. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); HTML img ismap |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `noKeyboardRoute` | The destinations of a server-side image map are not also offered as links a keyboard can reach. | A server-side map picks its destination from where the mouse clicks, so a person using a keyboard can't reach those destinations. |
+
 ### `skip-link`
 
 **Skip link must have a resolvable, usable target**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity moderate
 
 Checks that a "skip to ..." link's href fragment resolves to a real, currently usable element in the document.
 
@@ -3611,6 +4418,12 @@ Other same-page anchor links are not skip links and are left alone. Where the pa
 | `SKIP_LINK_TARGET_MISSING` | cantTell | A skip link's fragment matches no element id or legacy anchor name in the document, and is not "top". It leans fail when the link reads as a skip link, its fragment is not a route, and an early listener hook saw no click listener on it, its ancestors, the document or the window. | G1 (best practice); HTML scroll to the fragment |
 | `SKIP_LINK_TARGET_UNUSABLE` | cantTell | A skip link's target exists but is hidden from the accessibility tree, not rendered, or has no area. It leans fail when aria-hidden or inert hides the target and no modal dialog is open. | G1 (best practice); HTML scroll to the fragment |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `targetBroken` | A skip link's target is missing, hidden from assistive technology, not rendered, or has no area. | Keyboard users who follow it stay where they are, and must tab through the repeated blocks to reach the content. |
+
 ### `slider-name-present`
 
 **Sliders have an accessible name**
@@ -3629,6 +4442,12 @@ Checks that elements with role="slider" expose a non-empty accessible name. A na
 |---|---|---|---|
 | `name_missing` | fail | The slider has no accessible name from aria-label, aria-labelledby, title or an associated label. | WCAG 4.1.2; F68; accname 1.2; WAI-ARIA 1.2 slider role; ACT e086e5 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The slider has no accessible name, or its name could not be read. | Screen reader users can't tell what value the slider sets without working it out from what is around it, and speech input users can't call it by name. |
 
 ### `spinbutton-name-present`
 
@@ -3649,6 +4468,12 @@ Checks that elements with role="spinbutton" expose a non-empty accessible name.
 | `name_missing` | fail | The spin button has no accessible name from aria-label, aria-labelledby, title, an associated label or a placeholder. | WCAG 4.1.2; F68; accname 1.2; HTML-AAM 4.1.1; WAI-ARIA 1.2 spinbutton role; ACT e086e5 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The spin button has no accessible name, or its name could not be read. | Screen reader users can't tell what value the spin button sets without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `summary-name-present`
 
 **Summary elements have an accessible name**
@@ -3668,6 +4493,12 @@ Checks that &lt;summary&gt; elements expose a non-empty accessible name.
 | `name_missing` | fail | The summary of a details element has no accessible name from aria-label, aria-labelledby, title or its content. | WCAG 4.1.2; F68; accname 1.2; ACT 2t702h |
 | `name_closedContent` | cantTell | The summary may take its name from content inside a closed shadow root, which no script can read, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_contentTooDeep` | cantTell | The summary's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The summary of a details element has no accessible name, or its name could not be read. | Screen reader users can't tell what the section it opens holds without working it out from what is around it, and speech input users can't call it by name. |
 
 ### `svg-image-text-alternative-present`
 
@@ -3693,6 +4524,12 @@ The first &lt;title&gt; child counts, wherever it is among the children, as SVG-
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_MISSING` | fail | An SVG &lt;image&gt; has no &lt;title&gt; child with text and no name from aria-label, aria-labelledby or title; a &lt;desc&gt; describes it but doesn't name it. | WCAG 1.1.1; SVG-AAM; accname 1.2 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | An SVG &lt;image&gt; has no &lt;title&gt; child with text and no name from aria-label, aria-labelledby or title. | A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same. |
 
 ### `svg-text-alternative-present`
 
@@ -3728,11 +4565,17 @@ A &lt;desc&gt; element alone does NOT satisfy this, per the SVG Accessibility AP
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_MISSING` | fail | An &lt;svg&gt; that appears meant to convey something has no &lt;title&gt; child with text and no name from aria-label or aria-labelledby. | WCAG 1.1.1; ACT 7d6734; SVG-AAM; accname 1.2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noTextAlternative` | An &lt;svg&gt; that appears meant to convey something has no &lt;title&gt; child with text and no name from aria-label or aria-labelledby. | A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same. |
+
 ### `svg-text-alternative-quality`
 
 **&lt;svg&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags applicable &lt;svg&gt; graphics with a detected text alternative for human review of appropriateness.
 
@@ -3756,11 +4599,18 @@ Flags applicable &lt;svg&gt; graphics with a detected text alternative for human
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;svg&gt; has a text alternative, and a person checks that it conveys what the graphic shows. It leans fail when its name (aria-label, aria-labelledby, else &lt;title&gt;) is a leftover of the drawing tool or the export ("Layer 1", "Group 3", "Created with Sketch.", "icon-search"), a file name or a placeholder word. | WCAG 1.1.1 (not settled); ACT qt1vmo; SVG-AAM |
 | `IMAGE_ONLY_CONTROL_CONTENT` | cantTell | The &lt;svg&gt; is the only content of a link or button, so its text alternative is the control's name and should say what the control does. It leans fail on the same names as TEXT_ALTERNATIVE_REVIEW. | WCAG 1.1.1 (not settled); ACT qt1vmo; accname 1.2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `alternativeInadequate` | The &lt;svg&gt;'s text alternative doesn't convey what the graphic shows, as a drawing tool's layer name, a file name or a placeholder doesn't. | Users who can't see the graphic know it is there but get little of what it shows, and must work it out from the text around it. |
+| serious | `controlNameInadequate` | The &lt;svg&gt; is the only content of a link or button, and its text alternative doesn't say what the control does. | Screen reader users can't tell what the control does without trying it, so they may avoid it or set off the wrong action. |
+
 ### `symbol-graphic-contrast`
 
 **Symbols used as a graphic should have a contrast of at least 3:1**
 
-manual · WCAG 1.4.11 (AA) · confidence medium · default severity moderate
+manual · WCAG 1.4.11 (AA) · confidence medium · default severity serious
 
 Asks about symbols drawn as text with no letter or digit, such as rating stars, dots, arrows or check marks, whose contrast against their background is under the 3:1 a graphic needed to understand the content must reach.
 
@@ -3789,6 +4639,12 @@ Elements whose whole visible text is made of symbols, with no letter or digit at
 |---|---|---|---|
 | `SYMBOLS_BELOW_GRAPHIC_THRESHOLD` | cantTell | Symbols drawn as text, with no letter or digit, are under 3:1 against their background; whether they carry information a person needs is for a person to judge. It leans fail: symbols such as rating stars or status marks usually do. | WCAG 1.4.11 (not settled); G207 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `belowThreshold` | Symbols that carry information are under 3:1 against their background. | Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic. |
+
 ### `tab-name-present`
 
 **Tabs have an accessible name**
@@ -3810,11 +4666,17 @@ Checks that elements with role="tab" expose a non-empty accessible name.
 | `name_contentTooDeep` | cantTell | The tab's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The tab has no accessible name, or its name could not be read. | Screen reader users can't tell which panel the tab opens without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `tabindex`
 
 **tabindex should not be greater than 0**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity moderate
 
 Checks that tabindex values are 0 or negative, not a positive number.
 
@@ -3832,6 +4694,12 @@ Checks that tabindex values are 0 or negative, not a positive number.
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TABINDEX_POSITIVE` | cantTell | The element has a tabindex above 0, which moves it ahead of the page's natural tab order. It leans fail when Tab reaches the element before a tab stop that comes earlier in the document, and pass when the page's tab order is its document order all the same (the positive tabindex values are on its first tab stops, in increasing order). | WCAG 2.4.3 (best practice); F44 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `orderChanged` | A positive tabindex moves the element ahead of the page's natural tab order, so focus leaves the reading order. | Keyboard users meet controls in an unexpected order and must work out where focus went, though they can still reach everything. |
 
 ### `table-duplicate-name`
 
@@ -3851,6 +4719,12 @@ Checks that a &lt;table&gt;'s &lt;caption&gt; text is not identical to its (depr
 |---|---|---|---|
 | `TABLE_CAPTION_SUMMARY_DUPLICATE` | cantTell | The table's caption and its summary attribute say the same text, which may be announced twice. It leans fail: the page states it. | HTML table element summary attribute (best practice); H39 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `announcedTwice` | A table's caption and its summary attribute say the same text. | Screen reader users may hear the same text twice, which is redundant but takes nothing away. |
+
 ### `table-fake-caption`
 
 **A table's first row should not stand in for a real &lt;caption&gt;**
@@ -3868,6 +4742,12 @@ Flags tables with no &lt;caption&gt; whose first row has a single non-empty cell
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `SINGLE_CELL_FIRST_ROW_NO_CAPTION` | cantTell | A table with no caption or name has a first row of one text cell above rows of several cells, which may be a title shown as a cell instead of a caption. It leans fail when that cell spans the table's full width and no later row is a single cell; otherwise no lean. | WCAG 1.3.1 (not settled); H39 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `titleInCell` | A table's title is the only cell of its first row instead of a caption. | Screen reader users still hear the title as the first cell, but it isn't given as the table's name when they move to the table. |
 
 ### `table-headers-attr-valid`
 
@@ -3890,6 +4770,13 @@ Checks that each id in a &lt;td&gt;/&lt;th&gt; headers attribute resolves to a c
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TABLE_HEADERS_ATTR_INVALID` | fail | A cell's headers attribute names an id that is missing, is the cell itself, is not a cell, or is a cell of another table. | WCAG 1.3.1; H43; ACT a25f45; HTML table model headers attribute (MUST) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `someHeaders` | At least one id in the cell's headers attribute points at another cell of its table, and at least one does not. | The cell is still announced with some of its headers, so a screen reader user misses only part of what it means and can usually find the rest along its row or column. |
+| serious | `noHeader` | None of the ids in the cell's headers attribute points at another cell of its table. | A screen reader user is not told the cell's headers, so what its value means must be worked out by moving along its row and column. |
 
 ### `table-th-has-data-cells`
 
@@ -3914,6 +4801,12 @@ Checks that a table containing &lt;th&gt; elements also contains at least one &l
 | `TABLE_TH_NO_DATA_CELLS` | fail | The table has header cells but no data cell at all, so no header describes anything. | WCAG 1.3.1; H51; ACT d0f69e; HTML table model |
 | `TABLE_TH_NO_ASSIGNED_CELL` | cantTell | No data cell is assigned to the header, so it describes nothing; a person checks whether the table lacks the cells or leaves them out on purpose. A header with scope rowgroup or colgroup is left out, and so is the corner where a row of headers meets a column of them. It leans fail when no cell follows the header at all where its scope looks (short rows) and no cell in the table has a headers attribute; otherwise no lean. | WCAG 1.3.1 (not settled); H51; H43; ACT d0f69e; HTML table model |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `describesNothing` | A header cell has no data cell to describe: the table has none, or none is assigned to the header. | A screen reader user hears a header that labels nothing, which misrepresents how the table is built, though all its content can still be read. |
+
 ### `target-size-enhanced`
 
 **Pointer targets must be at least 44x44px large**
@@ -3937,6 +4830,13 @@ Checks that pointer-operable targets have an effective hit region of at least 44
 | `undersized` | fail | A target smaller than 44 by 44 CSS pixels, with no exception that applies. | WCAG 2.5.5 |
 | `undersized-inline-link-run` | cantTell | An undersized inline link beside another inline link in a run with separators but no words, as in "Edit \| Delete"; whether the inline exception covers it is for a person to judge. | WCAG 2.5.5 (exception: inline) |
 | `undersized-plausibly-essential` | cantTell | An undersized target inside an SVG, a canvas or an image map, where its size may be essential. | WCAG 2.5.5 (exception: essential) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `underMinimum` | The part of the target a pointer can hit fits no 24 by 24 CSS px square, the minimum target size. | People with a tremor or limited precision often need several tries to hit it, though they can use it in the end. |
+| minor | `meetsMinimum` | The target fits a 24 by 24 CSS px square, the minimum target size, but no 44 by 44 square. | Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier. |
 
 **Margin.** `target-size-px`, in CSS pixels: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 6 px of the threshold.
 
@@ -3973,6 +4873,13 @@ Checks that pointer-operable targets have an effective hit region of at least 24
 | `undersized-inline-link-run` | cantTell | An undersized inline link is too close only to another inline link in a run with separators but no words, as in "Edit \| Delete"; whether the inline exception covers it is for a person to judge. | WCAG 2.5.8 (exception: inline) |
 | `undersized-pinned-over-page` | cantTell | An undersized target in a fixed or sticky box, clear of the targets that move with it, over a page whose undersized targets pass within its reach as the page scrolls, at a scroll position where they are not wholly under the background the pinned box paints around it; whether one comes too close where both are shown depends on the scroll position, and is for a person to check. A page target within reach only while it passes under that background is hidden, which focus-not-obscured asks about. | WCAG 2.5.8 (exception: spacing) |
 | `undersized-plausibly-essential` | cantTell | An undersized target too close to another (or, under `spacingException: 'none'`, any undersized target) sits inside an SVG, a canvas or an image map, where its size may be essential. | WCAG 2.5.8 (exception: essential) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `underMinimum` | The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception. | People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it. |
+| minor | `meetsMinimum` | The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require. | Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier. |
 
 **Margin.** `target-size-px`, in CSS pixels: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 6 px of the threshold.
 
@@ -4013,6 +4920,12 @@ A header cell is a `<th>` with no other role, or any cell with role="columnheade
 |---|---|---|---|
 | `TD_NO_ASSOCIATED_HEADER` | fail | A non-empty data cell in a table that has header cells has no headers attribute and no header cell above it in its column or before it in its row. | WCAG 1.3.1; H51; H43; HTML table model |
 | `TD_TABLE_NO_HEADERS` | cantTell | A table with data in it has no header cell at all; a person checks whether it holds data, which needs headers, or only lays out content, which needs none (F46). It leans fail when the table shows signs of data (most body cells numbers, a caption or thead, a first row or column bold apart from the rest) and none of layout; it leans pass when its cells hold a nested table, form controls, images or blocks of prose and nothing marks it as data; otherwise no lean. | WCAG 1.3.1 (not settled); H51; F46 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noHeader` | A data cell has no header: no headers attribute, no header cell above it in its column or before it in its row, or none in the table at all. | A screen reader user is not told the cell's headers, so what its value means must be worked out by moving along its row and column. |
 
 ### `text-spacing-content-loss`
 
@@ -4074,10 +4987,10 @@ Without a layout and with no such rule, the rule is notApplicable, with `data.re
 | Severity | Key | When | Why |
 |---|---|---|---|
 | moderate | `wordEnd` | Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown. | The word can usually still be read from what shows, though the text is not all there. |
-| moderate | `partlyCut` | A line reaches past the edge of its box by less than half its size. | If it can't be read, only part of its letters is lost, not whole words. |
+| moderate | `partlyCut` | A line reaches past the edge of its box by less than half its size. | Only part of the line's letters is cut off, so the text can usually still be read. |
 | serious | `contentLost` | A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach. | Words, numbers or whole labels can no longer be read with the spacing a user needs. |
-| serious | `spacingBlocked` | A style sheet forces a spacing with !important. | A user's own spacing can't take effect on that text, so it can't be made readable that way. |
-| serious | `notChecked` | The spacing could not be applied, or not all the text was measured. | Text left unchecked could be cut off anywhere, as badly as any. |
+| moderate | `spacingBlocked` | A style sheet forces a spacing with !important. | People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is. |
+| serious | `notChecked` | The spacing could not be applied, or not all the text was measured. | Some text was not checked, so words in it may be cut off for people who widen text spacing. |
 
 **Margin.** `overflow-px`, in CSS pixels: the value must stay under the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 8 px of the threshold.
 
@@ -4100,11 +5013,17 @@ Checks that elements with role="textbox" expose a non-empty accessible name.
 | `name_missing` | fail | The text box has no accessible name from aria-label, aria-labelledby, title, an associated label or a placeholder; aria-placeholder alone does not count. | WCAG 4.1.2; F68; accname 1.2; HTML-AAM 4.1.1; WAI-ARIA 1.2 textbox role; ACT e086e5 |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The text box has no accessible name, or its name could not be read. | Screen reader users can't tell what the text box asks for without working it out from what is around it, and speech input users can't call it by name. |
+
 ### `tooltip-name-present`
 
 **Tooltips have an accessible name**
 
-automatic · WCAG 4.1.2 (A) · confidence high · default severity serious
+automatic · WCAG 4.1.2 (A) · confidence high · default severity moderate
 
 Checks that elements with role="tooltip" expose a non-empty accessible name.
 
@@ -4120,6 +5039,12 @@ Checks that elements with role="tooltip" expose a non-empty accessible name.
 | `name_closedContent` | cantTell | The tooltip may take its name from content inside a closed shadow root, which no script can read, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_contentTooDeep` | cantTell | The tooltip's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `nameMissing` | The tooltip has no accessible name, or its name could not be read. | Screen reader users miss the extra information the tooltip gives, though the control it belongs to stays usable. |
 
 ### `treeitem-name-present`
 
@@ -4141,6 +5066,12 @@ Checks that elements with role="treeitem" expose a non-empty accessible name.
 | `name_closedContent` | cantTell | The tree item may take its name from content inside a closed shadow root, which no script can read, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_contentTooDeep` | cantTell | The tree item's content is nested too deeply for its name to be worked out, so whether it has a name could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
 | `name_internals` | cantTell | The element is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told. | WCAG 4.1.2 (not settled); accname 1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `nameMissing` | The tree item has no accessible name, or its name could not be read. | Screen reader users can't tell what the tree item is without working it out from what is around it, and speech input users can't call it by name. |
 
 ### `valid-lang`
 
@@ -4172,6 +5103,12 @@ Applies to any element other than the root &lt;html&gt; with a non-empty lang at
 | `DEFAULT_LANG_INVALID` | fail | An element that sets the starting language of its text, with no lang above it, has a lang whose primary subtag is not a registered language subtag. | WCAG 3.1.2; ACT de46e4; HTML lang attribute (MUST); BCP 47 |
 | `ELEMENT_LANG_INVALID` | fail | An element that changes the inherited language has a lang whose primary subtag is not a registered language subtag. | WCAG 3.1.2; ACT de46e4; H58; HTML lang attribute (MUST); BCP 47 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `invalidLanguage` | An element below html has a lang whose primary subtag is not an accepted language code. | The text it covers is read in the surrounding or default language and may be mispronounced, while the rest of the page is unaffected and context usually carries it. |
+
 **Settings a variant can change.** See [`RULE_SETTINGS.md`](./RULE_SETTINGS.md).
 
 | Setting | Default | Takes | What it changes | Basis |
@@ -4182,7 +5119,7 @@ Applies to any element other than the root &lt;html&gt; with a non-empty lang at
 
 **Prerecorded video should provide complete captions**
 
-manual · WCAG 1.2.2 (A) · confidence low · default severity moderate
+manual · WCAG 1.2.2 (A) · confidence low · default severity serious
 
 Asks about each &lt;video&gt;: with no &lt;track kind="captions"&gt; child, whether it has an audio track that needs captions (a subtitles track alone may be a translation only); with one, whether its captions are complete and match the audio.
 
@@ -4198,11 +5135,18 @@ Asks about each &lt;video&gt;: with no &lt;track kind="captions"&gt; child, whet
 | `CAPTIONS_TRACK_NOT_DETECTED` | cantTell | A &lt;video&gt; has no &lt;track kind="captions"&gt; with a source; a person checks whether it has audio that needs captions. It leans pass when the video is muted, autoplays and loops with no controls attribute: a background video whose sound users can't turn on with the browser's controls. | WCAG 1.2.2 (not settled); G87; H95; ACT f51b46 |
 | `SUBTITLES_TRACK_ONLY` | cantTell | A &lt;video&gt; has only subtitles tracks, which may carry the dialogue without the speaker and sound information that captions add. | WCAG 1.2.2 (not settled); H95; HTML track kind |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `captionsMissing` | A video whose sound carries information has no captions. | Deaf and hard-of-hearing users miss the video's dialogue and sounds unless a transcript or captioned version is offered elsewhere. |
+| moderate | `captionsIncomplete` | A video's captions or subtitles leave out dialogue, who is speaking, or sounds that matter. | Deaf and hard-of-hearing users follow most of the video but miss what the captions leave out. |
+
 ### `video-poster-text-alternative-present`
 
 **&lt;video&gt; poster must have a text alternative**
 
-automatic · WCAG 1.1.1 (A) · confidence medium · default severity serious
+automatic · WCAG 1.1.1 (A) · confidence medium · default severity moderate
 
 Checks that &lt;video&gt; elements with a poster image provide a text alternative (accessible name).
 
@@ -4227,11 +5171,17 @@ A &lt;video&gt; is time-based media, whose text alternative only has to give des
 | `TEXT_ALTERNATIVE_MISSING` | cantTell | A &lt;video&gt; with a poster image has no name from aria-label, aria-labelledby or title; whether something else identifies it is for a person to judge. It leans fail: a screen reader announces it with nothing that identifies it. | WCAG 1.1.1 (exception: time-based media); HTML video poster; accname 1.2 |
 | `VIDEO_POSTER_FIGCAPTION_REVIEW` | cantTell | A &lt;video&gt; with a poster has no name but is the only content of a figure with a caption, and a person checks that the caption describes the poster. | WCAG 1.1.1 (not settled); HTML-AAM figcaption |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `notIdentified` | A video with a poster image has no name from aria-label, aria-labelledby or title, and nothing else, such as its figure caption, identifies it. | A screen reader user is not told what the video is, but can still play it to find out. |
+
 ### `widget-keyboard-focusable`
 
 **Widgets should be reachable with the keyboard**
 
-manual · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence medium · default severity serious
+manual · WCAG 2.1.1, 2.1.3 (A, AAA) · confidence medium · default severity critical
 
 Flags an element with a widget role that cannot take focus or is out of the tab order, and a composite widget with no tab stop, for manual review.
 
@@ -4272,3 +5222,9 @@ A keyboard user can reach the widget with Tab (WCAG 2.1.1). Only the markup's fo
 | `WIDGET_NOT_IN_TAB_ORDER` | cantTell | A widget that takes focus only from script (tabindex="-1"), so Tab never reaches it. It leans pass when another element in the tab order has the same role and name, and fail when, with a listener hook installed before the page's scripts, no key listener is on an ancestor, the document or the window to move focus to it. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled) |
 | `COMPOSITE_NO_TAB_STOP` | cantTell | A composite widget that no other element controls or owns, with no tab stop on it or on any of its items. It leans fail unless the element just before it, or before its parent, says it opens a popup (aria-haspopup, or aria-expanded="true"). | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled) |
 | `ACTIVEDESCENDANT_HOST_NOT_FOCUSABLE` | cantTell | An element with aria-activedescendant that cannot take focus, so its active item is never announced. It leans fail: ARIA gives aria-activedescendant effect only on the element that has focus. | WCAG 2.1.1 (not settled); WCAG 2.1.3 (not settled); WAI-ARIA 1.2 aria-activedescendant |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| critical | `notReachable` | A widget, or the element that holds its active item, can't be reached with the keyboard, and no other control in the tab order does what it does. | Keyboard users can't use the widget at all, and have no other way to do what it does. |

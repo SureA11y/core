@@ -90,6 +90,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noTextAlternative',
+      when: 'An element with role img, graphics-symbol or graphics-document gets no name from aria-label, aria-labelledby, title or an SVG <title> child.',
+      why: 'A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same.',
+      i18n: {
+        whenKey: 'roleImg_textAlternativePresent_severity_noTextAlternative_when',
+        whyKey: 'roleImg_textAlternativePresent_severity_noTextAlternative_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -456,7 +468,7 @@ function runInPage(ctx) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
     };
   }
   if (!occurrences.length) {
@@ -466,7 +478,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }

@@ -182,6 +182,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noIndicator',
+      when: 'With its outline removed, the element shows no visible change when it takes focus.',
+      why: "A sighted keyboard user can't see where focus is, and has to guess which element they are about to use.",
+      i18n: {
+        whenKey: 'cssFocusIndicatorSuppressed_severity_noIndicator_when',
+        whyKey: 'cssFocusIndicatorSuppressed_severity_noIndicator_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

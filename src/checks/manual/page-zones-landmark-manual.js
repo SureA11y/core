@@ -77,6 +77,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'zoneNotLandmark',
+      when: "The page's header, navigation, search or footer is not exposed as a landmark.",
+      why: "Screen reader users can't jump to that part of the page by landmark, but can still reach it by reading or by its headings.",
+      i18n: {
+        whenKey: 'pageZonesLandmark_severity_zoneNotLandmark_when',
+        whyKey: 'pageZonesLandmark_severity_zoneNotLandmark_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

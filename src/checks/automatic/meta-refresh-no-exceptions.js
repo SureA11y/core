@@ -68,7 +68,29 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'overTwentyHours',
+      when: 'The page reloads or redirects itself after a delay over 20 hours.',
+      why: 'A change this far off rarely interrupts anyone, though it still happens without the user asking.',
+      i18n: {
+        whenKey: 'metaRefreshNoExceptions_severity_overTwentyHours_when',
+        whyKey: 'metaRefreshNoExceptions_severity_overTwentyHours_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'withinTwentyHours',
+      when: 'The page reloads or redirects itself after a delay above 0 and at most 20 hours, without the user asking.',
+      why: 'People who read slowly or use a screen reader lose their place, or the page, before they finish, and nothing on the page lets them stop it.',
+      i18n: {
+        whenKey: 'metaRefreshNoExceptions_severity_withinTwentyHours_when',
+        whyKey: 'metaRefreshNoExceptions_severity_withinTwentyHours_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -172,6 +194,7 @@ function runInPage(ctx) {
 
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: overTwentyHours ? 'overTwentyHours' : 'withinTwentyHours' },
         summary: target
           ? `This page redirects to ${target} after ${delay} seconds${hoursNote}, without the user asking.${aaaNote}`
           : `This page reloads itself every ${delay} seconds${hoursNote}, without the user asking.${aaaNote}`,
@@ -202,7 +225,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

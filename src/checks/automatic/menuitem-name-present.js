@@ -62,7 +62,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'nameMissing',
+      when: 'The menu item has no accessible name, or its name could not be read.',
+      why: "The menu item has no name, so a screen reader user can't tell what it does before choosing it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'menuitemNamePresent_severity_nameMissing_when',
+        whyKey: 'menuitemNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -292,14 +304,14 @@ function runInPage(ctx) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'critical')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }

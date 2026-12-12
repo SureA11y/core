@@ -26,20 +26,20 @@ const KB = 1024;
 
 // [file, budget in KB]: about 5% above the size when the budget was set.
 const BUDGETS = [
-  ['surea11y.browser.js', 2225],
-  ['surea11y.i18n.de.js', 345],
-  ['surea11y.i18n.es.js', 333],
-  ['surea11y.i18n.fr.js', 361],
-  ['surea11y.i18n.ja.js', 390],
+  ['surea11y.browser.js', 2335],
+  ['surea11y.i18n.de.js', 418],
+  ['surea11y.i18n.es.js', 404],
+  ['surea11y.i18n.fr.js', 441],
+  ['surea11y.i18n.ja.js', 481],
   // The HTML report openReport() loads on first use.
   ['surea11y.report.js', 164],
   // The engine a driver sends to each document it scans, and the locale
   // tables sent with it, all escaped to ASCII.
-  ['src/in-page-engine/engine.js', 2256],
-  ['src/in-page-engine/locale.de.js', 366],
-  ['src/in-page-engine/locale.es.js', 357],
-  ['src/in-page-engine/locale.fr.js', 397],
-  ['src/in-page-engine/locale.ja.js', 776]
+  ['src/in-page-engine/engine.js', 2444],
+  ['src/in-page-engine/locale.de.js', 451],
+  ['src/in-page-engine/locale.es.js', 440],
+  ['src/in-page-engine/locale.fr.js', 491],
+  ['src/in-page-engine/locale.ja.js', 948]
 ];
 
 test('every built locale side file has a budget', () => {

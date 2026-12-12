@@ -95,7 +95,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'cannotScrollByKeyboard',
+      when: "A box whose content overflows can't be scrolled with the keyboard: neither it nor anything in it can take focus.",
+      why: "Keyboard users can't scroll to the hidden part of its content in browsers that don't make such a box a tab stop, and have no easy way around it.",
+      i18n: {
+        whenKey: 'scrollableRegionFocusable_severity_cannotScrollByKeyboard_when',
+        whyKey: 'scrollableRegionFocusable_severity_cannotScrollByKeyboard_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',
@@ -329,7 +341,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

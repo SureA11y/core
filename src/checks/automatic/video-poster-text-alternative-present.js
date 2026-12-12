@@ -72,7 +72,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'notIdentified',
+      when: 'A video with a poster image has no name from aria-label, aria-labelledby or title, and nothing else, such as its figure caption, identifies it.',
+      why: 'A screen reader user is not told what the video is, but can still play it to find out.',
+      i18n: {
+        whenKey: 'videoPoster_textAltPresent_severity_notIdentified_when',
+        whyKey: 'videoPoster_textAltPresent_severity_notIdentified_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'medium',
@@ -351,14 +363,14 @@ function runInPage(ctx) {
       ...helpers.resolveTieredOutcome(
         occurrences,
         cantTellOccurrences,
-        rule.defaultSeverity || 'minor'
+        rule.defaultSeverity || 'moderate'
       )
     };
   }
   return {
     ruleId: rule.ruleId,
     outcome: occurrences.length ? 'fail' : 'cantTell',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'moderate',
     occurrences: occurrences.concat(cantTellOccurrences)
   };
 }

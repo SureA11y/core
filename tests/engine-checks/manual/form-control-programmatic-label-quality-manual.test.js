@@ -421,3 +421,27 @@ test(`${RULE_ID}: a control a style sheet clips with rect(0 0 0 0), spaces and a
     }
   }
 });
+
+test(`${RULE_ID}: a placeholder that shows until someone types is graded below no visible label`, () => {
+  const html = `<!doctype html><html><body>
+    <input id="ph" type="text" placeholder="Email">
+    <input id="ti" type="text" title="Email">
+    <input id="al" type="text" aria-label="Email">
+    <span id="hid" hidden>Email</span><input id="lb" type="text" aria-labelledby="hid">
+  </body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 4,
+    maxOccurrences: 4
+  });
+  const graded = ['ph', 'ti', 'al', 'lb'].map((id) => {
+    const o = rule.occurrences.find((x) => x.html.includes(`id="${id}"`));
+    return [id, o.severity, o.severityBasis.key];
+  });
+  assert.deepStrictEqual(graded, [
+    ['ph', 'moderate', 'placeholderOnly'],
+    ['ti', 'serious', 'noVisibleLabel'],
+    ['al', 'serious', 'noVisibleLabel'],
+    ['lb', 'serious', 'noVisibleLabel']
+  ]);
+  assert.strictEqual(rule.severity, 'serious');
+});

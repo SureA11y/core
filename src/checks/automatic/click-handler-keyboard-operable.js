@@ -200,7 +200,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'notOperable',
+      when: "An element with a click action can't take keyboard focus, or Enter and Space reach no handler, so the keyboard can't run the action.",
+      why: "A person using only a keyboard can't trigger this action on the element.",
+      i18n: {
+        whenKey: 'clickHandlerKeyboardOperable_severity_notOperable_when',
+        whyKey: 'clickHandlerKeyboardOperable_severity_notOperable_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'medium',
@@ -1050,7 +1062,7 @@ function runInPage(ctx) {
   const resolved = helpers.resolveTieredOutcome(
     fails,
     questions,
-    rule.defaultSeverity || 'serious'
+    rule.defaultSeverity || 'critical'
   );
   return { ruleId: rule.ruleId, ...resolved };
 }

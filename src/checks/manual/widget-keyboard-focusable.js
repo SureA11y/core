@@ -145,7 +145,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'notReachable',
+      when: "A widget, or the element that holds its active item, can't be reached with the keyboard, and no other control in the tab order does what it does.",
+      why: "Keyboard users can't use the widget at all, and have no other way to do what it does.",
+      i18n: {
+        whenKey: 'widgetKeyboardFocusable_severity_notReachable_when',
+        whyKey: 'widgetKeyboardFocusable_severity_notReachable_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',
@@ -568,7 +580,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'serious',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }

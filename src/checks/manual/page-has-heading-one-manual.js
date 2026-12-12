@@ -73,6 +73,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'headingOneMissing',
+      when: 'The page exposes no level-one heading.',
+      why: "Screen reader users can't jump straight to the page's main heading, but can still find its content by its other headings or by reading.",
+      i18n: {
+        whenKey: 'pageHasHeadingOne_severity_headingOneMissing_when',
+        whyKey: 'pageHasHeadingOne_severity_headingOneMissing_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

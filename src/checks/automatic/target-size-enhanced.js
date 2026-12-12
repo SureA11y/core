@@ -92,6 +92,28 @@ module.exports = {
       }
     ],
     defaultSeverity: 'moderate',
+    severities: [
+      {
+        severity: 'moderate',
+        key: 'underMinimum',
+        when: 'The part of the target a pointer can hit fits no 24 by 24 CSS px square, the minimum target size.',
+        why: 'People with a tremor or limited precision often need several tries to hit it, though they can use it in the end.',
+        i18n: {
+          whenKey: 'targetSizeEnhanced_severity_underMinimum_when',
+          whyKey: 'targetSizeEnhanced_severity_underMinimum_why'
+        }
+      },
+      {
+        severity: 'minor',
+        key: 'meetsMinimum',
+        when: 'The target fits a 24 by 24 CSS px square, the minimum target size, but no 44 by 44 square.',
+        why: 'Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.',
+        i18n: {
+          whenKey: 'targetSizeEnhanced_severity_meetsMinimum_when',
+          whyKey: 'targetSizeEnhanced_severity_meetsMinimum_why'
+        }
+      }
+    ],
     category: 'operable',
     type: 'automatic',
     defaultConfidence: 'medium',

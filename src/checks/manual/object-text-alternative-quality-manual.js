@@ -71,7 +71,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'alternativeInadequate',
+      when: "The <object>'s text alternative doesn't describe its content, as a file name, a placeholder or a note that a plugin is missing doesn't.",
+      why: "Users who can't see the object know it is there but get little of what it shows, and must work it out from the page around it.",
+      i18n: {
+        whenKey: 'object_textAltQuality_severity_alternativeInadequate_when',
+        whyKey: 'object_textAltQuality_severity_alternativeInadequate_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

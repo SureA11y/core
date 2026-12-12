@@ -211,6 +211,37 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'scrollsSideways',
+      when: 'At 320 CSS pixels wide, content can be reached only by scrolling sideways, on the page or in a box.',
+      why: 'Users who zoom in must scroll back and forth to read each line, which is slow and tiring, but they can still reach all the content.',
+      reasonCodes: [
+        'HORIZONTAL_SCROLL',
+        'HORIZONTAL_SCROLL_UNATTRIBUTED',
+        'WIDE_TABLE',
+        'WIDE_MEDIA',
+        'WIDE_PREFORMATTED',
+        'SCROLLS_IN_CONTAINER'
+      ],
+      i18n: {
+        whenKey: 'reflowHorizontalScroll_severity_scrollsSideways_when',
+        whyKey: 'reflowHorizontalScroll_severity_scrollsSideways_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'contentCut',
+      when: 'At 320 CSS pixels wide, a box or the edge of the viewport cuts off part of the content, which no scrolling brings into view.',
+      why: "Users who zoom in can't see or reach the cut-off part without zooming back out, which defeats the zoom they need.",
+      reasonCodes: ['CLIPPED_BY_CONTAINER', 'CLIPPED_AT_VIEWPORT_EDGE'],
+      i18n: {
+        whenKey: 'reflowHorizontalScroll_severity_contentCut_when',
+        whyKey: 'reflowHorizontalScroll_severity_contentCut_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

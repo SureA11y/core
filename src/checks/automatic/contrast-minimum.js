@@ -260,6 +260,39 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'reachesThreeToOne',
+      when: 'The text is below the ratio its size needs, but reaches 3:1.',
+      why: 'It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.',
+      i18n: {
+        whenKey: 'contrastMinimum_severity_reachesThreeToOne_when',
+        whyKey: 'contrastMinimum_severity_reachesThreeToOne_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'belowThreeToOne',
+      when: 'The text is below 3:1.',
+      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
+      i18n: {
+        whenKey: 'contrastMinimum_severity_belowThreeToOne_when',
+        whyKey: 'contrastMinimum_severity_belowThreeToOne_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'notMeasured',
+      when: 'The contrast the letters are seen at is not known: they are drawn by an outline or a shadow whose best color reaches the ratio, or the measurement was lost or not completed.',
+      why: "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
+      reasonCodes: ['TEXT_STROKE', 'TEXT_SHADOW', 'ENGINE_EXCEPTION', 'UNKNOWN'],
+      i18n: {
+        whenKey: 'contrastMinimum_severity_notMeasured_when',
+        whyKey: 'contrastMinimum_severity_notMeasured_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -461,6 +494,12 @@ function runInPage(ctx) {
   // Elements below the ratio past the occurrence cap: counted, not listed,
   // so the result can say how many there were (data.details.truncated).
   let unlistedCount = 0;
+  // The level of each kind of finding past the cap, so the result's severity counts them.
+  const unlistedSeverity = new Map();
+  function noteUnlisted(outcome, key, reasonCode) {
+    const entry = key ? { outcome, key } : reasonCode ? { outcome, reasonCode } : null;
+    if (entry) unlistedSeverity.set(outcome + ' ' + (key || reasonCode), entry);
+  }
   // The color schemes text on the page's canvas was measured in, where the
   // page supports one it wasn't (acrossSchemes), for the pass's evidence.
   let schemesChecked = null;
@@ -654,6 +693,13 @@ function runInPage(ctx) {
     return null;
   }
 
+  // The criterion of meta.severities a measured ratio meets, whatever the
+  // threshold: 3:1 is the lowest contrast WCAG asks of any text.
+  function severityKeyOf(ratio) {
+    if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return null;
+    return ratio < 3 ? 'belowThreeToOne' : 'reachesThreeToOne';
+  }
+
   function pushFailOccurrence(el, params, details, placeholder, pseudo, symbol, special) {
     try {
       if (pseudo && !seenGenerated.has(pseudo)) seenGenerated.set(pseudo, new Set());
@@ -662,6 +708,15 @@ function runInPage(ctx) {
       if (occurrences.length >= MAX_OCCURRENCES) {
         seen.add(el);
         unlistedCount += 1;
+        noteUnlisted(
+          placeholder === 'ask' || symbol ? 'cantTell' : 'fail',
+          severityKeyOf(details && details.metrics && details.metrics.ratio),
+          placeholder
+            ? 'PLACEHOLDER_BELOW_THRESHOLD'
+            : symbol
+              ? 'SYMBOLIC_CHARACTER_BELOW_THRESHOLD'
+              : details && details.reasonCode
+        );
         return;
       }
 
@@ -713,6 +768,7 @@ function runInPage(ctx) {
               }
             : null;
 
+      const severityKey = severityKeyOf(det.metrics && det.metrics.ratio);
       const occBase = {
         selector: '',
         html: '',
@@ -748,6 +804,7 @@ function runInPage(ctx) {
         },
         ...(uncertainty ? { uncertainty } : {}),
         ...(placeholder === 'ask' || symbol ? { occurrenceOutcome: 'cantTell' } : {}),
+        ...(severityKey ? { severityBasis: { key: severityKey } } : {}),
         data: { details: det }
       };
 
@@ -826,6 +883,13 @@ function runInPage(ctx) {
       seenFailEls.add(el);
       if (occurrences.length >= MAX_OCCURRENCES) {
         unlistedCount += 1;
+        noteUnlisted(
+          'cantTell',
+          ask.reasonCode === 'PSEUDO_ELEMENT_COLOR'
+            ? severityKeyOf(ask.own.ratio < ask.own.threshold ? ask.own.ratio : ask.pseudo.ratio)
+            : null,
+          ask.reasonCode
+        );
         return;
       }
       const C = helpers.contrast;
@@ -837,6 +901,8 @@ function runInPage(ctx) {
       let hint;
       let summaryKey;
       let hintKey;
+      // Text drawn by an outline or a shadow takes notMeasured, by its code.
+      let severityKey = null;
       if (rc === 'PSEUDO_ELEMENT_COLOR') {
         const side = (x) => ({
           ratio: x.ratio,
@@ -867,6 +933,7 @@ function runInPage(ctx) {
         hint = `Resize the window to see which words ${params.pseudoElement} paints, and check that each color reaches its ratio there; if one falls short, change it.`;
         summaryKey = 'contrastMinimum_cantTell_pseudoElementColor';
         hintKey = 'contrastMinimum_hint_cantTell_pseudoElementColor';
+        severityKey = severityKeyOf(own.ratio < own.threshold ? own.ratio : part.ratio);
       } else {
         params = {
           reasonCode: rc,
@@ -909,6 +976,7 @@ function runInPage(ctx) {
           evidence: { reasonCode: rc }
         },
         occurrenceOutcome: 'cantTell',
+        ...(severityKey ? { severityBasis: { key: severityKey } } : {}),
         data: { details }
       };
       const reported =
@@ -1434,6 +1502,15 @@ function runInPage(ctx) {
               else seenGenerated.set(pseudo, new Set([el]));
               unlistedCount += 1;
             }
+            noteUnlisted(
+              placeholderMode === 'ask' ||
+                symbol ||
+                (!placeholderMode && special && special.mode === 'ask')
+                ? 'cantTell'
+                : 'fail',
+              severityKeyOf(ratio),
+              null
+            );
             continue;
           }
 
@@ -1633,6 +1710,7 @@ function runInPage(ctx) {
       occurrences,
       marginCandidates,
       measuredCount: measuredElements,
+      unlistedSeverity: [...unlistedSeverity.values()],
       data: { details: listingDetails() }
     };
   }

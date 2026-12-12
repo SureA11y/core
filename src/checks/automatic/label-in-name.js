@@ -140,6 +140,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'labelNotInName',
+      when: "The control's accessible name does not contain its visible label's words, together and in order.",
+      why: "Speech input users can't operate the control by saying the label they see, and must fall back on slower ways such as numbered overlays or a mouse grid.",
+      i18n: {
+        whenKey: 'labelInName_severity_labelNotInName_when',
+        whyKey: 'labelInName_severity_labelNotInName_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -1341,7 +1353,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: anyFail ? 'fail' : 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences: tiered
     };
   }

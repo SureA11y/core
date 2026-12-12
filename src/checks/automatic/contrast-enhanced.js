@@ -183,6 +183,49 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'meetsMinimum',
+      when: 'The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.',
+      why: 'Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.',
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_meetsMinimum_when',
+        whyKey: 'contrastEnhanced_severity_meetsMinimum_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'reachesThreeToOne',
+      when: 'The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large.',
+      why: 'It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.',
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_reachesThreeToOne_when',
+        whyKey: 'contrastEnhanced_severity_reachesThreeToOne_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'belowThreeToOne',
+      when: 'The text is below 3:1.',
+      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_belowThreeToOne_when',
+        whyKey: 'contrastEnhanced_severity_belowThreeToOne_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'notMeasured',
+      when: 'The contrast the text is seen at is not known: its background could not be worked out, or the measurement was lost or not completed.',
+      why: "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
+      reasonCodes: ['CONTRAST_UNREACHABLE_ANY_BACKGROUND', 'ENGINE_EXCEPTION', 'UNKNOWN'],
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_notMeasured_when',
+        whyKey: 'contrastEnhanced_severity_notMeasured_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -348,7 +391,11 @@ function runInPage(ctx) {
   // Elements below the ratio past the occurrence cap: counted, not listed,
   // so the result can say how many there were (data.details.truncated).
   let unlistedCount = 0;
-  function countUnlisted(el, pseudo) {
+  // The level of each kind of finding past the cap, so the result's severity counts them.
+  const unlistedSeverity = new Map();
+  function countUnlisted(el, pseudo, outcome, key, reasonCode) {
+    const entry = key ? { outcome, key } : reasonCode ? { outcome, reasonCode } : null;
+    if (entry) unlistedSeverity.set(outcome + ' ' + (key || reasonCode), entry);
     if (!el) return;
     let seen = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
     if (!seen) {
@@ -502,13 +549,36 @@ function runInPage(ctx) {
     return null;
   }
 
+  // The criterion of meta.severities a measured ratio meets: below 3:1, or
+  // short of or meeting the AA ratio for its size (1.4.3).
+  function severityKeyOf(ratio, isLargeText) {
+    if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return null;
+    if (ratio < 3) return 'belowThreeToOne';
+    return ratio < helpers.contrast.requiredRatio('AA', !!isLargeText)
+      ? 'reachesThreeToOne'
+      : 'meetsMinimum';
+  }
+
   function pushFailOccurrence(el, params, details, placeholder, pseudo, symbol, special) {
     try {
       if (pseudo && !seenGenerated.has(pseudo)) seenGenerated.set(pseudo, new Set());
       const seen = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
       if (!el || seen.has(el)) return;
       if (occurrences.length >= MAX_OCCURRENCES) {
-        countUnlisted(el, pseudo);
+        countUnlisted(
+          el,
+          pseudo,
+          placeholder === 'ask' || symbol ? 'cantTell' : 'fail',
+          severityKeyOf(
+            details && details.metrics && details.metrics.ratio,
+            details && details.typography && details.typography.isLargeText
+          ),
+          placeholder
+            ? 'PLACEHOLDER_BELOW_THRESHOLD'
+            : symbol
+              ? 'SYMBOLIC_CHARACTER_BELOW_THRESHOLD'
+              : details && details.reasonCode
+        );
         return;
       }
 
@@ -560,6 +630,10 @@ function runInPage(ctx) {
               }
             : null;
 
+      const severityKey = severityKeyOf(
+        det.metrics && det.metrics.ratio,
+        det.typography && det.typography.isLargeText
+      );
       const occBase = {
         selector: '',
         html: '',
@@ -595,6 +669,7 @@ function runInPage(ctx) {
         },
         ...(uncertainty ? { uncertainty } : {}),
         ...(placeholder === 'ask' || symbol ? { occurrenceOutcome: 'cantTell' } : {}),
+        ...(severityKey ? { severityBasis: { key: severityKey } } : {}),
         data: { details: det }
       };
 
@@ -1176,7 +1251,7 @@ function runInPage(ctx) {
           failCount += textCount;
           if (occurrences.length < MAX_OCCURRENCES)
             pushUnreachableOccurrence(el, analysis.unreachable);
-          else countUnlisted(el, '');
+          else countUnlisted(el, '', 'fail', null, 'CONTRAST_UNREACHABLE_ANY_BACKGROUND');
           continue;
         }
         if (!analysis || analysis.computable !== true) continue;
@@ -1233,7 +1308,13 @@ function runInPage(ctx) {
           // 50th failure fell. The element is still counted, once, for the
           // result's truncated count.
           if (occurrences.length >= MAX_OCCURRENCES) {
-            countUnlisted(el, pseudo);
+            countUnlisted(
+              el,
+              pseudo,
+              placeholderMode === 'ask' || symbol ? 'cantTell' : 'fail',
+              severityKeyOf(ratio, font && font.isLargeText),
+              null
+            );
             continue;
           }
 
@@ -1435,6 +1516,7 @@ function runInPage(ctx) {
       occurrences,
       marginCandidates,
       measuredCount: measuredElements,
+      unlistedSeverity: [...unlistedSeverity.values()],
       data: {
         details: {
           reportedCount: occurrences.length,

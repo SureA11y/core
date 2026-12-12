@@ -61,7 +61,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'notInList',
+      when: 'A dt or dd is not inside a dl, directly or through one div.',
+      why: 'A screen reader user is not told that the term and its description belong together, though the text usually makes it clear.',
+      i18n: {
+        whenKey: 'dlitemParentValid_severity_notInList_when',
+        whyKey: 'dlitemParentValid_severity_notInList_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -174,7 +186,7 @@ function runInPage(ctx) {
   // a person to say (see @expectation).
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'moderate')
   };
 }
 
