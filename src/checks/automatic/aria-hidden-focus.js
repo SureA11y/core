@@ -119,6 +119,18 @@ const meta = {
     'ariaHiddenFocusable_runtimeRedirect_needsReview'
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'focusableHidden',
+      when: 'An element that can take keyboard focus has aria-hidden="true", or is inside an element that has it.',
+      why: 'Keyboard focus reaches it but screen readers announce nothing, so a screen reader user lands on something silent and has to work out what it is some other way.',
+      i18n: {
+        whenKey: 'ariaHidden_focus_severity_focusableHidden_when',
+        whyKey: 'ariaHidden_focus_severity_focusableHidden_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -65,6 +65,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'attrUnknown',
+      when: 'An aria-* attribute name that WAI-ARIA does not define, such as a misspelling.',
+      why: 'Assistive technology never exposes it, so a screen reader user does not get the name, state or property it was meant to give.',
+      i18n: {
+        whenKey: 'ariaValidAttr_severity_attrUnknown_when',
+        whyKey: 'ariaValidAttr_severity_attrUnknown_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -135,6 +135,30 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'notSupported',
+      reasonCodes: ['ARIA_ATTR_NOT_ALLOWED', 'ARIA_ATTR_NOT_ALLOWED_ROLELESS'],
+      when: "An aria-* attribute that the element's role does not support, or a role-specific one on an element with no role.",
+      why: 'Assistive technology may ignore the attribute, so a screen reader user can miss the state or property it gives, though the element keeps its role and name.',
+      i18n: {
+        whenKey: 'ariaAllowedAttr_severity_notSupported_when',
+        whyKey: 'ariaAllowedAttr_severity_notSupported_why'
+      }
+    },
+    {
+      severity: 'minor',
+      key: 'deprecated',
+      reasonCodes: ['ARIA_ATTR_DEPRECATED'],
+      when: "An aria-* attribute that WAI-ARIA deprecates on the element's role, or no longer makes global, on an element with no role.",
+      why: 'The attribute is still supported, so nothing is lost today; support may end in a later version.',
+      i18n: {
+        whenKey: 'ariaAllowedAttr_severity_deprecated_when',
+        whyKey: 'ariaAllowedAttr_severity_deprecated_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'medium',

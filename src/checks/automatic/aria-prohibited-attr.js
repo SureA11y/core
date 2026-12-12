@@ -144,6 +144,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'labelProhibited',
+      when: 'aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it.',
+      why: 'Assistive technology may not announce the attribute, so a screen reader user can miss what it says; the element is not a control that needs a name.',
+      i18n: {
+        whenKey: 'ariaProhibitedAttr_severity_labelProhibited_when',
+        whyKey: 'ariaProhibitedAttr_severity_labelProhibited_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

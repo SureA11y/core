@@ -65,6 +65,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'referenceAmbiguous',
+      when: 'An id that an ARIA attribute refers to is on more than one element.',
+      why: 'The reference goes to the first element with the id, so a screen reader user may hear the wrong name, description or relationship.',
+      i18n: {
+        whenKey: 'duplicateIdAria_severity_referenceAmbiguous_when',
+        whyKey: 'duplicateIdAria_severity_referenceAmbiguous_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

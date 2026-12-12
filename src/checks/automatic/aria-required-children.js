@@ -129,6 +129,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'requiredChildMissing',
+      when: 'A container role owns none of the roles it requires, such as a list without list items.',
+      why: 'A screen reader user may get no count or structure for the group, though its content stays reachable.',
+      i18n: {
+        whenKey: 'ariaRequiredChildren_severity_requiredChildMissing_when',
+        whyKey: 'ariaRequiredChildren_severity_requiredChildMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'medium',
