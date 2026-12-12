@@ -33913,7 +33913,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "brailleOnly",
         "when": "aria-braillelabel on an element with no other accessible name, or aria-brailleroledescription without aria-roledescription.",
-        "why": "The braille text stands in for nothing, so a person using speech, or braille where it is not supported, gets no label or role description from it, though the element's role and content remain.",
+        "why": "A screen reader user listening by speech, or using braille where it isn't supported, gets no label or role description from it.",
         "i18n": {
           "whenKey": "ariaBrailleEquivalent_severity_brailleOnly_when",
           "whyKey": "ariaBrailleEquivalent_severity_brailleOnly_why"
@@ -33971,7 +33971,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -33998,10 +33998,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "stateMismatch",
         "when": "Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in.",
-        "why": "A screen reader user may be told the wrong state and has to confirm the choice another way, though the control still works.",
+        "why": "A screen reader user is told the wrong state, so may leave the wrong choice unless they confirm it some other way.",
         "i18n": {
           "whenKey": "ariaCheckedStateMismatch_severity_stateMismatch_when",
           "whyKey": "ariaCheckedStateMismatch_severity_stateMismatch_why"
@@ -34667,7 +34667,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "labelProhibited",
         "when": "aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it.",
-        "why": "Assistive technology may not announce the attribute, so a screen reader user can miss what it says; the element is not a control that needs a name.",
+        "why": "A screen reader user may not hear the label or role description the attribute gives, though the element's content is still read.",
         "i18n": {
           "whenKey": "ariaProhibitedAttr_severity_labelProhibited_when",
           "whyKey": "ariaProhibitedAttr_severity_labelProhibited_why"
@@ -35280,7 +35280,7 @@ const RUNTIME_CATALOG = {
     ],
     "wcagSc": [],
     "normativeMappings": [],
-    "defaultSeverity": "minor",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {},
@@ -35301,10 +35301,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "minor",
+        "severity": "moderate",
         "key": "focusableInside",
         "when": "Content inside a role=\"text\" element can take keyboard focus.",
-        "why": "A screen reader that honours role=\"text\" may read the control inside as plain text, though it can still be reached and used.",
+        "why": "A screen reader that honours role=\"text\" may read the control inside as plain text, so its user may not know it is a control, though it can still be reached.",
         "i18n": {
           "whenKey": "ariaText_severity_focusableInside_when",
           "whyKey": "ariaText_severity_focusableInside_why"
@@ -35362,7 +35362,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -35389,10 +35389,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "attrUnknown",
         "when": "An aria-* attribute name that WAI-ARIA does not define, such as a misspelling.",
-        "why": "Assistive technology never exposes it, so a screen reader user does not get the name, state or property it was meant to give.",
+        "why": "Assistive technology ignores it, so a screen reader user misses the property it was meant to give, though the element and its content are still exposed.",
         "i18n": {
           "whenKey": "ariaValidAttr_severity_attrUnknown_when",
           "whyKey": "ariaValidAttr_severity_attrUnknown_why"
@@ -35624,7 +35624,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -35651,10 +35651,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "spacingBlocked",
         "when": "An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.",
-        "why": "People who need wider spacing to read, as many with dyslexia or low vision do, cannot apply it to that text.",
+        "why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
         "i18n": {
           "whenKey": "avoidInlineSpacing_severity_spacingBlocked_when",
           "whyKey": "avoidInlineSpacing_severity_spacingBlocked_why"
@@ -35806,7 +35806,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "critical",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -35833,10 +35833,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "nameMissing",
         "when": "The button has no accessible name, or its name could not be read.",
-        "why": "Screen reader users can't tell what the button does without working it out from what is around it, and speech input users can't call it by name.",
+        "why": "The button has no name, so a screen reader user can't tell what it does before pressing it, and speech input users can't call it by name.",
         "i18n": {
           "whenKey": "buttonNamePresent_severity_nameMissing_when",
           "whyKey": "buttonNamePresent_severity_nameMissing_why"
@@ -36099,7 +36099,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "notEquivalent",
         "when": "The canvas's text alternative does not convey what it shows or does.",
-        "why": "A person who can't see the canvas does not get its content, and can only learn it from someone who sees it.",
+        "why": "A screen reader user does not get what the canvas conveys, unless nearby text says the same.",
         "i18n": {
           "whenKey": "canvas_textAltQuality_severity_notEquivalent_when",
           "whyKey": "canvas_textAltQuality_severity_notEquivalent_why"
@@ -36201,7 +36201,7 @@ const RUNTIME_CATALOG = {
         "severity": "critical",
         "key": "notOperable",
         "when": "An element with a click action can't take keyboard focus, or Enter and Space reach no handler, so the keyboard can't run the action.",
-        "why": "A person using only a keyboard can't run the action at all, so they can't complete the task it serves.",
+        "why": "A person using only a keyboard can't trigger this action on the element.",
         "i18n": {
           "whenKey": "clickHandlerKeyboardOperable_severity_notOperable_when",
           "whyKey": "clickHandlerKeyboardOperable_severity_notOperable_why"
@@ -36471,9 +36471,19 @@ const RUNTIME_CATALOG = {
     },
     "severities": [
       {
+        "severity": "minor",
+        "key": "meetsMinimum",
+        "when": "The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
+        "why": "Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.",
+        "i18n": {
+          "whenKey": "contrastEnhanced_severity_meetsMinimum_when",
+          "whyKey": "contrastEnhanced_severity_meetsMinimum_why"
+        }
+      },
+      {
         "severity": "moderate",
         "key": "reachesThreeToOne",
-        "when": "The text is below the enhanced ratio its size needs, but reaches 3:1.",
+        "when": "The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.",
         "why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
         "i18n": {
           "whenKey": "contrastEnhanced_severity_reachesThreeToOne_when",
@@ -36735,7 +36745,7 @@ const RUNTIME_CATALOG = {
         "severity": "minor",
         "key": "titleOnlyName",
         "when": "The button's or link's only name is its title.",
-        "why": "Screen readers read the name, but people using a keyboard or a touch screen never see it and go by what the control shows.",
+        "why": "Sighted keyboard, touch and speech input users never see the name, so they must guess what the control does from its icon.",
         "i18n": {
           "whenKey": "controlNameTitleOnly_severity_titleOnlyName_when",
           "whyKey": "controlNameTitleOnly_severity_titleOnlyName_why"
@@ -37084,10 +37094,10 @@ const RUNTIME_CATALOG = {
         }
       },
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "notChecked",
         "when": "Some style sheets could not be read.",
-        "why": "A style sheet left unread could turn the page sideways for people whose device is fixed in one orientation.",
+        "why": "A style sheet that could not be read may hide or turn content for people whose device is fixed in one orientation.",
         "reasonCodes": [
           "STYLESHEETS_NOT_READABLE"
         ],
@@ -37148,7 +37158,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -37175,10 +37185,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "unpaired",
         "when": "The description list holds something other than terms and their descriptions, a term with no description, or a description before any term.",
-        "why": "A screen reader user is not reliably told which description belongs to which term, so the pairs must be worked out from the text alone.",
+        "why": "A screen reader user may not be told which description belongs to which term, though the text usually makes the pairs clear.",
         "i18n": {
           "whenKey": "definitionListChildrenValid_severity_unpaired_when",
           "whyKey": "definitionListChildrenValid_severity_unpaired_why"
@@ -37412,7 +37422,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -37439,10 +37449,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "notInList",
         "when": "A dt or dd is not inside a dl, directly or through one div.",
-        "why": "A screen reader user is not told that the term and its description belong together, so the pairing must be worked out from the text alone.",
+        "why": "A screen reader user is not told that the term and its description belong together, though the text usually makes it clear.",
         "i18n": {
           "whenKey": "dlitemParentValid_severity_notInList_when",
           "whyKey": "dlitemParentValid_severity_notInList_why"
@@ -37491,7 +37501,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "minor",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -37518,10 +37528,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "minor",
         "key": "sharedId",
         "when": "Two or more elements in the same tree have the same id.",
-        "why": "Anything that refers to the id, such as a label, a description or an in-page link, reaches only the first of them, so a person may be pointed at the wrong element.",
+        "why": "Most uses of an id don't affect access; an in-page link to it may land on the first element, not the one meant.",
         "i18n": {
           "whenKey": "duplicateId_severity_sharedId_when",
           "whyKey": "duplicateId_severity_sharedId_why"
@@ -37863,7 +37873,7 @@ const RUNTIME_CATALOG = {
     ],
     "wcagSc": [],
     "normativeMappings": [],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {},
@@ -37884,7 +37894,7 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "unnamed",
         "when": "The header cell has no name, or only an ARIA name, which some screen readers ignore on header cells.",
         "why": "A screen reader user hears the cells under it without the header that says what they are, and has to work it out from the data.",
@@ -37995,7 +38005,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "behindModal",
         "when": "A modal dialog is open, and elements behind it can still take focus.",
-        "why": "Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.",
+        "why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
         "reasonCodes": [
           "FOCUS_OBSCURED_BEHIND_MODAL"
         ],
@@ -38118,7 +38128,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "behindModal",
         "when": "A modal dialog is open, and elements behind it can still take focus.",
-        "why": "Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.",
+        "why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
         "reasonCodes": [
           "FOCUS_OBSCURED_BEHIND_MODAL"
         ],
@@ -38655,7 +38665,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -38683,9 +38693,27 @@ const RUNTIME_CATALOG = {
     "severities": [
       {
         "severity": "moderate",
+        "key": "placeholderOnly",
+        "when": "The field's only label is its placeholder, which disappears once someone types.",
+        "why": "The label shows until someone types; after that, people who see the page must remember it or clear the field to read it again.",
+        "reasonCodes": [
+          "label_from_placeholder_primary"
+        ],
+        "i18n": {
+          "whenKey": "formControl_programmaticLabelQuality_severity_placeholderOnly_when",
+          "whyKey": "formControl_programmaticLabelQuality_severity_placeholderOnly_why"
+        }
+      },
+      {
+        "severity": "serious",
         "key": "noVisibleLabel",
-        "when": "The field shows no label while it is filled in: its name comes from aria-label, hidden elements, a title or a placeholder.",
-        "why": "Screen readers read its name, but people who see the page have to work out what to enter from what is around it.",
+        "when": "The field shows no label: its name comes only from aria-label, hidden elements or a title.",
+        "why": "Screen readers read its name, but people who see the page get no label and have to work out what to enter from what is around it.",
+        "reasonCodes": [
+          "label_from_aria_label_only",
+          "label_from_hidden_labelledby",
+          "label_from_title_primary"
+        ],
         "i18n": {
           "whenKey": "formControl_programmaticLabelQuality_severity_noVisibleLabel_when",
           "whyKey": "formControl_programmaticLabelQuality_severity_noVisibleLabel_why"
@@ -38845,7 +38873,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -38872,7 +38900,7 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "groupUnnamed",
         "when": "Radio buttons or checkboxes that answer one question have no group name saying what it is, or are split over groups with different names.",
         "why": "A screen reader user hears the options without the question they answer, and has to find it in the text around them.",
@@ -38985,7 +39013,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "minor",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -39012,10 +39040,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "minor",
+        "severity": "moderate",
         "key": "notDescriptive",
         "when": "The heading's text is a placeholder, a file name or a web address, not a description of what follows.",
-        "why": "The section can still be found and read; its heading just doesn't say what it holds.",
+        "why": "Screen reader users moving by headings can't tell what the section holds from its heading, and must read into it to find out.",
         "i18n": {
           "whenKey": "headingQuality_severity_notDescriptive_when",
           "whyKey": "headingQuality_severity_notDescriptive_why"
@@ -39161,7 +39189,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -39188,10 +39216,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "conflict",
         "when": "The lang and xml:lang attributes of the html element name different primary languages.",
-        "why": "One of the two declarations is wrong, and where it is the one a browser or screen reader uses, the page is read in the wrong language and mispronounced throughout.",
+        "why": "If the language browsers use is the wrong one, a screen reader reads the page with the wrong pronunciation.",
         "i18n": {
           "whenKey": "htmlXmlLangMismatch_severity_conflict_when",
           "whyKey": "htmlXmlLangMismatch_severity_conflict_why"
@@ -39601,7 +39629,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "minor",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -39632,13 +39660,13 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
-        "key": "titleShared",
-        "when": "Frames share the same title.",
-        "why": "Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want.",
+        "severity": "minor",
+        "key": "retired",
+        "when": "Never: the rule is deprecated and reports nothing; identical-iframes-same-purpose asks whether frames that share a name embed the same content.",
+        "why": "A rule that reports nothing has no finding to grade.",
         "i18n": {
-          "whenKey": "iframeTitleUnique_severity_titleShared_when",
-          "whyKey": "iframeTitleUnique_severity_titleShared_why"
+          "whenKey": "iframeTitleUnique_severity_retired_when",
+          "whyKey": "iframeTitleUnique_severity_retired_why"
         }
       }
     ]
@@ -39862,7 +39890,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "notDecorative",
         "when": "The image hidden from assistive technology conveys information.",
-        "why": "A screen reader user misses what the image conveys, and can only learn it from someone who sees it.",
+        "why": "A screen reader user does not get what the image conveys, unless nearby text says the same.",
         "reasonCodes": [
           "EXCLUDED_ELEMENT_REVIEW"
         ],
@@ -40054,7 +40082,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "notEquivalent",
         "when": "The alt text does not convey what the image shows or, for an image that is a link's or button's only content, what the control does.",
-        "why": "A screen reader user does not get what the image conveys, or what the control does, and can only learn it from someone who sees it.",
+        "why": "A screen reader user does not get what the image conveys, unless nearby text says the same.",
         "i18n": {
           "whenKey": "img_altQuality_severity_notEquivalent_when",
           "whyKey": "img_altQuality_severity_notEquivalent_why"
@@ -40505,7 +40533,7 @@ const RUNTIME_CATALOG = {
         "severity": "minor",
         "key": "labelsNothing",
         "when": "The label's for attribute names no element, or one that can't be labelled.",
-        "why": "Clicking the label focuses nothing; whether a field is left without a name is graded by the rules that check names.",
+        "why": "Clicking the label doesn't move to a field, so people who rely on its larger click area, as many with limited dexterity do, must hit the field itself.",
         "i18n": {
           "whenKey": "labelForValid_severity_labelsNothing_when",
           "whyKey": "labelForValid_severity_labelsNothing_why"
@@ -41382,7 +41410,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "critical",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -41415,10 +41443,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "nameMissing",
         "when": "The link has no accessible name, or its name could not be read.",
-        "why": "Screen reader users can't tell where the link leads without working it out from what is around it, and speech input users can't call it by name.",
+        "why": "The link has no name, so a screen reader user can't tell where it leads or choose it from the other links, and speech input users can't call it by name.",
         "i18n": {
           "whenKey": "linkNamePresent_severity_nameMissing_when",
           "whyKey": "linkNamePresent_severity_nameMissing_why"
@@ -41488,7 +41516,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -41518,7 +41546,7 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "purposeUnclear",
         "when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
         "why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
@@ -41535,7 +41563,7 @@ const RUNTIME_CATALOG = {
         "severity": "minor",
         "key": "contextOnly",
         "when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-        "why": "Users can find where the link leads from the text around it; only those who list the links on their own miss it.",
+        "why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
         "reasonCodes": [
           "GENERIC_LINK_TEXT_IN_CONTEXT"
         ],
@@ -41593,7 +41621,7 @@ const RUNTIME_CATALOG = {
         "understandingUrl": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only.html"
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -41620,7 +41648,7 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "purposeUnclear",
         "when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
         "why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
@@ -41637,7 +41665,7 @@ const RUNTIME_CATALOG = {
         "severity": "minor",
         "key": "contextOnly",
         "when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-        "why": "Users can find where the link leads from the text around it; only those who list the links on their own miss it.",
+        "why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
         "reasonCodes": [
           "GENERIC_LINK_TEXT_IN_CONTEXT"
         ],
@@ -41711,7 +41739,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -41738,10 +41766,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "notListItem",
         "when": "The list holds something that is not one of its items: another element, text, or an li whose role replaces listitem.",
-        "why": "A screen reader user is told the wrong number of items or meets content outside any item, so the list's length and grouping can't be relied on without reading it all through.",
+        "why": "A screen reader user may be told the wrong number of items or meet content outside any item, though the content itself can still be read.",
         "i18n": {
           "whenKey": "listChildrenValid_severity_notListItem_when",
           "whyKey": "listChildrenValid_severity_notListItem_why"
@@ -41888,7 +41916,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -41915,10 +41943,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "notInList",
         "when": "An li is not in a list: its parent is not a list, or is a ul, ol or menu whose role replaces list.",
-        "why": "A screen reader user is not told the item belongs to a list, or meets an item that a widget such as a tab list or menu does not expect, so the grouping must be worked out by reading.",
+        "why": "A screen reader user is not told the item belongs to a list, or meets it in a widget such as a tab list or menu that does not expect it, though its content can still be read.",
         "i18n": {
           "whenKey": "listitemParentValid_severity_notInList_when",
           "whyKey": "listitemParentValid_severity_notInList_why"
@@ -42147,7 +42175,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "critical",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": null,
@@ -42168,10 +42196,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "critical",
         "key": "keyboardReview",
         "when": "A person's review finds part of the page that can't be used by keyboard, a focus order that doesn't follow the reading order, or focus that isn't visible.",
-        "why": "The review covers problems from a confusing focus order to a control keyboard users can't reach, so the checklist takes the middle of that range and each problem found is graded on its own.",
+        "why": "A keyboard user may be unable to reach or operate part of the page at all, lose track of focus, or meet controls out of reading order.",
         "i18n": {
           "whenKey": "manualReview_severity_keyboardReview_when",
           "whyKey": "manualReview_severity_keyboardReview_why"
@@ -42259,7 +42287,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "alternativeMissing",
         "when": "An <audio> or <video> has no transcript or other text alternative, or the link that seems to lead to one doesn't.",
-        "why": "Users who can't hear the audio, or see the video, get none of its content, unless they find or ask for it elsewhere.",
+        "why": "People who can't hear the audio, or can't see or hear the video, miss its content unless a text version is offered elsewhere.",
         "i18n": {
           "whenKey": "mediaTranscriptPresent_severity_alternativeMissing_when",
           "whyKey": "mediaTranscriptPresent_severity_alternativeMissing_why"
@@ -42318,7 +42346,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "critical",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -42345,10 +42373,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "nameMissing",
         "when": "The menu item has no accessible name, or its name could not be read.",
-        "why": "Screen reader users can't tell what the menu item does without working it out from what is around it, and speech input users can't call it by name.",
+        "why": "The menu item has no name, so a screen reader user can't tell what it does before choosing it, and speech input users can't call it by name.",
         "i18n": {
           "whenKey": "menuitemNamePresent_severity_nameMissing_when",
           "whyKey": "menuitemNamePresent_severity_nameMissing_why"
@@ -42583,7 +42611,7 @@ const RUNTIME_CATALOG = {
     ],
     "wcagSc": [],
     "normativeMappings": [],
-    "defaultSeverity": "minor",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {},
@@ -42605,12 +42633,32 @@ const RUNTIME_CATALOG = {
     "severities": [
       {
         "severity": "minor",
+        "key": "zoomLimited",
+        "when": "The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5.",
+        "why": "People who need to zoom well past 200% can't enlarge the page as far as they need.",
+        "i18n": {
+          "whenKey": "metaViewportLarge_severity_zoomLimited_when",
+          "whyKey": "metaViewportLarge_severity_zoomLimited_why"
+        }
+      },
+      {
+        "severity": "moderate",
         "key": "zoomCapped",
-        "when": "The viewport meta tag stops zoom before 500%.",
-        "why": "Users who need to zoom past the 200% WCAG requires can't go as far as they need; a cap below 200% is also a failure of meta-viewport-zoom-enabled.",
+        "when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
+        "why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
         "i18n": {
           "whenKey": "metaViewportLarge_severity_zoomCapped_when",
           "whyKey": "metaViewportLarge_severity_zoomCapped_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "zoomDisabled",
+        "when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
+        "why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
+        "i18n": {
+          "whenKey": "metaViewportLarge_severity_zoomDisabled_when",
+          "whyKey": "metaViewportLarge_severity_zoomDisabled_why"
         }
       }
     ]
@@ -42894,7 +42942,7 @@ const RUNTIME_CATALOG = {
         "severity": "critical",
         "key": "pointerOnly",
         "when": "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
-        "why": "Keyboard users can't use that function at all, and have no other way to reach it.",
+        "why": "A person using only a keyboard can't trigger this action on the element.",
         "i18n": {
           "whenKey": "mouseOnlyEventHandlers_severity_pointerOnly_when",
           "whyKey": "mouseOnlyEventHandlers_severity_pointerOnly_why"
@@ -42951,7 +42999,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "low",
     "type": "manual",
     "coverage": {
@@ -42978,10 +43026,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "cannotStop",
         "when": "Content starts moving by itself, for more than five seconds or without end, and can't be paused, stopped or hidden.",
-        "why": "Users who are easily distracted find the rest of the page harder to read, and the moving content is hard to read itself, though the page stays usable.",
+        "why": "People with attention or reading difficulties find the moving content, and the page around it, hard to read.",
         "i18n": {
           "whenKey": "movingContentPausable_severity_cannotStop_when",
           "whyKey": "movingContentPausable_severity_cannotStop_why"
@@ -43155,7 +43203,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "soundUnstoppable",
         "when": "Sound starts playing by itself for more than 3 seconds, with no control on the page to pause or stop it or turn it down.",
-        "why": "Screen reader users can't hear their screen reader over it, so they can't use the page until the sound ends or they leave.",
+        "why": "Screen reader users struggle to hear their screen reader over the sound, and can stop it only with system or browser controls that are hard to reach without hearing.",
         "i18n": {
           "whenKey": "noAutoplayAudio_severity_soundUnstoppable_when",
           "whyKey": "noAutoplayAudio_severity_soundUnstoppable_why"
@@ -43301,7 +43349,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -43328,7 +43376,7 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "alternativeInadequate",
         "when": "The <object>'s text alternative doesn't describe its content, as a file name, a placeholder or a note that a plugin is missing doesn't.",
         "why": "Users who can't see the object know it is there but get little of what it shows, and must work it out from the page around it.",
@@ -43704,7 +43752,7 @@ const RUNTIME_CATALOG = {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -43731,10 +43779,10 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "noTitle",
         "when": "The page has no title element, or its title is empty or only white space.",
-        "why": "A screen reader user hears no page name when it opens, and no one can tell it apart among tabs, windows or history, so finding and confirming the page means reading its content.",
+        "why": "Screen reader users hear no page name when it opens, and anyone switching tabs sees only its address, so confirming the page takes reading it.",
         "i18n": {
           "whenKey": "pageTitlePresent_severity_noTitle_when",
           "whyKey": "pageTitlePresent_severity_noTitle_why"
@@ -44340,7 +44388,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "partlyCut",
         "when": "A line reaches past the edge of the box that hides it by less than half its size.",
-        "why": "If it can't be read, only part of its letters is lost, not whole words.",
+        "why": "Only part of the line's letters is cut off, so the text can usually still be read.",
         "i18n": {
           "whenKey": "resizeTextContentLoss_severity_partlyCut_when",
           "whyKey": "resizeTextContentLoss_severity_partlyCut_why"
@@ -45364,7 +45412,7 @@ const RUNTIME_CATALOG = {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "alternativeInadequate",
         "when": "The <svg>'s text alternative doesn't convey what the graphic shows, as a drawing tool's layer name, a file name or a placeholder doesn't.",
         "why": "Users who can't see the graphic know it is there but get little of what it shows, and must work it out from the text around it.",
@@ -46129,7 +46177,7 @@ const RUNTIME_CATALOG = {
       {
         "severity": "serious",
         "key": "underMinimum",
-        "when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets.",
+        "when": "The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.",
         "why": "People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.",
         "i18n": {
           "whenKey": "targetSizeMinimum_severity_underMinimum_when",
@@ -46354,7 +46402,7 @@ const RUNTIME_CATALOG = {
         "severity": "moderate",
         "key": "partlyCut",
         "when": "A line reaches past the edge of its box by less than half its size.",
-        "why": "If it can't be read, only part of its letters is lost, not whole words.",
+        "why": "Only part of the line's letters is cut off, so the text can usually still be read.",
         "i18n": {
           "whenKey": "textSpacingContentLoss_severity_partlyCut_when",
           "whyKey": "textSpacingContentLoss_severity_partlyCut_why"
@@ -46371,10 +46419,10 @@ const RUNTIME_CATALOG = {
         }
       },
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "spacingBlocked",
         "when": "A style sheet forces a spacing with !important.",
-        "why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+        "why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
         "i18n": {
           "whenKey": "textSpacingContentLoss_severity_spacingBlocked_when",
           "whyKey": "textSpacingContentLoss_severity_spacingBlocked_why"
@@ -46384,7 +46432,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "notChecked",
         "when": "The spacing could not be applied, or not all the text was measured.",
-        "why": "Text left unchecked could be cut off anywhere, as badly as any.",
+        "why": "Some text was not checked, so words in it may be cut off for people who widen text spacing.",
         "i18n": {
           "whenKey": "textSpacingContentLoss_severity_notChecked_when",
           "whyKey": "textSpacingContentLoss_severity_notChecked_why"
@@ -46841,7 +46889,7 @@ const RUNTIME_CATALOG = {
         "severity": "serious",
         "key": "captionsMissing",
         "when": "A video whose sound carries information has no captions.",
-        "why": "Deaf and hard-of-hearing users get none of its dialogue or sounds, unless a transcript or another version is offered elsewhere.",
+        "why": "Deaf and hard-of-hearing users miss the video's dialogue and sounds unless a transcript or captioned version is offered elsewhere.",
         "reasonCodes": [
           "CAPTIONS_TRACK_NOT_DETECTED"
         ],
@@ -48755,7 +48803,7 @@ const RUNTIME_CATALOG = {
       "embed_textAltPresent_hint_fail_alt": "Sein alt=\"{{alt}}\" wird nicht gelesen: Ein <embed> hat kein alt-Attribut. Verschieben Sie den Text in aria-label.",
       "img_altQuality_title": "<img>-Alternativtext muss angemessen sein (manuelle Überprüfung)",
       "img_altQuality_severity_notEquivalent_when": "Der Alternativtext vermittelt nicht, was das Bild zeigt, oder, bei einem Bild als einzigem Inhalt eines Links oder Buttons, was das Bedienelement tut.",
-      "img_altQuality_severity_notEquivalent_why": "Wer einen Screenreader nutzt, erhält nicht, was das Bild vermittelt oder was das Bedienelement tut, und kann es nur von jemandem erfahren, der es sieht.",
+      "img_altQuality_severity_notEquivalent_why": "Wer einen Screenreader nutzt, erhält nicht, was das Bild vermittelt, sofern kein Text in der Nähe dasselbe sagt.",
       "img_altQuality_description": "Markiert <img>-Elemente mit nicht leerem Alternativtext zur manuellen Überprüfung der Angemessenheit und weist darauf hin, wenn der Alternativtext wie ein Dateiname, eine Webadresse oder ein Platzhalter aussieht, mit „Bild von“ beginnt oder sehr lang ist.",
       "img_altQuality_summary_cantTell": "Prüfen Sie, ob der alt-Text dieses Bildes zutrifft und in seinen Kontext passt.",
       "img_altQuality_hint_cantTell": "Der alt-Text sollte die Information oder den Zweck wiedergeben, den das Bild auf dieser Seite hat, ohne nahen Text zu wiederholen oder wie ein Dateiname zu klingen.",
@@ -48781,7 +48829,7 @@ const RUNTIME_CATALOG = {
       "textAlternative_hint_cantTellTooLong": "Eine Textalternative wird am Stück vorgelesen und lässt sich nicht navigieren. Braucht das Bild eine lange Beschreibung, etwa ein Diagramm, halten Sie die Textalternative kurz und geben Sie die Details als Text auf der Seite oder in einer verlinkten Beschreibung. Eine lange passt, wenn das Bild selbst so viel Text enthält, etwa ein kurzes Zitat.",
       "img_altDecorative_title": "Ausgeschlossene <img>/<canvas>/<svg> müssen dekorativ sein (manuelle Überprüfung)",
       "img_altDecorative_severity_notDecorative_when": "Das vor assistiven Technologien verborgene Bild vermittelt Informationen.",
-      "img_altDecorative_severity_notDecorative_why": "Wer einen Screenreader nutzt, entgeht, was das Bild vermittelt, und kann es nur von jemandem erfahren, der es sieht.",
+      "img_altDecorative_severity_notDecorative_why": "Wer einen Screenreader nutzt, erhält nicht, was das Bild vermittelt, sofern kein Text in der Nähe dasselbe sagt.",
       "img_altDecorative_severity_controlUnnamed_when": "Das verborgene Bild ist der einzige Inhalt eines Links oder Buttons ohne anderen Namen.",
       "img_altDecorative_severity_controlUnnamed_why": "Wer einen Screenreader nutzt, erfährt nicht, was der Link oder Button tut, und kann sich nicht gezielt für ihn entscheiden.",
       "img_altDecorative_description": "Markiert <img>-, <canvas>- und <svg>-Elemente, die vom Accessibility-Tree ausgeschlossen sind (aria-hidden, role=\"none\"/\"presentation\", leeres alt, oder ein unbeschriftetes svg/canvas), zur manuellen Überprüfung, ob sie rein dekorativ sind.",
@@ -48836,7 +48884,7 @@ const RUNTIME_CATALOG = {
       "inputImage_altDecorative_lean_why": "Sein Name ist ein Dateiname, eine Webadresse oder ein allgemeines Wort, das nicht sagt, was die Schaltfläche tut.",
       "canvas_textAltQuality_title": "<canvas>-Textalternative muss angemessen sein (manuelle Überprüfung)",
       "canvas_textAltQuality_severity_notEquivalent_when": "Die Textalternative des Canvas vermittelt nicht, was er zeigt oder tut.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "Wer den Canvas nicht sieht, erhält seinen Inhalt nicht und kann ihn nur von jemandem erfahren, der ihn sieht.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "Wer einen Screenreader nutzt, erhält nicht, was der Canvas vermittelt, sofern kein Text in der Nähe dasselbe sagt.",
       "canvas_textAltQuality_description": "Markiert <canvas>-Elemente mit erkannter Textalternative zur manuellen Überprüfung von Gleichwertigkeit und Angemessenheit.",
       "canvas_textAltQuality_summary_cantTell": "Prüfen Sie, ob die Textalternative dieses <canvas> vermittelt, was es zeigt.",
       "canvas_textAltQuality_summary_cantTell_name": "Prüfen Sie, ob die Textalternative dieses <canvas>, „{{name}}“, vermittelt, was es zeigt.",
@@ -48908,7 +48956,7 @@ const RUNTIME_CATALOG = {
       "manualReview_summary_cantTell": "Prüfen Sie Tastaturbedienung und Fokusreihenfolge von Hand.",
       "manualReview_title": "Manuelle Überprüfung: Tastaturnavigation und Fokusreihenfolge",
       "manualReview_severity_keyboardReview_when": "Eine Prüfung durch eine Person findet einen Teil der Seite, der sich nicht per Tastatur bedienen lässt, eine Fokusreihenfolge, die nicht der Lesereihenfolge folgt, oder einen nicht sichtbaren Fokus.",
-      "manualReview_severity_keyboardReview_why": "Die Prüfung reicht von einer verwirrenden Fokusreihenfolge bis zu einem Bedienelement, das Tastaturnutzende nicht erreichen; die Checkliste liegt daher in der Mitte dieser Spanne, und jedes gefundene Problem wird für sich bewertet.",
+      "manualReview_severity_keyboardReview_why": "Tastaturnutzende können einen Teil der Seite womöglich gar nicht erreichen oder bedienen, verlieren den Fokus aus den Augen oder treffen auf Bedienelemente außerhalb der Lesereihenfolge.",
       "formControlLabelQuality_title": "Beschriftungen von Formularfeldern sollten beschreibend und unterscheidbar sein",
       "formControlLabelQuality_severity_placeholderLabel_when": "Die sichtbare Beschriftung des Felds ist Vorlagentext wie „label“ oder „enter text“, keine Beschreibung des Felds.",
       "formControlLabelQuality_severity_placeholderLabel_why": "Niemand erfährt, wonach das Feld fragt, also muss man raten, was einzugeben ist.",
@@ -48929,8 +48977,10 @@ const RUNTIME_CATALOG = {
       "formControlLabelQuality_lean_why_duplicateFields": "Die Felder mit derselben Beschriftung sind verschiedene Felder eines Formulars mit unterschiedlichen Namen, und nichts Sichtbares unterscheidet sie.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Sichtbarer Text, den die Regel nicht liest, etwa eine Überschrift in einem gestalteten Block, kann die Felder unterscheiden.",
       "formControl_programmaticLabelQuality_title": "Formularelemente sollten eine auf dem Bildschirm sichtbare Beschriftung haben",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Das Feld zeigt beim Ausfüllen keine Beschriftung: Sein Name stammt aus aria-label, verborgenen Elementen, einem title oder einem Platzhalter.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screenreader lesen seinen Namen vor, doch wer die Seite sieht, muss aus der Umgebung erschließen, was einzugeben ist.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "Die einzige Beschriftung des Felds ist sein Platzhalter, der verschwindet, sobald jemand tippt.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "Die Beschriftung ist zu sehen, bis jemand tippt; danach muss man sie sich merken oder das Feld leeren, um sie wieder zu lesen.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Das Feld zeigt keine Beschriftung: Sein Name stammt nur aus aria-label, verborgenen Elementen oder einem title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screenreader lesen seinen Namen vor, doch wer die Seite sieht, bekommt keine Beschriftung und muss aus der Umgebung erschließen, was einzugeben ist.",
       "formControl_programmaticLabelQuality_description": "Markiert Formularelemente, deren zugänglicher Name von placeholder, title, aria-label oder von aria-labelledby stammt, das nur auf verborgenen Text verweist; keines davon ist eine auf dem Bildschirm sichtbare Beschriftung. Bevorzugen Sie ein sichtbares <label> oder aria-labelledby, das auf sichtbaren Text verweist.",
       "formControl_programmaticLabelQuality_summary_cantTell": "Dieses Formularfeld ist nur durch sein {{method}}-Attribut beschriftet.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Geben Sie ihm ein dauerhaft sichtbares <label>, oder verweisen Sie mit aria-labelledby auf sichtbaren Text. Ein Platzhalter verschwindet, sobald jemand tippt, und ein title erscheint nur beim Darüberfahren.",
@@ -48956,7 +49006,7 @@ const RUNTIME_CATALOG = {
       "html_lang_attr_hint_invalid_alpha3": "„{{subtag}}“ ist ein dreibuchstabiger ISO-639-2-Code; ein lang-Attribut verwendet den zweibuchstabigen Code dieser Sprache: <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Zeitbasierte Medien: Nachweis einer Transkription oder Textalternative",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "Ein <audio> oder <video> hat keine Transkription und keine andere Textalternative, oder der Link, der zu einer zu führen scheint, tut es nicht.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Wer den Ton nicht hören oder das Video nicht sehen kann, erhält nichts von seinem Inhalt, es sei denn, er findet ihn anderswo oder fragt danach.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "Wer den Ton nicht hören oder das Video nicht sehen oder hören kann, verpasst seinen Inhalt, es sei denn, eine Textfassung wird anderswo angeboten.",
       "mediaTranscriptPresent_description": "Findet Audio- und Video-Elemente, bei denen eine Transkription oder eine andere Textalternative im Seiteninhalt nicht eindeutig nachgewiesen ist. Diese Regel ist konservativ ausgelegt und meldet manuelle Überprüfung (cantTell), wenn Nachweise fehlen oder nicht verifiziert werden können.",
       "mediaTranscriptPresent_summary_cantTell_missing": "Auf der Seite wurde kein Transkript und keine andere Textalternative für dieses <{{element}}> gefunden.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Stellen Sie für vorab aufgezeichnete Nur-Audio- oder Nur-Video-Medien eine klar erkennbare Transkription oder eine andere Textalternative bereit, zum Beispiel einen sichtbaren Abschnitt oder Link „Transkription“. Eine Transkription ist nicht nötig, wenn das Medium selbst eine Alternative zu Text auf der Seite ist und klar als solche gekennzeichnet ist.",
@@ -48965,7 +49015,7 @@ const RUNTIME_CATALOG = {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Stellen Sie sicher, dass eine klar erkennbare Transkription oder eine andere Textalternative verfügbar und sichtbar oder programmatisch mit dem Medium auf der Seite verknüpft ist. Eine Transkription ist nicht nötig, wenn das Medium selbst eine Alternative zu Text auf der Seite ist und klar als solche gekennzeichnet ist.",
       "pageTitlePresent_title": "Die Seite hat einen nicht leeren Titel",
       "pageTitlePresent_severity_noTitle_when": "Die Seite hat kein title-Element, oder ihr Titel ist leer oder besteht nur aus Leerraum.",
-      "pageTitlePresent_severity_noTitle_why": "Mit Screenreader ist beim Öffnen kein Seitenname zu hören, und niemand kann die Seite unter Tabs, Fenstern oder im Verlauf unterscheiden, sodass sie nur über ihren Inhalt zu finden und zu erkennen ist.",
+      "pageTitlePresent_severity_noTitle_why": "Screenreader-Nutzende hören beim Öffnen keinen Seitennamen, und wer zwischen Tabs wechselt, sieht nur die Adresse, sodass sich die Seite erst durch Lesen bestätigen lässt.",
       "pageTitlePresent_description": "Prüft, ob die Seite ein nicht leeres <title>-Element enthält.",
       "pageTitlePresent_summary_fail": "Diese Seite hat keinen Titel, oder ihr Titel ist leer.",
       "pageTitlePresent_hint_fail": "Fügen Sie ein <title> hinzu, das sagt, worum es auf der Seite geht oder wozu sie dient.",
@@ -49074,7 +49124,9 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Ändern Sie die Fenstergröße, um zu sehen, welche Wörter {{pseudoElement}} zeichnet, und prüfen Sie, ob jede Farbe dort ihr Verhältnis erreicht; ändern Sie eine Farbe, die es verfehlt.",
       "contrastMinimum_hint_cantTell_outline": "Zoomen Sie hinein und messen Sie die Farbe, die den Großteil jedes Buchstabens bildet, gegen den Hintergrund; sie braucht {{threshold}}:1.",
       "contrastEnhanced_title": "Text erfüllt den erweiterten Farbkontrast (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text liegt unter dem erweiterten Kontrastverhältnis, das seine Größe verlangt, erreicht aber 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Kontrastverhältnis, das WCAG 1.4.3 auf Stufe AA für Text seiner Größe verlangt, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit Sehbehinderung, können Text mit dem Kontrast lesen, den WCAG auf Stufe AA verlangt; mehr Kontrast macht es nur leichter.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text erreicht 3:1, aber nicht 4,5:1, das Verhältnis, das WCAG 1.4.3 auf Stufe AA für nicht großen Text verlangt.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, den WCAG für großen Text und für Grafiken verlangt.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Der Text liegt unter 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder seine Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, den WCAG für Text verlangt.",
@@ -49118,7 +49170,7 @@ const RUNTIME_CATALOG = {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Sein Text „{{text}}“ benennt es nicht: role=\"{{role}}\" verbirgt seinen Inhalt vor Screenreadern. Schreiben Sie diesen Text in aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "Das <img alt=\"{{alt}}\"> darin benennt es nicht: role=\"{{role}}\" verbirgt seinen Inhalt vor Screenreadern. Verschieben Sie den alt-Text in ein aria-label an diesem Element, oder entfernen Sie die Rolle.",
       "targetSizeMinimum_title": "Zeigerziele müssen mindestens 24x24px groß sein oder ausreichend Abstand zu anderen Zielen einhalten",
-      "targetSizeMinimum_severity_underMinimum_when": "Der Teil des Ziels, den ein Zeiger treffen kann, fasst kein Quadrat von 24 × 24 CSS-Pixeln, die Größe, die WCAG 2.5.8 festlegt.",
+      "targetSizeMinimum_severity_underMinimum_when": "Das Ziel fasst kein Quadrat von 24 × 24 CSS-Pixeln und liegt für die Abstandsausnahme zu nah an einem anderen Ziel.",
       "targetSizeMinimum_severity_underMinimum_why": "Menschen mit Tremor oder eingeschränkter Zielgenauigkeit verfehlen es oft oder treffen das Ziel daneben und brauchen mehrere Versuche, um es zu nutzen.",
       "targetSizeMinimum_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, wie WCAG 2.5.8 verlangt, aber nicht die größere Größe, die die Regel verlangen soll.",
       "targetSizeMinimum_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit eingeschränkter Zielgenauigkeit, können ein Ziel der Größe treffen, die WCAG auf Stufe AA verlangt; ein größeres macht es nur leichter.",
@@ -49204,7 +49256,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_severity_partly_when": "Elemente können den Fokus teilweise verdeckt hinter einem solchen Kasten erhalten, keines ganz.",
       "focusNotObscuredMinimum_severity_partly_why": "Ein Teil des fokussierten Elements bleibt sichtbar, sodass man beim sehenden Arbeiten mit der Tastatur meist noch, mit Mühe, erkennt, wo der Fokus ist.",
       "focusNotObscuredMinimum_severity_behindModal_when": "Ein modaler Dialog ist geöffnet, und Elemente dahinter können weiterhin den Fokus erhalten.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "Der Fokus verlässt den Dialog zu Inhalten, die niemand sieht, und wer sehend die Tastatur nutzt, verliert ihn aus den Augen.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "Der Fokus wandert zu Elementen unter dem Dialog, sodass wer sehend die Tastatur nutzt, nicht sieht, wo er ist, und die Orientierung verliert.",
       "focusNotObscuredMinimum_description": "Prüft, dass kein Element in der Tab-Reihenfolge den Fokus ganz verdeckt hinter Inhalt erhalten kann, den die Seite an Ort und Stelle hält, etwa einer fixierten Kopf- oder Fußzeile oder einem Cookie-Banner.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus ganz verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus teilweise verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
@@ -49219,7 +49271,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredEnhanced_severity_partly_when": "Elemente können den Fokus teilweise verdeckt hinter einem solchen Kasten erhalten, keines ganz.",
       "focusNotObscuredEnhanced_severity_partly_why": "Ein Teil des fokussierten Elements bleibt sichtbar, sodass man beim sehenden Arbeiten mit der Tastatur meist noch, mit Mühe, erkennt, wo der Fokus ist.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "Ein modaler Dialog ist geöffnet, und Elemente dahinter können weiterhin den Fokus erhalten.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Der Fokus verlässt den Dialog zu Inhalten, die niemand sieht, und wer sehend die Tastatur nutzt, verliert ihn aus den Augen.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "Der Fokus wandert zu Elementen unter dem Dialog, sodass wer sehend die Tastatur nutzt, nicht sieht, wo er ist, und die Orientierung verliert.",
       "focusNotObscuredEnhanced_description": "Prüft, dass kein Element in der Tab-Reihenfolge den Fokus mit einem verdeckten Teil hinter Inhalt erhalten kann, den die Seite an Ort und Stelle hält, etwa einer fixierten Kopf- oder Fußzeile oder einem Cookie-Banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus ganz verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus teilweise verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
@@ -49234,7 +49286,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_lean_caution_userOpened": "Hat der Benutzer diesen Inhalt geöffnet und kann ihn schließen, ohne den Fokus zu bewegen, etwa mit Escape, ist es erfüllt.",
       "linkNamePresent_title": "Links haben einen zugänglichen Namen",
       "linkNamePresent_severity_nameMissing_when": "Der Link hat keinen zugänglichen Namen, oder sein Name konnte nicht gelesen werden.",
-      "linkNamePresent_severity_nameMissing_why": "Screenreader-Nutzende können nur aus dem Umfeld erschließen, wohin der Link führt, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
+      "linkNamePresent_severity_nameMissing_why": "Der Link hat keinen Namen; Screenreader-Nutzende können nicht erkennen, wohin er führt, und ihn nicht unter den anderen Links auswählen, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
       "linkNamePresent_description": "Prüft, ob Links einen nicht leeren zugänglichen Namen aufweisen.",
       "linkNamePresent_summary_fail": "Dieser Link hat keinen zugänglichen Namen.",
       "linkNamePresent_hint_fail": "Geben Sie dem Link Text oder einen Namen mit aria-label, damit Screenreader-Nutzende wissen, wohin er führt.",
@@ -49244,7 +49296,7 @@ const RUNTIME_CATALOG = {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Prüfen Sie seinen Namen im Barrierefreiheitsbaum des Browsers; auch Browser lesen so tief verschachtelten Inhalt nicht mehr, geben Sie dem Link daher ein aria-label oder sichtbaren Text weit oben.",
       "buttonNamePresent_title": "Schaltflächen haben einen zugänglichen Namen",
       "buttonNamePresent_severity_nameMissing_when": "Die Schaltfläche hat keinen zugänglichen Namen, oder ihr Name konnte nicht gelesen werden.",
-      "buttonNamePresent_severity_nameMissing_why": "Screenreader-Nutzende können nur aus dem Umfeld erschließen, was die Schaltfläche tut, und Menschen mit Spracheingabe können sie nicht beim Namen aufrufen.",
+      "buttonNamePresent_severity_nameMissing_why": "Die Schaltfläche hat keinen Namen; Screenreader-Nutzende können nicht erkennen, was sie tut, bevor sie sie betätigen, und Menschen mit Spracheingabe können sie nicht beim Namen aufrufen.",
       "buttonNamePresent_description": "Prüft, ob Schaltflächen einen nicht leeren zugänglichen Namen aufweisen.",
       "buttonNamePresent_summary_fail": "Diese Schaltfläche hat keinen zugänglichen Namen.",
       "buttonNamePresent_summary_fail_otherRole": "Dieses <{{element}}> hat die Rolle {{role}} und keinen zugänglichen Namen.",
@@ -49280,7 +49332,7 @@ const RUNTIME_CATALOG = {
       "dialogNamePresent_hint_headingNoId": "Seine Überschrift {{tag}} „{{text}}“ ist nicht mit ihm verknüpft. Geben Sie der Überschrift eine id und lassen Sie das aria-labelledby des Dialogs darauf verweisen, damit Screenreader diese Überschrift als seinen Namen ansagen.",
       "menuitemNamePresent_title": "Menüeinträge haben einen zugänglichen Namen",
       "menuitemNamePresent_severity_nameMissing_when": "Der Menüeintrag hat keinen zugänglichen Namen, oder sein Name konnte nicht gelesen werden.",
-      "menuitemNamePresent_severity_nameMissing_why": "Screenreader-Nutzende können nur aus dem Umfeld erschließen, was der Menüeintrag tut, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
+      "menuitemNamePresent_severity_nameMissing_why": "Der Menüeintrag hat keinen Namen; Screenreader-Nutzende können nicht erkennen, was er tut, bevor sie ihn wählen, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
       "menuitemNamePresent_description": "Prüft, ob Menüeinträge (role=\"menuitem*\", einschließlich Checkbox-/Radio-Varianten) einen nicht leeren zugänglichen Namen aufweisen.",
       "menuitemNamePresent_summary_fail": "Dieser Menüeintrag hat keinen zugänglichen Namen.",
       "menuitemNamePresent_hint_fail": "Stellen Sie sichtbaren Text bereit, der nicht vor assistiven Technologien verborgen ist, oder stellen Sie aria-label oder aria-labelledby bereit.",
@@ -49485,7 +49537,7 @@ const RUNTIME_CATALOG = {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "Dieses Element ist durch sein Tag bereits generisch, daher ändert role=\"generic\" nichts an dem, was bereitgestellt wird.",
       "ariaValidAttr_title": "aria-*-Attribute müssen echte, definierte ARIA-Attribute sein",
       "ariaValidAttr_severity_attrUnknown_when": "Ein aria-*-Attributname, den WAI-ARIA nicht definiert, etwa ein Tippfehler.",
-      "ariaValidAttr_severity_attrUnknown_why": "Assistive Technologien stellen es nie bereit, sodass Screenreader-Nutzende den Namen, Zustand oder die Eigenschaft nicht erhalten, die es angeben sollte.",
+      "ariaValidAttr_severity_attrUnknown_why": "Assistive Technologien ignorieren es, sodass Screenreader-Nutzende die Eigenschaft nicht erhalten, die es angeben sollte; das Element und sein Inhalt werden aber weiterhin bereitgestellt.",
       "ariaValidAttr_description": "Prüft, ob jeder im DOM vorhandene aria-*-Attributname ein echtes, durch die WAI-ARIA-Spezifikation definiertes Attribut ist.",
       "ariaValidAttr_summary_fail": "{{attr}} ist kein erkanntes ARIA-Attribut.",
       "ariaValidAttr_hint_fail": "Korrigieren Sie den Attributnamen, falls es ein Tippfehler ist, oder entfernen Sie das Attribut.",
@@ -49562,7 +49614,7 @@ const RUNTIME_CATALOG = {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "Eine Zelle (cell) kann nicht ausgewählt werden: aria-selected wird auf einer gridcell unterstützt. Wenn die Zellen auswählbar sind, geben Sie der Tabelle role=\"grid\"; andernfalls entfernen Sie aria-selected.",
       "ariaProhibitedAttr_title": "ARIA-Benennungsattribute dürfen nicht bei Rollen verwendet werden, die sie untersagen",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby oder aria-roledescription auf einem Element, dessen Rolle oder fehlende Rolle es nicht erlaubt.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Assistive Technologien geben das Attribut möglicherweise nicht aus, sodass Screenreader-Nutzende verpassen können, was es sagt; das Element ist kein Bedienelement, das einen Namen braucht.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "Wer einen Screenreader nutzt, hört die Beschriftung oder Rollenbeschreibung, die das Attribut angibt, womöglich nicht, der Inhalt des Elements wird aber weiterhin vorgelesen.",
       "ariaProhibitedAttr_description": "Prüft, ob aria-label/aria-labelledby nicht bei WAI-ARIA-Rollen vorhanden sind, deren Spezifikation die ARIA-Benennung ausdrücklich untersagt (z. B. generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} ist bei role=\"{{role}}\" untersagt.",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} ist bei einem <{{element}}> untersagt, dessen Rolle {{role}} keinen Namen erhalten kann.",
@@ -49687,8 +49739,8 @@ const RUNTIME_CATALOG = {
       "iframeNamePresent_hint_fail": "Fügen Sie ein title-Attribut, aria-label oder aria-labelledby hinzu, das sagt, was der Frame enthält.",
       "iframeNamePresent_hint_fail_nameAttr": "Sein name=\"{{frameName}}\" ist ein Ziel für Links und Formulare, kein Name, den Screenreader lesen. Schreiben Sie den Text in ein title-Attribut.",
       "iframeTitleUnique_title": "Eindeutige Frame-Titel (veraltet)",
-      "iframeTitleUnique_severity_titleShared_when": "Frames haben denselben Titel.",
-      "iframeTitleUnique_severity_titleShared_why": "Screenreader-Nutzende können die Frames nicht am Namen unterscheiden und müssen jeden betreten und seinen Inhalt lesen, um den gesuchten zu finden.",
+      "iframeTitleUnique_severity_retired_when": "Nie: Die Regel ist veraltet und meldet nichts; ob Frames mit gleichem Namen denselben Inhalt einbetten, fragt identical-iframes-same-purpose.",
+      "iframeTitleUnique_severity_retired_why": "Eine Regel, die nichts meldet, hat keinen Befund zu bewerten.",
       "iframeTitleUnique_description": "Seit Version 1.8.0 veraltet, liefert diese Regel immer notApplicable: Ob Frames mit demselben Namen dieselbe Ressource einbetten, prüft identical-iframes-same-purpose.",
       "identicalIframesSamePurpose_title": "Frames mit demselben Namen betten dieselbe Ressource ein",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Frames teilen sich einen zugänglichen Namen, betten aber unterschiedliche Ressourcen ein oder Ressourcen, die nicht verglichen werden konnten.",
@@ -49755,7 +49807,7 @@ const RUNTIME_CATALOG = {
       "ariaHiddenBody_hint_failHtml": "Entfernen Sie aria-hidden von <html>. Verbergen Sie stattdessen einzelne Elemente, falls das die Absicht war.",
       "listChildrenValid_title": "Listen dürfen direkt nur Listenelemente enthalten",
       "listChildrenValid_severity_notListItem_when": "Die Liste enthält etwas, das keines ihrer Listenelemente ist: ein anderes Element, Text oder ein li, dessen Rolle listitem ersetzt.",
-      "listChildrenValid_severity_notListItem_why": "Wer einen Screenreader nutzt, hört eine falsche Zahl von Einträgen oder trifft auf Inhalt außerhalb jedes Listenelements, sodass Länge und Gliederung der Liste nur durch vollständiges Lesen erkennbar sind.",
+      "listChildrenValid_severity_notListItem_why": "Wer einen Screenreader nutzt, hört womöglich eine falsche Zahl von Einträgen oder trifft auf Inhalt außerhalb jedes Listenelements, der Inhalt selbst bleibt aber lesbar.",
       "listChildrenValid_description": "Prüft, ob <ul>/<ol>-Elemente als direkte Kinder nur <li>, <script> oder <template> haben.",
       "listChildrenValid_summary_fail": "Dieses <{{element}}> enthält ein direktes Kind, das kein Listenelement ist: {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Direkt in <ul> oder <ol> dürfen nur <li>, <script> und <template> stehen; verschieben Sie anderes Markup in ein <li>.",
@@ -49763,7 +49815,7 @@ const RUNTIME_CATALOG = {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Entfernen Sie die Rolle vom <li>, nehmen Sie das Element aus der Liste, oder geben Sie der Liste selbst die Rolle, die ihre Kinder brauchen, etwa tablist für Tabs.",
       "listitemParentValid_title": "Listenelemente müssen sich innerhalb eines Listen-Containers befinden",
       "listitemParentValid_severity_notInList_when": "Ein li steht in keiner Liste: Sein übergeordnetes Element ist keine Liste oder ein ul, ol oder menu, dessen Rolle list ersetzt.",
-      "listitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass der Eintrag zu einer Liste gehört, oder trifft in einem Widget wie einer Tab-Liste oder einem Menü auf einen Eintrag, den es nicht erwartet, sodass die Gliederung erst durch Lesen erschlossen werden muss.",
+      "listitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass der Eintrag zu einer Liste gehört, oder trifft in einem Widget wie einer Tab-Liste oder einem Menü auf ihn, das ihn nicht erwartet; sein Inhalt bleibt aber lesbar.",
       "listitemParentValid_description": "Prüft, ob <li>-Elemente von <ul>, <ol>, <menu> oder einem Element mit role=\"list\" enthalten sind.",
       "listitemParentValid_summary_fail": "Das übergeordnete Element (<{{parentElement}}>) dieses Listenelements ist kein Listen-Container.",
       "listitemParentValid_hint_fail": "Platzieren Sie dieses <li> in einem <ul> oder <ol>, oder geben Sie seinem Elternelement role=\"list\".",
@@ -49804,7 +49856,7 @@ const RUNTIME_CATALOG = {
       "liveRegionAnnouncements_lean_caution_modal": "Ob dieser Text eine Statusmeldung war, die der Nutzer brauchte, muss ein Mensch beurteilen: Die Seite kann ihre Meldungen auch an eine Live-Region im Dialog geben.",
       "definitionListChildrenValid_title": "Beschreibungslisten müssen korrekt strukturiert sein",
       "definitionListChildrenValid_severity_unpaired_when": "Die Beschreibungsliste enthält etwas anderes als Begriffe und ihre Beschreibungen, einen Begriff ohne Beschreibung oder eine Beschreibung vor dem ersten Begriff.",
-      "definitionListChildrenValid_severity_unpaired_why": "Wer einen Screenreader nutzt, erfährt nicht zuverlässig, welche Beschreibung zu welchem Begriff gehört, und muss die Paare allein aus dem Text erschließen.",
+      "definitionListChildrenValid_severity_unpaired_why": "Wer einen Screenreader nutzt, erfährt womöglich nicht, welche Beschreibung zu welchem Begriff gehört, doch meist macht der Text die Paare deutlich.",
       "definitionListChildrenValid_description": "Prüft, ob <dl>-Elemente direkt nur <dt>/<dd>-Gruppen (optional in einem einzigen <div> verpackt), <script>, <template> oder <style> enthalten.",
       "definitionListChildrenValid_summary_fail_invalidChild": "Diese Beschreibungsliste enthält ein direktes oder verpacktes Kind, das nicht Teil einer dt/dd-Gruppe ist: {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "Verwenden Sie innerhalb von <dl> nur <dt>/<dd> (optional in einem einzigen <div> verpackt), <script>, <template> oder <style>.",
@@ -49820,7 +49872,7 @@ const RUNTIME_CATALOG = {
       "definitionListChildrenValid_summary_fail_order_end": "In dieser Beschreibungsliste folgt auf das letzte <dt>{{#lastTerm}} („{{lastTerm}}“){{/lastTerm}} kein <dd>.",
       "dlitemParentValid_title": "Beschreibungslisten-Elemente müssen sich innerhalb einer Beschreibungsliste befinden",
       "dlitemParentValid_severity_notInList_when": "Ein dt oder dd steht nicht in einer dl, weder direkt noch über ein einzelnes div.",
-      "dlitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass Begriff und Beschreibung zusammengehören, und muss die Zuordnung allein aus dem Text erschließen.",
+      "dlitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass Begriff und Beschreibung zusammengehören, doch meist macht der Text es deutlich.",
       "dlitemParentValid_description": "Prüft, ob <dt>/<dd>-Elemente von einem <dl> enthalten sind, direkt oder über ein umschließendes <div>.",
       "dlitemParentValid_summary_fail": "Das übergeordnete Element (<{{parentElement}}>) dieses <{{element}}> ist keine Beschreibungsliste.",
       "dlitemParentValid_hint_fail": "Platzieren Sie dieses <dt>/<dd> innerhalb eines <dl>, direkt oder in einem einzigen <div> verpackt.",
@@ -49828,7 +49880,7 @@ const RUNTIME_CATALOG = {
       "dlitemParentValid_hint_fail_wrapped": "Entfernen Sie den zusätzlichen Wrapper, sodass das <{{element}}> direkt im <dl> oder in einem <div> direkt darin liegt.",
       "duplicateId_title": "IDs müssen eindeutig sein",
       "duplicateId_severity_sharedId_when": "Zwei oder mehr Elemente im selben Baum haben dieselbe ID.",
-      "duplicateId_severity_sharedId_why": "Alles, was auf die ID verweist, etwa ein Label, eine Beschreibung oder ein seiteninterner Link, erreicht nur das erste davon, sodass man auf das falsche Element geführt werden kann.",
+      "duplicateId_severity_sharedId_why": "Die meisten Verwendungen einer ID berühren die Zugänglichkeit nicht; ein seiteninterner Link darauf kann beim ersten Element landen statt beim gemeinten.",
       "duplicateId_description": "Prüft, dass jeder nicht leere Wert eines id-Attributs innerhalb seines eigenen Dokument- oder Shadow-Baums eindeutig ist.",
       "duplicateId_summary_fail": "Die ID „{{id}}“ wird an {{count}} Elementen im selben Baum verwendet.",
       "duplicateId_hint_fail": "Geben Sie jedem Element eine eigene ID. Eine doppelte ID bricht <label for>, Sprungmarken, getElementById und jedes ID-Referenz-Attribut – alle greifen nur auf den ersten Treffer zu.",
@@ -50112,8 +50164,12 @@ const RUNTIME_CATALOG = {
       "tableDuplicateName_hint_cantTell": "Entfernen Sie das summary-Attribut, oder sagen Sie darin etwas, das die Beschriftung nicht sagt.",
       "tableDuplicateName_lean_why": "Beschriftung und Zusammenfassung der Tabelle sagen dasselbe, es wird also zweimal vorgelesen.",
       "metaViewportLarge_title": "Der Viewport-Meta-Tag sollte ein Zoomen bis zu 500 % erlauben",
-      "metaViewportLarge_severity_zoomCapped_when": "Der Viewport-Meta-Tag beendet das Zoomen vor 500 %.",
-      "metaViewportLarge_severity_zoomCapped_why": "Wer weiter als die von WCAG geforderten 200 % zoomen muss, kommt nicht so weit wie nötig; eine Grenze unter 200 % ist zudem ein Fehler von meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "Das Tag begrenzt das Zoomen auf 200 % oder mehr, aber unter 500 %: ein maximum-scale von 2 bis unter 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "Wer deutlich weiter als 200 % zoomen muss, kann die Seite nicht so weit vergrößern wie nötig.",
+      "metaViewportLarge_severity_zoomCapped_when": "Das Tag erlaubt das Zoomen, begrenzt es aber auf über 100 % und unter 200 %: ein maximum-scale über 1 und unter 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf die 200 %, die WCAG verlangt, sodass mancher Text für sie zu klein bleiben kann.",
+      "metaViewportLarge_severity_zoomDisabled_when": "Das Tag schaltet das Zoomen aus: user-scalable=no oder ein maximum-scale von 1 oder weniger.",
+      "metaViewportLarge_severity_zoomDisabled_why": "Menschen mit Sehbehinderung können die Seite per Fingerzoom gar nicht vergrößern und sind auf Browsereinstellungen angewiesen, die das womöglich nicht aufheben.",
       "metaViewportLarge_description": "Prüft, ob <meta name=\"viewport\"> nicht user-scalable=no oder maximum-scale unter 5 (500 %) setzt.",
       "metaViewportLarge_summary_cantTell": "Dieses viewport-Meta-Tag verhindert, dass Nutzende wie empfohlen auf 500 % vergrößern.",
       "metaViewportLarge_hint_cantTell": "Entfernen Sie user-scalable=no, und setzen Sie maximum-scale auf mindestens 5 oder lassen Sie es weg.",
@@ -50176,13 +50232,13 @@ const RUNTIME_CATALOG = {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "Der Einfügehandler des Feldes bricht das Einfügen nur ab, und ein vor den Skripten der Seite installierter Hook hat weder am Feld noch um es herum, am Dokument oder am Fenster einen anderen Einfüge-Listener gesehen; nichts setzt den eingefügten Text wieder ein.",
       "htmlXmlLangMismatch_title": "lang und xml:lang dürfen sich nicht widersprechen",
       "htmlXmlLangMismatch_severity_conflict_when": "Die Attribute lang und xml:lang des html-Elements nennen unterschiedliche primäre Sprachen.",
-      "htmlXmlLangMismatch_severity_conflict_why": "Eine der beiden Angaben ist falsch, und wo Browser oder Screenreader diese verwenden, wird die ganze Seite in der falschen Sprache und falsch ausgesprochen vorgelesen.",
+      "htmlXmlLangMismatch_severity_conflict_why": "Ist die Sprache, die Browser verwenden, die falsche, liest ein Screenreader die Seite mit falscher Aussprache vor.",
       "htmlXmlLangMismatch_description": "Prüft, ob die Attribute lang und xml:lang des <html>-Elements dieselbe Hauptsprache deklarieren, wenn beide vorhanden sind.",
       "htmlXmlLangMismatch_summary_fail": "Die Attribute lang („{{lang}}“) und xml:lang („{{xmlLang}}“) deklarieren unterschiedliche Sprachen.",
       "htmlXmlLangMismatch_hint_fail": "Lassen Sie lang und xml:lang dieselbe Hauptsprache deklarieren, oder entfernen Sie das veraltete Attribut xml:lang.",
       "avoidInlineSpacing_title": "Inline-Stile dürfen Nutzende nicht daran hindern, Textabstände zu vergrößern",
       "avoidInlineSpacing_severity_spacingBlocked_when": "Ein Inline-Stil erzwingt mit !important einen Zeilen-, Zeichen- oder Wortabstand unterhalb dessen, was WCAG 1.4.12 verlangt.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "Menschen, die zum Lesen größere Abstände brauchen, wie viele mit Legasthenie oder Sehbehinderung, können sie auf diesen Text nicht anwenden.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "Wer zum Lesen größere Textabstände einstellt, wie viele Menschen mit Legasthenie, kann sie für diesen Text mit Werkzeugen, die die Seite umgestalten, nicht vergrößern, er bleibt aber so lesbar, wie er ist.",
       "avoidInlineSpacing_description": "Prüft, dass ein per !important erzwungener Wert für line-height, letter-spacing oder word-spacing bereits die Abstände erreicht, die Nutzende anwenden können müssen (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), sodass dem Nutzer nichts zu überschreiben bleibt.",
       "avoidInlineSpacing_summary_fail": "Der Inline-Stil dieses Elements erzwingt {{declarations}} mit !important{{#fontSizePx}} bei seiner Schriftgröße von {{fontSizePx}}px{{/fontSizePx}}, unterhalb der Abstände, die Nutzende anwenden können müssen ({{limits}}), daher können sie sie nicht vergrößern.",
       "avoidInlineSpacing_hint_fail": "Entfernen Sie !important bei den Abständen im Inline-Stil, oder setzen Sie einen Wert, der die Vorgabe bereits erfüllt: {{limits}}.",
@@ -50234,13 +50290,13 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_severity_wordEnd_when": "Nur das Ende des letzten Worts wird abgeschnitten: Buchstaben, keine Ziffer und kein Symbol, und der Anfang des Worts ist noch zu sehen.",
       "textSpacingContentLoss_severity_wordEnd_why": "Das Wort lässt sich meist noch aus dem Sichtbaren lesen, auch wenn der Text nicht vollständig ist.",
       "textSpacingContentLoss_severity_partlyCut_when": "Eine Zeile reicht um weniger als die Hälfte ihrer Größe über den Rand ihres Felds hinaus.",
-      "textSpacingContentLoss_severity_partlyCut_why": "Ist sie nicht lesbar, geht nur ein Teil ihrer Buchstaben verloren, keine ganzen Wörter.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Nur ein Teil der Buchstaben der Zeile wird abgeschnitten, sodass der Text meist noch lesbar ist.",
       "textSpacingContentLoss_severity_contentLost_when": "Ein ganzes Wort oder mehr, eine Ziffer oder ein Symbol oder der ganze Text wird abgeschnitten, oder Text wird über anderen Text gezeichnet oder ist nicht erreichbar.",
       "textSpacingContentLoss_severity_contentLost_why": "Wörter, Zahlen oder ganze Beschriftungen sind mit den Abständen, die jemand braucht, nicht mehr lesbar.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "Ein Stylesheet erzwingt einen Abstand mit !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "Eigene Abstände einer Person wirken auf diesen Text nicht, sodass er so nicht lesbar gemacht werden kann.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Wer zum Lesen größere Textabstände einstellt, wie viele Menschen mit Legasthenie, kann sie für diesen Text mit Werkzeugen, die die Seite umgestalten, nicht vergrößern, er bleibt aber so lesbar, wie er ist.",
       "textSpacingContentLoss_severity_notChecked_when": "Die Abstände konnten nicht angewendet werden, oder nicht der ganze Text wurde gemessen.",
-      "textSpacingContentLoss_severity_notChecked_why": "Ungeprüfter Text kann überall abgeschnitten sein, genauso stark wie jeder andere.",
+      "textSpacingContentLoss_severity_notChecked_why": "Ein Teil des Textes wurde nicht geprüft, sodass Wörter darin für Menschen, die Textabstände vergrößern, abgeschnitten sein können.",
       "metaRefreshNoExceptions_title": "Die Seite darf keinen zeitgesteuerten Meta-Refresh verwenden (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "Die Seite lädt sich nach einer Verzögerung von mehr als 20 Stunden neu oder leitet weiter.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "Eine so späte Änderung unterbricht kaum jemanden, auch wenn sie weiterhin geschieht, ohne dass Nutzende es verlangen.",
@@ -50290,7 +50346,7 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "Dieser Link in einem Textblock unterscheidet sich vom umgebenden Text nur durch seine Farbe, mit {{ratio}}:1, bevor die Deckkraft eines Vorfahren beide verblassen lässt, was sie näher zusammenrückt. Das genügt nur, wenn die Farben, wie sie gezeichnet werden, noch 3:1 erreichen und Hover und Fokus auf dem Link auch ein Merkmal außer der Farbe zeigen, etwa eine Unterstreichung.",
       "noAutoplayAudio_title": "Automatisch abgespieltes Audio sollte einen Mechanismus zum Pausieren/Stoppen oder zur Lautstärkeregelung bieten",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Ton wird von selbst länger als 3 Sekunden abgespielt, ohne ein Bedienelement auf der Seite, um ihn zu pausieren, zu stoppen oder leiser zu stellen.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Screenreader-Nutzende hören ihren Screenreader nicht über den Ton hinweg und können die Seite erst nutzen, wenn er endet oder sie die Seite verlassen.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "Screenreader-Nutzende hören ihren Screenreader über den Ton hinweg kaum und können ihn nur mit System- oder Browsersteuerungen stoppen, die ohne zu hören schwer zu erreichen sind.",
       "noAutoplayAudio_description": "Markiert <audio>/<video>-Elemente, die unstummgeschaltet automatisch abspielen und kein natives controls-Attribut haben, sowie <embed>-, <object>- oder <bgsound>-Elemente, die Ton abspielen können, zur manuellen Prüfung, ob der Ton länger als 3 Sekunden spielt.",
       "noAutoplayAudio_summary_cantTell": "Dieses Element spielt Audio automatisch ab, ohne eingebaute Möglichkeit, es anzuhalten, zu stoppen oder die Lautstärke zu ändern.",
       "noAutoplayAudio_hint_cantTell": "Wenn es länger als 3 Sekunden spielt, fügen Sie das Attribut controls oder eigene Bedienelemente hinzu, damit Nutzende es anhalten, stoppen oder seine Lautstärke unabhängig von der Systemlautstärke ändern können.",
@@ -50308,7 +50364,7 @@ const RUNTIME_CATALOG = {
       "noAutoplayAudio_lean_caution_obsolete": "Ältere Browser spielen es noch ab.",
       "videoCaption_title": "Voraufgezeichnetes Video sollte vollständige Untertitel bereitstellen",
       "videoCaption_severity_captionsMissing_when": "Ein Video, dessen Ton Informationen trägt, hat keine Untertitel (captions).",
-      "videoCaption_severity_captionsMissing_why": "Gehörlose und schwerhörige Menschen erhalten nichts von seinen Dialogen und Geräuschen, es sei denn, eine Transkription oder eine andere Fassung wird anderswo angeboten.",
+      "videoCaption_severity_captionsMissing_why": "Gehörlose und schwerhörige Menschen verpassen die Dialoge und Geräusche des Videos, es sei denn, eine Transkription oder eine untertitelte Fassung wird anderswo angeboten.",
       "videoCaption_severity_captionsIncomplete_when": "Die Untertitel oder subtitles eines Videos lassen Dialoge, die sprechende Person oder wichtige Geräusche aus.",
       "videoCaption_severity_captionsIncomplete_why": "Gehörlose und schwerhörige Menschen folgen dem Video größtenteils, verpassen aber, was die Untertitel auslassen.",
       "videoCaption_description": "Fragt bei jedem <video> nach: ohne <track kind=\"captions\">-Kind, ob es eine Tonspur hat, die Untertitel für Hörgeschädigte braucht (eine Untertitelspur allein kann nur eine Übersetzung sein); mit einem, ob die Untertitel vollständig sind und zum Ton passen.",
@@ -50352,7 +50408,7 @@ const RUNTIME_CATALOG = {
       "identicalLinksSamePurpose_lean_caution_genericName": "Verschiedene Adressen können dieselbe Ressource sein, etwa ein Spiegel oder eine lokalisierte Fassung.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription müssen ein Nicht-Braille-Äquivalent haben",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel auf einem Element ohne anderen zugänglichen Namen, oder aria-brailleroledescription ohne aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "Der Brailletext ersetzt nichts, sodass jemand mit Sprachausgabe oder mit Braille ohne Unterstützung dafür weder Beschriftung noch Rollenbeschreibung daraus erhält; Rolle und Inhalt des Elements bleiben erhalten.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "Wer einen Screenreader mit Sprachausgabe nutzt, oder Braille, wo es nicht unterstützt wird, erhält daraus weder Beschriftung noch Rollenbeschreibung.",
       "ariaBrailleEquivalent_description": "Prüft, ob Elemente, die aria-braillelabel verwenden, auch einen regulären zugänglichen Namen haben, und Elemente, die aria-brailleroledescription verwenden, auch aria-roledescription haben.",
       "ariaBrailleEquivalent_summary_fail_label": "Dieses Element hat aria-braillelabel, aber keinen zugänglichen Namen, sein Nicht-Braille-Äquivalent.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel ist eine Braille-spezifische Ergänzung, kein Ersatz — geben Sie dem Element zusätzlich einen zugänglichen Namen (zum Beispiel über sichtbaren Text, aria-label oder aria-labelledby).",
@@ -50377,7 +50433,7 @@ const RUNTIME_CATALOG = {
       "ariaConditionalAttr_lean_caution_shown": "Der angezeigte Text kann ein ständiger Hinweis statt eines Fehlers sein.",
       "ariaCheckedStateMismatch_title": "Das aria-checked eines nativen Kontrollkästchens/Optionsfelds sollte seinem tatsächlichen Zustand entsprechen",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Assistive Technologien melden den Zustand, den aria-checked angibt, nicht den, in dem sich das Kontrollkästchen oder Optionsfeld befindet.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Wer einen Screenreader nutzt, erhält möglicherweise den falschen Zustand und muss die Auswahl auf anderem Weg prüfen, obwohl das Bedienelement funktioniert.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Wer einen Screenreader nutzt, erhält den falschen Zustand und lässt womöglich eine falsche Auswahl stehen, wenn er sie nicht auf anderem Weg prüft.",
       "ariaCheckedStateMismatch_description": "Markiert ein natives <input type=\"checkbox\">/<input type=\"radio\">, dessen expliziter aria-checked-Wert nicht mit seinem tatsächlichen aktivierten/unbestimmten Zustand übereinstimmt, zur manuellen Überprüfung.",
       "ariaCheckedStateMismatch_summary_cantTell": "Der aria-checked-Wert dieses Elements stimmt nicht mit seinem tatsächlichen aktivierten/unbestimmten Zustand überein.",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "Dieses <input type=\"{{type}}\"> hat aria-checked=\"{{written}}\", ist aber aktiviert.",
@@ -50467,7 +50523,7 @@ const RUNTIME_CATALOG = {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "Ein Scan während einer Aktualisierung der Seite kann das Feld erfassen, bevor ein Skript die Meldung hinzufügt.",
       "labelForValid_title": "Das for-Attribut einer Beschriftung sollte ein Bedienelement nennen, das sie beschriften kann",
       "labelForValid_severity_labelsNothing_when": "Das for-Attribut der Beschriftung nennt kein Element oder eines, das sich nicht beschriften lässt.",
-      "labelForValid_severity_labelsNothing_why": "Ein Klick auf die Beschriftung fokussiert nichts; ob ein Feld ohne Namen bleibt, bewerten die Regeln, die Namen prüfen.",
+      "labelForValid_severity_labelsNothing_why": "Ein Klick auf die Beschriftung führt zu keinem Feld, sodass Menschen, die auf ihre größere Klickfläche angewiesen sind, wie viele mit eingeschränkter Feinmotorik, das Feld selbst treffen müssen.",
       "labelForValid_description": "Markiert zur manuellen Prüfung eine Beschriftung, deren for-Attribut kein Element nennt oder eines, das sich nicht beschriften lässt, sodass sie nichts beschriftet.",
       "labelForValid_summary_cantTell_missing": "Das for=\"{{for}}\" dieser Beschriftung nennt kein Element, daher beschriftet sie nichts.",
       "labelForValid_summary_cantTell_notLabelable": "Das for=\"{{for}}\" dieser Beschriftung nennt ein <{{element}}>, das sich nicht beschriften lässt, daher beschriftet sie nichts.",
@@ -50476,7 +50532,7 @@ const RUNTIME_CATALOG = {
       "labelForValid_lean_why_targetMissing": "Das for-Attribut des Labels nennt kein Element; das Label beschriftet also nichts.",
       "controlNameTitleOnly_title": "Ein Button oder Link sollte seinen Namen nicht nur aus seinem title erhalten",
       "controlNameTitleOnly_severity_titleOnlyName_when": "Der einzige Name des Buttons oder Links ist sein title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Screenreader lesen den Namen vor, doch wer Tastatur oder Touchscreen nutzt, sieht ihn nie und muss sich an das halten, was das Bedienelement zeigt.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Wer sehend Tastatur, Touchscreen oder Spracheingabe nutzt, sieht den Namen nie und muss am Symbol erraten, was das Bedienelement tut.",
       "controlNameTitleOnly_description": "Meldet einen Button oder Link, dessen einziger zugänglicher Name sein title-Attribut ist, das nur beim Überfahren mit der Maus erscheint, zur manuellen Prüfung.",
       "controlNameTitleOnly_summary_cantTell_button": "Der einzige Name dieses Buttons ist sein title, der nur beim Überfahren mit der Maus erscheint.",
       "controlNameTitleOnly_summary_cantTell_link": "Der einzige Name dieses Links ist sein title, der nur beim Überfahren mit der Maus erscheint.",
@@ -50489,7 +50545,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_severity_partRotated_when": "Eine Stilregel für eine Ausrichtung dreht ein Element um eine Vierteldrehung, das nicht den Inhalt der Seite enthält.",
       "cssOrientationLock_severity_partRotated_why": "Für Menschen, deren Gerät in dieser Ausrichtung fest montiert ist, erscheint nur dieser Teil seitlich gedreht; der Rest der Seite lässt sich wie gewohnt lesen.",
       "cssOrientationLock_severity_notChecked_when": "Einige Stylesheets konnten nicht gelesen werden.",
-      "cssOrientationLock_severity_notChecked_why": "Ein ungelesenes Stylesheet könnte die Seite für Menschen, deren Gerät in einer Ausrichtung fest montiert ist, seitlich drehen.",
+      "cssOrientationLock_severity_notChecked_why": "Ein Stylesheet, das nicht gelesen werden konnte, kann für Menschen, deren Gerät in einer Ausrichtung fest montiert ist, Inhalte ausblenden oder drehen.",
       "cssOrientationLock_description": "Prüft, ob keine @media (orientation: portrait|landscape)-Regel ein transform: rotate(...) auf der Seite setzt, eine bekannte Technik, um die Geräteausrichtung zu umgehen, und fragt nach jeder solchen Regel, die den Hauptinhalt der Seite ausblendet.",
       "cssOrientationLock_summary_fail": "Eine Media Query „{{mediaText}}“ dreht „{{selectorText}}“ und legt die Seite damit auf eine Ausrichtung fest.",
       "cssOrientationLock_summary_fail_unknownSelector": "Eine \"{{mediaText}}\"-Media-Query dreht ein Element ohne lesbaren Selektor und sperrt die Seite auf eine Ausrichtung.",
@@ -50511,7 +50567,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_lean_why_fontSheets": "Jedes nicht lesbare Stylesheet stammt von einem Webfont-Dienst, der nur Schriftdefinitionen liefert.",
       "ariaText_title": "Elemente mit role=\"text\" sollten keine fokussierbaren Nachfahren haben",
       "ariaText_severity_focusableInside_when": "Inhalt in einem Element mit role=\"text\" kann den Tastaturfokus erhalten.",
-      "ariaText_severity_focusableInside_why": "Ein Screenreader, der role=\"text\" beachtet, liest das Bedienelement darin womöglich als bloßen Text vor, es bleibt aber erreichbar und bedienbar.",
+      "ariaText_severity_focusableInside_why": "Ein Screenreader, der role=\"text\" beachtet, liest das Bedienelement darin womöglich als bloßen Text vor, sodass seine Nutzenden nicht erfahren, dass es ein Bedienelement ist; es bleibt aber erreichbar.",
       "ariaText_description": "Prüft, ob Elemente mit role=\"text\" keinen fokussierbaren Nachfahren enthalten (Link, Schaltfläche, Formularelement, tabindex, iframe oder contenteditable).",
       "ariaText_summary_cantTell": "Dieses Element mit role=\"text\" enthält etwas, das den Fokus erhalten kann.",
       "ariaText_summary_cantTell_focusable": "Dieses Element mit role=\"text\" enthält ein fokussierbares {{focusable}}, das role=\"text\" zu reinem Text abflacht.",
@@ -50604,7 +50660,7 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_lean_caution_layout": "Auch eine Datentabelle kann Bilder oder Bedienelemente in ihren Zellen enthalten, etwa eine Produktliste.",
       "movingContentPausable_title": "Sich selbst bewegende Inhalte sollten sich pausieren, stoppen oder ausblenden lassen",
       "movingContentPausable_severity_cannotStop_when": "Inhalte beginnen von selbst, sich länger als fünf Sekunden oder endlos zu bewegen, und lassen sich nicht pausieren, stoppen oder ausblenden.",
-      "movingContentPausable_severity_cannotStop_why": "Wer leicht abgelenkt wird, kann den Rest der Seite schwerer lesen, und der bewegte Inhalt selbst ist schwer lesbar, die Seite bleibt aber nutzbar.",
+      "movingContentPausable_severity_cannotStop_why": "Menschen mit Aufmerksamkeits- oder Leseschwierigkeiten können den bewegten Inhalt und die Seite um ihn herum nur schwer lesen.",
       "movingContentPausable_description": "Fragt bei Elementen, die beim Laden der Seite länger als fünf Sekunden oder endlos animiert sind, ob sich die Bewegung pausieren, stoppen oder ausblenden lässt.",
       "movingContentPausable_summary_cantTell_loops": "Dieses <{{element}}> bewegt sich von selbst ohne Ende{{#name}} (Animation „{{name}}“){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "Dieses <{{element}}> bewegt sich von selbst länger als fünf Sekunden{{#name}} (Animation „{{name}}“){{/name}}.",
@@ -50629,7 +50685,7 @@ const RUNTIME_CATALOG = {
       "focusNotRemovedByScript_lean_caution_moves": "Ein Feld kann den Fokus absichtlich an das Bedienelement weitergeben, das es bearbeitet, etwa an eine eigene Datumsauswahl.",
       "mouseOnlyEventHandlers_title": "Nur für den Zeiger bestimmte Event-Handler sollten ein per Tastatur erreichbares Äquivalent haben",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Ein Zeiger-Handler am Element bewirkt etwas, das sich per Tastatur nicht auslösen lässt: Es gibt keinen Tasten-Handler, oder das Element kann keinen Fokus erhalten, um ihn auszuführen.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Tastaturnutzende können diese Funktion überhaupt nicht nutzen und haben keinen anderen Weg dorthin.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Wer nur die Tastatur nutzt, kann diese Aktion am Element nicht auslösen.",
       "mouseOnlyEventHandlers_description": "Markiert Elemente mit einem nur für den Zeiger bestimmten Event-Handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline oder, mit dem Listener-Hook, per Skript hinzugefügt, ohne per Tastatur erreichbares Äquivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), zur manuellen Überprüfung.",
       "mouseOnlyEventHandlers_summary_cantTell": "Dieses Element hat {{attrs}}, aber keinen entsprechenden, per Tastatur erreichbaren Handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Prüfen Sie mit der Tastatur, ob sich dieses Verhalten auslösen lässt: Ein per Skript hinzugefügter Tastatur-Handler zählt, und ein rein visueller Hover-Effekt braucht keinen. Falls nicht, fügen Sie eine Tastaturbedienung hinzu, die dasselbe bewirkt (onkeydown oder onfocus/onblur für Hover-Verhalten).",
@@ -50641,7 +50697,7 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "Der Handler zeichnet vielleicht nur einen Effekt oder verfolgt den Zeiger, oder ein anderes Bedienelement bietet dieselbe Funktion an.",
       "clickHandlerKeyboardOperable_title": "Klick-Handler an Elementen, die keine nativen Bedienelemente sind, müssen per Tastatur funktionieren",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "Ein Element mit einer Klick-Aktion kann den Tastaturfokus nicht erhalten, oder Eingabe und Leertaste erreichen keinen Handler, sodass die Tastatur die Aktion nicht ausführen kann.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "Wer nur die Tastatur nutzt, kann die Aktion gar nicht ausführen und die Aufgabe, der sie dient, nicht abschließen.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "Wer nur die Tastatur nutzt, kann diese Aktion am Element nicht auslösen.",
       "clickHandlerKeyboardOperable_description": "Prüft, dass ein Element, das kein natives Bedienelement ist und einen Klick-Handler hat (ein Inline-onclick oder einen Klick-Listener, den der Listener-Hook erfasst hat), den Tastaturfokus erhalten kann und ein Tasten-Handler am Element, einem Vorfahren oder einem Nachfahren seine Tasten erhält, damit Tastaturnutzer ausführen können, was ein Klick ausführt.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "Dieses <{{element}}> führt einen Klick-Handler aus und erhält den Tastaturfokus, hat aber keinen eigenen Tasten-Handler; Eingabe und Leertaste bewirken daher womöglich nichts.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Prüfen Sie, dass die Eingabetaste (und bei einer Schaltfläche die Leertaste) dasselbe bewirkt wie ein Klick. Falls nicht, verwenden Sie ein natives <button> oder <a href>, oder behandeln Sie keydown für diese Tasten.",
@@ -50672,7 +50728,7 @@ const RUNTIME_CATALOG = {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Behandeln Sie keydown so, dass die Tasten, auf die ein {{role}} reagiert (Eingabe und Leertaste sowie die Pfeiltasten seines Widgets), dasselbe bewirken wie ein Klick.",
       "headingQuality_title": "Überschriftentext sollte beschreibend sein, kein Platzhalter",
       "headingQuality_severity_notDescriptive_when": "Der Text der Überschrift ist ein Platzhalter, ein Dateiname oder eine Webadresse, keine Beschreibung des Folgenden.",
-      "headingQuality_severity_notDescriptive_why": "Der Abschnitt lässt sich weiterhin finden und lesen; nur sagt seine Überschrift nicht, was er enthält.",
+      "headingQuality_severity_notDescriptive_why": "Wer mit dem Screenreader von Überschrift zu Überschrift springt, erkennt an der Überschrift nicht, was der Abschnitt enthält, und muss ihn anlesen, um es zu erfahren.",
       "headingQuality_description": "Meldet Überschriften, deren zugänglicher Name ein Platzhalter statt einer Beschreibung des folgenden Inhalts ist: ein allgemeines Wort („Überschrift“, „Ohne Titel“), ein nummerierter Vorlagenplatz („Abschnitt 2“), ein Dateiname oder eine URL. Englische Formulierungen werden immer erkannt, deutsche, spanische, französische oder japanische zusätzlich, wenn die Überschrift in dieser Sprache ist.",
       "headingQuality_summary_cantTell_placeholder": "Der zugängliche Name dieser Überschrift („{{name}}“) ist ein Platzhalter und keine Beschreibung des eingeleiteten Inhalts.",
       "headingQuality_summary_cantTell_filename": "Der zugängliche Name dieser Überschrift (\"{{name}}\") ist ein Dateiname statt einer Beschreibung des Inhalts, den sie einleitet.",
@@ -50686,7 +50742,7 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_severity_purposeUnclear_when": "Der Name des Links ist eine generische Wendung oder nur ein Dateiformat, und nichts in seiner Umgebung sagt, wohin er führt.",
       "linkNameQuality_severity_purposeUnclear_why": "Screenreader-Nutzende erkennen nicht, wohin der Link führt, ohne ihm zu folgen, und finden den richtigen Link nur durch Ausprobieren.",
       "linkNameQuality_severity_contextOnly_when": "Der Name des Links ist eine generische Wendung, und nur der Text in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQuality_severity_contextOnly_why": "Wohin der Link führt, lässt sich aus dem umgebenden Text erschließen; nur wer die Links für sich auflistet, erfährt es nicht.",
+      "linkNameQuality_severity_contextOnly_why": "Screenreader-Nutzende, die eine Liste der Links ohne ihren Kontext durchgehen, erkennen nicht, wohin dieser führt.",
       "linkNameQuality_description": "Markiert Links, deren vollständiger zugänglicher Name eine bekannte, wenig aussagekräftige Formulierung ist (z. B. „hier klicken“, „mehr erfahren“, „mehr“) oder ein reiner Dateiformat-Name (z. B. „HTML“, „PDF“) ohne umgebenden Kontext, der das Ziel benennt, zur manuellen Überprüfung, ob der Zweck klar ist. Englische Formulierungen werden immer erkannt, deutsche, spanische, französische oder japanische zusätzlich, wenn der Link in dieser Sprache ist.",
       "linkNameQuality_summary_cantTell": "Der Name dieses Links (\"{{name}}\") ist eine allgemeine Formulierung, die nicht sagt, wohin er führt.",
       "linkNameQuality_hint_cantTell": "Lassen Sie den Linktext sagen, wohin er führt oder was er tut, etwa „Preisliste 2026 herunterladen“ statt „Herunterladen“, oder prüfen Sie, ob der umgebende Text das bereits klar macht.",
@@ -50702,7 +50758,7 @@ const RUNTIME_CATALOG = {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Der Name des Links ist eine generische Wendung oder nur ein Dateiformat, und nichts in seiner Umgebung sagt, wohin er führt.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screenreader-Nutzende erkennen nicht, wohin der Link führt, ohne ihm zu folgen, und finden den richtigen Link nur durch Ausprobieren.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "Der Name des Links ist eine generische Wendung, und nur der Text in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Wohin der Link führt, lässt sich aus dem umgebenden Text erschließen; nur wer die Links für sich auflistet, erfährt es nicht.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screenreader-Nutzende, die eine Liste der Links ohne ihren Kontext durchgehen, erkennen nicht, wohin dieser führt.",
       "linkNameQualityLinkOnly_description": "Markiert Links, deren vollständiger zugänglicher Name eine bekannte allgemeine Formulierung ist (z. B. „hier klicken“, „weiterlesen“), die nur der umgebende Text erklärt, zur manuellen Prüfung, ob der Linktext allein den Zweck klar macht.",
       "linkNameQualityLinkOnly_summary_cantTell": "Der Name dieses Links (\"{{name}}\") ist eine allgemeine Formulierung, die nicht sagt, wohin er führt.",
       "linkNameQualityLinkOnly_hint_cantTell": "Lassen Sie den Linktext sagen, wohin er führt oder was er tut, etwa „Preisliste 2026 herunterladen“ statt „Herunterladen“, oder prüfen Sie, ob der umgebende Text das bereits klar macht.",
@@ -50754,7 +50810,7 @@ const RUNTIME_CATALOG = {
       "reflowHorizontalScroll_lean_caution_unattributed": "Es ließ sich kein Element benennen: Der Überlauf kann von einem Rand, generierten Inhalten oder einem geschlossenen Shadow Root stammen. Prüfen Sie, ob seitliches Scrollen Inhalte zeigt.",
       "resizeTextContentLoss_title": "Text wird bei 640 CSS-Pixeln Breite (200 % Zoom) nicht abgeschnitten",
       "resizeTextContentLoss_severity_partlyCut_when": "Eine Zeile reicht um weniger als die Hälfte ihrer Größe über den Rand des Felds hinaus, das sie verbirgt.",
-      "resizeTextContentLoss_severity_partlyCut_why": "Ist sie nicht lesbar, geht nur ein Teil ihrer Buchstaben verloren, keine ganzen Wörter.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Nur ein Teil der Buchstaben der Zeile wird abgeschnitten, sodass der Text meist noch lesbar ist.",
       "resizeTextContentLoss_severity_contentLost_when": "Mindestens eine halbe Zeile liegt jenseits des Rands des Felds, das sie verbirgt, oder das Feld kürzt den Text mit Auslassungspunkten oder einer Zeilenbegrenzung.",
       "resizeTextContentLoss_severity_contentLost_why": "Wörter des Texts sind mit dem Zoom, den jemand braucht, nicht mehr lesbar.",
       "resizeTextContentLoss_description": "Misst bei einem Viewport von höchstens 640 CSS-Pixeln Breite, wie ein 1280 Pixel breites Fenster eine Seite bei 200 % Zoom zeigt, jeden Text in einem Kasten, der seinen Überlauf verbirgt, und fragt nach Text, den der Kasten abschneidet oder mit Auslassungspunkten oder einer Zeilenbegrenzung kürzt, zur manuellen Prüfung, ob Inhalte verloren gehen.",
@@ -50998,7 +51054,7 @@ const RUNTIME_CATALOG = {
       "embed_textAltPresent_hint_fail_alt": "Its alt=\"{{alt}}\" is not read: an <embed> has no alt attribute. Move the text to aria-label.",
       "img_altQuality_title": "<img> alt text must be appropriate (manual review)",
       "img_altQuality_severity_notEquivalent_when": "The alt text does not convey what the image shows or, for an image that is a link's or button's only content, what the control does.",
-      "img_altQuality_severity_notEquivalent_why": "A screen reader user does not get what the image conveys, or what the control does, and can only learn it from someone who sees it.",
+      "img_altQuality_severity_notEquivalent_why": "A screen reader user does not get what the image conveys, unless nearby text says the same.",
       "img_altQuality_description": "Flags <img> elements with non-empty alt text for human review of appropriateness, and says when the alt looks like a file name, a web address, a placeholder, an \"image of\" opening or is very long.",
       "img_altQuality_summary_cantTell": "Check that this image's alt text is accurate and fits its context.",
       "img_altQuality_hint_cantTell": "The alt text should give the information or purpose the image has on this page, without repeating nearby text or reading like a file name.",
@@ -51024,7 +51080,7 @@ const RUNTIME_CATALOG = {
       "textAlternative_hint_cantTellTooLong": "A text alternative is read in one go and can’t be navigated. If the image needs a long description, such as a chart or a diagram, keep the text alternative short and give the details in text on the page or in a linked description. A long one is fine when the image holds that much text itself, such as a short quotation.",
       "img_altDecorative_title": "Excluded <img>/<canvas>/<svg> must be decorative (manual review)",
       "img_altDecorative_severity_notDecorative_when": "The image hidden from assistive technology conveys information.",
-      "img_altDecorative_severity_notDecorative_why": "A screen reader user misses what the image conveys, and can only learn it from someone who sees it.",
+      "img_altDecorative_severity_notDecorative_why": "A screen reader user does not get what the image conveys, unless nearby text says the same.",
       "img_altDecorative_severity_controlUnnamed_when": "The hidden image is the only content of a link or button that has no other name.",
       "img_altDecorative_severity_controlUnnamed_why": "A screen reader user is not told what the link or button does, so can't choose to use it.",
       "img_altDecorative_description": "Flags <img>, <canvas> and <svg> elements excluded from the accessibility tree (aria-hidden, role=\"none\"/\"presentation\", empty alt, or an unlabeled svg/canvas) for human review that they are purely decorative.",
@@ -51079,7 +51135,7 @@ const RUNTIME_CATALOG = {
       "inputImage_altDecorative_lean_why": "Its name is a file name, a web address or a generic word, which does not say what the button does.",
       "canvas_textAltQuality_title": "<canvas> text alternative must be appropriate (manual review)",
       "canvas_textAltQuality_severity_notEquivalent_when": "The canvas's text alternative does not convey what it shows or does.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "A person who can't see the canvas does not get its content, and can only learn it from someone who sees it.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "A screen reader user does not get what the canvas conveys, unless nearby text says the same.",
       "canvas_textAltQuality_description": "Flags <canvas> elements with a detected text alternative for human review of equivalence and appropriateness.",
       "canvas_textAltQuality_summary_cantTell": "Check that the text alternative of this <canvas> conveys what it shows.",
       "canvas_textAltQuality_summary_cantTell_name": "Check that the text alternative of this <canvas>, \"{{name}}\", conveys what it shows.",
@@ -51151,7 +51207,7 @@ const RUNTIME_CATALOG = {
       "manualReview_summary_cantTell": "Check keyboard navigation and focus order by hand.",
       "manualReview_title": "Manual review: keyboard navigation and focus order",
       "manualReview_severity_keyboardReview_when": "A person's review finds part of the page that can't be used by keyboard, a focus order that doesn't follow the reading order, or focus that isn't visible.",
-      "manualReview_severity_keyboardReview_why": "The review covers problems from a confusing focus order to a control keyboard users can't reach, so the checklist takes the middle of that range and each problem found is graded on its own.",
+      "manualReview_severity_keyboardReview_why": "A keyboard user may be unable to reach or operate part of the page at all, lose track of focus, or meet controls out of reading order.",
       "formControlLabelQuality_title": "Form field labels should be descriptive and distinguishable",
       "formControlLabelQuality_severity_placeholderLabel_when": "The field's visible label is template text, such as \"label\" or \"enter text\", not a description of the field.",
       "formControlLabelQuality_severity_placeholderLabel_why": "No one is told what the field asks for, so a person has to guess what to enter.",
@@ -51172,8 +51228,10 @@ const RUNTIME_CATALOG = {
       "formControlLabelQuality_lean_why_duplicateFields": "The fields sharing the label are different fields of one form, with different names, and nothing visible tells them apart.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Visible text the rule does not read, such as a caption in a styled block, may tell the fields apart.",
       "formControl_programmaticLabelQuality_title": "Form controls should have a label shown on screen",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "The field shows no label while it is filled in: its name comes from aria-label, hidden elements, a title or a placeholder.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screen readers read its name, but people who see the page have to work out what to enter from what is around it.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "The field's only label is its placeholder, which disappears once someone types.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "The label shows until someone types; after that, people who see the page must remember it or clear the field to read it again.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "The field shows no label: its name comes only from aria-label, hidden elements or a title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screen readers read its name, but people who see the page get no label and have to work out what to enter from what is around it.",
       "formControl_programmaticLabelQuality_description": "Flags form controls whose accessible name comes from placeholder, title, aria-label, or aria-labelledby pointing only at hidden text, none of which is a label shown on screen. Prefer a visible <label>, or aria-labelledby pointing at visible text.",
       "formControl_programmaticLabelQuality_summary_cantTell": "This form field is labelled only by its {{method}} attribute.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Give it a <label> that stays visible, or point aria-labelledby at visible text. A placeholder disappears once someone types, and a title shows only on hover.",
@@ -51199,7 +51257,7 @@ const RUNTIME_CATALOG = {
       "html_lang_attr_hint_invalid_alpha3": "\"{{subtag}}\" is a three-letter ISO 639-2 code; a lang attribute uses the two-letter code for that language: <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Time-based media: transcript or text alternative evidence",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "An <audio> or <video> has no transcript or other text alternative, or the link that seems to lead to one doesn't.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Users who can't hear the audio, or see the video, get none of its content, unless they find or ask for it elsewhere.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "People who can't hear the audio, or can't see or hear the video, miss its content unless a text version is offered elsewhere.",
       "mediaTranscriptPresent_description": "Finds audio and video elements where a transcript or other text alternative is not strongly evidenced in the page content. This rule is conservative and reports cantTell when evidence is missing or cannot be verified.",
       "mediaTranscriptPresent_summary_cantTell_missing": "No transcript or other text alternative for this <{{element}}> could be found on the page.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Provide a clearly identified transcript or other text alternative for prerecorded audio-only or video-only media, for example a visible “Transcript” section or link. No transcript is needed when the media is itself an alternative for text on the page and is clearly labelled as one.",
@@ -51208,7 +51266,7 @@ const RUNTIME_CATALOG = {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Ensure a clearly identified transcript or other text alternative is available and visibly or programmatically associated with the media on the page. No transcript is needed when the media is itself an alternative for text on the page and is clearly labelled as one.",
       "pageTitlePresent_title": "Page has a non-empty title",
       "pageTitlePresent_severity_noTitle_when": "The page has no title element, or its title is empty or only white space.",
-      "pageTitlePresent_severity_noTitle_why": "A screen reader user hears no page name when it opens, and no one can tell it apart among tabs, windows or history, so finding and confirming the page means reading its content.",
+      "pageTitlePresent_severity_noTitle_why": "Screen reader users hear no page name when it opens, and anyone switching tabs sees only its address, so confirming the page takes reading it.",
       "pageTitlePresent_description": "Checks that the page includes a non-empty <title> element.",
       "pageTitlePresent_summary_fail": "This page has no title, or its title is empty.",
       "pageTitlePresent_hint_fail": "Add a <title> that says what the page is about or what it is for.",
@@ -51317,7 +51375,9 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Resize the window to see which words {{pseudoElement}} paints, and check that each color reaches its ratio there; if one falls short, change it.",
       "contrastMinimum_hint_cantTell_outline": "Zoom in and measure the color that forms most of each letter against the background; it needs {{threshold}}:1.",
       "contrastEnhanced_title": "Text meets enhanced color contrast (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "The text is below the enhanced ratio its size needs, but reaches 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
       "contrastEnhanced_severity_belowThreeToOne_when": "The text is below 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
@@ -51361,7 +51421,7 @@ const RUNTIME_CATALOG = {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Its text \"{{text}}\" does not name it: role=\"{{role}}\" hides its content from screen readers. Put that text in aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "The <img alt=\"{{alt}}\"> inside it does not name it: role=\"{{role}}\" hides its content from screen readers. Move the alt text to aria-label on this element, or remove the role.",
       "targetSizeMinimum_title": "Pointer targets must be at least 24x24px large, or leave sufficient distance to other targets",
-      "targetSizeMinimum_severity_underMinimum_when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets.",
+      "targetSizeMinimum_severity_underMinimum_when": "The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.",
       "targetSizeMinimum_severity_underMinimum_why": "People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.",
       "targetSizeMinimum_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require.",
       "targetSizeMinimum_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
@@ -51447,7 +51507,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_severity_partly_when": "Elements can take focus partly hidden behind such a box, none entirely.",
       "focusNotObscuredMinimum_severity_partly_why": "Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.",
       "focusNotObscuredMinimum_severity_behindModal_when": "A modal dialog is open, and elements behind it can still take focus.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       "focusNotObscuredMinimum_description": "Checks that no element in the tab order can take focus entirely hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} focusable elements, such as {{example}}, can take focus entirely hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} focusable elements, such as {{example}}, can take focus partly hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
@@ -51462,7 +51522,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredEnhanced_severity_partly_when": "Elements can take focus partly hidden behind such a box, none entirely.",
       "focusNotObscuredEnhanced_severity_partly_why": "Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "A modal dialog is open, and elements behind it can still take focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       "focusNotObscuredEnhanced_description": "Checks that no element in the tab order can take focus with any part of it hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} focusable elements, such as {{example}}, can take focus entirely hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} focusable elements, such as {{example}}, can take focus partly hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
@@ -51477,7 +51537,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_lean_caution_userOpened": "If the user opened this content and can close it without moving focus, such as with Escape, it passes.",
       "linkNamePresent_title": "Links have an accessible name",
       "linkNamePresent_severity_nameMissing_when": "The link has no accessible name, or its name could not be read.",
-      "linkNamePresent_severity_nameMissing_why": "Screen reader users can't tell where the link leads without working it out from what is around it, and speech input users can't call it by name.",
+      "linkNamePresent_severity_nameMissing_why": "The link has no name, so a screen reader user can't tell where it leads or choose it from the other links, and speech input users can't call it by name.",
       "linkNamePresent_description": "Checks that links expose a non-empty accessible name.",
       "linkNamePresent_summary_fail": "This link has no accessible name.",
       "linkNamePresent_hint_fail": "Give the link text, or name it with aria-label, so screen reader users know where it leads.",
@@ -51487,7 +51547,7 @@ const RUNTIME_CATALOG = {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Check its name in the browser's accessibility tree; browsers stop reading content that deep too, so give the link an aria-label or visible text near its top.",
       "buttonNamePresent_title": "Buttons have an accessible name",
       "buttonNamePresent_severity_nameMissing_when": "The button has no accessible name, or its name could not be read.",
-      "buttonNamePresent_severity_nameMissing_why": "Screen reader users can't tell what the button does without working it out from what is around it, and speech input users can't call it by name.",
+      "buttonNamePresent_severity_nameMissing_why": "The button has no name, so a screen reader user can't tell what it does before pressing it, and speech input users can't call it by name.",
       "buttonNamePresent_description": "Checks that buttons expose a non-empty accessible name.",
       "buttonNamePresent_summary_fail": "This button has no accessible name.",
       "buttonNamePresent_summary_fail_otherRole": "This <{{element}}> has role {{role}} and no accessible name.",
@@ -51523,7 +51583,7 @@ const RUNTIME_CATALOG = {
       "dialogNamePresent_hint_headingNoId": "Its heading {{tag}} \"{{text}}\" is not tied to it. Give the heading an id and point the dialog's aria-labelledby at it, so screen readers announce that heading as its name.",
       "menuitemNamePresent_title": "Menu items have an accessible name",
       "menuitemNamePresent_severity_nameMissing_when": "The menu item has no accessible name, or its name could not be read.",
-      "menuitemNamePresent_severity_nameMissing_why": "Screen reader users can't tell what the menu item does without working it out from what is around it, and speech input users can't call it by name.",
+      "menuitemNamePresent_severity_nameMissing_why": "The menu item has no name, so a screen reader user can't tell what it does before choosing it, and speech input users can't call it by name.",
       "menuitemNamePresent_description": "Checks that menu items (role=\"menuitem*\", including checkbox/radio variants) expose a non-empty accessible name.",
       "menuitemNamePresent_summary_fail": "This menu item has no accessible name.",
       "menuitemNamePresent_hint_fail": "Provide visible text that is not hidden from assistive technologies, or provide aria-label or aria-labelledby.",
@@ -51728,7 +51788,7 @@ const RUNTIME_CATALOG = {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "This element is already generic by its tag, so role=\"generic\" changes nothing that is exposed.",
       "ariaValidAttr_title": "aria-* attributes must be real, defined ARIA attributes",
       "ariaValidAttr_severity_attrUnknown_when": "An aria-* attribute name that WAI-ARIA does not define, such as a misspelling.",
-      "ariaValidAttr_severity_attrUnknown_why": "Assistive technology never exposes it, so a screen reader user does not get the name, state or property it was meant to give.",
+      "ariaValidAttr_severity_attrUnknown_why": "Assistive technology ignores it, so a screen reader user misses the property it was meant to give, though the element and its content are still exposed.",
       "ariaValidAttr_description": "Checks that every aria-* attribute name present in the DOM is a real attribute defined by the WAI-ARIA specification.",
       "ariaValidAttr_summary_fail": "{{attr}} is not a recognized ARIA attribute.",
       "ariaValidAttr_hint_fail": "Fix the attribute name if it is a typo, or remove it.",
@@ -51805,7 +51865,7 @@ const RUNTIME_CATALOG = {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "A cell can’t be selected: aria-selected is supported on a gridcell. If its cells can be selected, give the table role=\"grid\"; otherwise remove aria-selected.",
       "ariaProhibitedAttr_title": "ARIA naming attributes must not be used on roles that prohibit them",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Assistive technology may not announce the attribute, so a screen reader user can miss what it says; the element is not a control that needs a name.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "A screen reader user may not hear the label or role description the attribute gives, though the element's content is still read.",
       "ariaProhibitedAttr_description": "Checks that aria-label/aria-labelledby are not present on WAI-ARIA roles whose specification explicitly prohibits ARIA naming (e.g. generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} is prohibited on role=\"{{role}}\".",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} is prohibited on a <{{element}}>, whose role, {{role}}, can't be named.",
@@ -51930,8 +51990,8 @@ const RUNTIME_CATALOG = {
       "iframeNamePresent_hint_fail": "Add a title attribute, aria-label or aria-labelledby that says what the frame contains.",
       "iframeNamePresent_hint_fail_nameAttr": "Its name=\"{{frameName}}\" is a target for links and forms, not a name screen readers read. Put the text in a title attribute.",
       "iframeTitleUnique_title": "Frame title uniqueness (deprecated)",
-      "iframeTitleUnique_severity_titleShared_when": "Frames share the same title.",
-      "iframeTitleUnique_severity_titleShared_why": "Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want.",
+      "iframeTitleUnique_severity_retired_when": "Never: the rule is deprecated and reports nothing; identical-iframes-same-purpose asks whether frames that share a name embed the same content.",
+      "iframeTitleUnique_severity_retired_why": "A rule that reports nothing has no finding to grade.",
       "iframeTitleUnique_description": "Deprecated since 1.8.0 and always notApplicable: whether frames sharing a name embed the same resource is checked by identical-iframes-same-purpose.",
       "identicalIframesSamePurpose_title": "Frames with the same name embed the same resource",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Frames share an accessible name but embed different resources, or resources that could not be compared.",
@@ -51998,7 +52058,7 @@ const RUNTIME_CATALOG = {
       "ariaHiddenBody_hint_failHtml": "Remove aria-hidden from <html>. Hide specific elements instead, if that was the intent.",
       "listChildrenValid_title": "Lists must only directly contain list items",
       "listChildrenValid_severity_notListItem_when": "The list holds something that is not one of its items: another element, text, or an li whose role replaces listitem.",
-      "listChildrenValid_severity_notListItem_why": "A screen reader user is told the wrong number of items or meets content outside any item, so the list's length and grouping can't be relied on without reading it all through.",
+      "listChildrenValid_severity_notListItem_why": "A screen reader user may be told the wrong number of items or meet content outside any item, though the content itself can still be read.",
       "listChildrenValid_description": "Checks that <ul>/<ol> elements only have <li>, <script>, or <template> as direct children.",
       "listChildrenValid_summary_fail": "This <{{element}}> contains a direct child that is not a list item: {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Only <li>, <script> and <template> may sit directly inside <ul> or <ol>; move other markup inside an <li>.",
@@ -52006,7 +52066,7 @@ const RUNTIME_CATALOG = {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Remove the role from the <li>, or take the element out of the list, or give the list itself the role its children need, such as tablist for tabs.",
       "listitemParentValid_title": "List items must be inside a list container",
       "listitemParentValid_severity_notInList_when": "An li is not in a list: its parent is not a list, or is a ul, ol or menu whose role replaces list.",
-      "listitemParentValid_severity_notInList_why": "A screen reader user is not told the item belongs to a list, or meets an item that a widget such as a tab list or menu does not expect, so the grouping must be worked out by reading.",
+      "listitemParentValid_severity_notInList_why": "A screen reader user is not told the item belongs to a list, or meets it in a widget such as a tab list or menu that does not expect it, though its content can still be read.",
       "listitemParentValid_description": "Checks that <li> elements are contained by <ul>, <ol>, <menu>, or an element with role=\"list\".",
       "listitemParentValid_summary_fail": "This list item's parent (<{{parentElement}}>) is not a list container.",
       "listitemParentValid_hint_fail": "Place this <li> inside a <ul> or <ol>, or give its parent role=\"list\".",
@@ -52047,7 +52107,7 @@ const RUNTIME_CATALOG = {
       "liveRegionAnnouncements_lean_caution_modal": "Whether that text was a status message the user needed is a person’s call: the page may give its messages to a live region inside the dialog as well.",
       "definitionListChildrenValid_title": "Description lists must be structured correctly",
       "definitionListChildrenValid_severity_unpaired_when": "The description list holds something other than terms and their descriptions, a term with no description, or a description before any term.",
-      "definitionListChildrenValid_severity_unpaired_why": "A screen reader user is not reliably told which description belongs to which term, so the pairs must be worked out from the text alone.",
+      "definitionListChildrenValid_severity_unpaired_why": "A screen reader user may not be told which description belongs to which term, though the text usually makes the pairs clear.",
       "definitionListChildrenValid_description": "Checks that <dl> elements only directly contain <dt>/<dd> groups (optionally wrapped in one <div>), <script>, <template>, or <style>.",
       "definitionListChildrenValid_summary_fail_invalidChild": "This description list contains a direct or wrapped child that is not part of a dt/dd group: {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "Only use <dt>/<dd> (optionally wrapped in one <div>), <script>, <template>, or <style> inside <dl>.",
@@ -52063,7 +52123,7 @@ const RUNTIME_CATALOG = {
       "definitionListChildrenValid_summary_fail_order_end": "In this description list, the last <dt>{{#lastTerm}} (\"{{lastTerm}}\"){{/lastTerm}} has no <dd> after it.",
       "dlitemParentValid_title": "Description-list items must be inside a description list",
       "dlitemParentValid_severity_notInList_when": "A dt or dd is not inside a dl, directly or through one div.",
-      "dlitemParentValid_severity_notInList_why": "A screen reader user is not told that the term and its description belong together, so the pairing must be worked out from the text alone.",
+      "dlitemParentValid_severity_notInList_why": "A screen reader user is not told that the term and its description belong together, though the text usually makes it clear.",
       "dlitemParentValid_description": "Checks that <dt>/<dd> elements are contained by a <dl>, directly or via one wrapping <div>.",
       "dlitemParentValid_summary_fail": "This <{{element}}>'s parent (<{{parentElement}}>) is not a description list.",
       "dlitemParentValid_hint_fail": "Place this <dt>/<dd> inside a <dl>, directly or wrapped in a single <div>.",
@@ -52071,7 +52131,7 @@ const RUNTIME_CATALOG = {
       "dlitemParentValid_hint_fail_wrapped": "Remove the extra wrapper, so the <{{element}}> sits directly in the <dl> or in one <div> directly inside it.",
       "duplicateId_title": "IDs must be unique",
       "duplicateId_severity_sharedId_when": "Two or more elements in the same tree have the same id.",
-      "duplicateId_severity_sharedId_why": "Anything that refers to the id, such as a label, a description or an in-page link, reaches only the first of them, so a person may be pointed at the wrong element.",
+      "duplicateId_severity_sharedId_why": "Most uses of an id don't affect access; an in-page link to it may land on the first element, not the one meant.",
       "duplicateId_description": "Checks that every non-empty id attribute value is unique within its own document or shadow tree.",
       "duplicateId_summary_fail": "The id \"{{id}}\" is used on {{count}} elements in the same tree.",
       "duplicateId_hint_fail": "Give each element its own id. A duplicate breaks <label for>, fragment links, getElementById and every ID-reference attribute, all of which resolve to the first match only.",
@@ -52355,8 +52415,12 @@ const RUNTIME_CATALOG = {
       "tableDuplicateName_hint_cantTell": "Remove the summary attribute, or use it to say something the caption doesn't.",
       "tableDuplicateName_lean_why": "The table's caption and summary say the same thing, so it is read twice.",
       "metaViewportLarge_title": "Viewport meta tag should allow zooming up to 500%",
-      "metaViewportLarge_severity_zoomCapped_when": "The viewport meta tag stops zoom before 500%.",
-      "metaViewportLarge_severity_zoomCapped_why": "Users who need to zoom past the 200% WCAG requires can't go as far as they need; a cap below 200% is also a failure of meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "People who need to zoom well past 200% can't enlarge the page as far as they need.",
+      "metaViewportLarge_severity_zoomCapped_when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+      "metaViewportLarge_severity_zoomDisabled_when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
+      "metaViewportLarge_severity_zoomDisabled_why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
       "metaViewportLarge_description": "Checks that <meta name=\"viewport\"> does not set user-scalable=no or maximum-scale below 5 (500%).",
       "metaViewportLarge_summary_cantTell": "This viewport meta tag keeps users from zooming in to 500%, as recommended.",
       "metaViewportLarge_hint_cantTell": "Remove user-scalable=no, and set maximum-scale to at least 5 or leave it out.",
@@ -52419,13 +52483,13 @@ const RUNTIME_CATALOG = {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "The field’s paste handler does nothing but cancel the paste, and a hook installed before the page’s scripts saw no other paste listener on the field, around it, on the document or the window, so nothing puts the pasted text back.",
       "htmlXmlLangMismatch_title": "lang and xml:lang must not disagree",
       "htmlXmlLangMismatch_severity_conflict_when": "The lang and xml:lang attributes of the html element name different primary languages.",
-      "htmlXmlLangMismatch_severity_conflict_why": "One of the two declarations is wrong, and where it is the one a browser or screen reader uses, the page is read in the wrong language and mispronounced throughout.",
+      "htmlXmlLangMismatch_severity_conflict_why": "If the language browsers use is the wrong one, a screen reader reads the page with the wrong pronunciation.",
       "htmlXmlLangMismatch_description": "Checks that the <html> element's lang and xml:lang attributes declare the same primary language, when both are present.",
       "htmlXmlLangMismatch_summary_fail": "The lang (\"{{lang}}\") and xml:lang (\"{{xmlLang}}\") attributes declare different languages.",
       "htmlXmlLangMismatch_hint_fail": "Make lang and xml:lang declare the same primary language, or remove the deprecated xml:lang attribute.",
       "avoidInlineSpacing_title": "Inline style must not keep users from increasing text spacing",
       "avoidInlineSpacing_severity_spacingBlocked_when": "An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "People who need wider spacing to read, as many with dyslexia or low vision do, cannot apply it to that text.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       "avoidInlineSpacing_description": "Checks that where inline style forces line-height, letter-spacing or word-spacing with !important, the value already reaches the spacing users must be able to apply (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), so the user has nothing left to override.",
       "avoidInlineSpacing_summary_fail": "This element's inline style forces {{declarations}} with !important{{#fontSizePx}} at its {{fontSizePx}}px font size{{/fontSizePx}}, below the spacing users must be able to apply ({{limits}}), so they can't increase it.",
       "avoidInlineSpacing_hint_fail": "Remove !important from the spacing in the inline style, or set a value that already meets the metric: {{limits}}.",
@@ -52477,13 +52541,13 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_severity_wordEnd_when": "Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.",
       "textSpacingContentLoss_severity_wordEnd_why": "The word can usually still be read from what shows, though the text is not all there.",
       "textSpacingContentLoss_severity_partlyCut_when": "A line reaches past the edge of its box by less than half its size.",
-      "textSpacingContentLoss_severity_partlyCut_why": "If it can't be read, only part of its letters is lost, not whole words.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Only part of the line's letters is cut off, so the text can usually still be read.",
       "textSpacingContentLoss_severity_contentLost_when": "A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.",
       "textSpacingContentLoss_severity_contentLost_why": "Words, numbers or whole labels can no longer be read with the spacing a user needs.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "A style sheet forces a spacing with !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       "textSpacingContentLoss_severity_notChecked_when": "The spacing could not be applied, or not all the text was measured.",
-      "textSpacingContentLoss_severity_notChecked_why": "Text left unchecked could be cut off anywhere, as badly as any.",
+      "textSpacingContentLoss_severity_notChecked_why": "Some text was not checked, so words in it may be cut off for people who widen text spacing.",
       "metaRefreshNoExceptions_title": "Page must not use a timed meta refresh (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "The page reloads or redirects itself after a delay over 20 hours.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "A change this far off rarely interrupts anyone, though it still happens without the user asking.",
@@ -52533,7 +52597,7 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "This link in a block of text is distinguished from the surrounding text only by its color, at {{ratio}}:1 before an ancestor's opacity fades both, which brings them closer. That is enough only if the colors as drawn still reach 3:1 and hovering and focusing the link also show a non-color cue, such as an underline.",
       "noAutoplayAudio_title": "Autoplaying audio should provide a pause/stop or volume-control mechanism",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Sound starts playing by itself for more than 3 seconds, with no control on the page to pause or stop it or turn it down.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Screen reader users can't hear their screen reader over it, so they can't use the page until the sound ends or they leave.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "Screen reader users struggle to hear their screen reader over the sound, and can stop it only with system or browser controls that are hard to reach without hearing.",
       "noAutoplayAudio_description": "Flags <audio>/<video> elements that autoplay unmuted with no native controls attribute, and <embed>, <object> or <bgsound> elements that may play sound, for manual review of whether the sound plays for more than 3 seconds.",
       "noAutoplayAudio_summary_cantTell": "This element plays audio automatically, with no built-in way to pause it, stop it or change its volume.",
       "noAutoplayAudio_hint_cantTell": "If it plays for more than 3 seconds, add the controls attribute or controls of your own, so users can pause or stop it, or change its volume separately from the system volume.",
@@ -52551,7 +52615,7 @@ const RUNTIME_CATALOG = {
       "noAutoplayAudio_lean_caution_obsolete": "Older browsers still play it.",
       "videoCaption_title": "Prerecorded video should provide complete captions",
       "videoCaption_severity_captionsMissing_when": "A video whose sound carries information has no captions.",
-      "videoCaption_severity_captionsMissing_why": "Deaf and hard-of-hearing users get none of its dialogue or sounds, unless a transcript or another version is offered elsewhere.",
+      "videoCaption_severity_captionsMissing_why": "Deaf and hard-of-hearing users miss the video's dialogue and sounds unless a transcript or captioned version is offered elsewhere.",
       "videoCaption_severity_captionsIncomplete_when": "A video's captions or subtitles leave out dialogue, who is speaking, or sounds that matter.",
       "videoCaption_severity_captionsIncomplete_why": "Deaf and hard-of-hearing users follow most of the video but miss what the captions leave out.",
       "videoCaption_description": "Asks about each <video>: with no <track kind=\"captions\"> child, whether it has an audio track that needs captions (a subtitles track alone may be a translation only); with one, whether its captions are complete and match the audio.",
@@ -52595,7 +52659,7 @@ const RUNTIME_CATALOG = {
       "identicalLinksSamePurpose_lean_caution_genericName": "Different addresses can still be one resource, such as a mirror or a localized copy.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription must have a non-braille equivalent",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel on an element with no other accessible name, or aria-brailleroledescription without aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "The braille text stands in for nothing, so a person using speech, or braille where it is not supported, gets no label or role description from it, though the element's role and content remain.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "A screen reader user listening by speech, or using braille where it isn't supported, gets no label or role description from it.",
       "ariaBrailleEquivalent_description": "Checks that elements using aria-braillelabel also have a regular accessible name, and elements using aria-brailleroledescription also have aria-roledescription.",
       "ariaBrailleEquivalent_summary_fail_label": "This element has aria-braillelabel but no accessible name, its non-braille equivalent.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel is a Braille-specific supplement, not a replacement, so also give the element an accessible name (for example visible text, aria-label or aria-labelledby).",
@@ -52620,7 +52684,7 @@ const RUNTIME_CATALOG = {
       "ariaConditionalAttr_lean_caution_shown": "The text shown may be a standing hint rather than an error.",
       "ariaCheckedStateMismatch_title": "Native checkbox/radio aria-checked should match its actual state",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "A screen reader user may be told the wrong state and has to confirm the choice another way, though the control still works.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "A screen reader user is told the wrong state, so may leave the wrong choice unless they confirm it some other way.",
       "ariaCheckedStateMismatch_description": "Flags a native <input type=\"checkbox\">/<input type=\"radio\"> whose explicit aria-checked value disagrees with its actual checked/indeterminate state, for manual review.",
       "ariaCheckedStateMismatch_summary_cantTell": "This element’s aria-checked value does not match its actual checked/indeterminate state.",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "This <input type=\"{{type}}\"> has aria-checked=\"{{written}}\", but it is checked.",
@@ -52710,7 +52774,7 @@ const RUNTIME_CATALOG = {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "A scan taken while the page updates may catch the field before a script adds the message.",
       "labelForValid_title": "A label’s for attribute should name a control it can label",
       "labelForValid_severity_labelsNothing_when": "The label's for attribute names no element, or one that can't be labelled.",
-      "labelForValid_severity_labelsNothing_why": "Clicking the label focuses nothing; whether a field is left without a name is graded by the rules that check names.",
+      "labelForValid_severity_labelsNothing_why": "Clicking the label doesn't move to a field, so people who rely on its larger click area, as many with limited dexterity do, must hit the field itself.",
       "labelForValid_description": "Flags a label whose for attribute names no element, or an element that cannot be labelled, so the label labels nothing, for manual review.",
       "labelForValid_summary_cantTell_missing": "This label’s for=\"{{for}}\" names no element, so it labels nothing.",
       "labelForValid_summary_cantTell_notLabelable": "This label’s for=\"{{for}}\" names a <{{element}}>, which can’t be labelled, so it labels nothing.",
@@ -52719,7 +52783,7 @@ const RUNTIME_CATALOG = {
       "labelForValid_lean_why_targetMissing": "The label's for attribute names no element, so the label labels nothing.",
       "controlNameTitleOnly_title": "A button or link should not take its name only from its title",
       "controlNameTitleOnly_severity_titleOnlyName_when": "The button's or link's only name is its title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Screen readers read the name, but people using a keyboard or a touch screen never see it and go by what the control shows.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Sighted keyboard, touch and speech input users never see the name, so they must guess what the control does from its icon.",
       "controlNameTitleOnly_description": "Flags a button or link whose only accessible name is its title attribute, shown only on mouse hover, for manual review.",
       "controlNameTitleOnly_summary_cantTell_button": "This button’s only name is its title, which is shown only on mouse hover.",
       "controlNameTitleOnly_summary_cantTell_link": "This link’s only name is its title, which is shown only on mouse hover.",
@@ -52732,7 +52796,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_severity_partRotated_when": "A style rule for one orientation turns a quarter turn an element that does not hold the page's content.",
       "cssOrientationLock_severity_partRotated_why": "Only that part shows sideways for people whose device is fixed in that orientation; the rest of the page reads as usual.",
       "cssOrientationLock_severity_notChecked_when": "Some style sheets could not be read.",
-      "cssOrientationLock_severity_notChecked_why": "A style sheet left unread could turn the page sideways for people whose device is fixed in one orientation.",
+      "cssOrientationLock_severity_notChecked_why": "A style sheet that could not be read may hide or turn content for people whose device is fixed in one orientation.",
       "cssOrientationLock_description": "Checks that no @media (orientation: portrait|landscape) rule sets a transform: rotate(...) on the page, a known technique for defeating device orientation, and asks about any such rule that hides the page's main content.",
       "cssOrientationLock_summary_fail": "A \"{{mediaText}}\" media query rotates \"{{selectorText}}\", locking the page to one orientation.",
       "cssOrientationLock_summary_fail_unknownSelector": "A \"{{mediaText}}\" media query rotates an element with no readable selector, locking the page to one orientation.",
@@ -52754,7 +52818,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_lean_why_fontSheets": "Every style sheet that could not be read comes from a web-font service, which serves only font definitions.",
       "ariaText_title": "role=\"text\" elements should have no focusable descendants",
       "ariaText_severity_focusableInside_when": "Content inside a role=\"text\" element can take keyboard focus.",
-      "ariaText_severity_focusableInside_why": "A screen reader that honours role=\"text\" may read the control inside as plain text, though it can still be reached and used.",
+      "ariaText_severity_focusableInside_why": "A screen reader that honours role=\"text\" may read the control inside as plain text, so its user may not know it is a control, though it can still be reached.",
       "ariaText_description": "Checks that elements with role=\"text\" contain no focusable descendant (link, button, form control, tabindex, iframe, or contenteditable).",
       "ariaText_summary_cantTell": "This role=\"text\" element contains something that can take focus.",
       "ariaText_summary_cantTell_focusable": "This role=\"text\" element contains a focusable {{focusable}}, which role=\"text\" flattens into plain text.",
@@ -52847,7 +52911,7 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_lean_caution_layout": "A data table can hold images or controls in its cells, such as a product list.",
       "movingContentPausable_title": "Content that moves by itself should be possible to pause, stop or hide",
       "movingContentPausable_severity_cannotStop_when": "Content starts moving by itself, for more than five seconds or without end, and can't be paused, stopped or hidden.",
-      "movingContentPausable_severity_cannotStop_why": "Users who are easily distracted find the rest of the page harder to read, and the moving content is hard to read itself, though the page stays usable.",
+      "movingContentPausable_severity_cannotStop_why": "People with attention or reading difficulties find the moving content, and the page around it, hard to read.",
       "movingContentPausable_description": "Asks about elements animated when the page loads, for more than five seconds or without end, whether the movement can be paused, stopped or hidden.",
       "movingContentPausable_summary_cantTell_loops": "This <{{element}}> moves by itself without end{{#name}} (animation \"{{name}}\"){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "This <{{element}}> moves by itself for more than five seconds{{#name}} (animation \"{{name}}\"){{/name}}.",
@@ -52872,7 +52936,7 @@ const RUNTIME_CATALOG = {
       "focusNotRemovedByScript_lean_caution_moves": "A field may forward focus on purpose to the control that edits it, such as a custom date picker.",
       "mouseOnlyEventHandlers_title": "Pointer-only event handlers should have a keyboard-reachable equivalent",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Keyboard users can't use that function at all, and have no other way to reach it.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "A person using only a keyboard can't trigger this action on the element.",
       "mouseOnlyEventHandlers_description": "Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline or, with the listener hook, added from script, and no keyboard-reachable equivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), for manual review.",
       "mouseOnlyEventHandlers_summary_cantTell": "This element has {{attrs}} but no keyboard-reachable equivalent handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Check with the keyboard whether this behavior can be triggered: a keyboard handler added from script counts, and a purely visual hover effect needs none. If it can’t be, add keyboard handling that does the same thing (onkeydown, or onfocus/onblur for hover behavior).",
@@ -52884,7 +52948,7 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "The handler may only draw an effect or track the pointer, or another control may offer the same function.",
       "clickHandlerKeyboardOperable_title": "Click handlers on elements that are not native controls must work by keyboard",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "An element with a click action can't take keyboard focus, or Enter and Space reach no handler, so the keyboard can't run the action.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "A person using only a keyboard can't run the action at all, so they can't complete the task it serves.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "A person using only a keyboard can't trigger this action on the element.",
       "clickHandlerKeyboardOperable_description": "Checks that an element that is not a native control and has a click handler (an inline onclick, or a click listener the listener hook saw) can take keyboard focus and that a key handler on it, an ancestor or a descendant receives its keys, so a keyboard user can run what a click runs.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "This <{{element}}> runs a click handler and takes keyboard focus, but has no key handler of its own, so Enter and Space may do nothing.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Check that Enter (and Space, for a button) does what a click does. If not, use a native <button> or <a href>, or handle keydown for those keys.",
@@ -52915,7 +52979,7 @@ const RUNTIME_CATALOG = {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Handle keydown so that the keys a {{role}} answers to (Enter and Space, and the arrow keys of its widget) do what a click does.",
       "headingQuality_title": "Heading text should be descriptive, not a placeholder",
       "headingQuality_severity_notDescriptive_when": "The heading's text is a placeholder, a file name or a web address, not a description of what follows.",
-      "headingQuality_severity_notDescriptive_why": "The section can still be found and read; its heading just doesn't say what it holds.",
+      "headingQuality_severity_notDescriptive_why": "Screen reader users moving by headings can't tell what the section holds from its heading, and must read into it to find out.",
       "headingQuality_description": "Flags headings whose accessible name is a placeholder rather than a description of the content that follows: a generic word (\"Heading\", \"Untitled\"), a numbered template slot (\"Section 2\"), a filename, or a URL. English phrases are always recognized, and German, Spanish, French or Japanese ones when the heading is in that language.",
       "headingQuality_summary_cantTell_placeholder": "This heading's accessible name (\"{{name}}\") is a placeholder rather than a description of the content it introduces.",
       "headingQuality_summary_cantTell_filename": "This heading's accessible name (\"{{name}}\") is a file name rather than a description of the content it introduces.",
@@ -52929,7 +52993,7 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_severity_purposeUnclear_when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
       "linkNameQuality_severity_purposeUnclear_why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
       "linkNameQuality_severity_contextOnly_when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-      "linkNameQuality_severity_contextOnly_why": "Users can find where the link leads from the text around it; only those who list the links on their own miss it.",
+      "linkNameQuality_severity_contextOnly_why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       "linkNameQuality_description": "Flags links whose full accessible name is a known non-descriptive phrase (e.g. \"click here\", \"read more\", \"more\") or a bare file-format name (e.g. \"HTML\", \"PDF\") with no adjacent context naming what it leads to, for manual review of whether the purpose is clear. English phrases are always recognized, and German, Spanish, French or Japanese ones when the link is in that language.",
       "linkNameQuality_summary_cantTell": "This link's name (\"{{name}}\") is a generic phrase that doesn't say where it leads.",
       "linkNameQuality_hint_cantTell": "Make the link text say where it leads or what it does, such as \"Download the 2026 pricing guide\" rather than \"Download\", or check that the text around it already makes that clear.",
@@ -52945,7 +53009,7 @@ const RUNTIME_CATALOG = {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Users can find where the link leads from the text around it; only those who list the links on their own miss it.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       "linkNameQualityLinkOnly_description": "Flags links whose full accessible name is a known generic phrase (e.g. \"click here\", \"read more\") that only the text around them explains, for manual review of whether the link text alone makes the purpose clear.",
       "linkNameQualityLinkOnly_summary_cantTell": "This link's name (\"{{name}}\") is a generic phrase that doesn't say where it leads.",
       "linkNameQualityLinkOnly_hint_cantTell": "Make the link text say where it leads or what it does, such as \"Download the 2026 pricing guide\" rather than \"Download\", or check that the text around it already makes that clear.",
@@ -52997,7 +53061,7 @@ const RUNTIME_CATALOG = {
       "reflowHorizontalScroll_lean_caution_unattributed": "No element could be named: the overflow may come from a margin, generated content or a closed shadow root. Check that scrolling sideways shows content.",
       "resizeTextContentLoss_title": "Text is not cut off at 640 CSS pixels wide (200% zoom)",
       "resizeTextContentLoss_severity_partlyCut_when": "A line reaches past the edge of the box that hides it by less than half its size.",
-      "resizeTextContentLoss_severity_partlyCut_why": "If it can't be read, only part of its letters is lost, not whole words.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Only part of the line's letters is cut off, so the text can usually still be read.",
       "resizeTextContentLoss_severity_contentLost_when": "At least half a line lies past the edge of the box that hides it, or the box shortens the text with an ellipsis or a line clamp.",
       "resizeTextContentLoss_severity_contentLost_why": "Words of the text can no longer be read at the zoom a user needs.",
       "resizeTextContentLoss_description": "At a viewport 640 CSS pixels wide or less, as a 1280 pixel window shows a page at 200% zoom, measures each text in a box that hides its overflow, and asks about text the box cuts off or shortens with an ellipsis or a line clamp, for manual review of whether content is lost.",
@@ -53241,7 +53305,7 @@ const RUNTIME_CATALOG = {
       "embed_textAltPresent_hint_fail_alt": "Su alt=\"{{alt}}\" no se lee: un <embed> no tiene atributo alt. Mover el texto a aria-label.",
       "img_altQuality_title": "El texto alt de <img> debe ser apropiado (revisión manual)",
       "img_altQuality_severity_notEquivalent_when": "El texto alt no transmite lo que muestra la imagen o, si la imagen es el único contenido de un enlace o botón, lo que hace el control.",
-      "img_altQuality_severity_notEquivalent_why": "Quien usa un lector de pantalla no recibe lo que transmite la imagen, o lo que hace el control, y solo puede conocerlo por alguien que la vea.",
+      "img_altQuality_severity_notEquivalent_why": "Quien usa un lector de pantalla no recibe lo que transmite la imagen, salvo que un texto cercano diga lo mismo.",
       "img_altQuality_description": "Señala elementos <img> con texto alt no vacío para su revisión manual en cuanto a idoneidad, e indica cuándo el texto alt parece un nombre de archivo, una dirección web o un texto provisional, empieza por «imagen de» o es muy largo.",
       "img_altQuality_summary_cantTell": "Comprobar que el texto alt de esta imagen es correcto y encaja en su contexto.",
       "img_altQuality_hint_cantTell": "El texto alt debería dar la información o la función que tiene la imagen en esta página, sin repetir el texto cercano ni parecer un nombre de archivo.",
@@ -53267,7 +53331,7 @@ const RUNTIME_CATALOG = {
       "textAlternative_hint_cantTellTooLong": "Una alternativa textual se lee de una vez y no se puede recorrer por partes. Si la imagen necesita una descripción larga, como un gráfico o un diagrama, mantener la alternativa textual breve y dar los detalles en texto en la página o en una descripción enlazada. Una larga está bien cuando la propia imagen contiene tanto texto, como una cita breve.",
       "img_altDecorative_title": "Los <img>/<canvas>/<svg> excluidos deben ser decorativos (revisión manual)",
       "img_altDecorative_severity_notDecorative_when": "La imagen oculta a las tecnologías de apoyo transmite información.",
-      "img_altDecorative_severity_notDecorative_why": "Quien usa un lector de pantalla se pierde lo que transmite la imagen, y solo puede conocerlo por alguien que la vea.",
+      "img_altDecorative_severity_notDecorative_why": "Quien usa un lector de pantalla no recibe lo que transmite la imagen, salvo que un texto cercano diga lo mismo.",
       "img_altDecorative_severity_controlUnnamed_when": "La imagen oculta es el único contenido de un enlace o botón que no tiene otro nombre.",
       "img_altDecorative_severity_controlUnnamed_why": "Quien usa un lector de pantalla no sabe qué hace el enlace o el botón, así que no puede decidir usarlo.",
       "img_altDecorative_description": "Señala elementos <img>, <canvas> y <svg> excluidos del árbol de accesibilidad (aria-hidden, role=\"none\"/\"presentation\", alt vacío, o un svg/canvas sin etiqueta) para su revisión manual de que son puramente decorativos.",
@@ -53322,7 +53386,7 @@ const RUNTIME_CATALOG = {
       "inputImage_altDecorative_lean_why": "Su nombre es un nombre de archivo, una dirección web o una palabra genérica, que no dice lo que hace el botón.",
       "canvas_textAltQuality_title": "La alternativa textual de <canvas> debe ser apropiada (revisión manual)",
       "canvas_textAltQuality_severity_notEquivalent_when": "La alternativa textual del canvas no transmite lo que muestra o hace.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "Quien no ve el canvas no recibe su contenido, y solo puede conocerlo por alguien que lo vea.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "Quien usa un lector de pantalla no recibe lo que transmite el canvas, salvo que un texto cercano diga lo mismo.",
       "canvas_textAltQuality_description": "Señala elementos <canvas> con una alternativa textual detectada para su revisión manual en cuanto a equivalencia e idoneidad.",
       "canvas_textAltQuality_summary_cantTell": "Comprobar que la alternativa textual de este <canvas> transmite lo que muestra.",
       "canvas_textAltQuality_summary_cantTell_name": "Comprobar que la alternativa textual de este <canvas>, \"{{name}}\", transmite lo que muestra.",
@@ -53394,7 +53458,7 @@ const RUNTIME_CATALOG = {
       "manualReview_summary_cantTell": "Comprobar a mano la navegación con teclado y el orden del foco.",
       "manualReview_title": "Revisión manual: navegación por teclado y orden del foco",
       "manualReview_severity_keyboardReview_when": "Una revisión por una persona encuentra una parte de la página que no se puede usar con el teclado, un orden del foco que no sigue el orden de lectura o un foco que no es visible.",
-      "manualReview_severity_keyboardReview_why": "La revisión abarca desde un orden del foco confuso hasta un control que no se alcanza con el teclado, así que la lista de comprobación toma el punto medio de ese rango y cada problema encontrado se gradúa por separado.",
+      "manualReview_severity_keyboardReview_why": "Quien usa el teclado puede no poder alcanzar ni manejar en absoluto una parte de la página, perder de vista el foco o encontrar controles fuera del orden de lectura.",
       "formControlLabelQuality_title": "Las etiquetas de los campos de formulario deberían ser descriptivas y distinguirse entre sí",
       "formControlLabelQuality_severity_placeholderLabel_when": "La etiqueta visible del campo es texto de plantilla, como «label» o «enter text», no una descripción del campo.",
       "formControlLabelQuality_severity_placeholderLabel_why": "Nadie sabe qué pide el campo, así que hay que adivinar qué escribir.",
@@ -53415,8 +53479,10 @@ const RUNTIME_CATALOG = {
       "formControlLabelQuality_lean_why_duplicateFields": "Los campos que comparten la etiqueta son campos distintos de un mismo formulario, con nombres distintos, y nada visible los distingue.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Un texto visible que la regla no lee, como un título en un bloque con estilo, puede distinguir los campos.",
       "formControl_programmaticLabelQuality_title": "Los controles de formulario deberían tener una etiqueta visible en pantalla",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "El campo no muestra ninguna etiqueta mientras se rellena: su nombre viene de aria-label, de elementos ocultos, de un title o de un placeholder.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Los lectores de pantalla leen su nombre, pero quien ve la página tiene que deducir qué escribir por lo que lo rodea.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "La única etiqueta del campo es su placeholder, que desaparece en cuanto se escribe.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "La etiqueta se ve hasta que se escribe; después, quien ve la página tiene que recordarla o vaciar el campo para volver a leerla.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "El campo no muestra ninguna etiqueta: su nombre viene solo de aria-label, de elementos ocultos o de un title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Los lectores de pantalla leen su nombre, pero quien ve la página no tiene ninguna etiqueta y debe deducir qué escribir por lo que lo rodea.",
       "formControl_programmaticLabelQuality_description": "Señala controles de formulario cuyo nombre accesible proviene de placeholder, title, aria-label o de aria-labelledby que apunta solo a texto oculto; ninguno de ellos es una etiqueta visible en pantalla. Se prefiere un <label> visible, o aria-labelledby que apunte a texto visible.",
       "formControl_programmaticLabelQuality_summary_cantTell": "Este campo de formulario solo está etiquetado por su atributo {{method}}.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Darle un <label> que permanezca visible, o apuntar aria-labelledby a texto visible. Un placeholder desaparece en cuanto se escribe, y un title solo aparece al pasar el ratón.",
@@ -53442,7 +53508,7 @@ const RUNTIME_CATALOG = {
       "html_lang_attr_hint_invalid_alpha3": "«{{subtag}}» es un código ISO 639-2 de tres letras; un atributo lang usa el código de dos letras de ese idioma: <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Medios basados en tiempo: evidencia de transcripción o alternativa textual",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "Un <audio> o <video> no tiene transcripción ni otra alternativa textual, o el enlace que parece llevar a una no lo hace.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Quien no puede oír el audio, o ver el video, no recibe nada de su contenido, salvo que lo encuentre en otro sitio o lo pida.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "Quien no puede oír el audio, o no puede ver u oír el video, se pierde su contenido, salvo que se ofrezca una versión en texto en otro sitio.",
       "mediaTranscriptPresent_description": "Encuentra elementos de audio y video en los que no hay evidencia sólida de una transcripción u otra alternativa textual en el contenido de la página. Esta regla es conservadora e informa cantTell (revisión manual) cuando falta evidencia o no se puede verificar.",
       "mediaTranscriptPresent_summary_cantTell_missing": "No se encontró en la página una transcripción ni otra alternativa textual para este <{{element}}>.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Proporcionar una transcripción claramente identificada u otra alternativa textual para medios de solo audio o solo video pregrabados, por ejemplo una sección o enlace visible de \"Transcripción\". No hace falta transcripción si el medio es en sí una alternativa a un texto de la página y está claramente identificado como tal.",
@@ -53451,7 +53517,7 @@ const RUNTIME_CATALOG = {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Asegurarse de que una transcripción claramente identificada u otra alternativa textual esté disponible y asociada visible o programáticamente con el medio en la página. No hace falta transcripción si el medio es en sí una alternativa a un texto de la página y está claramente identificado como tal.",
       "pageTitlePresent_title": "La página tiene un título no vacío",
       "pageTitlePresent_severity_noTitle_when": "La página no tiene elemento title, o su título está vacío o solo contiene espacios.",
-      "pageTitlePresent_severity_noTitle_why": "Quien usa lector de pantalla no oye ningún nombre al abrir la página, y nadie puede distinguirla entre pestañas, ventanas o el historial, así que encontrarla y confirmarla exige leer su contenido.",
+      "pageTitlePresent_severity_noTitle_why": "Quienes usan un lector de pantalla no oyen ningún nombre al abrir la página, y quien cambia de pestaña solo ve su dirección, así que confirmar la página exige leerla.",
       "pageTitlePresent_description": "Comprueba que la página incluya un elemento <title> no vacío.",
       "pageTitlePresent_summary_fail": "Esta página no tiene título, o su título está vacío.",
       "pageTitlePresent_hint_fail": "Agregar un <title> que diga de qué trata la página o para qué sirve.",
@@ -53560,7 +53626,9 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Cambiar el tamaño de la ventana para ver qué palabras dibuja {{pseudoElement}} y comprobar que cada color alcanza allí su relación; si uno no la alcanza, cambiarlo.",
       "contrastMinimum_hint_cantTell_outline": "Ampliar y medir frente al fondo el color que forma la mayor parte de cada letra; necesita {{threshold}}:1.",
       "contrastEnhanced_title": "El texto cumple el contraste de color mejorado (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto está por debajo de la relación de contraste mejorada que exige su tamaño, pero alcanza 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación de contraste que WCAG 1.4.3 pide en el nivel AA al texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen baja visión, pueden leer texto con el contraste que WCAG pide en el nivel AA; más contraste solo lo facilita.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto alcanza 3:1, pero no 4,5:1, la relación que WCAG 1.4.3 pide en el nivel AA al texto que no es grande.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que las WCAG piden al texto grande y a los gráficos.",
       "contrastEnhanced_severity_belowThreeToOne_when": "El texto está por debajo de 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliarlo o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que las WCAG piden a cualquier texto.",
@@ -53604,7 +53672,7 @@ const RUNTIME_CATALOG = {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Su texto «{{text}}» no lo nombra: role=\"{{role}}\" oculta su contenido a los lectores de pantalla. Poner ese texto en aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "El <img alt=\"{{alt}}\"> que contiene no lo nombra: role=\"{{role}}\" oculta su contenido a los lectores de pantalla. Mover el texto alt a un aria-label en este elemento, o quitar el rol.",
       "targetSizeMinimum_title": "Los objetivos de puntero deben tener al menos 24x24px de tamaño, o dejar suficiente distancia respecto a otros objetivos",
-      "targetSizeMinimum_severity_underMinimum_when": "La parte del objetivo que un puntero puede alcanzar no admite un cuadrado de 24 por 24 px CSS, el tamaño que fija WCAG 2.5.8.",
+      "targetSizeMinimum_severity_underMinimum_when": "El objetivo no admite un cuadrado de 24 por 24 px CSS y está demasiado cerca de otro objetivo para la excepción de espaciado.",
       "targetSizeMinimum_severity_underMinimum_why": "Las personas con temblor o poca precisión a menudo no lo alcanzan o pulsan el objetivo de al lado, y necesitan varios intentos para usarlo.",
       "targetSizeMinimum_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, como pide WCAG 2.5.8, pero no el tamaño mayor que la regla está configurada para exigir.",
       "targetSizeMinimum_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen poca precisión, pueden alcanzar un objetivo del tamaño que WCAG pide en el nivel AA; uno mayor solo lo facilita.",
@@ -53690,7 +53758,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_severity_partly_when": "Hay elementos que pueden recibir el foco parcialmente ocultos tras una caja así, ninguno del todo.",
       "focusNotObscuredMinimum_severity_partly_why": "Parte del elemento con el foco sigue visible, así que quien ve la pantalla y usa el teclado suele poder saber, con esfuerzo, dónde está el foco.",
       "focusNotObscuredMinimum_severity_behindModal_when": "Hay un diálogo modal abierto, y los elementos que tiene detrás aún pueden recibir el foco.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "El foco sale del diálogo hacia contenido que nadie ve, y quien ve la pantalla y usa el teclado lo pierde de vista.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "El foco pasa a elementos bajo el diálogo, así que quien ve la pantalla y usa el teclado no ve dónde está y pierde su sitio.",
       "focusNotObscuredMinimum_description": "Comprueba que ningún elemento del orden de tabulación pueda recibir el foco totalmente oculto tras contenido que la página mantiene fijo, como una cabecera o un pie fijos o un aviso de cookies.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco totalmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco parcialmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
@@ -53705,7 +53773,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredEnhanced_severity_partly_when": "Hay elementos que pueden recibir el foco parcialmente ocultos tras una caja así, ninguno del todo.",
       "focusNotObscuredEnhanced_severity_partly_why": "Parte del elemento con el foco sigue visible, así que quien ve la pantalla y usa el teclado suele poder saber, con esfuerzo, dónde está el foco.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "Hay un diálogo modal abierto, y los elementos que tiene detrás aún pueden recibir el foco.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "El foco sale del diálogo hacia contenido que nadie ve, y quien ve la pantalla y usa el teclado lo pierde de vista.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "El foco pasa a elementos bajo el diálogo, así que quien ve la pantalla y usa el teclado no ve dónde está y pierde su sitio.",
       "focusNotObscuredEnhanced_description": "Comprueba que ningún elemento del orden de tabulación pueda recibir el foco con alguna parte oculta tras contenido que la página mantiene fijo, como una cabecera o un pie fijos o un aviso de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco totalmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco parcialmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
@@ -53720,7 +53788,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_lean_caution_userOpened": "Si el usuario abrió este contenido y puede cerrarlo sin mover el foco, por ejemplo con Escape, se cumple.",
       "linkNamePresent_title": "Los enlaces tienen un nombre accesible",
       "linkNamePresent_severity_nameMissing_when": "El enlace no tiene nombre accesible, o su nombre no se pudo leer.",
-      "linkNamePresent_severity_nameMissing_why": "Quien usa un lector de pantalla solo puede deducir adónde lleva el enlace por lo que lo rodea, y quien usa entrada por voz no puede llamarlo por su nombre.",
+      "linkNamePresent_severity_nameMissing_why": "El enlace no tiene nombre, así que quien usa un lector de pantalla no puede saber adónde lleva ni elegirlo entre los demás enlaces, y quien usa entrada por voz no puede llamarlo por su nombre.",
       "linkNamePresent_description": "Comprueba que los enlaces expongan un nombre accesible no vacío.",
       "linkNamePresent_summary_fail": "Este enlace no tiene nombre accesible.",
       "linkNamePresent_hint_fail": "Darle texto al enlace, o un nombre con aria-label, para que quienes usan lector de pantalla sepan adónde lleva.",
@@ -53730,7 +53798,7 @@ const RUNTIME_CATALOG = {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Comprobar su nombre en el árbol de accesibilidad del navegador. Como los navegadores también dejan de leer contenido tan profundo, dar al enlace un aria-label o un texto visible cerca de su inicio.",
       "buttonNamePresent_title": "Los botones tienen un nombre accesible",
       "buttonNamePresent_severity_nameMissing_when": "El botón no tiene nombre accesible, o su nombre no se pudo leer.",
-      "buttonNamePresent_severity_nameMissing_why": "Quien usa un lector de pantalla solo puede deducir lo que hace el botón por lo que lo rodea, y quien usa entrada por voz no puede llamarlo por su nombre.",
+      "buttonNamePresent_severity_nameMissing_why": "El botón no tiene nombre, así que quien usa un lector de pantalla no puede saber lo que hace antes de pulsarlo, y quien usa entrada por voz no puede llamarlo por su nombre.",
       "buttonNamePresent_description": "Comprueba que los botones expongan un nombre accesible no vacío.",
       "buttonNamePresent_summary_fail": "Este botón no tiene nombre accesible.",
       "buttonNamePresent_summary_fail_otherRole": "Este <{{element}}> tiene el rol {{role}} y no tiene nombre accesible.",
@@ -53766,7 +53834,7 @@ const RUNTIME_CATALOG = {
       "dialogNamePresent_hint_headingNoId": "Su encabezado {{tag}} \"{{text}}\" no está vinculado a él. Dar un id al encabezado y hacer que el aria-labelledby del diálogo apunte a él, para que los lectores de pantalla anuncien ese encabezado como su nombre.",
       "menuitemNamePresent_title": "Los elementos de menú tienen un nombre accesible",
       "menuitemNamePresent_severity_nameMissing_when": "El elemento de menú no tiene nombre accesible, o su nombre no se pudo leer.",
-      "menuitemNamePresent_severity_nameMissing_why": "Quien usa un lector de pantalla solo puede deducir qué hace el elemento de menú por lo que lo rodea, y quien usa entrada por voz no puede llamarlo por su nombre.",
+      "menuitemNamePresent_severity_nameMissing_why": "El elemento de menú no tiene nombre, así que quien usa un lector de pantalla no puede saber qué hace antes de elegirlo, y quien usa entrada por voz no puede llamarlo por su nombre.",
       "menuitemNamePresent_description": "Comprueba que los elementos de menú (role=\"menuitem*\", incluidas las variantes casilla/opción) expongan un nombre accesible no vacío.",
       "menuitemNamePresent_summary_fail": "Este elemento de menú no tiene nombre accesible.",
       "menuitemNamePresent_hint_fail": "Proporcionar texto visible que no esté oculto a las tecnologías de apoyo, o proporcionar aria-label o aria-labelledby.",
@@ -53971,7 +54039,7 @@ const RUNTIME_CATALOG = {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "Este elemento ya es genérico por su etiqueta, así que role=\"generic\" no cambia nada de lo que se expone.",
       "ariaValidAttr_title": "Los atributos aria-* deben ser atributos ARIA reales y definidos",
       "ariaValidAttr_severity_attrUnknown_when": "Un nombre de atributo aria-* que WAI-ARIA no define, como una errata.",
-      "ariaValidAttr_severity_attrUnknown_why": "Las tecnologías de apoyo nunca lo exponen, así que quien usa un lector de pantalla no recibe el nombre, el estado o la propiedad que debía indicar.",
+      "ariaValidAttr_severity_attrUnknown_why": "Las tecnologías de apoyo lo ignoran, así que quien usa un lector de pantalla no recibe la propiedad que debía indicar, aunque el elemento y su contenido siguen expuestos.",
       "ariaValidAttr_description": "Comprueba que cada nombre de atributo aria-* presente en el DOM sea un atributo real definido por la especificación WAI-ARIA.",
       "ariaValidAttr_summary_fail": "{{attr}} no es un atributo ARIA reconocido.",
       "ariaValidAttr_hint_fail": "Corregir el nombre del atributo si es una errata, o quitarlo.",
@@ -54048,7 +54116,7 @@ const RUNTIME_CATALOG = {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "Una celda (cell) no se puede seleccionar: aria-selected se admite en una gridcell. Si sus celdas se pueden seleccionar, dar a la tabla role=\"grid\"; si no, quitar aria-selected.",
       "ariaProhibitedAttr_title": "Los atributos de nombrado ARIA no deben usarse en roles que los prohíban",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby o aria-roledescription en un elemento cuyo rol, o la falta de rol, no lo permite.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Las tecnologías de apoyo pueden no anunciar el atributo, así que quien usa un lector de pantalla puede perderse lo que dice; el elemento no es un control que necesite nombre.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "Quien usa un lector de pantalla puede no oír la etiqueta o la descripción del rol que da el atributo, aunque el contenido del elemento se sigue leyendo.",
       "ariaProhibitedAttr_description": "Comprueba que aria-label/aria-labelledby no estén presentes en roles WAI-ARIA cuya especificación prohíbe explícitamente el nombrado ARIA (por ejemplo, generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} está prohibido en role=\"{{role}}\".",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} está prohibido en un <{{element}}>, cuyo rol, {{role}}, no puede tener nombre.",
@@ -54173,8 +54241,8 @@ const RUNTIME_CATALOG = {
       "iframeNamePresent_hint_fail": "Agregar un atributo title, aria-label o aria-labelledby que diga lo que contiene el marco.",
       "iframeNamePresent_hint_fail_nameAttr": "Su name=\"{{frameName}}\" es un destino para enlaces y formularios, no un nombre que lean los lectores de pantalla. Poner el texto en un atributo title.",
       "iframeTitleUnique_title": "Unicidad de los títulos de marcos (obsoleta)",
-      "iframeTitleUnique_severity_titleShared_when": "Varios marcos tienen el mismo título.",
-      "iframeTitleUnique_severity_titleShared_why": "Quien usa un lector de pantalla no puede distinguir los marcos por su nombre, y tiene que entrar en cada uno y leer su contenido para encontrar el que busca.",
+      "iframeTitleUnique_severity_retired_when": "Nunca: la regla está obsoleta y no informa de nada; identical-iframes-same-purpose pregunta si los marcos que comparten nombre incrustan el mismo contenido.",
+      "iframeTitleUnique_severity_retired_why": "Una regla que no informa de nada no tiene hallazgos que valorar.",
       "iframeTitleUnique_description": "Obsoleta desde la versión 1.8.0, esta regla devuelve siempre notApplicable: es identical-iframes-same-purpose la que comprueba que los marcos con el mismo nombre incrusten el mismo recurso.",
       "identicalIframesSamePurpose_title": "Los marcos con el mismo nombre incrustan el mismo recurso",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Varios marcos comparten nombre accesible pero incrustan recursos distintos, o recursos que no se pudieron comparar.",
@@ -54241,7 +54309,7 @@ const RUNTIME_CATALOG = {
       "ariaHiddenBody_hint_failHtml": "Eliminar aria-hidden de <html>. Ocultar elementos específicos en su lugar, si esa era la intención.",
       "listChildrenValid_title": "Las listas solo deben contener directamente elementos de lista",
       "listChildrenValid_severity_notListItem_when": "La lista contiene algo que no es uno de sus elementos de lista: otro elemento, texto o un li cuyo rol sustituye a listitem.",
-      "listChildrenValid_severity_notListItem_why": "Quien usa lector de pantalla oye un número de elementos equivocado o encuentra contenido fuera de todo elemento, así que no puede fiarse de la longitud ni de la agrupación de la lista sin leerla entera.",
+      "listChildrenValid_severity_notListItem_why": "Quien usa lector de pantalla puede oír un número de elementos equivocado o encontrar contenido fuera de todo elemento, aunque el contenido en sí sigue pudiendo leerse.",
       "listChildrenValid_description": "Comprueba que los elementos <ul>/<ol> solo tengan como hijos directos <li>, <script> o <template>.",
       "listChildrenValid_summary_fail": "Este <{{element}}> contiene un hijo directo que no es un elemento de lista: {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Solo <li>, <script> y <template> pueden ir directamente dentro de <ul> u <ol>; mover el resto del marcado dentro de un <li>.",
@@ -54249,7 +54317,7 @@ const RUNTIME_CATALOG = {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Quitar el rol del <li>, sacar el elemento de la lista o dar a la propia lista el rol que necesitan sus hijos, como tablist para pestañas.",
       "listitemParentValid_title": "Los elementos de lista deben estar dentro de un contenedor de lista",
       "listitemParentValid_severity_notInList_when": "Un li no está en una lista: su padre no es una lista, o es un ul, ol o menu cuyo rol sustituye a list.",
-      "listitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el elemento pertenece a una lista, o encuentra un elemento que un widget como una lista de pestañas o un menú no espera, así que la agrupación hay que deducirla leyendo.",
+      "listitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el elemento pertenece a una lista, o lo encuentra en un widget como una lista de pestañas o un menú que no lo espera, aunque su contenido sigue pudiendo leerse.",
       "listitemParentValid_description": "Comprueba que los elementos <li> estén contenidos por <ul>, <ol>, <menu>, o un elemento con role=\"list\".",
       "listitemParentValid_summary_fail": "El padre de este elemento de lista (<{{parentElement}}>) no es un contenedor de lista.",
       "listitemParentValid_hint_fail": "Colocar este <li> dentro de un <ul> u <ol>, o darle a su padre role=\"list\".",
@@ -54290,7 +54358,7 @@ const RUNTIME_CATALOG = {
       "liveRegionAnnouncements_lean_caution_modal": "Si ese texto era un mensaje de estado que el usuario necesitaba debe decidirlo una persona: la página puede dar sus mensajes también a una región viva dentro del diálogo.",
       "definitionListChildrenValid_title": "Las listas de descripción deben estar estructuradas correctamente",
       "definitionListChildrenValid_severity_unpaired_when": "La lista de descripción contiene algo distinto de términos y sus descripciones, un término sin descripción o una descripción antes de cualquier término.",
-      "definitionListChildrenValid_severity_unpaired_why": "Quien usa lector de pantalla no sabe con seguridad qué descripción corresponde a qué término, así que debe deducir los pares solo a partir del texto.",
+      "definitionListChildrenValid_severity_unpaired_why": "Quien usa lector de pantalla puede no saber qué descripción corresponde a qué término, aunque el texto suele dejar claros los pares.",
       "definitionListChildrenValid_description": "Comprueba que los elementos <dl> solo contengan directamente grupos <dt>/<dd> (opcionalmente envueltos en un <div>), <script>, <template> o <style>.",
       "definitionListChildrenValid_summary_fail_invalidChild": "Esta lista de descripción contiene un hijo directo o envuelto que no forma parte de un grupo dt/dd: {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "Usar únicamente <dt>/<dd> (opcionalmente envueltos en un <div>), <script>, <template> o <style> dentro de <dl>.",
@@ -54306,7 +54374,7 @@ const RUNTIME_CATALOG = {
       "definitionListChildrenValid_summary_fail_order_end": "En esta lista de descripción, el último <dt>{{#lastTerm}} (\"{{lastTerm}}\"){{/lastTerm}} no tiene ningún <dd> después.",
       "dlitemParentValid_title": "Los elementos de lista de descripción deben estar dentro de una lista de descripción",
       "dlitemParentValid_severity_notInList_when": "Un dt o dd no está dentro de un dl, ni directamente ni a través de un único div.",
-      "dlitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el término y su descripción van juntos, así que debe deducir la relación solo a partir del texto.",
+      "dlitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el término y su descripción van juntos, aunque el texto suele dejarlo claro.",
       "dlitemParentValid_description": "Comprueba que los elementos <dt>/<dd> estén contenidos por un <dl>, directamente o mediante un único <div> envolvente.",
       "dlitemParentValid_summary_fail": "El padre (<{{parentElement}}>) de este <{{element}}> no es una lista de descripción.",
       "dlitemParentValid_hint_fail": "Colocar este <dt>/<dd> dentro de un <dl>, directamente o envuelto en un único <div>.",
@@ -54314,7 +54382,7 @@ const RUNTIME_CATALOG = {
       "dlitemParentValid_hint_fail_wrapped": "Quitar el envoltorio de más, para que el <{{element}}> quede directamente en el <dl> o en un <div> directamente dentro de él.",
       "duplicateId_title": "Los ID deben ser únicos",
       "duplicateId_severity_sharedId_when": "Dos o más elementos del mismo árbol tienen el mismo id.",
-      "duplicateId_severity_sharedId_why": "Todo lo que se refiere al id, como una etiqueta, una descripción o un enlace dentro de la página, solo llega al primero de ellos, así que puede llevar a una persona al elemento equivocado.",
+      "duplicateId_severity_sharedId_why": "La mayoría de los usos de un id no afectan a la accesibilidad; un enlace dentro de la página que apunte a él puede llevar al primer elemento, no al previsto.",
       "duplicateId_description": "Comprueba que cada valor no vacío del atributo id es único dentro de su propio árbol de documento o de shadow DOM.",
       "duplicateId_summary_fail": "El id «{{id}}» se usa en {{count}} elementos del mismo árbol.",
       "duplicateId_hint_fail": "Dar a cada elemento su propio id. Un id duplicado rompe <label for>, los enlaces de fragmento, getElementById y todo atributo de referencia por id: todos resuelven solo a la primera coincidencia.",
@@ -54598,8 +54666,12 @@ const RUNTIME_CATALOG = {
       "tableDuplicateName_hint_cantTell": "Quitar el atributo summary, o usarlo para decir algo que el <caption> no dice.",
       "tableDuplicateName_lean_why": "El título y el resumen de la tabla dicen lo mismo, así que se lee dos veces.",
       "metaViewportLarge_title": "La etiqueta meta viewport debería permitir el zoom hasta el 500%",
-      "metaViewportLarge_severity_zoomCapped_when": "La etiqueta meta viewport detiene el zoom antes del 500%.",
-      "metaViewportLarge_severity_zoomCapped_why": "Quien necesita ampliar más allá del 200% que exige WCAG no puede llegar tan lejos como necesita; un límite por debajo del 200% es además un fallo de meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "La etiqueta limita el zoom al 200 % o más, pero por debajo del 500 %: un maximum-scale de 2 a menos de 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "Quien necesita ampliar mucho más allá del 200 % no puede agrandar la página tanto como necesita.",
+      "metaViewportLarge_severity_zoomCapped_when": "La etiqueta permite el zoom pero lo limita por encima del 100 % y por debajo del 200 %: un maximum-scale mayor que 1 y menor que 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 % que pide WCAG, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
+      "metaViewportLarge_severity_zoomDisabled_when": "La etiqueta desactiva el zoom: user-scalable=no, o un maximum-scale de 1 o menos.",
+      "metaViewportLarge_severity_zoomDisabled_why": "Las personas con baja visión no pueden ampliar la página en absoluto con el gesto de pellizcar, y dependen de ajustes del navegador que quizá no lo anulen.",
       "metaViewportLarge_description": "Comprueba que <meta name=\"viewport\"> no establezca user-scalable=no ni maximum-scale por debajo de 5 (500%).",
       "metaViewportLarge_summary_cantTell": "Esta etiqueta meta viewport impide ampliar la página al 500 %, como se recomienda.",
       "metaViewportLarge_hint_cantTell": "Quitar user-scalable=no, y poner maximum-scale en 5 como mínimo u omitirlo.",
@@ -54662,13 +54734,13 @@ const RUNTIME_CATALOG = {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "El controlador de pegado del campo solo cancela el pegado, y un hook instalado antes de los scripts de la página no vio ningún otro detector de pegado en el campo, a su alrededor, en el documento ni en la ventana, así que nada vuelve a insertar el texto pegado.",
       "htmlXmlLangMismatch_title": "lang y xml:lang no deben estar en desacuerdo",
       "htmlXmlLangMismatch_severity_conflict_when": "Los atributos lang y xml:lang del elemento html indican idiomas principales distintos.",
-      "htmlXmlLangMismatch_severity_conflict_why": "Una de las dos declaraciones es errónea y, donde es la que usa un navegador o un lector de pantalla, la página se lee en el idioma equivocado y mal pronunciada de principio a fin.",
+      "htmlXmlLangMismatch_severity_conflict_why": "Si el idioma que usan los navegadores es el equivocado, un lector de pantalla lee la página con la pronunciación equivocada.",
       "htmlXmlLangMismatch_description": "Comprueba que los atributos lang y xml:lang del elemento <html> declaren el mismo idioma principal, cuando ambos están presentes.",
       "htmlXmlLangMismatch_summary_fail": "Los atributos lang (\"{{lang}}\") y xml:lang (\"{{xmlLang}}\") declaran idiomas diferentes.",
       "htmlXmlLangMismatch_hint_fail": "Hacer que lang y xml:lang declaren el mismo idioma principal, o eliminar el atributo obsoleto xml:lang.",
       "avoidInlineSpacing_title": "El estilo en línea no debe impedir que el usuario aumente el espaciado del texto",
       "avoidInlineSpacing_severity_spacingBlocked_when": "Un estilo en línea fuerza con !important un interlineado, espaciado entre letras o entre palabras por debajo de lo que pide WCAG 1.4.12.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "Las personas que necesitan un espaciado mayor para leer, como muchas con dislexia o baja visión, no pueden aplicarlo a ese texto.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "Quienes amplían el espaciado del texto para leer, como muchas personas con dislexia, no pueden ampliarlo en este texto con herramientas que cambian el estilo de la página, aunque sigue siendo legible tal como está.",
       "avoidInlineSpacing_description": "Comprueba que cuando el estilo en línea fuerza line-height, letter-spacing o word-spacing con !important, el valor ya alcanza el espaciado que el usuario debe poder aplicar (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), por lo que al usuario no le queda nada que anular.",
       "avoidInlineSpacing_summary_fail": "El estilo en línea de este elemento fuerza {{declarations}} con !important{{#fontSizePx}} con su tamaño de fuente de {{fontSizePx}}px{{/fontSizePx}}, por debajo del espaciado que el usuario debe poder aplicar ({{limits}}), así que no se puede aumentar.",
       "avoidInlineSpacing_hint_fail": "Quitar !important del espaciado en el estilo en línea, o poner un valor que ya cumpla la métrica: {{limits}}.",
@@ -54720,13 +54792,13 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_severity_wordEnd_when": "Solo se corta el final de la última palabra: letras, sin cifras ni símbolos, y el principio de la palabra sigue visible.",
       "textSpacingContentLoss_severity_wordEnd_why": "La palabra suele poder leerse por lo que se ve, aunque el texto no está completo.",
       "textSpacingContentLoss_severity_partlyCut_when": "Una línea sobrepasa el borde de su caja en menos de la mitad de su tamaño.",
-      "textSpacingContentLoss_severity_partlyCut_why": "Si no se puede leer, solo se pierde parte de sus letras, no palabras enteras.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Solo se corta parte de las letras de la línea, así que el texto suele poder leerse.",
       "textSpacingContentLoss_severity_contentLost_when": "Se corta una palabra entera o más, una cifra o un símbolo, o todo el texto, o el texto se dibuja sobre otro texto o queda fuera de alcance.",
       "textSpacingContentLoss_severity_contentLost_why": "Palabras, números o etiquetas enteras dejan de poder leerse con el espaciado que necesita una persona.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "Una hoja de estilo fuerza un espaciado con !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "El espaciado propio de una persona no puede aplicarse a ese texto, así que no puede hacerse legible de ese modo.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Quienes amplían el espaciado del texto para leer, como muchas personas con dislexia, no pueden ampliarlo en este texto con herramientas que cambian el estilo de la página, aunque sigue siendo legible tal como está.",
       "textSpacingContentLoss_severity_notChecked_when": "No se pudo aplicar el espaciado, o no se midió todo el texto.",
-      "textSpacingContentLoss_severity_notChecked_why": "El texto sin comprobar podría estar cortado en cualquier parte, tan gravemente como cualquier otro.",
+      "textSpacingContentLoss_severity_notChecked_why": "Parte del texto no se comprobó, así que sus palabras pueden quedar cortadas para quienes amplían el espaciado del texto.",
       "metaRefreshNoExceptions_title": "La página no debe usar una actualización temporizada mediante <meta http-equiv=\"refresh\"> (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "La página se recarga o redirige sola tras un retraso de más de 20 horas.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "Un cambio tan lejano rara vez interrumpe a nadie, aunque sigue ocurriendo sin que el usuario lo pida.",
@@ -54776,7 +54848,7 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "Este enlace dentro de un bloque de texto solo se distingue del texto circundante por su color, a {{ratio}}:1 antes de que la opacidad de un ancestro atenúe ambos, lo que los acerca. Eso solo basta si los colores tal como se dibujan siguen alcanzando 3:1 y si al pasar el cursor y al recibir el foco el enlace también muestra una señal distinta del color, como un subrayado.",
       "noAutoplayAudio_title": "El audio en reproducción automática debería proporcionar un mecanismo de pausa/detención o control de volumen",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Un sonido empieza a reproducirse solo durante más de 3 segundos, sin ningún control en la página para pausarlo, detenerlo o bajar su volumen.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Quienes usan un lector de pantalla no lo oyen por encima del sonido, así que no pueden usar la página hasta que el sonido termina o se van.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "A quienes usan un lector de pantalla les cuesta oírlo por encima del sonido, y solo pueden detenerlo con controles del sistema o del navegador difíciles de alcanzar sin oír.",
       "noAutoplayAudio_description": "Señala elementos <audio>/<video> que se reproducen automáticamente sin silenciar y sin un atributo controls nativo, y elementos <embed>, <object> o <bgsound> que pueden reproducir sonido, para revisar a mano si el sonido dura más de 3 segundos.",
       "noAutoplayAudio_summary_cantTell": "Este elemento reproduce audio automáticamente, sin una forma integrada de pausarlo, detenerlo o cambiar su volumen.",
       "noAutoplayAudio_hint_cantTell": "Si suena más de 3 segundos, agregar el atributo controls o controles propios, para que se pueda pausar o detener, o cambiar su volumen aparte del volumen del sistema.",
@@ -54794,7 +54866,7 @@ const RUNTIME_CATALOG = {
       "noAutoplayAudio_lean_caution_obsolete": "Los navegadores más antiguos todavía lo reproducen.",
       "videoCaption_title": "El video pregrabado debería proporcionar subtítulos completos",
       "videoCaption_severity_captionsMissing_when": "Un video cuyo sonido transmite información no tiene subtítulos para personas sordas (captions).",
-      "videoCaption_severity_captionsMissing_why": "Las personas sordas o con pérdida auditiva no reciben nada de sus diálogos ni de sus sonidos, salvo que se ofrezca una transcripción u otra versión en otro sitio.",
+      "videoCaption_severity_captionsMissing_why": "Las personas sordas o con pérdida auditiva se pierden los diálogos y sonidos del video, salvo que se ofrezca en otro sitio una transcripción o una versión con subtítulos.",
       "videoCaption_severity_captionsIncomplete_when": "Los subtítulos de un video, para personas sordas o subtitles, omiten diálogos, quién habla o sonidos importantes.",
       "videoCaption_severity_captionsIncomplete_why": "Las personas sordas o con pérdida auditiva siguen casi todo el video, pero se pierden lo que omiten los subtítulos.",
       "videoCaption_description": "Pregunta por cada <video>: sin un hijo <track kind=\"captions\">, si tiene una pista de audio que necesite subtítulos para personas sordas (una pista de subtítulos sola puede ser solo una traducción); con uno, si sus subtítulos están completos y coinciden con el audio.",
@@ -54838,7 +54910,7 @@ const RUNTIME_CATALOG = {
       "identicalLinksSamePurpose_lean_caution_genericName": "Direcciones distintas pueden ser el mismo recurso, como un espejo o una copia traducida.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription deben tener un equivalente no braille",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel en un elemento sin otro nombre accesible, o aria-brailleroledescription sin aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "El texto en braille no sustituye a nada, así que quien usa voz, o braille donde no se admite, no obtiene de él etiqueta ni descripción del rol, aunque el rol y el contenido del elemento se mantienen.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "Quien usa un lector de pantalla por voz, o braille donde no se admite, no obtiene de él etiqueta ni descripción del rol.",
       "ariaBrailleEquivalent_description": "Comprueba que los elementos que usan aria-braillelabel también tengan un nombre accesible normal, y que los elementos que usan aria-brailleroledescription también tengan aria-roledescription.",
       "ariaBrailleEquivalent_summary_fail_label": "Este elemento tiene aria-braillelabel pero no un nombre accesible, su equivalente no braille.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel es un complemento específico para braille, no un reemplazo; dar también al elemento un nombre accesible (por ejemplo, texto visible, aria-label o aria-labelledby).",
@@ -54863,7 +54935,7 @@ const RUNTIME_CATALOG = {
       "ariaConditionalAttr_lean_caution_shown": "El texto mostrado puede ser una indicación permanente y no un error.",
       "ariaCheckedStateMismatch_title": "El aria-checked de una casilla de verificación o un botón de opción nativo debería coincidir con su estado real",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Las tecnologías de apoyo comunican el estado que da aria-checked, no el que tiene la casilla de verificación o el botón de opción.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Quien usa un lector de pantalla puede oír un estado erróneo y tiene que confirmar la elección de otro modo, aunque el control funciona.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Quien usa un lector de pantalla oye un estado erróneo, así que puede dejar una elección equivocada si no la confirma de otro modo.",
       "ariaCheckedStateMismatch_description": "Señala un <input type=\"checkbox\">/<input type=\"radio\"> nativo cuyo valor explícito de aria-checked no coincide con su estado real marcado/indeterminado, para su revisión manual.",
       "ariaCheckedStateMismatch_summary_cantTell": "El valor de aria-checked de este elemento no coincide con su estado real marcado/indeterminado.",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "Este <input type=\"{{type}}\"> tiene aria-checked=\"{{written}}\", pero está marcado.",
@@ -54953,7 +55025,7 @@ const RUNTIME_CATALOG = {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "Un análisis hecho mientras la página se actualiza puede captar el campo antes de que un script añada el mensaje.",
       "labelForValid_title": "El atributo for de una etiqueta debería nombrar un control que pueda etiquetar",
       "labelForValid_severity_labelsNothing_when": "El atributo for de la etiqueta no nombra ningún elemento, o nombra uno que no puede etiquetarse.",
-      "labelForValid_severity_labelsNothing_why": "Al hacer clic en la etiqueta no se enfoca nada; si un campo queda sin nombre lo valoran las reglas que comprueban los nombres.",
+      "labelForValid_severity_labelsNothing_why": "Al hacer clic en la etiqueta no se pasa a ningún campo, así que quienes dependen de su área de clic más grande, como muchas personas con poca destreza, deben acertar en el propio campo.",
       "labelForValid_description": "Señala, para revisión manual, una etiqueta cuyo atributo for no nombra ningún elemento, o nombra uno que no se puede etiquetar, de modo que no etiqueta nada.",
       "labelForValid_summary_cantTell_missing": "El for=\"{{for}}\" de esta etiqueta no nombra ningún elemento, así que no etiqueta nada.",
       "labelForValid_summary_cantTell_notLabelable": "El for=\"{{for}}\" de esta etiqueta nombra un <{{element}}>, que no se puede etiquetar, así que no etiqueta nada.",
@@ -54962,7 +55034,7 @@ const RUNTIME_CATALOG = {
       "labelForValid_lean_why_targetMissing": "El atributo for de la etiqueta no nombra ningún elemento, así que la etiqueta no etiqueta nada.",
       "controlNameTitleOnly_title": "Un botón o enlace no debería tomar su nombre solo de su title",
       "controlNameTitleOnly_severity_titleOnlyName_when": "El único nombre del botón o enlace es su title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Los lectores de pantalla leen el nombre, pero quien usa el teclado o una pantalla táctil nunca lo ve y se guía por lo que muestra el control.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Quienes ven la pantalla y usan el teclado, una pantalla táctil o la entrada por voz nunca ven el nombre, así que deben adivinar por su icono lo que hace el control.",
       "controlNameTitleOnly_description": "Señala un botón o enlace cuyo único nombre accesible es su atributo title, que solo se muestra al pasar el ratón, para revisión manual.",
       "controlNameTitleOnly_summary_cantTell_button": "El único nombre de este botón es su title, que solo se muestra al pasar el ratón.",
       "controlNameTitleOnly_summary_cantTell_link": "El único nombre de este enlace es su title, que solo se muestra al pasar el ratón.",
@@ -54975,7 +55047,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_severity_partRotated_when": "Una regla de estilo para una orientación gira un cuarto de vuelta un elemento que no contiene el contenido de la página.",
       "cssOrientationLock_severity_partRotated_why": "Para las personas cuyo dispositivo está fijo en esa orientación, solo esa parte aparece de lado; el resto de la página se lee con normalidad.",
       "cssOrientationLock_severity_notChecked_when": "Algunas hojas de estilo no se pudieron leer.",
-      "cssOrientationLock_severity_notChecked_why": "Una hoja de estilo sin leer podría poner la página de lado para las personas cuyo dispositivo está fijo en una orientación.",
+      "cssOrientationLock_severity_notChecked_why": "Una hoja de estilo que no se pudo leer puede ocultar o girar contenido para las personas cuyo dispositivo está fijo en una orientación.",
       "cssOrientationLock_description": "Comprueba que ninguna regla @media (orientation: portrait|landscape) establezca un transform: rotate(...) en la página, una técnica conocida para anular la orientación del dispositivo, y pregunta por cualquier regla de este tipo que oculte el contenido principal de la página.",
       "cssOrientationLock_summary_fail": "Una consulta de medios \"{{mediaText}}\" rota \"{{selectorText}}\", bloqueando la página a una sola orientación.",
       "cssOrientationLock_summary_fail_unknownSelector": "Una consulta de medios \"{{mediaText}}\" rota un elemento sin selector legible y bloquea la página en una sola orientación.",
@@ -54997,7 +55069,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_lean_why_fontSheets": "Cada hoja de estilos que no se pudo leer viene de un servicio de fuentes web, que solo sirve definiciones de fuentes.",
       "ariaText_title": "Los elementos con role=\"text\" no deberían tener descendientes enfocables",
       "ariaText_severity_focusableInside_when": "El contenido dentro de un elemento con role=\"text\" puede recibir el foco del teclado.",
-      "ariaText_severity_focusableInside_why": "Un lector de pantalla que respeta role=\"text\" puede leer el control interior como texto simple, aunque sigue pudiendo alcanzarse y usarse.",
+      "ariaText_severity_focusableInside_why": "Un lector de pantalla que respeta role=\"text\" puede leer el control interior como texto simple, así que quien lo usa puede no saber que es un control, aunque sigue pudiendo alcanzarse.",
       "ariaText_description": "Comprueba que los elementos con role=\"text\" no contengan ningún descendiente enfocable (enlace, botón, control de formulario, tabindex, iframe o contenteditable).",
       "ariaText_summary_cantTell": "Este elemento con role=\"text\" contiene algo que puede recibir el foco.",
       "ariaText_summary_cantTell_focusable": "Este elemento con role=\"text\" contiene un {{focusable}} enfocable, que role=\"text\" convierte en texto plano.",
@@ -55090,7 +55162,7 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_lean_caution_layout": "Una tabla de datos puede contener imágenes o controles en sus celdas, como una lista de productos.",
       "movingContentPausable_title": "El contenido que se mueve solo debería poder pausarse, detenerse u ocultarse",
       "movingContentPausable_severity_cannotStop_when": "Un contenido empieza a moverse solo, durante más de cinco segundos o sin fin, y no se puede pausar, detener ni ocultar.",
-      "movingContentPausable_severity_cannotStop_why": "A quien se distrae con facilidad le cuesta más leer el resto de la página, y el propio contenido en movimiento es difícil de leer, aunque la página sigue siendo utilizable.",
+      "movingContentPausable_severity_cannotStop_why": "A las personas con dificultades de atención o de lectura les cuesta leer el contenido en movimiento y la página que lo rodea.",
       "movingContentPausable_description": "Pregunta, de los elementos animados al cargar la página durante más de cinco segundos o sin fin, si su movimiento puede pausarse, detenerse u ocultarse.",
       "movingContentPausable_summary_cantTell_loops": "Este <{{element}}> se mueve solo sin fin{{#name}} (animación «{{name}}»){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "Este <{{element}}> se mueve solo durante más de cinco segundos{{#name}} (animación «{{name}}»){{/name}}.",
@@ -55115,7 +55187,7 @@ const RUNTIME_CATALOG = {
       "focusNotRemovedByScript_lean_caution_moves": "Un campo puede pasar a propósito el foco al control que lo edita, como un selector de fecha personalizado.",
       "mouseOnlyEventHandlers_title": "Los controladores de eventos exclusivos de puntero deberían tener un equivalente alcanzable por teclado",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un controlador de puntero del elemento hace algo que no se puede activar con el teclado: no hay controlador de teclas, o el elemento no puede recibir el foco para ejecutarlo.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Quienes usan el teclado no pueden usar esa función en absoluto, y no tienen otra forma de llegar a ella.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Quien usa solo el teclado no puede activar esta acción en el elemento.",
       "mouseOnlyEventHandlers_description": "Señala elementos con un controlador de eventos exclusivo de puntero (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en línea o, con el hook de detectores, añadido por script, y sin un controlador equivalente alcanzable por teclado (onkeydown/onkeyup/onkeypress/onfocus/onblur), para su revisión manual.",
       "mouseOnlyEventHandlers_summary_cantTell": "Este elemento tiene {{attrs}} pero ningún controlador equivalente alcanzable por teclado.",
       "mouseOnlyEventHandlers_hint_cantTell": "Comprobar con el teclado si este comportamiento se puede activar: un manejador de teclado añadido por script cuenta, y un efecto puramente visual al pasar el ratón no necesita ninguno. Si no se puede, añadir un manejo de teclado que haga lo mismo (onkeydown, u onfocus/onblur para el comportamiento al pasar el ratón).",
@@ -55127,7 +55199,7 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "Puede que el controlador solo dibuje un efecto o siga el puntero, u otro control puede ofrecer la misma función.",
       "clickHandlerKeyboardOperable_title": "Los controladores de clic en elementos que no son controles nativos deben funcionar con el teclado",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "Un elemento con una acción de clic no puede recibir el foco del teclado, o Intro y Espacio no llegan a ningún controlador, así que el teclado no puede ejecutar la acción.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "Quien usa solo el teclado no puede ejecutar la acción de ningún modo, así que no puede completar la tarea a la que sirve.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "Quien usa solo el teclado no puede activar esta acción en el elemento.",
       "clickHandlerKeyboardOperable_description": "Comprueba que un elemento que no es un control nativo y tiene un controlador de clic (un onclick en línea, o un detector de clic que registró el hook de detectores) puede recibir el foco del teclado y que un controlador de teclas, en él, un ancestro o un descendiente, recibe sus teclas, para que quien usa el teclado pueda ejecutar lo que ejecuta un clic.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "Este <{{element}}> ejecuta un controlador de clic y recibe el foco del teclado, pero no tiene ningún controlador de teclas propio, así que Intro y Espacio pueden no hacer nada.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Comprobar que Intro (y Espacio, en un botón) hace lo mismo que un clic. Si no, usar un <button> o un <a href> nativo, o gestionar keydown para esas teclas.",
@@ -55158,7 +55230,7 @@ const RUNTIME_CATALOG = {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Gestionar keydown para que las teclas a las que responde un {{role}} (Intro y Espacio, y las flechas de su widget) hagan lo mismo que un clic.",
       "headingQuality_title": "El texto del encabezado debería describir el contenido, en lugar de ser un texto provisional",
       "headingQuality_severity_notDescriptive_when": "El texto del encabezado es un texto provisional, un nombre de archivo o una dirección web, no una descripción de lo que sigue.",
-      "headingQuality_severity_notDescriptive_why": "La sección sigue pudiendo encontrarse y leerse; solo que su encabezado no dice qué contiene.",
+      "headingQuality_severity_notDescriptive_why": "Quienes usan un lector de pantalla y navegan por encabezados no saben por el encabezado qué contiene la sección, y tienen que empezar a leerla para averiguarlo.",
       "headingQuality_description": "Señala encabezados cuyo nombre accesible es un texto provisional en lugar de una descripción del contenido que sigue: una palabra genérica («Encabezado», «Sin título»), una ranura numerada de plantilla («Sección 2»), un nombre de archivo o una URL. Las frases en inglés se reconocen siempre, y las alemanas, españolas, francesas o japonesas cuando el encabezado está en ese idioma.",
       "headingQuality_summary_cantTell_placeholder": "El nombre accesible de este encabezado («{{name}}») es un texto provisional, no una descripción del contenido que introduce.",
       "headingQuality_summary_cantTell_filename": "El nombre accesible de este encabezado (\"{{name}}\") es un nombre de archivo y no una descripción del contenido que introduce.",
@@ -55172,7 +55244,7 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_severity_purposeUnclear_when": "El nombre del enlace es una frase genérica o solo un formato de archivo, y nada a su alrededor dice adónde lleva.",
       "linkNameQuality_severity_purposeUnclear_why": "Quienes usan un lector de pantalla no saben adónde lleva el enlace sin seguirlo, así que encontrar el enlace correcto exige ir probando.",
       "linkNameQuality_severity_contextOnly_when": "El nombre del enlace es una frase genérica, y solo el texto a su alrededor dice adónde lleva.",
-      "linkNameQuality_severity_contextOnly_why": "Adónde lleva el enlace se deduce del texto que lo rodea; solo quien lista los enlaces por separado no lo sabe.",
+      "linkNameQuality_severity_contextOnly_why": "Quienes usan un lector de pantalla y recorren una lista de enlaces, fuera de contexto, no saben adónde lleva este.",
       "linkNameQuality_description": "Señala enlaces cuyo nombre accesible completo es una frase no descriptiva conocida (por ejemplo, \"haz clic aquí\", \"leer más\", \"más\") o un nombre de formato de archivo aislado (por ejemplo, \"HTML\", \"PDF\") sin contexto cercano que indique adónde lleva, para su revisión manual sobre si el propósito es claro. Las frases en inglés se reconocen siempre, y las alemanas, españolas, francesas o japonesas cuando el enlace está en ese idioma.",
       "linkNameQuality_summary_cantTell": "El nombre de este enlace (\"{{name}}\") es una frase genérica que no dice adónde lleva.",
       "linkNameQuality_hint_cantTell": "Hacer que el texto del enlace diga adónde lleva o qué hace, como \"Descargar la guía de precios 2026\" en vez de \"Descargar\", o comprobar que el texto que lo rodea ya lo deja claro.",
@@ -55188,7 +55260,7 @@ const RUNTIME_CATALOG = {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "El nombre del enlace es una frase genérica o solo un formato de archivo, y nada a su alrededor dice adónde lleva.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Quienes usan un lector de pantalla no saben adónde lleva el enlace sin seguirlo, así que encontrar el enlace correcto exige ir probando.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "El nombre del enlace es una frase genérica, y solo el texto a su alrededor dice adónde lleva.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Adónde lleva el enlace se deduce del texto que lo rodea; solo quien lista los enlaces por separado no lo sabe.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Quienes usan un lector de pantalla y recorren una lista de enlaces, fuera de contexto, no saben adónde lleva este.",
       "linkNameQualityLinkOnly_description": "Señala los enlaces cuyo nombre accesible completo es una frase genérica conocida (p. ej., \"haz clic aquí\", \"leer más\") que solo explica el texto que los rodea, para revisar manualmente si el texto del enlace por sí solo deja claro su propósito.",
       "linkNameQualityLinkOnly_summary_cantTell": "El nombre de este enlace (\"{{name}}\") es una frase genérica que no dice adónde lleva.",
       "linkNameQualityLinkOnly_hint_cantTell": "Hacer que el texto del enlace diga adónde lleva o qué hace, como \"Descargar la guía de precios 2026\" en vez de \"Descargar\", o comprobar que el texto que lo rodea ya lo deja claro.",
@@ -55240,7 +55312,7 @@ const RUNTIME_CATALOG = {
       "reflowHorizontalScroll_lean_caution_unattributed": "No se pudo nombrar ningún elemento: el desbordamiento puede venir de un margen, de contenido generado o de un shadow root cerrado. Comprobar que el desplazamiento lateral muestra contenido.",
       "resizeTextContentLoss_title": "El texto no se recorta a 640 píxeles CSS de ancho (zoom al 200 %)",
       "resizeTextContentLoss_severity_partlyCut_when": "Una línea sobrepasa el borde de la caja que la oculta en menos de la mitad de su tamaño.",
-      "resizeTextContentLoss_severity_partlyCut_why": "Si no se puede leer, solo se pierde parte de sus letras, no palabras enteras.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Solo se corta parte de las letras de la línea, así que el texto suele poder leerse.",
       "resizeTextContentLoss_severity_contentLost_when": "Al menos media línea queda fuera del borde de la caja que la oculta, o la caja acorta el texto con puntos suspensivos o un límite de líneas.",
       "resizeTextContentLoss_severity_contentLost_why": "Palabras del texto dejan de poder leerse con el zoom que necesita una persona.",
       "resizeTextContentLoss_description": "En una ventana de 640 píxeles CSS de ancho o menos, como una ventana de 1280 píxeles muestra una página con zoom al 200 %, mide cada texto dentro de una caja que oculta su desbordamiento y pregunta por el texto que la caja recorta o acorta con puntos suspensivos o un límite de líneas, para revisar manualmente si se pierde contenido.",
@@ -55484,7 +55556,7 @@ const RUNTIME_CATALOG = {
       "embed_textAltPresent_hint_fail_alt": "Son alt=\"{{alt}}\" n’est pas lu : un <embed> n’a pas d’attribut alt. Déplacez le texte dans aria-label.",
       "img_altQuality_title": "Le texte alt de <img> doit être approprié (vérification manuelle)",
       "img_altQuality_severity_notEquivalent_when": "Le texte alt ne transmet pas ce que montre l’image ou, pour une image seul contenu d’un lien ou d’un bouton, ce que fait le contrôle.",
-      "img_altQuality_severity_notEquivalent_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet l’image, ou ce que fait le contrôle, et ne peut l’apprendre que de quelqu’un qui la voit.",
+      "img_altQuality_severity_notEquivalent_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet l’image, sauf si un texte voisin dit la même chose.",
       "img_altQuality_description": "Signale les éléments <img> dont l’attribut alt n’est pas vide afin de vérifier manuellement sa pertinence, et indique quand le texte alt ressemble à un nom de fichier, à une adresse web ou à un texte provisoire, commence par « image de » ou est très long.",
       "img_altQuality_summary_cantTell": "Vérifiez que le texte alt de cette image est exact et adapté à son contexte.",
       "img_altQuality_hint_cantTell": "Le texte alt devrait donner l’information ou la fonction de l’image sur cette page, sans répéter le texte voisin ni ressembler à un nom de fichier.",
@@ -55510,7 +55582,7 @@ const RUNTIME_CATALOG = {
       "textAlternative_hint_cantTellTooLong": "Un équivalent textuel est lu d’un seul tenant et ne se parcourt pas. Si l’image demande une longue description, comme un graphique ou un schéma, gardez un équivalent court et donnez les détails dans le texte de la page ou dans une description liée. Un équivalent long convient quand l’image contient elle-même autant de texte, comme une courte citation.",
       "img_altDecorative_title": "Les <img>/<canvas>/<svg> exclus doivent être décoratifs (vérification manuelle)",
       "img_altDecorative_severity_notDecorative_when": "L’image masquée aux technologies d’assistance transmet une information.",
-      "img_altDecorative_severity_notDecorative_why": "Une personne qui utilise un lecteur d’écran manque ce que transmet l’image, et ne peut l’apprendre que de quelqu’un qui la voit.",
+      "img_altDecorative_severity_notDecorative_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet l’image, sauf si un texte voisin dit la même chose.",
       "img_altDecorative_severity_controlUnnamed_when": "L’image masquée est le seul contenu d’un lien ou d’un bouton qui n’a pas d’autre nom.",
       "img_altDecorative_severity_controlUnnamed_why": "Une personne qui utilise un lecteur d’écran ne sait pas ce que fait le lien ou le bouton, et ne peut donc pas choisir de l’utiliser.",
       "img_altDecorative_description": "Signale les éléments <img>, <canvas> et <svg> exclus de l’arbre d’accessibilité (aria-hidden, role=\"none\"/\"presentation\", alt vide, ou un svg/canvas sans étiquette) afin de confirmer qu’ils sont purement décoratifs.",
@@ -55565,7 +55637,7 @@ const RUNTIME_CATALOG = {
       "inputImage_altDecorative_lean_why": "Son nom est un nom de fichier, une adresse web ou un mot générique, qui ne dit pas ce que fait le bouton.",
       "canvas_textAltQuality_title": "L’équivalent textuel de <canvas> doit être approprié (vérification manuelle)",
       "canvas_textAltQuality_severity_notEquivalent_when": "L’équivalent textuel du canvas ne transmet pas ce qu’il montre ou fait.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "Une personne qui ne voit pas le canvas n’en reçoit pas le contenu, et ne peut le connaître que par quelqu’un qui le voit.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet le canvas, sauf si un texte voisin dit la même chose.",
       "canvas_textAltQuality_description": "Signale les éléments <canvas> pour lesquels un équivalent textuel a été détecté, afin de vérifier manuellement son équivalence et sa pertinence.",
       "canvas_textAltQuality_summary_cantTell": "Vérifiez que l’équivalent textuel de ce <canvas> transmet ce qu’il affiche.",
       "canvas_textAltQuality_summary_cantTell_name": "Vérifiez que l’équivalent textuel de ce <canvas>, « {{name}} », transmet ce qu’il affiche.",
@@ -55637,7 +55709,7 @@ const RUNTIME_CATALOG = {
       "manualReview_summary_cantTell": "Vérifiez à la main la navigation au clavier et l’ordre du focus.",
       "manualReview_title": "Vérification manuelle : navigation au clavier et ordre du focus",
       "manualReview_severity_keyboardReview_when": "Une vérification par une personne trouve une partie de la page inutilisable au clavier, un ordre du focus qui ne suit pas l’ordre de lecture, ou un focus invisible.",
-      "manualReview_severity_keyboardReview_why": "La vérification couvre des problèmes allant d’un ordre du focus déroutant à un contrôle inatteignable au clavier ; la liste de contrôle prend donc le milieu de cette plage, et chaque problème trouvé est évalué à part.",
+      "manualReview_severity_keyboardReview_why": "Une personne utilisant le clavier peut ne pas pouvoir du tout atteindre ou utiliser une partie de la page, perdre la trace du focus, ou rencontrer des contrôles hors de l’ordre de lecture.",
       "formControlLabelQuality_title": "Les étiquettes des champs de formulaire devraient être descriptives et distinctes",
       "formControlLabelQuality_severity_placeholderLabel_when": "L’étiquette visible du champ est un texte de modèle, comme « label » ou « enter text », et non une description du champ.",
       "formControlLabelQuality_severity_placeholderLabel_why": "Personne ne sait ce que demande le champ : il faut deviner ce qu’il faut saisir.",
@@ -55658,8 +55730,10 @@ const RUNTIME_CATALOG = {
       "formControlLabelQuality_lean_why_duplicateFields": "Les champs qui partagent l’étiquette sont des champs différents d’un même formulaire, avec des noms différents, et rien de visible ne les distingue.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Un texte visible que la règle ne lit pas, comme un intitulé dans un bloc mis en forme, peut distinguer les champs.",
       "formControl_programmaticLabelQuality_title": "Les champs de formulaire devraient avoir un libellé affiché à l’écran",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Le champ n’affiche aucun libellé pendant qu’on le remplit : son nom vient d’aria-label, d’éléments masqués, d’un title ou d’un placeholder.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Les lecteurs d’écran lisent son nom, mais les personnes qui voient la page doivent deviner quoi saisir d’après ce qui l’entoure.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "Le seul libellé du champ est son placeholder, qui disparaît dès qu’on tape.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "Le libellé s’affiche jusqu’à ce qu’on tape ; ensuite, les personnes qui voient la page doivent s’en souvenir ou vider le champ pour le relire.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Le champ n’affiche aucun libellé : son nom vient uniquement d’aria-label, d’éléments masqués ou d’un title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Les lecteurs d’écran lisent son nom, mais les personnes qui voient la page n’ont aucun libellé et doivent deviner quoi saisir d’après ce qui l’entoure.",
       "formControl_programmaticLabelQuality_description": "Signale les champs de formulaire dont le nom accessible provient du placeholder, du title, d’aria-label ou d’aria-labelledby ne pointant que vers du texte masqué ; aucun d’eux n’est un libellé affiché à l’écran. Préférez un <label> visible, ou aria-labelledby pointant vers du texte visible.",
       "formControl_programmaticLabelQuality_summary_cantTell": "Ce champ de formulaire n’est étiqueté que par son attribut {{method}}.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Donnez-lui un <label> qui reste visible, ou faites pointer aria-labelledby vers un texte visible. Un placeholder disparaît dès que l’on tape, et un title n’apparaît qu’au survol.",
@@ -55685,7 +55759,7 @@ const RUNTIME_CATALOG = {
       "html_lang_attr_hint_invalid_alpha3": "« {{subtag}} » est un code ISO 639-2 à trois lettres ; un attribut lang utilise le code à deux lettres de cette langue : <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Média temporel : preuve de transcription ou d’équivalent textuel",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "Un <audio> ou une <video> n’a ni transcription ni autre équivalent textuel, ou le lien qui semble y mener n’y mène pas.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Les personnes qui ne peuvent pas entendre l’audio, ou voir la vidéo, n’en reçoivent rien, à moins de trouver ou de demander le contenu ailleurs.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "Les personnes qui ne peuvent pas entendre l’audio, ou pas voir ou entendre la vidéo, en manquent le contenu, sauf si une version texte est proposée ailleurs.",
       "mediaTranscriptPresent_description": "Détecte les éléments audio et vidéo pour lesquels la présence d’une transcription ou d’un autre équivalent textuel n’est pas clairement établie dans le contenu de la page. Cette règle est volontairement conservatrice et retourne cantTell lorsque la preuve est absente ou invérifiable.",
       "mediaTranscriptPresent_summary_cantTell_missing": "Aucune transcription ni autre équivalent textuel pour cet élément <{{element}}> n’a été trouvé sur la page.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Fournissez une transcription ou un autre équivalent textuel clairement identifié pour les médias préenregistrés audio seuls ou vidéo seuls, par exemple une section ou un lien « Transcription » visible. Aucune transcription n’est nécessaire si le média est lui-même une alternative à un texte de la page et est clairement signalé comme tel.",
@@ -55694,7 +55768,7 @@ const RUNTIME_CATALOG = {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Assurez-vous qu’une transcription ou un autre équivalent textuel clairement identifié est disponible et associé au média, visuellement ou par programmation, sur la page. Aucune transcription n’est nécessaire si le média est lui-même une alternative à un texte de la page et est clairement signalé comme tel.",
       "pageTitlePresent_title": "La page possède un titre non vide",
       "pageTitlePresent_severity_noTitle_when": "La page n’a pas d’élément title, ou son titre est vide ou ne contient que des espaces.",
-      "pageTitlePresent_severity_noTitle_why": "Une personne utilisant un lecteur d’écran n’entend aucun nom à l’ouverture de la page, et personne ne peut la distinguer parmi les onglets, les fenêtres ou l’historique : la retrouver et la reconnaître demande de lire son contenu.",
+      "pageTitlePresent_severity_noTitle_why": "Les personnes utilisant un lecteur d’écran n’entendent aucun nom à l’ouverture de la page, et quiconque change d’onglet n’en voit que l’adresse : la reconnaître demande de la lire.",
       "pageTitlePresent_description": "Vérifie que la page contient un élément <title> non vide.",
       "pageTitlePresent_summary_fail": "Cette page n’a pas de titre, ou son titre est vide.",
       "pageTitlePresent_hint_fail": "Ajoutez un <title> qui dit de quoi parle la page ou à quoi elle sert.",
@@ -55803,7 +55877,9 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Redimensionnez la fenêtre pour voir quels mots {{pseudoElement}} peint, et vérifiez que chaque couleur y atteint son ratio ; si l’une n’y parvient pas, modifiez-la.",
       "contrastMinimum_hint_cantTell_outline": "Zoomez et mesurez la couleur qui forme l’essentiel de chaque lettre par rapport à l’arrière-plan ; elle doit atteindre {{threshold}}:1.",
       "contrastEnhanced_title": "Le texte respecte le contraste renforcé (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte est sous le ratio de contraste renforcé que demande sa taille, mais atteint 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio de contraste que le WCAG 1.4.3 demande au niveau AA pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris les personnes malvoyantes, peuvent lire un texte au contraste que le WCAG demande au niveau AA ; plus de contraste ne fait que faciliter la lecture.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte atteint 3:1, mais pas 4,5:1, le ratio que le WCAG 1.4.3 demande au niveau AA pour un texte qui n’est pas de grande taille.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste que les WCAG demandent au texte de grande taille et aux éléments graphiques.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Le texte est sous 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas que les WCAG demandent à un texte.",
@@ -55847,7 +55923,7 @@ const RUNTIME_CATALOG = {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Son texte « {{text}} » ne le nomme pas : role=\"{{role}}\" masque son contenu aux lecteurs d’écran. Mettez ce texte dans aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "Le <img alt=\"{{alt}}\"> qu’il contient ne le nomme pas : role=\"{{role}}\" masque son contenu aux lecteurs d’écran. Déplacez le texte alt dans un aria-label sur cet élément, ou retirez le rôle.",
       "targetSizeMinimum_title": "Les cibles activables au pointeur doivent mesurer au moins 24×24px ou être suffisamment espacées des autres cibles",
-      "targetSizeMinimum_severity_underMinimum_when": "La partie de la cible qu’un pointeur peut atteindre ne contient aucun carré de 24 × 24 px CSS, la taille que fixe le WCAG 2.5.8.",
+      "targetSizeMinimum_severity_underMinimum_when": "La cible ne contient aucun carré de 24 × 24 px CSS et est trop proche d’une autre cible pour l’exception d’espacement.",
       "targetSizeMinimum_severity_underMinimum_why": "Les personnes ayant un tremblement ou une précision réduite le manquent souvent ou atteignent la cible voisine, et doivent s’y reprendre plusieurs fois pour l’utiliser.",
       "targetSizeMinimum_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, comme le demande le WCAG 2.5.8, mais pas la taille plus grande que la règle est réglée pour exiger.",
       "targetSizeMinimum_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est réduite, peuvent atteindre une cible de la taille que le WCAG demande au niveau AA ; une cible plus grande ne fait que faciliter la tâche.",
@@ -55933,7 +56009,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_severity_partly_when": "Des éléments peuvent recevoir le focus en partie cachés derrière une telle boîte, aucun entièrement.",
       "focusNotObscuredMinimum_severity_partly_why": "Une partie de l’élément qui a le focus reste visible : une personne voyante qui utilise le clavier peut en général, avec effort, savoir où est le focus.",
       "focusNotObscuredMinimum_severity_behindModal_when": "Une boîte de dialogue modale est ouverte, et les éléments derrière elle peuvent encore recevoir le focus.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "Le focus quitte la boîte de dialogue pour un contenu que personne ne voit, et une personne voyante qui utilise le clavier en perd la trace.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "Le focus passe à des éléments sous la boîte de dialogue : une personne voyante qui utilise le clavier ne voit pas où il est et perd le fil.",
       "focusNotObscuredMinimum_description": "Vérifie qu’aucun élément de l’ordre de tabulation ne peut recevoir le focus entièrement caché derrière un contenu que la page garde en place, comme un en-tête ou un pied de page fixe, ou un bandeau de cookies.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus entièrement cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus en partie cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
@@ -55948,7 +56024,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredEnhanced_severity_partly_when": "Des éléments peuvent recevoir le focus en partie cachés derrière une telle boîte, aucun entièrement.",
       "focusNotObscuredEnhanced_severity_partly_why": "Une partie de l’élément qui a le focus reste visible : une personne voyante qui utilise le clavier peut en général, avec effort, savoir où est le focus.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "Une boîte de dialogue modale est ouverte, et les éléments derrière elle peuvent encore recevoir le focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Le focus quitte la boîte de dialogue pour un contenu que personne ne voit, et une personne voyante qui utilise le clavier en perd la trace.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "Le focus passe à des éléments sous la boîte de dialogue : une personne voyante qui utilise le clavier ne voit pas où il est et perd le fil.",
       "focusNotObscuredEnhanced_description": "Vérifie qu’aucun élément de l’ordre de tabulation ne peut recevoir le focus avec une partie cachée derrière un contenu que la page garde en place, comme un en-tête ou un pied de page fixe, ou un bandeau de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus entièrement cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus en partie cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
@@ -55963,7 +56039,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_lean_caution_userOpened": "Si l’utilisateur a ouvert ce contenu et peut le fermer sans déplacer le focus, par exemple avec Échap, c’est conforme.",
       "linkNamePresent_title": "Les liens ont un nom accessible",
       "linkNamePresent_severity_nameMissing_when": "Le lien n’a pas de nom accessible, ou son nom n’a pas pu être lu.",
-      "linkNamePresent_severity_nameMissing_why": "Une personne utilisant un lecteur d’écran ne peut deviner où mène le lien qu’à partir de ce qui l’entoure, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
+      "linkNamePresent_severity_nameMissing_why": "Le lien n’a pas de nom : une personne utilisant un lecteur d’écran ne peut pas savoir où il mène, ni le choisir parmi les autres liens, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
       "linkNamePresent_description": "Vérifie que les liens exposent un nom accessible non vide.",
       "linkNamePresent_summary_fail": "Ce lien n’a pas de nom accessible.",
       "linkNamePresent_hint_fail": "Donnez du texte au lien, ou nommez-le avec aria-label, pour que les utilisateurs de lecteur d’écran sachent où il mène.",
@@ -55973,7 +56049,7 @@ const RUNTIME_CATALOG = {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Vérifiez son nom dans l'arbre d'accessibilité du navigateur ; les navigateurs cessent aussi de lire un contenu aussi profond, donnez donc au lien un aria-label ou un texte visible près de son début.",
       "buttonNamePresent_title": "Les boutons ont un nom accessible",
       "buttonNamePresent_severity_nameMissing_when": "Le bouton n’a pas de nom accessible, ou son nom n’a pas pu être lu.",
-      "buttonNamePresent_severity_nameMissing_why": "Une personne utilisant un lecteur d’écran ne peut deviner ce que fait le bouton qu’à partir de ce qui l’entoure, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
+      "buttonNamePresent_severity_nameMissing_why": "Le bouton n’a pas de nom : une personne utilisant un lecteur d’écran ne peut pas savoir ce qu’il fait avant de l’activer, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
       "buttonNamePresent_description": "Vérifie que les boutons exposent un nom accessible non vide.",
       "buttonNamePresent_summary_fail": "Ce bouton n’a pas de nom accessible.",
       "buttonNamePresent_summary_fail_otherRole": "Cet élément <{{element}}> a le rôle {{role}} et n’a pas de nom accessible.",
@@ -56009,7 +56085,7 @@ const RUNTIME_CATALOG = {
       "dialogNamePresent_hint_headingNoId": "Son titre {{tag}} « {{text}} » ne lui est pas lié. Donnez un id au titre et faites pointer l’aria-labelledby de la boîte de dialogue vers lui, pour que les lecteurs d’écran annoncent ce titre comme son nom.",
       "menuitemNamePresent_title": "Les éléments de menu ont un nom accessible",
       "menuitemNamePresent_severity_nameMissing_when": "L’élément de menu n’a pas de nom accessible, ou son nom n’a pas pu être lu.",
-      "menuitemNamePresent_severity_nameMissing_why": "Une personne utilisant un lecteur d’écran ne peut deviner ce que fait l’élément de menu qu’à partir de ce qui l’entoure, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
+      "menuitemNamePresent_severity_nameMissing_why": "L’élément de menu n’a pas de nom : une personne utilisant un lecteur d’écran ne peut pas savoir ce qu’il fait avant de le choisir, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
       "menuitemNamePresent_description": "Vérifie que les éléments de menu (role=\"menuitem*\", y compris les variantes case à cocher/radio) exposent un nom accessible non vide.",
       "menuitemNamePresent_summary_fail": "Cet élément de menu n’a pas de nom accessible.",
       "menuitemNamePresent_hint_fail": "Fournissez un texte visible qui n’est pas masqué aux technologies d’assistance, ou fournissez aria-label ou aria-labelledby.",
@@ -56214,7 +56290,7 @@ const RUNTIME_CATALOG = {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "Cet élément est déjà générique par sa balise : role=\"generic\" ne change rien à ce qui est exposé.",
       "ariaValidAttr_title": "Les attributs aria-* doivent être des attributs ARIA réels et définis",
       "ariaValidAttr_severity_attrUnknown_when": "Un nom d’attribut aria-* que WAI-ARIA ne définit pas, comme une faute de frappe.",
-      "ariaValidAttr_severity_attrUnknown_why": "Les technologies d’assistance ne l’exposent jamais : une personne utilisant un lecteur d’écran ne reçoit pas le nom, l’état ou la propriété qu’il devait indiquer.",
+      "ariaValidAttr_severity_attrUnknown_why": "Les technologies d’assistance l’ignorent : une personne utilisant un lecteur d’écran ne reçoit pas la propriété qu’il devait indiquer, même si l’élément et son contenu restent exposés.",
       "ariaValidAttr_description": "Vérifie que chaque nom d’attribut aria-* présent dans le DOM est un attribut réel défini par la spécification WAI-ARIA.",
       "ariaValidAttr_summary_fail": "{{attr}} n’est pas un attribut ARIA reconnu.",
       "ariaValidAttr_hint_fail": "Corrigez le nom de l’attribut s’il s’agit d’une faute de frappe, ou retirez-le.",
@@ -56291,7 +56367,7 @@ const RUNTIME_CATALOG = {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "Une cellule (cell) ne peut pas être sélectionnée : aria-selected est pris en charge sur une gridcell. Si ses cellules peuvent être sélectionnées, donnez au tableau role=\"grid\" ; sinon, retirez aria-selected.",
       "ariaProhibitedAttr_title": "Les attributs de nommage ARIA ne doivent pas être utilisés sur des rôles qui les interdisent",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby ou aria-roledescription sur un élément dont le rôle, ou l’absence de rôle, ne le permet pas.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Les technologies d’assistance peuvent ne pas annoncer l’attribut : une personne utilisant un lecteur d’écran peut manquer ce qu’il dit ; l’élément n’est pas un contrôle qui a besoin d’un nom.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "Une personne utilisant un lecteur d’écran peut ne pas entendre le libellé ou la description de rôle que donne l’attribut, mais le contenu de l’élément est toujours lu.",
       "ariaProhibitedAttr_description": "Vérifie que aria-label/aria-labelledby ne sont pas présents sur des rôles WAI-ARIA dont la spécification interdit explicitement le nommage ARIA (ex. generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} est interdit sur role=\"{{role}}\".",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} est interdit sur un élément <{{element}}>, dont le rôle, {{role}}, ne peut pas être nommé.",
@@ -56416,8 +56492,8 @@ const RUNTIME_CATALOG = {
       "iframeNamePresent_hint_fail": "Ajoutez un attribut title, aria-label ou aria-labelledby qui dit ce que contient le cadre.",
       "iframeNamePresent_hint_fail_nameAttr": "Son name=\"{{frameName}}\" est une cible pour les liens et les formulaires, pas un nom que les lecteurs d’écran lisent. Mettez le texte dans un attribut title.",
       "iframeTitleUnique_title": "Unicité des titres de cadres (obsolète)",
-      "iframeTitleUnique_severity_titleShared_when": "Des cadres ont le même titre.",
-      "iframeTitleUnique_severity_titleShared_why": "Une personne utilisant un lecteur d’écran ne peut pas distinguer les cadres par leur nom, et doit entrer dans chacun et en lire le contenu pour trouver celui qu’elle cherche.",
+      "iframeTitleUnique_severity_retired_when": "Jamais : la règle est obsolète et ne signale rien ; identical-iframes-same-purpose demande si des cadres qui partagent un nom intègrent le même contenu.",
+      "iframeTitleUnique_severity_retired_why": "Une règle qui ne signale rien n’a aucun résultat à évaluer.",
       "iframeTitleUnique_description": "Obsolète depuis la version 1.8.0, cette règle renvoie toujours notApplicable : c’est identical-iframes-same-purpose qui vérifie que les cadres portant le même nom intègrent la même ressource.",
       "identicalIframesSamePurpose_title": "Les cadres portant le même nom intègrent la même ressource",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Des cadres partagent un nom accessible mais intègrent des ressources différentes, ou des ressources qui n’ont pas pu être comparées.",
@@ -56484,7 +56560,7 @@ const RUNTIME_CATALOG = {
       "ariaHiddenBody_hint_failHtml": "Retirez aria-hidden de <html>. Masquez des éléments spécifiques à la place, si c’était l’intention.",
       "listChildrenValid_title": "Les listes ne doivent contenir directement que des éléments de liste",
       "listChildrenValid_severity_notListItem_when": "La liste contient quelque chose qui n’est pas l’un de ses éléments de liste : un autre élément, du texte, ou un li dont le rôle remplace listitem.",
-      "listChildrenValid_severity_notListItem_why": "Une personne utilisant un lecteur d’écran entend un mauvais nombre d’éléments ou rencontre du contenu hors de tout élément, et ne peut se fier à la longueur ni au regroupement de la liste sans la lire en entier.",
+      "listChildrenValid_severity_notListItem_why": "Une personne utilisant un lecteur d’écran peut entendre un mauvais nombre d’éléments ou rencontrer du contenu hors de tout élément, mais le contenu lui-même reste lisible.",
       "listChildrenValid_description": "Vérifie que les éléments <ul>/<ol> n’ont comme enfants directs que <li>, <script> ou <template>.",
       "listChildrenValid_summary_fail": "Ce <{{element}}> contient un enfant direct qui n’est pas un élément de liste : {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Seuls <li>, <script> et <template> peuvent se trouver directement dans <ul> ou <ol> ; placez le reste du balisage dans un <li>.",
@@ -56492,7 +56568,7 @@ const RUNTIME_CATALOG = {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Retirez le rôle du <li>, sortez l’élément de la liste, ou donnez à la liste elle-même le rôle qu’attendent ses enfants, comme tablist pour des onglets.",
       "listitemParentValid_title": "Les éléments de liste doivent se trouver à l’intérieur d’un conteneur de liste",
       "listitemParentValid_severity_notInList_when": "Un li n’est pas dans une liste : son parent n’est pas une liste, ou est un ul, ol ou menu dont le rôle remplace list.",
-      "listitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que l’élément fait partie d’une liste, ou rencontre un élément qu’un widget comme une liste d’onglets ou un menu n’attend pas, et doit déduire le regroupement en lisant.",
+      "listitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que l’élément fait partie d’une liste, ou le rencontre dans un widget comme une liste d’onglets ou un menu qui ne l’attend pas, mais son contenu reste lisible.",
       "listitemParentValid_description": "Vérifie que les éléments <li> sont contenus par <ul>, <ol>, <menu>, ou un élément ayant role=\"list\".",
       "listitemParentValid_summary_fail": "Le parent de cet élément de liste (<{{parentElement}}>) n’est pas un conteneur de liste.",
       "listitemParentValid_hint_fail": "Placez ce <li> dans un <ul> ou un <ol>, ou donnez à son parent role=\"list\".",
@@ -56533,7 +56609,7 @@ const RUNTIME_CATALOG = {
       "liveRegionAnnouncements_lean_caution_modal": "Savoir si ce texte était un message d’état utile à l’utilisateur relève d’une personne : la page peut aussi transmettre ses messages à une région dynamique située dans la boîte de dialogue.",
       "definitionListChildrenValid_title": "Les listes de descriptions doivent être structurées correctement",
       "definitionListChildrenValid_severity_unpaired_when": "La liste de descriptions contient autre chose que des termes et leurs descriptions, un terme sans description, ou une description avant tout terme.",
-      "definitionListChildrenValid_severity_unpaired_why": "Une personne utilisant un lecteur d’écran ne sait pas de façon fiable quelle description va avec quel terme, et doit reconstituer les paires à partir du seul texte.",
+      "definitionListChildrenValid_severity_unpaired_why": "Une personne utilisant un lecteur d’écran peut ne pas savoir quelle description va avec quel terme, mais le texte rend en général les paires évidentes.",
       "definitionListChildrenValid_description": "Vérifie que les éléments <dl> ne contiennent directement que des groupes <dt>/<dd> (éventuellement enveloppés dans un seul <div>), <script>, <template>, ou <style>.",
       "definitionListChildrenValid_summary_fail_invalidChild": "Cette liste de descriptions contient un enfant direct ou enveloppé qui ne fait pas partie d’un groupe dt/dd : {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "N’utilisez que <dt>/<dd> (éventuellement enveloppés dans un seul <div>), <script>, <template>, ou <style> à l’intérieur de <dl>.",
@@ -56549,7 +56625,7 @@ const RUNTIME_CATALOG = {
       "definitionListChildrenValid_summary_fail_order_end": "Dans cette liste de description, le dernier <dt>{{#lastTerm}} (« {{lastTerm}} »){{/lastTerm}} n’est suivi d’aucun <dd>.",
       "dlitemParentValid_title": "Les éléments d’une liste de descriptions doivent se trouver à l’intérieur d’une liste de descriptions",
       "dlitemParentValid_severity_notInList_when": "Un dt ou un dd n’est pas dans un dl, ni directement ni à travers un seul div.",
-      "dlitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que le terme et sa description vont ensemble, et doit reconstituer l’association à partir du seul texte.",
+      "dlitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que le terme et sa description vont ensemble, mais le texte le rend en général évident.",
       "dlitemParentValid_description": "Vérifie que les éléments <dt>/<dd> sont contenus par un <dl>, directement ou via un <div> englobant.",
       "dlitemParentValid_summary_fail": "Le parent (<{{parentElement}}>) de ce <{{element}}> n’est pas une liste de descriptions.",
       "dlitemParentValid_hint_fail": "Placez ce <dt>/<dd> à l’intérieur d’un <dl>, directement ou enveloppé dans un seul <div>.",
@@ -56557,7 +56633,7 @@ const RUNTIME_CATALOG = {
       "dlitemParentValid_hint_fail_wrapped": "Supprimez l’enveloppe en trop, pour que l’élément <{{element}}> se trouve directement dans le <dl> ou dans un <div> directement à l’intérieur.",
       "duplicateId_title": "Les identifiants doivent être uniques",
       "duplicateId_severity_sharedId_when": "Deux éléments ou plus du même arbre ont le même identifiant.",
-      "duplicateId_severity_sharedId_why": "Tout ce qui renvoie à l’identifiant, comme une étiquette, une description ou un lien interne à la page, n’atteint que le premier d’entre eux, et peut donc mener une personne au mauvais élément.",
+      "duplicateId_severity_sharedId_why": "La plupart des usages d’un identifiant n’affectent pas l’accessibilité ; un lien interne à la page qui y renvoie peut mener au premier élément, et non à celui visé.",
       "duplicateId_description": "Vérifie que chaque valeur non vide d’un attribut id est unique au sein de son propre arbre de document ou de shadow DOM.",
       "duplicateId_summary_fail": "L’identifiant « {{id}} » est utilisé sur {{count}} éléments du même arbre.",
       "duplicateId_hint_fail": "Donnez à chaque élément son propre identifiant. Un doublon casse <label for>, les liens d’ancrage, getElementById et tout attribut de référence par identifiant : tous ne résolvent que la première correspondance.",
@@ -56841,8 +56917,12 @@ const RUNTIME_CATALOG = {
       "tableDuplicateName_hint_cantTell": "Retirez l’attribut summary, ou utilisez-le pour dire quelque chose que la légende ne dit pas.",
       "tableDuplicateName_lean_why": "La légende et le résumé du tableau disent la même chose, qui est donc lue deux fois.",
       "metaViewportLarge_title": "La balise meta viewport devrait permettre un zoom jusqu’à 500 %",
-      "metaViewportLarge_severity_zoomCapped_when": "La balise meta viewport arrête le zoom avant 500 %.",
-      "metaViewportLarge_severity_zoomCapped_why": "Les personnes qui doivent zoomer au-delà des 200 % exigés par les WCAG ne peuvent pas aller aussi loin que nécessaire ; une limite sous 200 % est aussi un échec de meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "La balise plafonne le zoom à 200 % ou plus, mais en dessous de 500 % : un maximum-scale de 2 à moins de 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "Les personnes qui doivent zoomer bien au-delà de 200 % ne peuvent pas agrandir la page autant que nécessaire.",
+      "metaViewportLarge_severity_zoomCapped_when": "La balise permet le zoom mais le plafonne au-dessus de 100 % et en dessous de 200 % : un maximum-scale supérieur à 1 et inférieur à 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’aux 200 % que demande le WCAG : une partie du texte peut rester trop petite pour elles.",
+      "metaViewportLarge_severity_zoomDisabled_when": "La balise désactive le zoom : user-scalable=no, ou un maximum-scale de 1 ou moins.",
+      "metaViewportLarge_severity_zoomDisabled_why": "Les personnes malvoyantes ne peuvent pas du tout agrandir la page en pinçant l’écran, et dépendent de réglages du navigateur qui ne passent pas toujours outre.",
       "metaViewportLarge_description": "Vérifie que <meta name=\"viewport\"> ne définit pas user-scalable=no ni maximum-scale en dessous de 5 (500 %).",
       "metaViewportLarge_summary_cantTell": "Cette balise meta viewport empêche de zoomer jusqu’à 500 %, comme recommandé.",
       "metaViewportLarge_hint_cantTell": "Retirez user-scalable=no, et donnez à maximum-scale au moins 5 ou omettez-le.",
@@ -56905,13 +56985,13 @@ const RUNTIME_CATALOG = {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "Le gestionnaire de collage du champ ne fait qu’annuler le collage, et un hook installé avant les scripts de la page n’a vu aucun autre écouteur de collage sur le champ, autour, sur le document ni sur la fenêtre : rien ne remet le texte collé.",
       "htmlXmlLangMismatch_title": "lang et xml:lang ne doivent pas se contredire",
       "htmlXmlLangMismatch_severity_conflict_when": "Les attributs lang et xml:lang de l’élément html indiquent des langues principales différentes.",
-      "htmlXmlLangMismatch_severity_conflict_why": "L’une des deux déclarations est fausse et, là où c’est celle qu’utilise un navigateur ou un lecteur d’écran, la page est lue dans la mauvaise langue et mal prononcée d’un bout à l’autre.",
+      "htmlXmlLangMismatch_severity_conflict_why": "Si la langue qu’utilisent les navigateurs est la mauvaise, un lecteur d’écran lit la page avec une mauvaise prononciation.",
       "htmlXmlLangMismatch_description": "Vérifie que les attributs lang et xml:lang de l’élément <html> déclarent la même langue principale, lorsque les deux sont présents.",
       "htmlXmlLangMismatch_summary_fail": "Les attributs lang (« {{lang}} ») et xml:lang (« {{xmlLang}} ») déclarent des langues différentes.",
       "htmlXmlLangMismatch_hint_fail": "Faites en sorte que lang et xml:lang déclarent la même langue principale, ou retirez l’attribut obsolète xml:lang.",
       "avoidInlineSpacing_title": "Un style en ligne ne doit pas empêcher l’utilisateur d’augmenter l’espacement du texte",
       "avoidInlineSpacing_severity_spacingBlocked_when": "Un style en ligne force avec !important un interlignage, un espacement des lettres ou des mots inférieur à ce que demande le WCAG 1.4.12.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "Les personnes qui ont besoin d’un espacement plus large pour lire, comme beaucoup de personnes dyslexiques ou malvoyantes, ne peuvent pas l’appliquer à ce texte.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "Les personnes qui élargissent l’espacement du texte pour lire, comme beaucoup de personnes dyslexiques, ne peuvent pas l’élargir pour ce texte avec des outils qui modifient le style de la page, mais il reste lisible tel quel.",
       "avoidInlineSpacing_description": "Vérifie que lorsqu’un style en ligne force line-height, letter-spacing ou word-spacing avec !important, la valeur atteint déjà l’espacement que l’utilisateur doit pouvoir appliquer (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), ne laissant rien à surcharger à l’utilisateur.",
       "avoidInlineSpacing_summary_fail": "Le style en ligne de cet élément force {{declarations}} avec !important{{#fontSizePx}} pour sa taille de police de {{fontSizePx}}px{{/fontSizePx}}, en dessous de l’espacement que l’utilisateur doit pouvoir appliquer ({{limits}}) : on ne peut donc pas l’augmenter.",
       "avoidInlineSpacing_hint_fail": "Retirez !important de l’espacement dans le style en ligne, ou définissez une valeur qui respecte déjà la métrique : {{limits}}.",
@@ -56963,13 +57043,13 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_severity_wordEnd_when": "Seule la fin du dernier mot est coupée : des lettres, sans chiffre ni symbole, et le début du mot reste visible.",
       "textSpacingContentLoss_severity_wordEnd_why": "Le mot se lit généralement encore à partir de ce qui reste visible, même si le texte n’est pas complet.",
       "textSpacingContentLoss_severity_partlyCut_when": "Une ligne dépasse le bord de sa boîte de moins de la moitié de sa taille.",
-      "textSpacingContentLoss_severity_partlyCut_why": "Si elle ne se lit pas, seule une partie de ses lettres est perdue, pas des mots entiers.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Seule une partie des lettres de la ligne est coupée, et le texte reste en général lisible.",
       "textSpacingContentLoss_severity_contentLost_when": "Un mot entier ou plus, un chiffre ou un symbole, ou tout le texte est coupé, ou du texte est dessiné sur un autre texte ou hors d’atteinte.",
       "textSpacingContentLoss_severity_contentLost_why": "Des mots, des nombres ou des libellés entiers ne se lisent plus avec l’espacement dont une personne a besoin.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "Une feuille de style impose un espacement avec !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "L’espacement propre d’une personne ne peut pas s’appliquer à ce texte, qui ne peut donc pas être rendu lisible ainsi.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Les personnes qui élargissent l’espacement du texte pour lire, comme beaucoup de personnes dyslexiques, ne peuvent pas l’élargir pour ce texte avec des outils qui modifient le style de la page, mais il reste lisible tel quel.",
       "textSpacingContentLoss_severity_notChecked_when": "L’espacement n’a pas pu être appliqué, ou tout le texte n’a pas été mesuré.",
-      "textSpacingContentLoss_severity_notChecked_why": "Un texte non vérifié pourrait être coupé n’importe où, aussi gravement que n’importe quel autre.",
+      "textSpacingContentLoss_severity_notChecked_why": "Une partie du texte n’a pas été vérifiée : des mots peuvent y être coupés pour les personnes qui élargissent l’espacement du texte.",
       "metaRefreshNoExceptions_title": "La page ne doit pas utiliser un rafraîchissement meta minuté (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "La page se recharge ou redirige d’elle-même après un délai de plus de 20 heures.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "Un changement aussi lointain n’interrompt presque personne, même s’il se produit toujours sans que l’utilisateur le demande.",
@@ -57019,7 +57099,7 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "Ce lien dans un bloc de texte se distingue du texte environnant uniquement par sa couleur, à {{ratio}}:1 avant que l’opacité d’un ancêtre n’estompe les deux, ce qui les rapproche. Cela ne suffit que si les couleurs telles qu’elles sont affichées atteignent encore 3:1 et que le survol et le focus du lien affichent aussi un indice autre que la couleur, comme un soulignement.",
       "noAutoplayAudio_title": "Un audio en lecture automatique devrait proposer un mécanisme de pause/arrêt ou de contrôle du volume",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Un son se lance de lui-même pendant plus de 3 secondes, sans contrôle sur la page pour le mettre en pause, l’arrêter ou en baisser le volume.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Les personnes utilisant un lecteur d’écran ne l’entendent plus par-dessus le son, et ne peuvent pas utiliser la page avant que le son ne s’arrête ou qu’elles ne la quittent.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "Les personnes utilisant un lecteur d’écran l’entendent mal par-dessus le son, et ne peuvent l’arrêter qu’avec des commandes du système ou du navigateur difficiles à atteindre sans entendre.",
       "noAutoplayAudio_description": "Signale les éléments <audio>/<video> qui se lancent automatiquement sans être coupés et sans attribut controls natif, ainsi que les éléments <embed>, <object> ou <bgsound> susceptibles de jouer un son, pour vérifier à la main si le son dure plus de 3 secondes.",
       "noAutoplayAudio_summary_cantTell": "Cet élément lit du son automatiquement, sans moyen intégré de le mettre en pause, de l’arrêter ou d’en régler le volume.",
       "noAutoplayAudio_hint_cantTell": "S’il dure plus de 3 secondes, ajoutez l’attribut controls ou vos propres commandes, pour qu’on puisse le mettre en pause, l’arrêter ou en régler le volume indépendamment de celui du système.",
@@ -57037,7 +57117,7 @@ const RUNTIME_CATALOG = {
       "noAutoplayAudio_lean_caution_obsolete": "Des navigateurs plus anciens le jouent encore.",
       "videoCaption_title": "Une vidéo préenregistrée devrait proposer des sous-titres complets",
       "videoCaption_severity_captionsMissing_when": "Une vidéo dont le son porte de l’information n’a pas de sous-titres pour sourds et malentendants (captions).",
-      "videoCaption_severity_captionsMissing_why": "Les personnes sourdes ou malentendantes ne reçoivent rien de ses dialogues ni de ses sons, sauf si une transcription ou une autre version est proposée ailleurs.",
+      "videoCaption_severity_captionsMissing_why": "Les personnes sourdes ou malentendantes manquent les dialogues et les sons de la vidéo, sauf si une transcription ou une version sous-titrée est proposée ailleurs.",
       "videoCaption_severity_captionsIncomplete_when": "Les sous-titres d’une vidéo, pour sourds et malentendants ou subtitles, omettent des dialogues, qui parle ou des sons importants.",
       "videoCaption_severity_captionsIncomplete_why": "Les personnes sourdes ou malentendantes suivent l’essentiel de la vidéo, mais manquent ce que les sous-titres omettent.",
       "videoCaption_description": "Pose une question sur chaque <video> : sans enfant <track kind=\"captions\">, s’il a une piste audio qui demande des sous-titres pour sourds et malentendants (une piste de sous-titres seule peut n’être qu’une traduction) ; avec un, si ses sous-titres sont complets et correspondent à l’audio.",
@@ -57081,7 +57161,7 @@ const RUNTIME_CATALOG = {
       "identicalLinksSamePurpose_lean_caution_genericName": "Des adresses différentes peuvent désigner une même ressource, comme un miroir ou une version traduite.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription doivent avoir un équivalent non braille",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel sur un élément sans autre nom accessible, ou aria-brailleroledescription sans aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "Le texte braille ne remplace rien : une personne utilisant la synthèse vocale, ou le braille là où il n’est pas pris en charge, n’en reçoit ni libellé ni description de rôle, même si le rôle et le contenu de l’élément restent.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "Une personne utilisant un lecteur d’écran en synthèse vocale, ou le braille là où il n’est pas pris en charge, n’en reçoit ni libellé ni description de rôle.",
       "ariaBrailleEquivalent_description": "Vérifie que les éléments utilisant aria-braillelabel ont aussi un nom accessible ordinaire, et que ceux utilisant aria-brailleroledescription ont aussi aria-roledescription.",
       "ariaBrailleEquivalent_summary_fail_label": "Cet élément a aria-braillelabel mais pas de nom accessible, son équivalent non braille.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel est un complément spécifique au braille, pas un remplacement — donnez aussi un nom accessible à l’élément (par exemple un texte visible, aria-label ou aria-labelledby).",
@@ -57106,7 +57186,7 @@ const RUNTIME_CATALOG = {
       "ariaConditionalAttr_lean_caution_shown": "Le texte affiché peut être une indication permanente plutôt qu’une erreur.",
       "ariaCheckedStateMismatch_title": "L’aria-checked d’une case à cocher/d’un bouton radio natif devrait correspondre à son état réel",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Les technologies d’assistance annoncent l’état que donne aria-checked, et non celui de la case à cocher ou du bouton radio.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Une personne qui utilise un lecteur d’écran peut entendre un état erroné et doit vérifier son choix autrement, même si le contrôle fonctionne.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Une personne qui utilise un lecteur d’écran entend un état erroné, et peut laisser un mauvais choix si elle ne le vérifie pas autrement.",
       "ariaCheckedStateMismatch_description": "Signale un <input type=\"checkbox\">/<input type=\"radio\"> natif dont la valeur explicite d’aria-checked ne correspond pas à son état réel (coché/indéterminé), pour une vérification manuelle.",
       "ariaCheckedStateMismatch_summary_cantTell": "La valeur d’aria-checked de cet élément ne correspond pas à son état réel (coché/indéterminé).",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "Cet <input type=\"{{type}}\"> a aria-checked=\"{{written}}\", mais il est coché.",
@@ -57196,7 +57276,7 @@ const RUNTIME_CATALOG = {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "Une analyse faite pendant une mise à jour de la page peut saisir le champ avant qu’un script n’ajoute le message.",
       "labelForValid_title": "L’attribut for d’un libellé devrait nommer un contrôle qu’il peut libeller",
       "labelForValid_severity_labelsNothing_when": "L’attribut for du libellé ne nomme aucun élément, ou un élément qui ne peut pas être libellé.",
-      "labelForValid_severity_labelsNothing_why": "Cliquer sur le libellé ne donne le focus à rien ; un champ resté sans nom est évalué par les règles qui vérifient les noms.",
+      "labelForValid_severity_labelsNothing_why": "Cliquer sur le libellé ne mène à aucun champ : les personnes qui comptent sur sa zone de clic plus grande, comme beaucoup de personnes à la dextérité réduite, doivent viser le champ lui-même.",
       "labelForValid_description": "Signale, pour revue manuelle, un libellé dont l’attribut for ne nomme aucun élément, ou un élément qui ne peut pas être libellé, de sorte qu’il ne libelle rien.",
       "labelForValid_summary_cantTell_missing": "Le for=\"{{for}}\" de ce libellé ne nomme aucun élément : il ne libelle rien.",
       "labelForValid_summary_cantTell_notLabelable": "Le for=\"{{for}}\" de ce libellé nomme un <{{element}}>, qui ne peut pas être libellé : il ne libelle rien.",
@@ -57205,7 +57285,7 @@ const RUNTIME_CATALOG = {
       "labelForValid_lean_why_targetMissing": "L’attribut for du label ne désigne aucun élément : le label n’étiquette rien.",
       "controlNameTitleOnly_title": "Un bouton ou un lien ne devrait pas tirer son nom uniquement de son title",
       "controlNameTitleOnly_severity_titleOnlyName_when": "Le seul nom du bouton ou du lien est son title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Les lecteurs d’écran lisent le nom, mais les personnes qui utilisent le clavier ou un écran tactile ne le voient jamais et se fient à ce que montre le contrôle.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Les personnes voyantes qui utilisent le clavier, un écran tactile ou la commande vocale ne voient jamais le nom, et doivent deviner d’après son icône ce que fait le contrôle.",
       "controlNameTitleOnly_description": "Signale un bouton ou un lien dont le seul nom accessible est son attribut title, affiché seulement au survol de la souris, pour revue manuelle.",
       "controlNameTitleOnly_summary_cantTell_button": "Le seul nom de ce bouton est son title, affiché seulement au survol de la souris.",
       "controlNameTitleOnly_summary_cantTell_link": "Le seul nom de ce lien est son title, affiché seulement au survol de la souris.",
@@ -57218,7 +57298,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_severity_partRotated_when": "Une règle de style pour une orientation fait pivoter d’un quart de tour un élément qui ne contient pas le contenu de la page.",
       "cssOrientationLock_severity_partRotated_why": "Pour les personnes dont l’appareil est fixé dans cette orientation, seule cette partie apparaît de côté ; le reste de la page se lit normalement.",
       "cssOrientationLock_severity_notChecked_when": "Certaines feuilles de style n’ont pas pu être lues.",
-      "cssOrientationLock_severity_notChecked_why": "Une feuille de style non lue pourrait faire pivoter la page de côté pour les personnes dont l’appareil est fixé dans une orientation.",
+      "cssOrientationLock_severity_notChecked_why": "Une feuille de style qui n’a pas pu être lue peut masquer ou faire pivoter du contenu pour les personnes dont l’appareil est fixé dans une orientation.",
       "cssOrientationLock_description": "Vérifie qu’aucune règle @media (orientation: portrait|landscape) ne définit un transform: rotate(...) sur la page, une technique connue pour contourner l’orientation de l’appareil, et pose la question pour toute règle de ce type qui masque le contenu principal de la page.",
       "cssOrientationLock_summary_fail": "Une media query « {{mediaText}} » fait pivoter « {{selectorText}} », verrouillant la page à une seule orientation.",
       "cssOrientationLock_summary_fail_unknownSelector": "Une media query \"{{mediaText}}\" fait pivoter un élément sans sélecteur lisible et verrouille la page dans une seule orientation.",
@@ -57240,7 +57320,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_lean_why_fontSheets": "Chaque feuille de style illisible provient d’un service de polices web, qui ne fournit que des définitions de polices.",
       "ariaText_title": "Les éléments role=\"text\" ne devraient avoir aucun descendant focalisable",
       "ariaText_severity_focusableInside_when": "Du contenu à l’intérieur d’un élément role=\"text\" peut recevoir le focus clavier.",
-      "ariaText_severity_focusableInside_why": "Un lecteur d’écran qui respecte role=\"text\" peut lire le contrôle qu’il contient comme du simple texte, même s’il reste atteignable et utilisable.",
+      "ariaText_severity_focusableInside_why": "Un lecteur d’écran qui respecte role=\"text\" peut lire le contrôle qu’il contient comme du simple texte, et la personne qui l’utilise peut ignorer que c’est un contrôle, même s’il reste atteignable.",
       "ariaText_description": "Vérifie que les éléments ayant role=\"text\" ne contiennent aucun descendant focalisable (lien, bouton, contrôle de formulaire, tabindex, iframe, ou contenteditable).",
       "ariaText_summary_cantTell": "Cet élément avec role=\"text\" contient quelque chose qui peut recevoir le focus.",
       "ariaText_summary_cantTell_focusable": "Cet élément avec role=\"text\" contient un élément focalisable {{focusable}}, que role=\"text\" réduit à du texte brut.",
@@ -57333,7 +57413,7 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_lean_caution_layout": "Un tableau de données peut contenir des images ou des contrôles dans ses cellules, comme une liste de produits.",
       "movingContentPausable_title": "Un contenu qui bouge de lui-même devrait pouvoir être mis en pause, arrêté ou masqué",
       "movingContentPausable_severity_cannotStop_when": "Un contenu se met à bouger de lui-même, plus de cinq secondes ou sans fin, et ne peut être ni mis en pause, ni arrêté, ni masqué.",
-      "movingContentPausable_severity_cannotStop_why": "Les personnes facilement distraites lisent plus difficilement le reste de la page, et le contenu en mouvement est lui-même difficile à lire, mais la page reste utilisable.",
+      "movingContentPausable_severity_cannotStop_why": "Les personnes ayant des difficultés d’attention ou de lecture lisent difficilement le contenu en mouvement et la page qui l’entoure.",
       "movingContentPausable_description": "Interroge sur les éléments animés au chargement de la page, plus de cinq secondes ou sans fin : leur mouvement peut-il être mis en pause, arrêté ou masqué ?",
       "movingContentPausable_summary_cantTell_loops": "Cet élément <{{element}}> bouge de lui-même sans fin{{#name}} (animation « {{name}} »){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "Cet élément <{{element}}> bouge de lui-même plus de cinq secondes{{#name}} (animation « {{name}} »){{/name}}.",
@@ -57358,7 +57438,7 @@ const RUNTIME_CATALOG = {
       "focusNotRemovedByScript_lean_caution_moves": "Un champ peut renvoyer volontairement le focus vers la commande qui le modifie, comme un sélecteur de date personnalisé.",
       "mouseOnlyEventHandlers_title": "Les gestionnaires d’événements réservés au pointeur devraient avoir un équivalent accessible au clavier",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un gestionnaire de pointeur de l’élément fait quelque chose qu’on ne peut pas déclencher au clavier : il n’y a pas de gestionnaire de touches, ou l’élément ne peut pas recevoir le focus pour l’exécuter.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Les personnes utilisant le clavier ne peuvent pas du tout se servir de cette fonction, et n’ont pas d’autre moyen d’y accéder.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Une personne qui n’utilise que le clavier ne peut pas déclencher cette action sur l’élément.",
       "mouseOnlyEventHandlers_description": "Signale les éléments ayant un gestionnaire d’événement réservé au pointeur (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en ligne ou, avec le hook d’écouteurs, ajouté par script, sans équivalent accessible au clavier (onkeydown/onkeyup/onkeypress/onfocus/onblur), pour une vérification manuelle.",
       "mouseOnlyEventHandlers_summary_cantTell": "Cet élément a {{attrs}} mais aucun gestionnaire équivalent accessible au clavier.",
       "mouseOnlyEventHandlers_hint_cantTell": "Vérifiez au clavier si ce comportement peut être déclenché : un gestionnaire clavier ajouté par script compte, et un simple effet visuel au survol n’en demande aucun. Sinon, ajoutez une gestion du clavier qui fait la même chose (onkeydown, ou onfocus/onblur pour un comportement au survol).",
@@ -57370,7 +57450,7 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "Le gestionnaire peut ne faire que dessiner un effet ou suivre le pointeur, ou une autre commande peut offrir la même fonction.",
       "clickHandlerKeyboardOperable_title": "Les gestionnaires de clic sur des éléments qui ne sont pas des contrôles natifs doivent fonctionner au clavier",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "Un élément doté d’une action au clic ne peut pas recevoir le focus clavier, ou Entrée et Espace n’atteignent aucun gestionnaire : le clavier ne peut pas exécuter l’action.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "Une personne qui n’utilise que le clavier ne peut pas du tout exécuter l’action, ni donc achever la tâche qu’elle sert.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "Une personne qui n’utilise que le clavier ne peut pas déclencher cette action sur l’élément.",
       "clickHandlerKeyboardOperable_description": "Vérifie qu’un élément qui n’est pas un contrôle natif et a un gestionnaire de clic (un onclick en ligne, ou un écouteur de clic relevé par le hook d’écouteurs) peut recevoir le focus clavier et qu’un gestionnaire de touches, sur lui, un ancêtre ou un descendant, reçoit ses touches, afin qu’un utilisateur du clavier puisse exécuter ce qu’exécute un clic.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "Cet élément <{{element}}> exécute un gestionnaire de clic et reçoit le focus clavier, mais n’a aucun gestionnaire de touches qui lui soit propre : Entrée et Espace risquent de ne rien faire.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Vérifiez qu’Entrée (et Espace, pour un bouton) fait ce que fait un clic. Sinon, utilisez un <button> ou un <a href> natif, ou gérez keydown pour ces touches.",
@@ -57401,7 +57481,7 @@ const RUNTIME_CATALOG = {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Gérez keydown pour que les touches auxquelles répond un {{role}} (Entrée et Espace, et les flèches de son composant) fassent ce que fait un clic.",
       "headingQuality_title": "Le texte du titre devrait être descriptif, plutôt qu’un texte provisoire",
       "headingQuality_severity_notDescriptive_when": "Le texte du titre est un texte provisoire, un nom de fichier ou une adresse web, et non une description de ce qui suit.",
-      "headingQuality_severity_notDescriptive_why": "La section peut toujours être trouvée et lue ; son titre ne dit simplement pas ce qu’elle contient.",
+      "headingQuality_severity_notDescriptive_why": "Les personnes utilisant un lecteur d’écran qui naviguent par titres ne savent pas, d’après le titre, ce que contient la section, et doivent commencer à la lire pour le découvrir.",
       "headingQuality_description": "Signale les titres dont le nom accessible est un texte de remplacement plutôt qu’une description du contenu qui suit : un mot générique (« Titre », « Sans titre »), un emplacement de gabarit numéroté (« Section 2 »), un nom de fichier ou une URL. Les formules anglaises sont toujours reconnues, et les formules allemandes, espagnoles, françaises ou japonaises lorsque le titre est dans cette langue.",
       "headingQuality_summary_cantTell_placeholder": "Le nom accessible de ce titre (« {{name}} ») est un texte de remplacement, pas une description du contenu qu’il introduit.",
       "headingQuality_summary_cantTell_filename": "Le nom accessible de ce titre (\"{{name}}\") est un nom de fichier plutôt qu’une description du contenu qu’il introduit.",
@@ -57415,7 +57495,7 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_severity_purposeUnclear_when": "Le nom du lien est une formule générique ou un simple format de fichier, et rien autour ne dit où il mène.",
       "linkNameQuality_severity_purposeUnclear_why": "Les personnes utilisant un lecteur d’écran ne savent pas où mène le lien sans le suivre, et doivent tâtonner pour trouver le bon.",
       "linkNameQuality_severity_contextOnly_when": "Le nom du lien est une formule générique, et seul le texte autour dit où il mène.",
-      "linkNameQuality_severity_contextOnly_why": "On trouve où mène le lien grâce au texte qui l’entoure ; seules les personnes qui listent les liens à part ne le savent pas.",
+      "linkNameQuality_severity_contextOnly_why": "Les personnes utilisant un lecteur d’écran qui parcourent une liste des liens, hors contexte, ne savent pas où mène celui-ci.",
       "linkNameQuality_description": "Signale les liens dont le nom accessible complet est une formule connue comme non descriptive (ex. « cliquez ici », « en savoir plus », « plus ») ou un simple nom de format de fichier (ex. « HTML », « PDF ») sans contexte proche indiquant la destination du lien, pour une vérification manuelle visant à déterminer si l’objet du lien est clair. Les formules anglaises sont toujours reconnues, et les formules allemandes, espagnoles, françaises ou japonaises lorsque le lien est dans cette langue.",
       "linkNameQuality_summary_cantTell": "Le nom de ce lien (\"{{name}}\") est une formule générique qui ne dit pas où il mène.",
       "linkNameQuality_hint_cantTell": "Faites dire au texte du lien où il mène ou ce qu’il fait, comme « Télécharger le guide tarifaire 2026 » plutôt que « Télécharger », ou vérifiez que le texte autour le précise déjà.",
@@ -57431,7 +57511,7 @@ const RUNTIME_CATALOG = {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Le nom du lien est une formule générique ou un simple format de fichier, et rien autour ne dit où il mène.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Les personnes utilisant un lecteur d’écran ne savent pas où mène le lien sans le suivre, et doivent tâtonner pour trouver le bon.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "Le nom du lien est une formule générique, et seul le texte autour dit où il mène.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "On trouve où mène le lien grâce au texte qui l’entoure ; seules les personnes qui listent les liens à part ne le savent pas.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Les personnes utilisant un lecteur d’écran qui parcourent une liste des liens, hors contexte, ne savent pas où mène celui-ci.",
       "linkNameQualityLinkOnly_description": "Signale les liens dont le nom accessible complet est une formule générique connue (p. ex. « cliquez ici », « lire la suite ») que seul le texte qui les entoure explique, pour vérifier manuellement si le texte du lien suffit à lui seul à en indiquer le but.",
       "linkNameQualityLinkOnly_summary_cantTell": "Le nom de ce lien (\"{{name}}\") est une formule générique qui ne dit pas où il mène.",
       "linkNameQualityLinkOnly_hint_cantTell": "Faites dire au texte du lien où il mène ou ce qu’il fait, comme « Télécharger le guide tarifaire 2026 » plutôt que « Télécharger », ou vérifiez que le texte autour le précise déjà.",
@@ -57483,7 +57563,7 @@ const RUNTIME_CATALOG = {
       "reflowHorizontalScroll_lean_caution_unattributed": "Aucun élément n’a pu être nommé : le débordement peut venir d’une marge, d’un contenu généré ou d’un shadow root fermé. Vérifiez que le défilement horizontal montre du contenu.",
       "resizeTextContentLoss_title": "Le texte n’est pas rogné à 640 pixels CSS de large (zoom à 200 %)",
       "resizeTextContentLoss_severity_partlyCut_when": "Une ligne dépasse le bord de la boîte qui la masque de moins de la moitié de sa taille.",
-      "resizeTextContentLoss_severity_partlyCut_why": "Si elle ne se lit pas, seule une partie de ses lettres est perdue, pas des mots entiers.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Seule une partie des lettres de la ligne est coupée, et le texte reste en général lisible.",
       "resizeTextContentLoss_severity_contentLost_when": "Au moins une demi-ligne se trouve au-delà du bord de la boîte qui la masque, ou la boîte raccourcit le texte par des points de suspension ou une limite de lignes.",
       "resizeTextContentLoss_severity_contentLost_why": "Des mots du texte ne se lisent plus au zoom dont une personne a besoin.",
       "resizeTextContentLoss_description": "Dans une zone d’affichage de 640 pixels CSS de large ou moins, comme une fenêtre de 1280 pixels affiche une page zoomée à 200 %, mesure chaque texte placé dans une boîte qui masque son débordement, et pose la question pour le texte que la boîte rogne ou raccourcit par des points de suspension ou une limite de lignes, pour une vérification manuelle de la perte de contenu.",
@@ -57727,7 +57807,7 @@ const RUNTIME_CATALOG = {
       "embed_textAltPresent_hint_fail_alt": "alt=\"{{alt}}\" は読まれません。<embed> には alt 属性がありません。そのテキストを aria-label に移してください。",
       "img_altQuality_title": "<img> の代替テキストが適切であること (手動確認)",
       "img_altQuality_severity_notEquivalent_when": "代替テキストが、画像の内容を伝えていない。または、リンクやボタンの唯一のコンテンツである画像の場合、コントロールの働きを伝えていない。",
-      "img_altQuality_severity_notEquivalent_why": "スクリーンリーダー利用者は、画像が伝える内容やコントロールの働きを得られず、見える人から教わるしかありません。",
+      "img_altQuality_severity_notEquivalent_why": "スクリーンリーダー利用者は、近くのテキストが同じことを伝えていない限り、画像が伝える内容を得られません。",
       "img_altQuality_description": "空でない代替テキストを持つ <img> 要素を検出し、その内容が適切かを人が確認できるようにします。代替テキストがファイル名、Web アドレス、仮の文字列のように見える場合、「〜の画像」のように画像であることを述べている場合、非常に長い場合は、そのことも伝えます。",
       "img_altQuality_summary_cantTell": "この画像の alt テキストが正確で、文脈に合っているか確認してください。",
       "img_altQuality_hint_cantTell": "alt テキストは、このページでその画像が伝える情報や役割を表すものにしてください。近くのテキストの繰り返しや、ファイル名のような文字列は避けます。",
@@ -57753,7 +57833,7 @@ const RUNTIME_CATALOG = {
       "textAlternative_hint_cantTellTooLong": "テキストによる代替は一続きに読み上げられ、途中を行き来できません。グラフや図のように長い説明が必要な画像では、テキストによる代替は短くし、詳細はページ上のテキストかリンク先の説明で示してください。短い引用文のように、画像自体がそれだけの文字を含む場合は、長くても構いません。",
       "img_altDecorative_title": "支援技術から除外された <img>/<canvas>/<svg> が装飾であること (手動確認)",
       "img_altDecorative_severity_notDecorative_when": "支援技術から隠された画像が情報を伝えている。",
-      "img_altDecorative_severity_notDecorative_why": "スクリーンリーダー利用者は画像が伝える内容を得られず、見える人から教わるしかありません。",
+      "img_altDecorative_severity_notDecorative_why": "スクリーンリーダー利用者は、近くのテキストが同じことを伝えていない限り、画像が伝える内容を得られません。",
       "img_altDecorative_severity_controlUnnamed_when": "隠された画像が、ほかに名前のないリンクやボタンの唯一のコンテンツである。",
       "img_altDecorative_severity_controlUnnamed_why": "スクリーンリーダー利用者は、そのリンクやボタンが何をするのか知らされず、使うかどうかを選べません。",
       "img_altDecorative_description": "アクセシビリティツリーから除外されている <img>、<canvas>、<svg> 要素 (aria-hidden、role=\"none\"/\"presentation\"、空の alt、ラベルのない svg/canvas) を検出し、純粋な装飾かどうかを人が確認できるようにします。",
@@ -57808,7 +57888,7 @@ const RUNTIME_CATALOG = {
       "inputImage_altDecorative_lean_why": "この名前はファイル名、Web アドレス、または汎用的な語であり、ボタンの働きを伝えません。",
       "canvas_textAltQuality_title": "<canvas> のテキストによる代替が適切であること (手動確認)",
       "canvas_textAltQuality_severity_notEquivalent_when": "canvas のテキストによる代替が、表示内容や働きを伝えていない。",
-      "canvas_textAltQuality_severity_notEquivalent_why": "canvas を見られない人はその内容を得られず、見える人から教わるしかありません。",
+      "canvas_textAltQuality_severity_notEquivalent_why": "スクリーンリーダー利用者は、近くのテキストが同じことを伝えていない限り、canvas が伝える内容を得られません。",
       "canvas_textAltQuality_description": "テキストによる代替が検出された <canvas> 要素を示し、同等性と適切さを人が確認できるようにします。",
       "canvas_textAltQuality_summary_cantTell": "この <canvas> のテキストによる代替が、表示内容を伝えているか確認してください。",
       "canvas_textAltQuality_summary_cantTell_name": "この <canvas> のテキストによる代替「{{name}}」が、表示内容を伝えているか確認してください。",
@@ -57880,7 +57960,7 @@ const RUNTIME_CATALOG = {
       "manualReview_summary_cantTell": "キーボード操作とフォーカス順序を手作業で確認してください。",
       "manualReview_title": "手動確認: キーボード操作とフォーカス順序",
       "manualReview_severity_keyboardReview_when": "人による確認で、キーボードで使えない箇所、読む順序に沿わないフォーカス順序、または見えないフォーカスが見つかります。",
-      "manualReview_severity_keyboardReview_why": "確認の対象は、わかりにくいフォーカス順序からキーボードで到達できないコントロールまで幅があるため、このチェックリストはその中間とし、見つかった問題はそれぞれ個別に評価します。",
+      "manualReview_severity_keyboardReview_why": "キーボード利用者は、ページの一部にまったく到達できないか操作できない、フォーカスを見失う、または読む順序に沿わないコントロールに出会うことがあります。",
       "formControlLabelQuality_title": "フォームフィールドのラベルは内容がわかり、互いに区別できることが望ましい",
       "formControlLabelQuality_severity_placeholderLabel_when": "フィールドの表示ラベルが「label」や「enter text」のようなテンプレートの文字列で、フィールドの説明になっていない。",
       "formControlLabelQuality_severity_placeholderLabel_why": "フィールドが何を求めているのか誰にもわからず、何を入力するか推測するしかありません。",
@@ -57901,8 +57981,10 @@ const RUNTIME_CATALOG = {
       "formControlLabelQuality_lean_why_duplicateFields": "ラベルを共有するフィールドは同じフォーム内の名前の異なる別々のフィールドで、見た目で区別できるものがありません。",
       "formControlLabelQuality_lean_caution_duplicateFields": "スタイル付きのブロック内の見出しなど、このルールが読まない表示テキストでフィールドが区別されている可能性があります。",
       "formControl_programmaticLabelQuality_title": "フォームコントロールには画面に表示されるラベルがあることが望ましい",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "入力中にフィールドのラベルが表示されない。名前は aria-label、隠れた要素、title、またはプレースホルダーから来ている。",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "スクリーンリーダーは名前を読み上げますが、画面を見ている人は周囲の内容から何を入力するか判断する必要があります。",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "フィールドのラベルはプレースホルダーだけで、入力を始めると消えます。",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "ラベルは入力を始めるまで表示されますが、その後、画面を見ている人は覚えておくか、フィールドを空にして読み直す必要があります。",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "フィールドにラベルが表示されない。名前は aria-label、隠れた要素、または title だけから来ている。",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "スクリーンリーダーは名前を読み上げますが、画面を見ている人にはラベルがなく、周囲の内容から何を入力するか判断する必要があります。",
       "formControl_programmaticLabelQuality_description": "アクセシブルな名前が placeholder、title、aria-label、または非表示のテキストだけを参照する aria-labelledby から取得されているフォームコントロールを検出します。これらはいずれも画面に表示されるラベルではありません。表示される <label>、または表示されているテキストを参照する aria-labelledby の使用を推奨します。",
       "formControl_programmaticLabelQuality_summary_cantTell": "このフォーム項目のラベルは {{method}} 属性だけです。",
       "formControl_programmaticLabelQuality_hint_cantTell": "常に表示される <label> を付けるか、aria-labelledby で表示テキストを参照してください。placeholder は入力を始めると消え、title はマウスを重ねたときにしか表示されません。",
@@ -57928,7 +58010,7 @@ const RUNTIME_CATALOG = {
       "html_lang_attr_hint_invalid_alpha3": "「{{subtag}}」は 3 文字の ISO 639-2 コードです。lang 属性ではその言語の 2 文字のコードを使います: <html lang=\"{{suggestion}}\">。",
       "mediaTranscriptPresent_title": "時間ベースのメディア: トランスクリプトまたはテキストによる代替の手がかり",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "<audio> または <video> にトランスクリプトなどのテキストによる代替がないか、それらしいリンクがその代替ではありません。",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "音声を聞けない、または動画を見られない利用者は、別の場所で見つけるか問い合わせない限り、その内容をまったく得られません。",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "音声を聞けない人、または動画を見たり聞いたりできない人は、テキスト版がほかで提供されていない限り、その内容を得られません。",
       "mediaTranscriptPresent_description": "トランスクリプトやその他のテキストによる代替の存在が、ページのコンテンツから十分に裏付けられない音声要素と動画要素を検出します。このルールは慎重な判定を行い、手がかりが見つからない場合や検証できない場合は cantTell を報告します。",
       "mediaTranscriptPresent_summary_cantTell_missing": "この <{{element}}> の書き起こしやその他のテキストによる代替が、ページ上に見つかりませんでした。",
       "mediaTranscriptPresent_hint_cantTell_missing": "収録済みの音声のみ・映像のみのメディアには、明確にそれとわかるトランスクリプトまたはその他のテキストによる代替を提供してください (見出し「トランスクリプト」のついたセクションやリンクを表示するなど)。メディア自体がページ上のテキストの代替であり、そのことが明示されている場合、トランスクリプトは不要です。",
@@ -57937,7 +58019,7 @@ const RUNTIME_CATALOG = {
       "mediaTranscriptPresent_hint_cantTell_unverified": "明確にそれとわかるトランスクリプトまたはその他のテキストによる代替が用意され、ページ上でメディアと視覚的またはプログラム的に関連付けられているか確認してください。メディア自体がページ上のテキストの代替であり、そのことが明示されている場合、トランスクリプトは不要です。",
       "pageTitlePresent_title": "ページに空でないタイトルがあること",
       "pageTitlePresent_severity_noTitle_when": "ページに title 要素がないか、タイトルが空または空白だけです。",
-      "pageTitlePresent_severity_noTitle_why": "スクリーンリーダーの利用者にはページを開いても名前が読み上げられず、誰もタブ、ウィンドウ、履歴の中でページを見分けられないため、ページを見つけて確かめるには内容を読む必要があります。",
+      "pageTitlePresent_severity_noTitle_why": "スクリーンリーダーの利用者にはページを開いても名前が読み上げられず、タブを切り替える人にはアドレスしか見えないため、ページを確かめるには内容を読む必要があります。",
       "pageTitlePresent_description": "ページに空でない <title> 要素があるかを確認します。",
       "pageTitlePresent_summary_fail": "このページにはタイトルがないか、タイトルが空です。",
       "pageTitlePresent_hint_fail": "ページの内容や目的を伝える <title> を追加してください。",
@@ -58046,7 +58128,9 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "ウィンドウの大きさを変えて {{pseudoElement}} がどの単語を描画するか確認し、そこでそれぞれの色が必要な比に達しているか確かめてください。達していない色があれば変更してください。",
       "contrastMinimum_hint_cantTell_outline": "拡大して、各文字の大部分を形作っている色を背景に対して測定してください。{{threshold}}:1 が必要です。",
       "contrastEnhanced_title": "テキストが高度な色のコントラスト (AAA) を満たしていること",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストはそのサイズに必要な高度なコントラスト比を下回っていますが、3:1 には達しています。",
+      "contrastEnhanced_severity_meetsMinimum_when": "テキストは、WCAG 1.4.3 がレベル AA でそのサイズのテキストに求めるコントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
+      "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人も含め、ほとんどの人は WCAG がレベル AA で求めるコントラストのテキストを読めます。コントラストが高ければ読みやすくなるだけです。",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストは 3:1 に達していますが、WCAG 1.4.3 がレベル AA で大きくないテキストに求める 4.5:1 には達していません。",
       "contrastEnhanced_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。WCAG が大きなテキストとグラフィックに求める 3:1 は満たしています。",
       "contrastEnhanced_severity_belowThreeToOne_when": "テキストのコントラスト比が 3:1 未満です。",
       "contrastEnhanced_severity_belowThreeToOne_why": "ロービジョンの人の多くは、拡大したり色を変えたりしなければ読めません。WCAG がテキストに求める最も低いコントラストである 3:1 を下回っています。",
@@ -58090,7 +58174,7 @@ const RUNTIME_CATALOG = {
       "roleImg_textAlternativePresent_hint_fail_textInside": "テキスト「{{text}}」は名前になりません。role=\"{{role}}\" は内容をスクリーンリーダーから隠します。そのテキストを aria-label に入れてください。",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "中の <img alt=\"{{alt}}\"> は名前になりません。role=\"{{role}}\" は内容をスクリーンリーダーから隠します。alt テキストをこの要素の aria-label に移すか、role を削除してください。",
       "targetSizeMinimum_title": "ポインターのターゲットは 24×24px 以上の大きさか、ほかのターゲットとの間に十分な間隔が必要",
-      "targetSizeMinimum_severity_underMinimum_when": "ポインターで押せるターゲットの部分に、WCAG 2.5.8 が定める 24×24 CSS px の正方形が収まりません。",
+      "targetSizeMinimum_severity_underMinimum_when": "ターゲットに 24×24 CSS px の正方形が収まらず、間隔の例外が適用されるには別のターゲットに近すぎます。",
       "targetSizeMinimum_severity_underMinimum_why": "震えがある人や細かい操作が難しい人は、よく押し損ねたり隣のターゲットを押したりして、使うまでに何度も試す必要があります。",
       "targetSizeMinimum_severity_meetsMinimum_when": "ターゲットには WCAG 2.5.8 が求める 24×24 CSS px の正方形は収まりますが、このルールに設定された、より大きなサイズは収まりません。",
       "targetSizeMinimum_severity_meetsMinimum_why": "細かい操作が難しい人も含め、ほとんどの人は WCAG がレベル AA で求める大きさのターゲットを押せます。より大きければ押しやすくなるだけです。",
@@ -58176,7 +58260,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_severity_partly_when": "そのようなボックスの後ろに一部が隠れた状態で要素がフォーカスを受け取れるが、完全に隠れるものはない。",
       "focusNotObscuredMinimum_severity_partly_why": "フォーカスされた要素の一部は見えるので、画面を見てキーボードを使う人も、手間はかかりますが、たいていフォーカスの位置がわかります。",
       "focusNotObscuredMinimum_severity_behindModal_when": "モーダルダイアログが開いているのに、その後ろの要素がまだフォーカスを受け取れる。",
-      "focusNotObscuredMinimum_severity_behindModal_why": "フォーカスがダイアログから誰にも見えないコンテンツへ移り、画面を見てキーボードを使う人はフォーカスを見失います。",
+      "focusNotObscuredMinimum_severity_behindModal_why": "フォーカスがダイアログの下の要素へ移るため、画面を見てキーボードを使う人はフォーカスの位置が見えず、どこにいるかわからなくなります。",
       "focusNotObscuredMinimum_description": "タブ順序のどの要素も、固定ヘッダーやフッター、Cookie バナーなど、ページが定位置に保つコンテンツの後ろに完全に隠れたままフォーカスを受けないことを確認します。",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに完全に隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに一部隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
@@ -58191,7 +58275,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredEnhanced_severity_partly_when": "そのようなボックスの後ろに一部が隠れた状態で要素がフォーカスを受け取れるが、完全に隠れるものはない。",
       "focusNotObscuredEnhanced_severity_partly_why": "フォーカスされた要素の一部は見えるので、画面を見てキーボードを使う人も、手間はかかりますが、たいていフォーカスの位置がわかります。",
       "focusNotObscuredEnhanced_severity_behindModal_when": "モーダルダイアログが開いているのに、その後ろの要素がまだフォーカスを受け取れる。",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "フォーカスがダイアログから誰にも見えないコンテンツへ移り、画面を見てキーボードを使う人はフォーカスを見失います。",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "フォーカスがダイアログの下の要素へ移るため、画面を見てキーボードを使う人はフォーカスの位置が見えず、どこにいるかわからなくなります。",
       "focusNotObscuredEnhanced_description": "タブ順序のどの要素も、固定ヘッダーやフッター、Cookie バナーなど、ページが定位置に保つコンテンツの後ろに一部でも隠れたままフォーカスを受けないことを確認します。",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに完全に隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに一部隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
@@ -58206,7 +58290,7 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_lean_caution_userOpened": "ユーザーがこのコンテンツを開き、Escape キーなどでフォーカスを移動せずに閉じられる場合は適合です。",
       "linkNamePresent_title": "リンクにアクセシブルな名前があること",
       "linkNamePresent_severity_nameMissing_when": "リンクにアクセシブルな名前がないか、名前を読み取れませんでした。",
-      "linkNamePresent_severity_nameMissing_why": "スクリーンリーダーの利用者はリンク先を周囲から推測するしかなく、音声入力の利用者は名前で呼び出せません。",
+      "linkNamePresent_severity_nameMissing_why": "リンクには名前がないため、スクリーンリーダーの利用者はリンク先がわからず、他のリンクから選ぶこともできません。音声入力の利用者は名前で呼び出せません。",
       "linkNamePresent_description": "リンクが空でないアクセシブルな名前を公開しているかを確認します。",
       "linkNamePresent_summary_fail": "このリンクにはアクセシブルな名前がありません。",
       "linkNamePresent_hint_fail": "リンクにテキストを入れるか、aria-label で名前を付けて、スクリーンリーダーの利用者がリンク先を分かるようにしてください。",
@@ -58216,7 +58300,7 @@ const RUNTIME_CATALOG = {
       "linkNamePresent_hint_cantTell_contentTooDeep": "ブラウザーのアクセシビリティツリーで名前を確認してください。ブラウザーもこれほど深い内容は読まないため、リンクに aria-label か、先頭近くに見えるテキストを付けてください。",
       "buttonNamePresent_title": "ボタンにアクセシブルな名前があること",
       "buttonNamePresent_severity_nameMissing_when": "ボタンにアクセシブルな名前がないか、名前を読み取れませんでした。",
-      "buttonNamePresent_severity_nameMissing_why": "スクリーンリーダーの利用者はボタンが何をするのかを周囲から推測するしかなく、音声入力の利用者は名前で呼び出せません。",
+      "buttonNamePresent_severity_nameMissing_why": "ボタンには名前がないため、スクリーンリーダーの利用者は押す前にその働きを知ることができず、音声入力の利用者は名前で呼び出せません。",
       "buttonNamePresent_description": "ボタンが空でないアクセシブルな名前を公開しているかを確認します。",
       "buttonNamePresent_summary_fail": "このボタンにはアクセシブルな名前がありません。",
       "buttonNamePresent_summary_fail_otherRole": "この <{{element}}> のロールは {{role}} で、アクセシブルな名前がありません。",
@@ -58252,7 +58336,7 @@ const RUNTIME_CATALOG = {
       "dialogNamePresent_hint_headingNoId": "見出し {{tag}}「{{text}}」がダイアログに関連付けられていません。見出しに id を付けてダイアログの aria-labelledby で参照し、スクリーンリーダーがその見出しを名前として読み上げるようにしてください。",
       "menuitemNamePresent_title": "メニュー項目にアクセシブルな名前があること",
       "menuitemNamePresent_severity_nameMissing_when": "メニュー項目にアクセシブルな名前がないか、名前を読み取れませんでした。",
-      "menuitemNamePresent_severity_nameMissing_why": "スクリーンリーダーの利用者はメニュー項目が何をするのかを周囲から推測するしかなく、音声入力の利用者は名前で呼び出せません。",
+      "menuitemNamePresent_severity_nameMissing_why": "メニュー項目には名前がないため、スクリーンリーダーの利用者は選ぶ前にその働きを知ることができず、音声入力の利用者は名前で呼び出せません。",
       "menuitemNamePresent_description": "メニュー項目 (チェックボックス型やラジオ型を含む role=\"menuitem*\") が、空でないアクセシブルな名前を公開しているかを確認します。",
       "menuitemNamePresent_summary_fail": "このメニュー項目にはアクセシブルな名前がありません。",
       "menuitemNamePresent_hint_fail": "支援技術から隠されていないテキストを表示するか、aria-label または aria-labelledby を指定してください。",
@@ -58457,7 +58541,7 @@ const RUNTIME_CATALOG = {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "この要素はタグによってすでに generic なので、role=\"generic\" は公開される内容を何も変えません。",
       "ariaValidAttr_title": "aria-* 属性は ARIA で定義された実在の属性であること",
       "ariaValidAttr_severity_attrUnknown_when": "スペルミスなど、WAI-ARIA が定義していない aria-* 属性名です。",
-      "ariaValidAttr_severity_attrUnknown_why": "支援技術はこの属性を一切公開しないため、スクリーンリーダー利用者は、属性が伝えるはずだった名前、状態、プロパティを受け取れません。",
+      "ariaValidAttr_severity_attrUnknown_why": "支援技術はこの属性を無視するため、スクリーンリーダー利用者は属性が伝えるはずだったプロパティを受け取れませんが、要素とその内容は公開されたままです。",
       "ariaValidAttr_description": "DOM 内に存在するすべての aria-* 属性名が、WAI-ARIA 仕様で定義された実在の属性であるかを確認します。",
       "ariaValidAttr_summary_fail": "{{attr}} は認識されない ARIA 属性です。",
       "ariaValidAttr_hint_fail": "入力ミスであれば属性名を修正し、そうでなければ削除してください。",
@@ -58534,7 +58618,7 @@ const RUNTIME_CATALOG = {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "cell は選択できません。aria-selected がサポートされるのは gridcell です。セルを選択できるなら table に role=\"grid\" を付け、そうでなければ aria-selected を削除してください。",
       "ariaProhibitedAttr_title": "名前付けを禁止しているロールに ARIA の名前付け属性を使用してはならない",
       "ariaProhibitedAttr_severity_labelProhibited_when": "ロール、またはロールがないことにより許可されていない要素に指定された aria-label、aria-labelledby、aria-roledescription です。",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "支援技術がこの属性を読み上げない場合があり、スクリーンリーダー利用者はその内容を聞き逃すことがあります。この要素は名前を必要とするコントロールではありません。",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "スクリーンリーダー利用者には属性が与えるラベルやロールの説明が読み上げられないことがありますが、要素の内容は読み上げられます。",
       "ariaProhibitedAttr_description": "仕様で ARIA による名前付けが明示的に禁止されている WAI-ARIA ロール (generic、emphasis、strong、paragraph など) に、aria-label/aria-labelledby が指定されていないかを確認します。",
       "ariaProhibitedAttr_summary_fail": "{{attr}} は role=\"{{role}}\" では禁止されています。",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} は <{{element}}> では禁止されています。そのロール {{role}} には名前を付けられません。",
@@ -58659,8 +58743,8 @@ const RUNTIME_CATALOG = {
       "iframeNamePresent_hint_fail": "フレームの内容を伝える title 属性、aria-label、または aria-labelledby を追加してください。",
       "iframeNamePresent_hint_fail_nameAttr": "name=\"{{frameName}}\" はリンクやフォームの送信先を示すもので、スクリーンリーダーが読む名前ではありません。そのテキストを title 属性に入れてください。",
       "iframeTitleUnique_title": "フレームのタイトルの一意性（非推奨）",
-      "iframeTitleUnique_severity_titleShared_when": "複数のフレームが同じタイトルを持っています。",
-      "iframeTitleUnique_severity_titleShared_why": "スクリーンリーダーの利用者は名前でフレームを区別できず、目的のものを見つけるには一つずつ中に入って内容を読む必要があります。",
+      "iframeTitleUnique_severity_retired_when": "該当なし。このルールは非推奨で何も報告しない。同じ名前のフレームが同じコンテンツを埋め込んでいるかは identical-iframes-same-purpose が確認する。",
+      "iframeTitleUnique_severity_retired_why": "何も報告しないルールには、評価する検出結果がありません。",
       "iframeTitleUnique_description": "バージョン 1.8.0 で非推奨となり、このルールは常に notApplicable を返します。同じ名前のフレームが同じリソースを埋め込んでいるかは、identical-iframes-same-purpose が確認します。",
       "identicalIframesSamePurpose_title": "同じ名前のフレームが同じリソースを埋め込んでいること",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "複数のフレームが同じアクセシブルな名前を持ちながら、異なるリソース、または比較できなかったリソースを埋め込んでいます。",
@@ -58727,7 +58811,7 @@ const RUNTIME_CATALOG = {
       "ariaHiddenBody_hint_failHtml": "<html> から aria-hidden を削除してください。特定の要素を隠す意図だった場合は、その要素に指定してください。",
       "listChildrenValid_title": "リストの直接の子はリスト項目のみであること",
       "listChildrenValid_severity_notListItem_when": "リストに、リスト項目でないものが含まれています: 別の要素、テキスト、またはロールが listitem を置き換えている li。",
-      "listChildrenValid_severity_notListItem_why": "スクリーンリーダーの利用者には誤った項目数が伝わるか、どの項目にも属さないコンテンツに出会うため、リストの長さやまとまりは全体を読み通さないと分かりません。",
+      "listChildrenValid_severity_notListItem_why": "スクリーンリーダーの利用者には誤った項目数が伝わったり、どの項目にも属さないコンテンツに出会ったりすることがありますが、コンテンツ自体は読めます。",
       "listChildrenValid_description": "<ul>/<ol> 要素の直接の子が <li>、<script>、<template> のみであるかを確認します。",
       "listChildrenValid_summary_fail": "この <{{element}}> には、リスト項目でない直接の子があります: {{invalidChildren}}。",
       "listChildrenValid_hint_fail": "<ul> や <ol> の直下に置けるのは <li>、<script>、<template> だけです。それ以外のマークアップは <li> の中に移してください。",
@@ -58735,7 +58819,7 @@ const RUNTIME_CATALOG = {
       "listChildrenValid_hint_fail_itemRoleOverridden": "<li> から role を外すか、その要素をリストの外に出すか、タブなら tablist のように、子要素に合った role をリスト自体に付けてください。",
       "listitemParentValid_title": "リスト項目はリストのコンテナー内にあること",
       "listitemParentValid_severity_notInList_when": "li がリスト内にありません: 親がリストでないか、ロールが list を置き換えている ul、ol、menu です。",
-      "listitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には、項目がリストに属することが伝わらないか、タブリストやメニューなどのウィジェットが想定しない項目に出会うため、まとまりは読んで推測するしかありません。",
+      "listitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には、項目がリストに属することが伝わらないか、タブリストやメニューなどそれを想定しないウィジェットの中で出会うことになりますが、内容は読めます。",
       "listitemParentValid_description": "<li> 要素が、<ul>、<ol>、<menu>、または role=\"list\" を持つ要素に含まれているかを確認します。",
       "listitemParentValid_summary_fail": "このリスト項目の親 (<{{parentElement}}>) はリストのコンテナーではありません。",
       "listitemParentValid_hint_fail": "この <li> を <ul> または <ol> の中に置くか、親要素に role=\"list\" を付けてください。",
@@ -58776,7 +58860,7 @@ const RUNTIME_CATALOG = {
       "liveRegionAnnouncements_lean_caution_modal": "そのテキストがユーザーに必要なステータスメッセージだったかどうかは人が判断する必要があります。ページはダイアログ内のライブリージョンにもメッセージを渡している可能性があります。",
       "definitionListChildrenValid_title": "記述リストは正しく構造化されていること",
       "definitionListChildrenValid_severity_unpaired_when": "記述リストに、用語とその説明以外のもの、説明のない用語、または最初の用語より前の説明が含まれています。",
-      "definitionListChildrenValid_severity_unpaired_why": "スクリーンリーダーの利用者には、どの説明がどの用語に対応するかが確実には伝わらず、組み合わせはテキストだけから推測するしかありません。",
+      "definitionListChildrenValid_severity_unpaired_why": "スクリーンリーダーの利用者には、どの説明がどの用語に対応するかが伝わらないことがありますが、通常はテキストから組み合わせがわかります。",
       "definitionListChildrenValid_description": "<dl> 要素の直接の子が、<dt>/<dd> のグループ (1 つの <div> で囲むことも可)、<script>、<template>、<style> のみであるかを確認します。",
       "definitionListChildrenValid_summary_fail_invalidChild": "この記述リストには、dt/dd のグループに属さない直接の子 (または <div> で囲まれた子) があります: {{invalidChildren}}。",
       "definitionListChildrenValid_hint_fail_invalidChild": "<dl> の中では、<dt>/<dd> (1 つの <div> で囲むことも可)、<script>、<template>、<style> のみを使用してください。",
@@ -58792,7 +58876,7 @@ const RUNTIME_CATALOG = {
       "definitionListChildrenValid_summary_fail_order_end": "この説明リストの最後の <dt>{{#lastTerm}} (「{{lastTerm}}」){{/lastTerm}} の後に <dd> がありません。",
       "dlitemParentValid_title": "記述リストの項目は記述リスト内にあること",
       "dlitemParentValid_severity_notInList_when": "dt または dd が、直接にも 1 つの div を介しても dl の中にありません。",
-      "dlitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には用語とその説明が組であることが伝わらず、対応はテキストだけから推測するしかありません。",
+      "dlitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には用語とその説明が組であることが伝わりませんが、通常はテキストからわかります。",
       "dlitemParentValid_description": "<dt>/<dd> 要素が、直接または 1 つの <div> を介して <dl> に含まれているかを確認します。",
       "dlitemParentValid_summary_fail": "この <{{element}}> の親 (<{{parentElement}}>) は記述リストではありません。",
       "dlitemParentValid_hint_fail": "この <dt>/<dd> を、直接または 1 つの <div> で囲んで <dl> の中に配置してください。",
@@ -58800,7 +58884,7 @@ const RUNTIME_CATALOG = {
       "dlitemParentValid_hint_fail_wrapped": "余分なラッパーを削除し、<{{element}}> が <dl> の直下か、その直下の 1 つの <div> の中に入るようにしてください。",
       "duplicateId_title": "ID は一意であること",
       "duplicateId_severity_sharedId_when": "同じツリー内の 2 つ以上の要素が同じ id を持っています。",
-      "duplicateId_severity_sharedId_why": "ラベル、説明、ページ内リンクなど、その id を参照するものは最初の要素にしか届かないため、利用者が誤った要素に導かれることがあります。",
+      "duplicateId_severity_sharedId_why": "id の多くの用途はアクセシビリティに影響しません。その id へのページ内リンクが、意図した要素ではなく最初の要素に移動することがあります。",
       "duplicateId_description": "空でない id 属性の値が、それぞれの文書またはシャドウツリー内で一意であるかを確認します。",
       "duplicateId_summary_fail": "id「{{id}}」が、同じツリー内の {{count}} 個の要素で使われています。",
       "duplicateId_hint_fail": "要素ごとに固有の id を付けてください。id が重複すると、<label for>、フラグメントリンク、getElementById、ID を参照するすべての属性が、最初に一致した要素しか参照しなくなり、正しく機能しません。",
@@ -59084,8 +59168,12 @@ const RUNTIME_CATALOG = {
       "tableDuplicateName_hint_cantTell": "summary 属性を削除するか、キャプションにない情報を伝えるのに使ってください。",
       "tableDuplicateName_lean_why": "表のキャプションと要約が同じ内容のため、二度読み上げられます。",
       "metaViewportLarge_title": "viewport の meta タグは 500% までのズームを許可することが望ましい",
-      "metaViewportLarge_severity_zoomCapped_when": "viewport の meta タグにより、ズームが 500% に達する前に止まります。",
-      "metaViewportLarge_severity_zoomCapped_why": "WCAG が求める 200% を超えてズームする必要がある利用者は必要なところまで拡大できません。200% 未満の上限は meta-viewport-zoom-enabled の不適合でもあります。",
+      "metaViewportLarge_severity_zoomLimited_when": "タグはズームを 200% 以上 500% 未満に制限しています（2 以上 5 未満の maximum-scale）。",
+      "metaViewportLarge_severity_zoomLimited_why": "200% を大きく超えてズームする必要がある人は、必要なところまでページを拡大できません。",
+      "metaViewportLarge_severity_zoomCapped_when": "タグはズームを許可していますが、100% を超え 200% 未満に制限しています（1 より大きく 2 未満の maximum-scale）。",
+      "metaViewportLarge_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、WCAG が求める 200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
+      "metaViewportLarge_severity_zoomDisabled_when": "タグがズームを無効にしています（user-scalable=no、または 1 以下の maximum-scale）。",
+      "metaViewportLarge_severity_zoomDisabled_why": "ロービジョンの人はピンチズームでページをまったく拡大できず、それを無効にできるとは限らないブラウザーの設定に頼るしかありません。",
       "metaViewportLarge_description": "<meta name=\"viewport\"> で user-scalable=no や 5 (500%) 未満の maximum-scale が指定されていないかを確認します。",
       "metaViewportLarge_summary_cantTell": "この viewport の meta タグは、推奨される 500% までの拡大を妨げています。",
       "metaViewportLarge_hint_cantTell": "user-scalable=no を削除し、maximum-scale は 5 以上にするか、指定しないでください。",
@@ -59148,13 +59236,13 @@ const RUNTIME_CATALOG = {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "このフィールドの paste ハンドラーは貼り付けを取り消すだけで、ページのスクリプトより前に組み込んだフックは、フィールド自体にもその祖先にも document にも window にもほかの paste リスナーを見つけませんでした。貼り付けたテキストを入れ直すものはありません。",
       "htmlXmlLangMismatch_title": "lang と xml:lang が食い違ってはならない",
       "htmlXmlLangMismatch_severity_conflict_when": "html 要素の lang 属性と xml:lang 属性が異なる主言語を示しています。",
-      "htmlXmlLangMismatch_severity_conflict_why": "どちらかの宣言は誤りで、ブラウザーやスクリーンリーダーがその宣言を使う場合、ページ全体が誤った言語で読まれ、発音を誤ります。",
+      "htmlXmlLangMismatch_severity_conflict_why": "ブラウザーが使う言語が誤っている場合、スクリーンリーダーはページを誤った発音で読み上げます。",
       "htmlXmlLangMismatch_description": "<html> 要素に lang 属性と xml:lang 属性の両方がある場合に、同じ主言語を宣言しているかを確認します。",
       "htmlXmlLangMismatch_summary_fail": "lang 属性 (「{{lang}}」) と xml:lang 属性 (「{{xmlLang}}」) が異なる言語を宣言しています。",
       "htmlXmlLangMismatch_hint_fail": "lang と xml:lang で同じ主言語を宣言するか、非推奨の xml:lang 属性を削除してください。",
       "avoidInlineSpacing_title": "インラインスタイルで、利用者がテキストの間隔を広げるのを妨げてはならない",
       "avoidInlineSpacing_severity_spacingBlocked_when": "インラインスタイルが、WCAG 1.4.12 が求める値より小さい行間、文字間隔、または単語間隔を !important で固定しています。",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "読むために広い間隔を必要とする人（ディスレクシアやロービジョンの人の多くなど）は、そのテキストに間隔を適用できません。",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "読むために文字の間隔を広げる人（ディスレクシアの人の多くなど）は、ページのスタイルを変えるツールではこのテキストの間隔を広げられませんが、テキストはそのままで読めます。",
       "avoidInlineSpacing_description": "インラインスタイルで line-height、letter-spacing、word-spacing を !important 付きで固定している場合に、その値がすでに利用者が適用できるべき間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em）に達していて、利用者が上書きする必要がないかを確認します。",
       "avoidInlineSpacing_summary_fail": "この要素のインラインスタイルは{{#fontSizePx}}、フォントサイズ {{fontSizePx}}px に対して{{/fontSizePx}} {{declarations}} を !important で、利用者が適用できるべき間隔（{{limits}}）より小さく固定しているため、利用者が間隔を広げられません。",
       "avoidInlineSpacing_hint_fail": "インラインスタイルの間隔指定から !important を外すか、基準を満たす値 ({{limits}}) を指定してください。",
@@ -59206,13 +59294,13 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_severity_wordEnd_when": "最後の単語の末尾だけが切れています。数字や記号を含まない文字で、単語の先頭はまだ表示されています。",
       "textSpacingContentLoss_severity_wordEnd_why": "テキストはすべて表示されていませんが、見えている部分から通常は単語を読み取れます。",
       "textSpacingContentLoss_severity_partlyCut_when": "行がボックスの端をその大きさの半分未満だけはみ出しています。",
-      "textSpacingContentLoss_severity_partlyCut_why": "読めない場合でも、失われるのは文字の一部だけで、単語全体ではありません。",
+      "textSpacingContentLoss_severity_partlyCut_why": "切れるのは行の文字の一部だけなので、通常はテキストを読むことができます。",
       "textSpacingContentLoss_severity_contentLost_when": "単語全体以上、数字や記号、またはテキスト全体が切れているか、テキストが別のテキストに重なって描画されるか、届かない位置にあります。",
       "textSpacingContentLoss_severity_contentLost_why": "利用者が必要とする間隔では、単語、数字、またはラベル全体が読めなくなります。",
       "textSpacingContentLoss_severity_spacingBlocked_when": "スタイルシートが !important で間隔を強制しています。",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "利用者独自の間隔がそのテキストに適用されないため、その方法では読みやすくできません。",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "読むために文字の間隔を広げる人（ディスレクシアの人の多くなど）は、ページのスタイルを変えるツールではこのテキストの間隔を広げられませんが、テキストはそのままで読めます。",
       "textSpacingContentLoss_severity_notChecked_when": "間隔を適用できなかったか、すべてのテキストを測定できませんでした。",
-      "textSpacingContentLoss_severity_notChecked_why": "確認されていないテキストは、どこでも、ほかと同じくらいひどく切れている可能性があります。",
+      "textSpacingContentLoss_severity_notChecked_why": "一部のテキストは確認されていないため、文字の間隔を広げる人には、その中の単語が切れて見える可能性があります。",
       "metaRefreshNoExceptions_title": "ページで時間指定の meta refresh を使用してはならない (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "ページが 20 時間を超える遅延の後に自動的に再読み込みまたはリダイレクトします。",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "これほど先の変化で作業が中断されることはまれですが、利用者が求めていないのに起こることに変わりはありません。",
@@ -59262,7 +59350,7 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "文中のこのリンクは、周囲のテキストと色だけで区別されています。祖先要素の不透明度で両方が薄められる前の時点で {{ratio}}:1 ですが、薄められると両者の差は縮まります。これで十分なのは、描画された色でもなお 3:1 に達し、かつホバー時とフォーカス時にも下線などの色以外の手がかりが表示される場合に限られます。",
       "noAutoplayAudio_title": "自動再生される音声には、一時停止/停止または音量調節の仕組みがあることが望ましい",
       "noAutoplayAudio_severity_soundUnstoppable_when": "音声が自動で 3 秒を超えて再生され、一時停止、停止、音量を下げるためのコントロールがページにありません。",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "スクリーンリーダー利用者は音声にかき消されて読み上げが聞こえず、音が止まるかページを離れるまでページを使えません。",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "スクリーンリーダー利用者は音声にかき消されて読み上げを聞き取りにくく、音を止めるには、聞こえないままでは操作しにくいシステムやブラウザーの機能に頼るしかありません。",
       "noAutoplayAudio_description": "ミュートされずに自動再生され、ネイティブの controls 属性もない <audio>/<video> 要素と、音声を再生する可能性のある <embed>、<object>、<bgsound> 要素を検出し、音声が 3 秒を超えて再生されるかを人が確認できるようにします。",
       "noAutoplayAudio_summary_cantTell": "この要素は音声を自動再生しますが、一時停止、停止、音量調整を行う組み込みの手段がありません。",
       "noAutoplayAudio_hint_cantTell": "3 秒より長く再生される場合は、controls 属性か独自のコントロールを追加し、一時停止、停止、またはシステムの音量とは別に音量を調整できるようにしてください。",
@@ -59280,7 +59368,7 @@ const RUNTIME_CATALOG = {
       "noAutoplayAudio_lean_caution_obsolete": "古いブラウザーでは今も再生されます。",
       "videoCaption_title": "収録済みの動画には完全なキャプションがあることが望ましい",
       "videoCaption_severity_captionsMissing_when": "音声が情報を伝える動画にキャプション (captions) がありません。",
-      "videoCaption_severity_captionsMissing_why": "ろう者や難聴者は、トランスクリプトや別の版がほかで提供されていない限り、台詞や音をまったく得られません。",
+      "videoCaption_severity_captionsMissing_why": "ろう者や難聴者は、トランスクリプトやキャプション付きの版がほかで提供されていない限り、動画の台詞や音を得られません。",
       "videoCaption_severity_captionsIncomplete_when": "動画のキャプションや字幕 (subtitles) に、台詞、話者、または重要な音が欠けています。",
       "videoCaption_severity_captionsIncomplete_why": "ろう者や難聴者は動画の大部分を理解できますが、キャプションが欠いている部分は得られません。",
       "videoCaption_description": "各 <video> について確認を求めます。<track kind=\"captions\"> の子がない場合は、キャプションが必要な音声トラックがあるかを (字幕トラックだけでは翻訳のみの場合があります)、ある場合は、キャプションが完全で音声と一致しているかを確認します。",
@@ -59324,7 +59412,7 @@ const RUNTIME_CATALOG = {
       "identicalLinksSamePurpose_lean_caution_genericName": "ミラーや翻訳版のように、異なるアドレスが同じリソースであることもあります。",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription には、点字以外の同等の表現が必要",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "ほかにアクセシブルな名前のない要素の aria-braillelabel、または aria-roledescription のない aria-brailleroledescription です。",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "点字テキストが置き換える元のテキストがないため、音声を使う人や、サポートされていない環境で点字を使う人は、そこからラベルもロールの説明も得られません。ただし要素のロールと内容は残ります。",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "音声でスクリーンリーダーを使う人や、サポートされていない環境で点字を使う人は、そこからラベルもロールの説明も得られません。",
       "ariaBrailleEquivalent_description": "aria-braillelabel を使用する要素に通常のアクセシブルな名前もあり、aria-brailleroledescription を使用する要素に aria-roledescription もあるかを確認します。",
       "ariaBrailleEquivalent_summary_fail_label": "この要素には aria-braillelabel がありますが、点字以外で対応するアクセシブルな名前がありません。",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel は点字用の補足であり、代わりになるものではありません。表示テキスト、aria-label、aria-labelledby などで、要素にアクセシブルな名前も付けてください。",
@@ -59349,7 +59437,7 @@ const RUNTIME_CATALOG = {
       "ariaConditionalAttr_lean_caution_shown": "表示されているテキストは、エラーではなく常設のヒントである可能性があります。",
       "ariaCheckedStateMismatch_title": "ネイティブのチェックボックス/ラジオボタンの aria-checked は実際の状態と一致していることが望ましい",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "支援技術が、チェックボックスやラジオボタンの実際の状態ではなく、aria-checked の示す状態を伝える。",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "スクリーンリーダー利用者は誤った状態を伝えられ、選択を別の方法で確かめる必要がありますが、コントロール自体は動作します。",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "スクリーンリーダー利用者には誤った状態が伝わるため、別の方法で確かめない限り、誤った選択のままにしてしまうことがあります。",
       "ariaCheckedStateMismatch_description": "明示的な aria-checked の値が、実際の checked/indeterminate の状態と食い違っているネイティブの <input type=\"checkbox\">/<input type=\"radio\"> を検出し、人が確認できるようにします。",
       "ariaCheckedStateMismatch_summary_cantTell": "この要素の aria-checked の値は、実際の checked/indeterminate の状態と一致していません。",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "この <input type=\"{{type}}\"> には aria-checked=\"{{written}}\" がありますが、実際はチェックされています。",
@@ -59439,7 +59527,7 @@ const RUNTIME_CATALOG = {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "ページの更新中に実行したスキャンでは、スクリプトがメッセージを追加する前のフィールドを捉えている可能性があります。",
       "labelForValid_title": "ラベルの for 属性は、ラベル付けできるコントロールを指すことが望ましい",
       "labelForValid_severity_labelsNothing_when": "ラベルの for 属性が、どの要素も指していない、またはラベル付けできない要素を指している。",
-      "labelForValid_severity_labelsNothing_why": "ラベルをクリックしても何にもフォーカスが移りません。フィールドに名前がないかどうかは、名前を確認するルールが評価します。",
+      "labelForValid_severity_labelsNothing_why": "ラベルをクリックしてもフィールドに移動しないため、ラベルの広いクリック範囲に頼る人（手先の操作が難しい人の多くなど）は、フィールド自体を狙う必要があります。",
       "labelForValid_description": "for 属性がどの要素も指していない、またはラベル付けできない要素を指しているため、何もラベル付けしていないラベルを、手動確認のために報告します。",
       "labelForValid_summary_cantTell_missing": "このラベルの for=\"{{for}}\" はどの要素も指していないため、何もラベル付けしていません。",
       "labelForValid_summary_cantTell_notLabelable": "このラベルの for=\"{{for}}\" はラベル付けできない <{{element}}> を指しているため、何もラベル付けしていません。",
@@ -59448,7 +59536,7 @@ const RUNTIME_CATALOG = {
       "labelForValid_lean_why_targetMissing": "label の for 属性がどの要素も指していないため、この label は何もラベル付けしていません。",
       "controlNameTitleOnly_title": "ボタンやリンクの名前を title だけから得るべきではありません",
       "controlNameTitleOnly_severity_titleOnlyName_when": "ボタンやリンクの唯一の名前が title である。",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "スクリーンリーダーは名前を読み上げますが、キーボードやタッチスクリーンの利用者には表示されず、コントロールの見た目から判断することになります。",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "画面を見てキーボード、タッチ、音声入力を使う人には名前が表示されないため、アイコンからコントロールの働きを推測するしかありません。",
       "controlNameTitleOnly_description": "アクセシブルな名前が title 属性だけのボタンやリンクを、手動での確認のために示します。title はマウスを重ねたときにしか表示されません。",
       "controlNameTitleOnly_summary_cantTell_button": "このボタンの名前は title だけです。title はマウスを重ねたときにしか表示されません。",
       "controlNameTitleOnly_summary_cantTell_link": "このリンクの名前は title だけです。title はマウスを重ねたときにしか表示されません。",
@@ -59461,7 +59549,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_severity_partRotated_when": "一方の向き用のスタイルルールが、ページのコンテンツを含まない要素を 4 分の 1 回転させています。",
       "cssOrientationLock_severity_partRotated_why": "端末がその向きに固定されている人にとって、横倒しになるのはその部分だけで、ページの残りは通常どおり読めます。",
       "cssOrientationLock_severity_notChecked_when": "一部のスタイルシートを読み取れませんでした。",
-      "cssOrientationLock_severity_notChecked_why": "読み取れなかったスタイルシートが、端末が一方の向きに固定されている人に対してページを横倒しにしている可能性があります。",
+      "cssOrientationLock_severity_notChecked_why": "読み取れなかったスタイルシートが、端末が一方の向きに固定されている人に対してコンテンツを隠したり回転させたりしている可能性があります。",
       "cssOrientationLock_description": "@media (orientation: portrait|landscape) のルールでページに transform: rotate(...) を設定していないかを確認します。これは端末の表示の向きを無効にする手法として知られています。また、そのようなルールがページの主要なコンテンツを非表示にしている場合は確認を求めます。",
       "cssOrientationLock_summary_fail": "「{{mediaText}}」のメディアクエリが「{{selectorText}}」を回転させており、ページが 1 つの向きに固定されています。",
       "cssOrientationLock_summary_fail_unknownSelector": "「{{mediaText}}」のメディアクエリが、セレクターを読み取れない要素を回転させており、ページが 1 つの向きに固定されています。",
@@ -59483,7 +59571,7 @@ const RUNTIME_CATALOG = {
       "cssOrientationLock_lean_why_fontSheets": "読み取れなかったスタイルシートはすべて Web フォントサービスのもので、フォント定義しか提供しません。",
       "ariaText_title": "role=\"text\" の要素にはフォーカス可能な子孫要素がないことが望ましい",
       "ariaText_severity_focusableInside_when": "role=\"text\" の要素の中のコンテンツがキーボードフォーカスを受け取れる。",
-      "ariaText_severity_focusableInside_why": "role=\"text\" に従うスクリーンリーダーは中のコントロールを単なるテキストとして読むことがありますが、到達して使うことはできます。",
+      "ariaText_severity_focusableInside_why": "role=\"text\" に従うスクリーンリーダーは中のコントロールを単なるテキストとして読むことがあり、利用者はそれがコントロールだとわからないことがありますが、到達することはできます。",
       "ariaText_description": "role=\"text\" を持つ要素に、フォーカス可能な子孫要素 (リンク、ボタン、フォームコントロール、tabindex、iframe、contenteditable) が含まれていないかを確認します。",
       "ariaText_summary_cantTell": "role=\"text\" のこの要素の中に、フォーカスを受け取れるものがあります。",
       "ariaText_summary_cantTell_focusable": "role=\"text\" のこの要素には、フォーカス可能な {{focusable}} が含まれていますが、role=\"text\" はそれを単なるテキストに平坦化します。",
@@ -59576,7 +59664,7 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_lean_caution_layout": "商品一覧のように、データ表のセルにも画像やコントロールが入っていることがあります。",
       "movingContentPausable_title": "自動で動くコンテンツは一時停止、停止、または非表示にできることが望ましい",
       "movingContentPausable_severity_cannotStop_when": "コンテンツが自動で 5 秒を超えて、または終わりなく動き、一時停止、停止、非表示のいずれもできません。",
-      "movingContentPausable_severity_cannotStop_why": "注意がそれやすい利用者にはページのほかの部分が読みにくくなり、動くコンテンツ自体も読みにくくなりますが、ページは使えます。",
+      "movingContentPausable_severity_cannotStop_why": "注意や読みに困難のある人には、動くコンテンツもその周りのページも読みにくくなります。",
       "movingContentPausable_description": "ページの読み込み時に 5 秒を超えて、または終わりなくアニメーションする要素について、その動きを一時停止、停止、または非表示にできるかを確認します。",
       "movingContentPausable_summary_cantTell_loops": "この <{{element}}> は終わりなく自動で動いています{{#name}} (アニメーション「{{name}}」){{/name}}。",
       "movingContentPausable_summary_cantTell_long": "この <{{element}}> は 5 秒を超えて自動で動いています{{#name}} (アニメーション「{{name}}」){{/name}}。",
@@ -59601,7 +59689,7 @@ const RUNTIME_CATALOG = {
       "focusNotRemovedByScript_lean_caution_moves": "フィールドが、その値を編集するコントロール(独自の日付選択など)へ意図的にフォーカスを渡している場合があります。",
       "mouseOnlyEventHandlers_title": "ポインター専用のイベントハンドラーには、キーボードで操作できる同等の手段があることが望ましい",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "要素のポインターハンドラーが、キーボードでは起動できない動作をします。キーハンドラーがないか、要素がフォーカスを受け取れずハンドラーが実行されません。",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "キーボード利用者はその機能をまったく使えず、ほかに到達する手段もありません。",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "キーボードだけを使う人は、この要素でこの動作を起動できません。",
       "mouseOnlyEventHandlers_description": "ポインター専用のイベントハンドラー (onmouseover、onmouseout、onmousedown、onmouseup、ondblclick、onmousemove、onmouseenter、onmouseleave) を、インラインで、またはリスナー フックがある場合はスクリプトで追加されたものとして持ち、キーボードで操作できる同等のハンドラー (onkeydown/onkeyup/onkeypress/onfocus/onblur) がない要素を検出し、人が確認できるようにします。",
       "mouseOnlyEventHandlers_summary_cantTell": "この要素には {{attrs}} がありますが、キーボードで操作できる同等のハンドラーがありません。",
       "mouseOnlyEventHandlers_hint_cantTell": "キーボードでこの動作を実行できるか確認してください。スクリプトで追加したキーボードのハンドラーも有効で、見た目だけのホバー効果には不要です。実行できない場合は、同じ動作をするキーボード操作 (onkeydown、ホバー時の動作には onfocus/onblur) を追加してください。",
@@ -59613,7 +59701,7 @@ const RUNTIME_CATALOG = {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "ハンドラーは効果を描くか、ポインターを追跡するだけかもしれません。また、別のコントロールが同じ機能を提供している可能性があります。",
       "clickHandlerKeyboardOperable_title": "ネイティブのコントロールではない要素のクリック ハンドラーはキーボードで操作できなければならない",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "クリック動作を持つ要素がキーボード フォーカスを受け取れない、または Enter や Space がどのハンドラーにも届かないため、キーボードではその動作を実行できません。",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "キーボードだけを使う人はその動作をまったく実行できず、それが担うタスクを完了できません。",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "キーボードだけを使う人は、この要素でこの動作を起動できません。",
       "clickHandlerKeyboardOperable_description": "ネイティブのコントロールではなく、クリック ハンドラー(インラインの onclick、またはリスナー フックが記録したクリック リスナー)を持つ要素が、キーボード フォーカスを受け取れ、要素自身、祖先、または子孫のキー ハンドラーがそのキー入力を受け取ることを確認します。キーボード利用者がクリックと同じ処理を実行できるようにするためです。",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "この <{{element}}> はクリック ハンドラーを実行し、キーボード フォーカスを受け取りますが、要素自体のキー ハンドラーがないため、Enter や Space では何も起きない可能性があります。",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Enter(ボタンの場合は Space も)でクリックと同じことが起きるか確認してください。起きない場合は、ネイティブの <button> または <a href> を使うか、それらのキーの keydown を処理してください。",
@@ -59644,7 +59732,7 @@ const RUNTIME_CATALOG = {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "keydown を処理して、{{role}} が応答するキー (Enter と Space、そのウィジェットの矢印キー) でクリックと同じことが起きるようにしてください。",
       "headingQuality_title": "見出しのテキストは仮の文字列ではなく、内容を説明していることが望ましい",
       "headingQuality_severity_notDescriptive_when": "見出しのテキストが仮の文字列、ファイル名、またはウェブアドレスで、続く内容の説明になっていない。",
-      "headingQuality_severity_notDescriptive_why": "セクションは見つけて読むことができます。見出しがその内容を示していないだけです。",
+      "headingQuality_severity_notDescriptive_why": "見出しで移動するスクリーンリーダー利用者は、見出しからセクションの内容がわからず、知るには読み進める必要があります。",
       "headingQuality_description": "アクセシブルな名前が後続のコンテンツの説明になっておらず、仮の文字列である見出しを検出します。汎用的な語 (「見出し」「無題」、\"Heading\" など)、番号付きのテンプレートの枠 (「セクション 2」「第 1 章」)、ファイル名、URL などが該当します。英語の語句は常に対象とし、ドイツ語、スペイン語、フランス語、日本語の語句は、見出しがその言語で書かれている場合に対象とします。",
       "headingQuality_summary_cantTell_placeholder": "この見出しのアクセシブルな名前 (「{{name}}」) は仮の文字列であり、導入するコンテンツを説明していません。",
       "headingQuality_summary_cantTell_filename": "この見出しのアクセシブルな名前「{{name}}」は、続く内容の説明ではなくファイル名です。",
@@ -59658,7 +59746,7 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_severity_purposeUnclear_when": "リンクの名前が汎用的な語句やファイル形式だけで、周囲にもリンク先を示すものがありません。",
       "linkNameQuality_severity_purposeUnclear_why": "スクリーンリーダー利用者はリンクをたどらないとリンク先がわからず、目的のリンクを試行錯誤で探すことになります。",
       "linkNameQuality_severity_contextOnly_when": "リンクの名前が汎用的な語句で、周囲のテキストだけがリンク先を示しています。",
-      "linkNameQuality_severity_contextOnly_why": "リンク先は周囲のテキストからわかります。リンクだけを一覧で確認する利用者にはわかりません。",
+      "linkNameQuality_severity_contextOnly_why": "リンクの一覧を文脈から離れて確認するスクリーンリーダー利用者には、このリンクの行き先がわかりません。",
       "linkNameQuality_description": "アクセシブルな名前の全体が、説明的でないことが知られている語句 (「こちら」「詳しくはこちら」「続きを読む」、\"click here\" など) やファイル形式名だけ (\"HTML\"、\"PDF\" など) で、リンク先を示す文脈が近くにないリンクを検出し、目的が明確かを人が確認できるようにします。英語の語句は常に対象とし、ドイツ語、スペイン語、フランス語、日本語の語句は、リンクがその言語で書かれている場合に対象とします。",
       "linkNameQuality_summary_cantTell": "このリンクの名前「{{name}}」は、リンク先を伝えない一般的な語句です。",
       "linkNameQuality_hint_cantTell": "「ダウンロード」ではなく「2026 年版料金ガイドをダウンロード」のように、リンクテキストでリンク先や働きを伝えるか、周りのテキストですでに明らかになっているか確認してください。",
@@ -59674,7 +59762,7 @@ const RUNTIME_CATALOG = {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "リンクの名前が汎用的な語句やファイル形式だけで、周囲にもリンク先を示すものがありません。",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "スクリーンリーダー利用者はリンクをたどらないとリンク先がわからず、目的のリンクを試行錯誤で探すことになります。",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "リンクの名前が汎用的な語句で、周囲のテキストだけがリンク先を示しています。",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "リンク先は周囲のテキストからわかります。リンクだけを一覧で確認する利用者にはわかりません。",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "リンクの一覧を文脈から離れて確認するスクリーンリーダー利用者には、このリンクの行き先がわかりません。",
       "linkNameQualityLinkOnly_description": "周囲のテキストだけが説明している既知の一般的な語句 (例: 「こちらをクリック」「続きを読む」) を完全なアクセシブルな名前とするリンクを、リンクテキストだけで目的が明確かどうかの手動確認のために示します。",
       "linkNameQualityLinkOnly_summary_cantTell": "このリンクの名前「{{name}}」は、リンク先を伝えない一般的な語句です。",
       "linkNameQualityLinkOnly_hint_cantTell": "「ダウンロード」ではなく「2026 年版料金ガイドをダウンロード」のように、リンクテキストでリンク先や働きを伝えるか、周りのテキストですでに明らかになっているか確認してください。",
@@ -59726,7 +59814,7 @@ const RUNTIME_CATALOG = {
       "reflowHorizontalScroll_lean_caution_unattributed": "要素を特定できませんでした。はみ出しはマージン、生成コンテンツ、または閉じたシャドウ ルートによる可能性があります。横スクロールでコンテンツが表示されるかを確認してください。",
       "resizeTextContentLoss_title": "幅 640 CSS ピクセル（200% ズーム）でテキストが切り取られない",
       "resizeTextContentLoss_severity_partlyCut_when": "行が、それを隠すボックスの端をその大きさの半分未満だけはみ出しています。",
-      "resizeTextContentLoss_severity_partlyCut_why": "読めない場合でも、失われるのは文字の一部だけで、単語全体ではありません。",
+      "resizeTextContentLoss_severity_partlyCut_why": "切れるのは行の文字の一部だけなので、通常はテキストを読むことができます。",
       "resizeTextContentLoss_severity_contentLost_when": "少なくとも行の半分が、それを隠すボックスの端の外にあるか、ボックスが省略記号や行数制限でテキストを短くしています。",
       "resizeTextContentLoss_severity_contentLost_why": "利用者が必要とするズームでは、テキストの単語が読めなくなります。",
       "resizeTextContentLoss_description": "幅 1280 ピクセルのウィンドウでページを 200% にズームしたときと同じ、幅 640 CSS ピクセル以下のビューポートで、はみ出しを隠すボックス内の各テキストを測定し、ボックスが切り取るテキストや、省略記号または行数制限で短くするテキストについて、コンテンツが失われていないかを手動で確認するよう求めます。",
@@ -60973,7 +61061,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -61000,7 +61088,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "stateMismatch",
         "i18n": {
           "whenKey": "ariaCheckedStateMismatch_severity_stateMismatch_when",
@@ -62250,7 +62338,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ],
     "wcagSc": [],
     "normativeMappings": [],
-    "defaultSeverity": "minor",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {},
@@ -62271,7 +62359,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "minor",
+        "severity": "moderate",
         "key": "focusableInside",
         "i18n": {
           "whenKey": "ariaText_severity_focusableInside_when",
@@ -62330,7 +62418,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -62357,7 +62445,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "attrUnknown",
         "i18n": {
           "whenKey": "ariaValidAttr_severity_attrUnknown_when",
@@ -62586,7 +62674,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -62613,7 +62701,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "spacingBlocked",
         "i18n": {
           "whenKey": "avoidInlineSpacing_severity_spacingBlocked_when",
@@ -62764,7 +62852,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "critical",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -62791,7 +62879,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "nameMissing",
         "i18n": {
           "whenKey": "buttonNamePresent_severity_nameMissing_when",
@@ -63415,6 +63503,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     },
     "severities": [
       {
+        "severity": "minor",
+        "key": "meetsMinimum",
+        "i18n": {
+          "whenKey": "contrastEnhanced_severity_meetsMinimum_when",
+          "whyKey": "contrastEnhanced_severity_meetsMinimum_why"
+        }
+      },
+      {
         "severity": "moderate",
         "key": "reachesThreeToOne",
         "i18n": {
@@ -64004,7 +64100,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         }
       },
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "notChecked",
         "reasonCodes": [
           "STYLESHEETS_NOT_READABLE"
@@ -64066,7 +64162,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -64093,7 +64189,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "unpaired",
         "i18n": {
           "whenKey": "definitionListChildrenValid_severity_unpaired_when",
@@ -64324,7 +64420,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -64351,7 +64447,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "notInList",
         "i18n": {
           "whenKey": "dlitemParentValid_severity_notInList_when",
@@ -64401,7 +64497,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "minor",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -64428,7 +64524,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "minor",
         "key": "sharedId",
         "i18n": {
           "whenKey": "duplicateId_severity_sharedId_when",
@@ -64763,7 +64859,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ],
     "wcagSc": [],
     "normativeMappings": [],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {},
@@ -64784,7 +64880,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "unnamed",
         "i18n": {
           "whenKey": "emptyTableHeader_severity_unnamed_when",
@@ -65529,7 +65625,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -65557,7 +65653,23 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "severities": [
       {
         "severity": "moderate",
+        "key": "placeholderOnly",
+        "reasonCodes": [
+          "label_from_placeholder_primary"
+        ],
+        "i18n": {
+          "whenKey": "formControl_programmaticLabelQuality_severity_placeholderOnly_when",
+          "whyKey": "formControl_programmaticLabelQuality_severity_placeholderOnly_why"
+        }
+      },
+      {
+        "severity": "serious",
         "key": "noVisibleLabel",
+        "reasonCodes": [
+          "label_from_aria_label_only",
+          "label_from_hidden_labelledby",
+          "label_from_title_primary"
+        ],
         "i18n": {
           "whenKey": "formControl_programmaticLabelQuality_severity_noVisibleLabel_when",
           "whyKey": "formControl_programmaticLabelQuality_severity_noVisibleLabel_why"
@@ -65713,7 +65825,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -65740,7 +65852,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "groupUnnamed",
         "i18n": {
           "whenKey": "formGroupNamePresent_severity_groupUnnamed_when",
@@ -65849,7 +65961,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "minor",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -65876,7 +65988,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "minor",
+        "severity": "moderate",
         "key": "notDescriptive",
         "i18n": {
           "whenKey": "headingQuality_severity_notDescriptive_when",
@@ -66021,7 +66133,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -66048,7 +66160,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "conflict",
         "i18n": {
           "whenKey": "htmlXmlLangMismatch_severity_conflict_when",
@@ -66451,7 +66563,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "minor",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -66482,11 +66594,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
-        "key": "titleShared",
+        "severity": "minor",
+        "key": "retired",
         "i18n": {
-          "whenKey": "iframeTitleUnique_severity_titleShared_when",
-          "whyKey": "iframeTitleUnique_severity_titleShared_why"
+          "whenKey": "iframeTitleUnique_severity_retired_when",
+          "whyKey": "iframeTitleUnique_severity_retired_why"
         }
       }
     ]
@@ -68176,7 +68288,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "critical",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -68209,7 +68321,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "nameMissing",
         "i18n": {
           "whenKey": "linkNamePresent_severity_nameMissing_when",
@@ -68280,7 +68392,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -68310,7 +68422,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "purposeUnclear",
         "reasonCodes": [
           "GENERIC_LINK_TEXT",
@@ -68381,7 +68493,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         "understandingUrl": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only.html"
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -68408,7 +68520,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "purposeUnclear",
         "reasonCodes": [
           "GENERIC_LINK_TEXT",
@@ -68495,7 +68607,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -68522,7 +68634,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "notListItem",
         "i18n": {
           "whenKey": "listChildrenValid_severity_notListItem_when",
@@ -68668,7 +68780,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -68695,7 +68807,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "notInList",
         "i18n": {
           "whenKey": "listitemParentValid_severity_notInList_when",
@@ -68923,7 +69035,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "critical",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": null,
@@ -68944,7 +69056,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "critical",
         "key": "keyboardReview",
         "i18n": {
           "whenKey": "manualReview_severity_keyboardReview_when",
@@ -69090,7 +69202,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "critical",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -69117,7 +69229,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "critical",
         "key": "nameMissing",
         "i18n": {
           "whenKey": "menuitemNamePresent_severity_nameMissing_when",
@@ -69347,7 +69459,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ],
     "wcagSc": [],
     "normativeMappings": [],
-    "defaultSeverity": "minor",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {},
@@ -69369,10 +69481,26 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "severities": [
       {
         "severity": "minor",
+        "key": "zoomLimited",
+        "i18n": {
+          "whenKey": "metaViewportLarge_severity_zoomLimited_when",
+          "whyKey": "metaViewportLarge_severity_zoomLimited_why"
+        }
+      },
+      {
+        "severity": "moderate",
         "key": "zoomCapped",
         "i18n": {
           "whenKey": "metaViewportLarge_severity_zoomCapped_when",
           "whyKey": "metaViewportLarge_severity_zoomCapped_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "zoomDisabled",
+        "i18n": {
+          "whenKey": "metaViewportLarge_severity_zoomDisabled_when",
+          "whyKey": "metaViewportLarge_severity_zoomDisabled_why"
         }
       }
     ]
@@ -69705,7 +69833,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "low",
     "type": "manual",
     "coverage": {
@@ -69732,7 +69860,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "cannotStop",
         "i18n": {
           "whenKey": "movingContentPausable_severity_cannotStop_when",
@@ -70047,7 +70175,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "moderate",
+    "defaultSeverity": "serious",
     "defaultConfidence": "medium",
     "type": "manual",
     "coverage": {
@@ -70074,7 +70202,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "alternativeInadequate",
         "i18n": {
           "whenKey": "object_textAltQuality_severity_alternativeInadequate_when",
@@ -70440,7 +70568,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         ]
       }
     ],
-    "defaultSeverity": "serious",
+    "defaultSeverity": "moderate",
     "defaultConfidence": "high",
     "type": "automatic",
     "coverage": {
@@ -70467,7 +70595,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "noTitle",
         "i18n": {
           "whenKey": "pageTitlePresent_severity_noTitle_when",
@@ -72056,7 +72184,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "margin": null,
     "severities": [
       {
-        "severity": "moderate",
+        "severity": "serious",
         "key": "alternativeInadequate",
         "reasonCodes": [
           "TEXT_ALTERNATIVE_REVIEW"
@@ -73027,7 +73155,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         }
       },
       {
-        "severity": "serious",
+        "severity": "moderate",
         "key": "spacingBlocked",
         "i18n": {
           "whenKey": "textSpacingContentLoss_severity_spacingBlocked_when",
@@ -77554,7 +77682,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -82538,7 +82666,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -82828,7 +82956,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (applicableCount === 0) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
   }
-  const resolved = helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'serious');
+  const resolved = helpers.resolveTieredOutcome(
+    [],
+    occurrences,
+    rule.defaultSeverity || 'moderate'
+  );
   return { ruleId: rule.ruleId, ...resolved };
 }), applicability: null },
     "aria-valid-attr-value": { run: (function runInPage(ctx) {
@@ -84464,7 +84596,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const resolved = helpers.resolveTieredOutcome(
     occurrences,
     cantTellOccurrences,
-    rule.defaultSeverity || 'serious'
+    rule.defaultSeverity || 'moderate'
   );
   return {
     ruleId: rule.ruleId,
@@ -85110,14 +85242,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'critical')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }
@@ -88284,11 +88416,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return null;
   }
 
-  // The criterion of meta.severities a measured ratio meets, whatever the
-  // threshold: 3:1 is the lowest contrast WCAG asks of any text.
-  function severityKeyOf(ratio) {
+  // The criterion of meta.severities a measured ratio meets: below 3:1, or
+  // short of or meeting the AA ratio for its size (1.4.3).
+  function severityKeyOf(ratio, isLargeText) {
     if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return null;
-    return ratio < 3 ? 'belowThreeToOne' : 'reachesThreeToOne';
+    if (ratio < 3) return 'belowThreeToOne';
+    return ratio < helpers.contrast.requiredRatio('AA', !!isLargeText)
+      ? 'reachesThreeToOne'
+      : 'meetsMinimum';
   }
 
   function pushFailOccurrence(el, params, details, placeholder, pseudo, symbol, special) {
@@ -88349,7 +88484,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               }
             : null;
 
-      const severityKey = severityKeyOf(det.metrics && det.metrics.ratio);
+      const severityKey = severityKeyOf(
+        det.metrics && det.metrics.ratio,
+        det.typography && det.typography.isLargeText
+      );
       const occBase = {
         selector: '',
         html: '',
@@ -94794,7 +94932,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // a person to say (see @expectation).
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'moderate')
   };
 }), applicability: null },
     "deprecated-elements-not-used": { run: (function runInPage(ctx) {
@@ -95446,7 +95584,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // a person to say (see @expectation).
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'moderate')
   };
 }), applicability: null },
     "duplicate-id": { run: (function runInPage(ctx) {
@@ -95576,7 +95714,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'minor',
       occurrences
     };
   }
@@ -96788,7 +96926,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -101189,7 +101327,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences,
       data: { details: { metrics } }
     };
@@ -101762,7 +101900,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -102468,7 +102606,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -102679,7 +102817,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'serious',
+    severity: rule.defaultSeverity || 'moderate',
     occurrences
   };
 }), applicability: (function applicability(ctx) {
@@ -111806,14 +111944,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'critical')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }
@@ -112547,7 +112685,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -113282,7 +113420,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -113521,7 +113659,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ...helpers.resolveTieredOutcome(
       failOccurrences,
       cantTellOccurrences,
-      rule.defaultSeverity || 'serious'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }), applicability: null },
@@ -114060,7 +114198,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ...helpers.resolveTieredOutcome(
       failOccurrences,
       cantTellOccurrences,
-      rule.defaultSeverity || 'serious'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }), applicability: null },
@@ -114530,7 +114668,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'critical',
     occurrences: [
       {
         selector: contextSelector || 'html',
@@ -114937,7 +115075,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -115170,14 +115308,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'critical')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }
@@ -115452,9 +115590,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
 
     if (!reasons.length) continue;
+    // Zoom turned off, capped short of 200%, or short of 500% (meta.severities).
+    const severityKey =
+      viewport.userScalable === false || viewport.maximumScale <= 1
+        ? 'zoomDisabled'
+        : viewport.maximumScale < 2
+          ? 'zoomCapped'
+          : 'zoomLimited';
 
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: severityKey },
         summary: 'This viewport meta tag keeps users from zooming in to 500%, as recommended.',
         hint: 'Remove user-scalable=no, and set maximum-scale to at least 5 or leave it out.',
         i18n: {
@@ -115482,7 +115628,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -116089,7 +116235,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }
@@ -116355,7 +116501,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -116970,7 +117116,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }
@@ -119471,7 +119617,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }
@@ -137165,7 +137311,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }), applicability: null },
@@ -137938,7 +138084,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "embed_textAltPresent_hint_fail_alt": "Sein alt=\"{{alt}}\" wird nicht gelesen: Ein <embed> hat kein alt-Attribut. Verschieben Sie den Text in aria-label.",
       "img_altQuality_title": "<img>-Alternativtext muss angemessen sein (manuelle Überprüfung)",
       "img_altQuality_severity_notEquivalent_when": "Der Alternativtext vermittelt nicht, was das Bild zeigt, oder, bei einem Bild als einzigem Inhalt eines Links oder Buttons, was das Bedienelement tut.",
-      "img_altQuality_severity_notEquivalent_why": "Wer einen Screenreader nutzt, erhält nicht, was das Bild vermittelt oder was das Bedienelement tut, und kann es nur von jemandem erfahren, der es sieht.",
+      "img_altQuality_severity_notEquivalent_why": "Wer einen Screenreader nutzt, erhält nicht, was das Bild vermittelt, sofern kein Text in der Nähe dasselbe sagt.",
       "img_altQuality_description": "Markiert <img>-Elemente mit nicht leerem Alternativtext zur manuellen Überprüfung der Angemessenheit und weist darauf hin, wenn der Alternativtext wie ein Dateiname, eine Webadresse oder ein Platzhalter aussieht, mit „Bild von“ beginnt oder sehr lang ist.",
       "img_altQuality_summary_cantTell": "Prüfen Sie, ob der alt-Text dieses Bildes zutrifft und in seinen Kontext passt.",
       "img_altQuality_hint_cantTell": "Der alt-Text sollte die Information oder den Zweck wiedergeben, den das Bild auf dieser Seite hat, ohne nahen Text zu wiederholen oder wie ein Dateiname zu klingen.",
@@ -137964,7 +138110,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textAlternative_hint_cantTellTooLong": "Eine Textalternative wird am Stück vorgelesen und lässt sich nicht navigieren. Braucht das Bild eine lange Beschreibung, etwa ein Diagramm, halten Sie die Textalternative kurz und geben Sie die Details als Text auf der Seite oder in einer verlinkten Beschreibung. Eine lange passt, wenn das Bild selbst so viel Text enthält, etwa ein kurzes Zitat.",
       "img_altDecorative_title": "Ausgeschlossene <img>/<canvas>/<svg> müssen dekorativ sein (manuelle Überprüfung)",
       "img_altDecorative_severity_notDecorative_when": "Das vor assistiven Technologien verborgene Bild vermittelt Informationen.",
-      "img_altDecorative_severity_notDecorative_why": "Wer einen Screenreader nutzt, entgeht, was das Bild vermittelt, und kann es nur von jemandem erfahren, der es sieht.",
+      "img_altDecorative_severity_notDecorative_why": "Wer einen Screenreader nutzt, erhält nicht, was das Bild vermittelt, sofern kein Text in der Nähe dasselbe sagt.",
       "img_altDecorative_severity_controlUnnamed_when": "Das verborgene Bild ist der einzige Inhalt eines Links oder Buttons ohne anderen Namen.",
       "img_altDecorative_severity_controlUnnamed_why": "Wer einen Screenreader nutzt, erfährt nicht, was der Link oder Button tut, und kann sich nicht gezielt für ihn entscheiden.",
       "img_altDecorative_description": "Markiert <img>-, <canvas>- und <svg>-Elemente, die vom Accessibility-Tree ausgeschlossen sind (aria-hidden, role=\"none\"/\"presentation\", leeres alt, oder ein unbeschriftetes svg/canvas), zur manuellen Überprüfung, ob sie rein dekorativ sind.",
@@ -138019,7 +138165,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "inputImage_altDecorative_lean_why": "Sein Name ist ein Dateiname, eine Webadresse oder ein allgemeines Wort, das nicht sagt, was die Schaltfläche tut.",
       "canvas_textAltQuality_title": "<canvas>-Textalternative muss angemessen sein (manuelle Überprüfung)",
       "canvas_textAltQuality_severity_notEquivalent_when": "Die Textalternative des Canvas vermittelt nicht, was er zeigt oder tut.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "Wer den Canvas nicht sieht, erhält seinen Inhalt nicht und kann ihn nur von jemandem erfahren, der ihn sieht.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "Wer einen Screenreader nutzt, erhält nicht, was der Canvas vermittelt, sofern kein Text in der Nähe dasselbe sagt.",
       "canvas_textAltQuality_description": "Markiert <canvas>-Elemente mit erkannter Textalternative zur manuellen Überprüfung von Gleichwertigkeit und Angemessenheit.",
       "canvas_textAltQuality_summary_cantTell": "Prüfen Sie, ob die Textalternative dieses <canvas> vermittelt, was es zeigt.",
       "canvas_textAltQuality_summary_cantTell_name": "Prüfen Sie, ob die Textalternative dieses <canvas>, „{{name}}“, vermittelt, was es zeigt.",
@@ -138091,7 +138237,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "manualReview_summary_cantTell": "Prüfen Sie Tastaturbedienung und Fokusreihenfolge von Hand.",
       "manualReview_title": "Manuelle Überprüfung: Tastaturnavigation und Fokusreihenfolge",
       "manualReview_severity_keyboardReview_when": "Eine Prüfung durch eine Person findet einen Teil der Seite, der sich nicht per Tastatur bedienen lässt, eine Fokusreihenfolge, die nicht der Lesereihenfolge folgt, oder einen nicht sichtbaren Fokus.",
-      "manualReview_severity_keyboardReview_why": "Die Prüfung reicht von einer verwirrenden Fokusreihenfolge bis zu einem Bedienelement, das Tastaturnutzende nicht erreichen; die Checkliste liegt daher in der Mitte dieser Spanne, und jedes gefundene Problem wird für sich bewertet.",
+      "manualReview_severity_keyboardReview_why": "Tastaturnutzende können einen Teil der Seite womöglich gar nicht erreichen oder bedienen, verlieren den Fokus aus den Augen oder treffen auf Bedienelemente außerhalb der Lesereihenfolge.",
       "formControlLabelQuality_title": "Beschriftungen von Formularfeldern sollten beschreibend und unterscheidbar sein",
       "formControlLabelQuality_severity_placeholderLabel_when": "Die sichtbare Beschriftung des Felds ist Vorlagentext wie „label“ oder „enter text“, keine Beschreibung des Felds.",
       "formControlLabelQuality_severity_placeholderLabel_why": "Niemand erfährt, wonach das Feld fragt, also muss man raten, was einzugeben ist.",
@@ -138112,8 +138258,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formControlLabelQuality_lean_why_duplicateFields": "Die Felder mit derselben Beschriftung sind verschiedene Felder eines Formulars mit unterschiedlichen Namen, und nichts Sichtbares unterscheidet sie.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Sichtbarer Text, den die Regel nicht liest, etwa eine Überschrift in einem gestalteten Block, kann die Felder unterscheiden.",
       "formControl_programmaticLabelQuality_title": "Formularelemente sollten eine auf dem Bildschirm sichtbare Beschriftung haben",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Das Feld zeigt beim Ausfüllen keine Beschriftung: Sein Name stammt aus aria-label, verborgenen Elementen, einem title oder einem Platzhalter.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screenreader lesen seinen Namen vor, doch wer die Seite sieht, muss aus der Umgebung erschließen, was einzugeben ist.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "Die einzige Beschriftung des Felds ist sein Platzhalter, der verschwindet, sobald jemand tippt.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "Die Beschriftung ist zu sehen, bis jemand tippt; danach muss man sie sich merken oder das Feld leeren, um sie wieder zu lesen.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Das Feld zeigt keine Beschriftung: Sein Name stammt nur aus aria-label, verborgenen Elementen oder einem title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screenreader lesen seinen Namen vor, doch wer die Seite sieht, bekommt keine Beschriftung und muss aus der Umgebung erschließen, was einzugeben ist.",
       "formControl_programmaticLabelQuality_description": "Markiert Formularelemente, deren zugänglicher Name von placeholder, title, aria-label oder von aria-labelledby stammt, das nur auf verborgenen Text verweist; keines davon ist eine auf dem Bildschirm sichtbare Beschriftung. Bevorzugen Sie ein sichtbares <label> oder aria-labelledby, das auf sichtbaren Text verweist.",
       "formControl_programmaticLabelQuality_summary_cantTell": "Dieses Formularfeld ist nur durch sein {{method}}-Attribut beschriftet.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Geben Sie ihm ein dauerhaft sichtbares <label>, oder verweisen Sie mit aria-labelledby auf sichtbaren Text. Ein Platzhalter verschwindet, sobald jemand tippt, und ein title erscheint nur beim Darüberfahren.",
@@ -138139,7 +138287,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "html_lang_attr_hint_invalid_alpha3": "„{{subtag}}“ ist ein dreibuchstabiger ISO-639-2-Code; ein lang-Attribut verwendet den zweibuchstabigen Code dieser Sprache: <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Zeitbasierte Medien: Nachweis einer Transkription oder Textalternative",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "Ein <audio> oder <video> hat keine Transkription und keine andere Textalternative, oder der Link, der zu einer zu führen scheint, tut es nicht.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Wer den Ton nicht hören oder das Video nicht sehen kann, erhält nichts von seinem Inhalt, es sei denn, er findet ihn anderswo oder fragt danach.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "Wer den Ton nicht hören oder das Video nicht sehen oder hören kann, verpasst seinen Inhalt, es sei denn, eine Textfassung wird anderswo angeboten.",
       "mediaTranscriptPresent_description": "Findet Audio- und Video-Elemente, bei denen eine Transkription oder eine andere Textalternative im Seiteninhalt nicht eindeutig nachgewiesen ist. Diese Regel ist konservativ ausgelegt und meldet manuelle Überprüfung (cantTell), wenn Nachweise fehlen oder nicht verifiziert werden können.",
       "mediaTranscriptPresent_summary_cantTell_missing": "Auf der Seite wurde kein Transkript und keine andere Textalternative für dieses <{{element}}> gefunden.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Stellen Sie für vorab aufgezeichnete Nur-Audio- oder Nur-Video-Medien eine klar erkennbare Transkription oder eine andere Textalternative bereit, zum Beispiel einen sichtbaren Abschnitt oder Link „Transkription“. Eine Transkription ist nicht nötig, wenn das Medium selbst eine Alternative zu Text auf der Seite ist und klar als solche gekennzeichnet ist.",
@@ -138148,7 +138296,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Stellen Sie sicher, dass eine klar erkennbare Transkription oder eine andere Textalternative verfügbar und sichtbar oder programmatisch mit dem Medium auf der Seite verknüpft ist. Eine Transkription ist nicht nötig, wenn das Medium selbst eine Alternative zu Text auf der Seite ist und klar als solche gekennzeichnet ist.",
       "pageTitlePresent_title": "Die Seite hat einen nicht leeren Titel",
       "pageTitlePresent_severity_noTitle_when": "Die Seite hat kein title-Element, oder ihr Titel ist leer oder besteht nur aus Leerraum.",
-      "pageTitlePresent_severity_noTitle_why": "Mit Screenreader ist beim Öffnen kein Seitenname zu hören, und niemand kann die Seite unter Tabs, Fenstern oder im Verlauf unterscheiden, sodass sie nur über ihren Inhalt zu finden und zu erkennen ist.",
+      "pageTitlePresent_severity_noTitle_why": "Screenreader-Nutzende hören beim Öffnen keinen Seitennamen, und wer zwischen Tabs wechselt, sieht nur die Adresse, sodass sich die Seite erst durch Lesen bestätigen lässt.",
       "pageTitlePresent_description": "Prüft, ob die Seite ein nicht leeres <title>-Element enthält.",
       "pageTitlePresent_summary_fail": "Diese Seite hat keinen Titel, oder ihr Titel ist leer.",
       "pageTitlePresent_hint_fail": "Fügen Sie ein <title> hinzu, das sagt, worum es auf der Seite geht oder wozu sie dient.",
@@ -138257,7 +138405,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Ändern Sie die Fenstergröße, um zu sehen, welche Wörter {{pseudoElement}} zeichnet, und prüfen Sie, ob jede Farbe dort ihr Verhältnis erreicht; ändern Sie eine Farbe, die es verfehlt.",
       "contrastMinimum_hint_cantTell_outline": "Zoomen Sie hinein und messen Sie die Farbe, die den Großteil jedes Buchstabens bildet, gegen den Hintergrund; sie braucht {{threshold}}:1.",
       "contrastEnhanced_title": "Text erfüllt den erweiterten Farbkontrast (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text liegt unter dem erweiterten Kontrastverhältnis, das seine Größe verlangt, erreicht aber 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Kontrastverhältnis, das WCAG 1.4.3 auf Stufe AA für Text seiner Größe verlangt, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit Sehbehinderung, können Text mit dem Kontrast lesen, den WCAG auf Stufe AA verlangt; mehr Kontrast macht es nur leichter.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Der Text erreicht 3:1, aber nicht 4,5:1, das Verhältnis, das WCAG 1.4.3 auf Stufe AA für nicht großen Text verlangt.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "Er bleibt lesbar, für Menschen mit Sehbehinderung aber nur mit Mühe: Er erreicht 3:1, den Kontrast, den WCAG für großen Text und für Grafiken verlangt.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Der Text liegt unter 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Viele Menschen mit Sehbehinderung können ihn nicht lesen, ohne zu vergrößern oder seine Farben zu ändern: Er liegt unter 3:1, dem niedrigsten Kontrast, den WCAG für Text verlangt.",
@@ -138301,7 +138451,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Sein Text „{{text}}“ benennt es nicht: role=\"{{role}}\" verbirgt seinen Inhalt vor Screenreadern. Schreiben Sie diesen Text in aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "Das <img alt=\"{{alt}}\"> darin benennt es nicht: role=\"{{role}}\" verbirgt seinen Inhalt vor Screenreadern. Verschieben Sie den alt-Text in ein aria-label an diesem Element, oder entfernen Sie die Rolle.",
       "targetSizeMinimum_title": "Zeigerziele müssen mindestens 24x24px groß sein oder ausreichend Abstand zu anderen Zielen einhalten",
-      "targetSizeMinimum_severity_underMinimum_when": "Der Teil des Ziels, den ein Zeiger treffen kann, fasst kein Quadrat von 24 × 24 CSS-Pixeln, die Größe, die WCAG 2.5.8 festlegt.",
+      "targetSizeMinimum_severity_underMinimum_when": "Das Ziel fasst kein Quadrat von 24 × 24 CSS-Pixeln und liegt für die Abstandsausnahme zu nah an einem anderen Ziel.",
       "targetSizeMinimum_severity_underMinimum_why": "Menschen mit Tremor oder eingeschränkter Zielgenauigkeit verfehlen es oft oder treffen das Ziel daneben und brauchen mehrere Versuche, um es zu nutzen.",
       "targetSizeMinimum_severity_meetsMinimum_when": "Das Ziel fasst ein Quadrat von 24 × 24 CSS-Pixeln, wie WCAG 2.5.8 verlangt, aber nicht die größere Größe, die die Regel verlangen soll.",
       "targetSizeMinimum_severity_meetsMinimum_why": "Die meisten Menschen, auch solche mit eingeschränkter Zielgenauigkeit, können ein Ziel der Größe treffen, die WCAG auf Stufe AA verlangt; ein größeres macht es nur leichter.",
@@ -138387,7 +138537,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_severity_partly_when": "Elemente können den Fokus teilweise verdeckt hinter einem solchen Kasten erhalten, keines ganz.",
       "focusNotObscuredMinimum_severity_partly_why": "Ein Teil des fokussierten Elements bleibt sichtbar, sodass man beim sehenden Arbeiten mit der Tastatur meist noch, mit Mühe, erkennt, wo der Fokus ist.",
       "focusNotObscuredMinimum_severity_behindModal_when": "Ein modaler Dialog ist geöffnet, und Elemente dahinter können weiterhin den Fokus erhalten.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "Der Fokus verlässt den Dialog zu Inhalten, die niemand sieht, und wer sehend die Tastatur nutzt, verliert ihn aus den Augen.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "Der Fokus wandert zu Elementen unter dem Dialog, sodass wer sehend die Tastatur nutzt, nicht sieht, wo er ist, und die Orientierung verliert.",
       "focusNotObscuredMinimum_description": "Prüft, dass kein Element in der Tab-Reihenfolge den Fokus ganz verdeckt hinter Inhalt erhalten kann, den die Seite an Ort und Stelle hält, etwa einer fixierten Kopf- oder Fußzeile oder einem Cookie-Banner.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus ganz verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus teilweise verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
@@ -138402,7 +138552,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredEnhanced_severity_partly_when": "Elemente können den Fokus teilweise verdeckt hinter einem solchen Kasten erhalten, keines ganz.",
       "focusNotObscuredEnhanced_severity_partly_why": "Ein Teil des fokussierten Elements bleibt sichtbar, sodass man beim sehenden Arbeiten mit der Tastatur meist noch, mit Mühe, erkennt, wo der Fokus ist.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "Ein modaler Dialog ist geöffnet, und Elemente dahinter können weiterhin den Fokus erhalten.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Der Fokus verlässt den Dialog zu Inhalten, die niemand sieht, und wer sehend die Tastatur nutzt, verliert ihn aus den Augen.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "Der Fokus wandert zu Elementen unter dem Dialog, sodass wer sehend die Tastatur nutzt, nicht sieht, wo er ist, und die Orientierung verliert.",
       "focusNotObscuredEnhanced_description": "Prüft, dass kein Element in der Tab-Reihenfolge den Fokus mit einem verdeckten Teil hinter Inhalt erhalten kann, den die Seite an Ort und Stelle hält, etwa einer fixierten Kopf- oder Fußzeile oder einem Cookie-Banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus ganz verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus teilweise verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
@@ -138417,7 +138567,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_lean_caution_userOpened": "Hat der Benutzer diesen Inhalt geöffnet und kann ihn schließen, ohne den Fokus zu bewegen, etwa mit Escape, ist es erfüllt.",
       "linkNamePresent_title": "Links haben einen zugänglichen Namen",
       "linkNamePresent_severity_nameMissing_when": "Der Link hat keinen zugänglichen Namen, oder sein Name konnte nicht gelesen werden.",
-      "linkNamePresent_severity_nameMissing_why": "Screenreader-Nutzende können nur aus dem Umfeld erschließen, wohin der Link führt, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
+      "linkNamePresent_severity_nameMissing_why": "Der Link hat keinen Namen; Screenreader-Nutzende können nicht erkennen, wohin er führt, und ihn nicht unter den anderen Links auswählen, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
       "linkNamePresent_description": "Prüft, ob Links einen nicht leeren zugänglichen Namen aufweisen.",
       "linkNamePresent_summary_fail": "Dieser Link hat keinen zugänglichen Namen.",
       "linkNamePresent_hint_fail": "Geben Sie dem Link Text oder einen Namen mit aria-label, damit Screenreader-Nutzende wissen, wohin er führt.",
@@ -138427,7 +138577,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Prüfen Sie seinen Namen im Barrierefreiheitsbaum des Browsers; auch Browser lesen so tief verschachtelten Inhalt nicht mehr, geben Sie dem Link daher ein aria-label oder sichtbaren Text weit oben.",
       "buttonNamePresent_title": "Schaltflächen haben einen zugänglichen Namen",
       "buttonNamePresent_severity_nameMissing_when": "Die Schaltfläche hat keinen zugänglichen Namen, oder ihr Name konnte nicht gelesen werden.",
-      "buttonNamePresent_severity_nameMissing_why": "Screenreader-Nutzende können nur aus dem Umfeld erschließen, was die Schaltfläche tut, und Menschen mit Spracheingabe können sie nicht beim Namen aufrufen.",
+      "buttonNamePresent_severity_nameMissing_why": "Die Schaltfläche hat keinen Namen; Screenreader-Nutzende können nicht erkennen, was sie tut, bevor sie sie betätigen, und Menschen mit Spracheingabe können sie nicht beim Namen aufrufen.",
       "buttonNamePresent_description": "Prüft, ob Schaltflächen einen nicht leeren zugänglichen Namen aufweisen.",
       "buttonNamePresent_summary_fail": "Diese Schaltfläche hat keinen zugänglichen Namen.",
       "buttonNamePresent_summary_fail_otherRole": "Dieses <{{element}}> hat die Rolle {{role}} und keinen zugänglichen Namen.",
@@ -138463,7 +138613,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dialogNamePresent_hint_headingNoId": "Seine Überschrift {{tag}} „{{text}}“ ist nicht mit ihm verknüpft. Geben Sie der Überschrift eine id und lassen Sie das aria-labelledby des Dialogs darauf verweisen, damit Screenreader diese Überschrift als seinen Namen ansagen.",
       "menuitemNamePresent_title": "Menüeinträge haben einen zugänglichen Namen",
       "menuitemNamePresent_severity_nameMissing_when": "Der Menüeintrag hat keinen zugänglichen Namen, oder sein Name konnte nicht gelesen werden.",
-      "menuitemNamePresent_severity_nameMissing_why": "Screenreader-Nutzende können nur aus dem Umfeld erschließen, was der Menüeintrag tut, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
+      "menuitemNamePresent_severity_nameMissing_why": "Der Menüeintrag hat keinen Namen; Screenreader-Nutzende können nicht erkennen, was er tut, bevor sie ihn wählen, und Menschen mit Spracheingabe können ihn nicht beim Namen aufrufen.",
       "menuitemNamePresent_description": "Prüft, ob Menüeinträge (role=\"menuitem*\", einschließlich Checkbox-/Radio-Varianten) einen nicht leeren zugänglichen Namen aufweisen.",
       "menuitemNamePresent_summary_fail": "Dieser Menüeintrag hat keinen zugänglichen Namen.",
       "menuitemNamePresent_hint_fail": "Stellen Sie sichtbaren Text bereit, der nicht vor assistiven Technologien verborgen ist, oder stellen Sie aria-label oder aria-labelledby bereit.",
@@ -138668,7 +138818,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "Dieses Element ist durch sein Tag bereits generisch, daher ändert role=\"generic\" nichts an dem, was bereitgestellt wird.",
       "ariaValidAttr_title": "aria-*-Attribute müssen echte, definierte ARIA-Attribute sein",
       "ariaValidAttr_severity_attrUnknown_when": "Ein aria-*-Attributname, den WAI-ARIA nicht definiert, etwa ein Tippfehler.",
-      "ariaValidAttr_severity_attrUnknown_why": "Assistive Technologien stellen es nie bereit, sodass Screenreader-Nutzende den Namen, Zustand oder die Eigenschaft nicht erhalten, die es angeben sollte.",
+      "ariaValidAttr_severity_attrUnknown_why": "Assistive Technologien ignorieren es, sodass Screenreader-Nutzende die Eigenschaft nicht erhalten, die es angeben sollte; das Element und sein Inhalt werden aber weiterhin bereitgestellt.",
       "ariaValidAttr_description": "Prüft, ob jeder im DOM vorhandene aria-*-Attributname ein echtes, durch die WAI-ARIA-Spezifikation definiertes Attribut ist.",
       "ariaValidAttr_summary_fail": "{{attr}} ist kein erkanntes ARIA-Attribut.",
       "ariaValidAttr_hint_fail": "Korrigieren Sie den Attributnamen, falls es ein Tippfehler ist, oder entfernen Sie das Attribut.",
@@ -138745,7 +138895,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "Eine Zelle (cell) kann nicht ausgewählt werden: aria-selected wird auf einer gridcell unterstützt. Wenn die Zellen auswählbar sind, geben Sie der Tabelle role=\"grid\"; andernfalls entfernen Sie aria-selected.",
       "ariaProhibitedAttr_title": "ARIA-Benennungsattribute dürfen nicht bei Rollen verwendet werden, die sie untersagen",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby oder aria-roledescription auf einem Element, dessen Rolle oder fehlende Rolle es nicht erlaubt.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Assistive Technologien geben das Attribut möglicherweise nicht aus, sodass Screenreader-Nutzende verpassen können, was es sagt; das Element ist kein Bedienelement, das einen Namen braucht.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "Wer einen Screenreader nutzt, hört die Beschriftung oder Rollenbeschreibung, die das Attribut angibt, womöglich nicht, der Inhalt des Elements wird aber weiterhin vorgelesen.",
       "ariaProhibitedAttr_description": "Prüft, ob aria-label/aria-labelledby nicht bei WAI-ARIA-Rollen vorhanden sind, deren Spezifikation die ARIA-Benennung ausdrücklich untersagt (z. B. generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} ist bei role=\"{{role}}\" untersagt.",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} ist bei einem <{{element}}> untersagt, dessen Rolle {{role}} keinen Namen erhalten kann.",
@@ -138870,8 +139020,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "iframeNamePresent_hint_fail": "Fügen Sie ein title-Attribut, aria-label oder aria-labelledby hinzu, das sagt, was der Frame enthält.",
       "iframeNamePresent_hint_fail_nameAttr": "Sein name=\"{{frameName}}\" ist ein Ziel für Links und Formulare, kein Name, den Screenreader lesen. Schreiben Sie den Text in ein title-Attribut.",
       "iframeTitleUnique_title": "Eindeutige Frame-Titel (veraltet)",
-      "iframeTitleUnique_severity_titleShared_when": "Frames haben denselben Titel.",
-      "iframeTitleUnique_severity_titleShared_why": "Screenreader-Nutzende können die Frames nicht am Namen unterscheiden und müssen jeden betreten und seinen Inhalt lesen, um den gesuchten zu finden.",
+      "iframeTitleUnique_severity_retired_when": "Nie: Die Regel ist veraltet und meldet nichts; ob Frames mit gleichem Namen denselben Inhalt einbetten, fragt identical-iframes-same-purpose.",
+      "iframeTitleUnique_severity_retired_why": "Eine Regel, die nichts meldet, hat keinen Befund zu bewerten.",
       "iframeTitleUnique_description": "Seit Version 1.8.0 veraltet, liefert diese Regel immer notApplicable: Ob Frames mit demselben Namen dieselbe Ressource einbetten, prüft identical-iframes-same-purpose.",
       "identicalIframesSamePurpose_title": "Frames mit demselben Namen betten dieselbe Ressource ein",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Frames teilen sich einen zugänglichen Namen, betten aber unterschiedliche Ressourcen ein oder Ressourcen, die nicht verglichen werden konnten.",
@@ -138938,7 +139088,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaHiddenBody_hint_failHtml": "Entfernen Sie aria-hidden von <html>. Verbergen Sie stattdessen einzelne Elemente, falls das die Absicht war.",
       "listChildrenValid_title": "Listen dürfen direkt nur Listenelemente enthalten",
       "listChildrenValid_severity_notListItem_when": "Die Liste enthält etwas, das keines ihrer Listenelemente ist: ein anderes Element, Text oder ein li, dessen Rolle listitem ersetzt.",
-      "listChildrenValid_severity_notListItem_why": "Wer einen Screenreader nutzt, hört eine falsche Zahl von Einträgen oder trifft auf Inhalt außerhalb jedes Listenelements, sodass Länge und Gliederung der Liste nur durch vollständiges Lesen erkennbar sind.",
+      "listChildrenValid_severity_notListItem_why": "Wer einen Screenreader nutzt, hört womöglich eine falsche Zahl von Einträgen oder trifft auf Inhalt außerhalb jedes Listenelements, der Inhalt selbst bleibt aber lesbar.",
       "listChildrenValid_description": "Prüft, ob <ul>/<ol>-Elemente als direkte Kinder nur <li>, <script> oder <template> haben.",
       "listChildrenValid_summary_fail": "Dieses <{{element}}> enthält ein direktes Kind, das kein Listenelement ist: {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Direkt in <ul> oder <ol> dürfen nur <li>, <script> und <template> stehen; verschieben Sie anderes Markup in ein <li>.",
@@ -138946,7 +139096,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Entfernen Sie die Rolle vom <li>, nehmen Sie das Element aus der Liste, oder geben Sie der Liste selbst die Rolle, die ihre Kinder brauchen, etwa tablist für Tabs.",
       "listitemParentValid_title": "Listenelemente müssen sich innerhalb eines Listen-Containers befinden",
       "listitemParentValid_severity_notInList_when": "Ein li steht in keiner Liste: Sein übergeordnetes Element ist keine Liste oder ein ul, ol oder menu, dessen Rolle list ersetzt.",
-      "listitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass der Eintrag zu einer Liste gehört, oder trifft in einem Widget wie einer Tab-Liste oder einem Menü auf einen Eintrag, den es nicht erwartet, sodass die Gliederung erst durch Lesen erschlossen werden muss.",
+      "listitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass der Eintrag zu einer Liste gehört, oder trifft in einem Widget wie einer Tab-Liste oder einem Menü auf ihn, das ihn nicht erwartet; sein Inhalt bleibt aber lesbar.",
       "listitemParentValid_description": "Prüft, ob <li>-Elemente von <ul>, <ol>, <menu> oder einem Element mit role=\"list\" enthalten sind.",
       "listitemParentValid_summary_fail": "Das übergeordnete Element (<{{parentElement}}>) dieses Listenelements ist kein Listen-Container.",
       "listitemParentValid_hint_fail": "Platzieren Sie dieses <li> in einem <ul> oder <ol>, oder geben Sie seinem Elternelement role=\"list\".",
@@ -138987,7 +139137,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "liveRegionAnnouncements_lean_caution_modal": "Ob dieser Text eine Statusmeldung war, die der Nutzer brauchte, muss ein Mensch beurteilen: Die Seite kann ihre Meldungen auch an eine Live-Region im Dialog geben.",
       "definitionListChildrenValid_title": "Beschreibungslisten müssen korrekt strukturiert sein",
       "definitionListChildrenValid_severity_unpaired_when": "Die Beschreibungsliste enthält etwas anderes als Begriffe und ihre Beschreibungen, einen Begriff ohne Beschreibung oder eine Beschreibung vor dem ersten Begriff.",
-      "definitionListChildrenValid_severity_unpaired_why": "Wer einen Screenreader nutzt, erfährt nicht zuverlässig, welche Beschreibung zu welchem Begriff gehört, und muss die Paare allein aus dem Text erschließen.",
+      "definitionListChildrenValid_severity_unpaired_why": "Wer einen Screenreader nutzt, erfährt womöglich nicht, welche Beschreibung zu welchem Begriff gehört, doch meist macht der Text die Paare deutlich.",
       "definitionListChildrenValid_description": "Prüft, ob <dl>-Elemente direkt nur <dt>/<dd>-Gruppen (optional in einem einzigen <div> verpackt), <script>, <template> oder <style> enthalten.",
       "definitionListChildrenValid_summary_fail_invalidChild": "Diese Beschreibungsliste enthält ein direktes oder verpacktes Kind, das nicht Teil einer dt/dd-Gruppe ist: {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "Verwenden Sie innerhalb von <dl> nur <dt>/<dd> (optional in einem einzigen <div> verpackt), <script>, <template> oder <style>.",
@@ -139003,7 +139153,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "definitionListChildrenValid_summary_fail_order_end": "In dieser Beschreibungsliste folgt auf das letzte <dt>{{#lastTerm}} („{{lastTerm}}“){{/lastTerm}} kein <dd>.",
       "dlitemParentValid_title": "Beschreibungslisten-Elemente müssen sich innerhalb einer Beschreibungsliste befinden",
       "dlitemParentValid_severity_notInList_when": "Ein dt oder dd steht nicht in einer dl, weder direkt noch über ein einzelnes div.",
-      "dlitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass Begriff und Beschreibung zusammengehören, und muss die Zuordnung allein aus dem Text erschließen.",
+      "dlitemParentValid_severity_notInList_why": "Wer einen Screenreader nutzt, erfährt nicht, dass Begriff und Beschreibung zusammengehören, doch meist macht der Text es deutlich.",
       "dlitemParentValid_description": "Prüft, ob <dt>/<dd>-Elemente von einem <dl> enthalten sind, direkt oder über ein umschließendes <div>.",
       "dlitemParentValid_summary_fail": "Das übergeordnete Element (<{{parentElement}}>) dieses <{{element}}> ist keine Beschreibungsliste.",
       "dlitemParentValid_hint_fail": "Platzieren Sie dieses <dt>/<dd> innerhalb eines <dl>, direkt oder in einem einzigen <div> verpackt.",
@@ -139011,7 +139161,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dlitemParentValid_hint_fail_wrapped": "Entfernen Sie den zusätzlichen Wrapper, sodass das <{{element}}> direkt im <dl> oder in einem <div> direkt darin liegt.",
       "duplicateId_title": "IDs müssen eindeutig sein",
       "duplicateId_severity_sharedId_when": "Zwei oder mehr Elemente im selben Baum haben dieselbe ID.",
-      "duplicateId_severity_sharedId_why": "Alles, was auf die ID verweist, etwa ein Label, eine Beschreibung oder ein seiteninterner Link, erreicht nur das erste davon, sodass man auf das falsche Element geführt werden kann.",
+      "duplicateId_severity_sharedId_why": "Die meisten Verwendungen einer ID berühren die Zugänglichkeit nicht; ein seiteninterner Link darauf kann beim ersten Element landen statt beim gemeinten.",
       "duplicateId_description": "Prüft, dass jeder nicht leere Wert eines id-Attributs innerhalb seines eigenen Dokument- oder Shadow-Baums eindeutig ist.",
       "duplicateId_summary_fail": "Die ID „{{id}}“ wird an {{count}} Elementen im selben Baum verwendet.",
       "duplicateId_hint_fail": "Geben Sie jedem Element eine eigene ID. Eine doppelte ID bricht <label for>, Sprungmarken, getElementById und jedes ID-Referenz-Attribut – alle greifen nur auf den ersten Treffer zu.",
@@ -139295,8 +139445,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tableDuplicateName_hint_cantTell": "Entfernen Sie das summary-Attribut, oder sagen Sie darin etwas, das die Beschriftung nicht sagt.",
       "tableDuplicateName_lean_why": "Beschriftung und Zusammenfassung der Tabelle sagen dasselbe, es wird also zweimal vorgelesen.",
       "metaViewportLarge_title": "Der Viewport-Meta-Tag sollte ein Zoomen bis zu 500 % erlauben",
-      "metaViewportLarge_severity_zoomCapped_when": "Der Viewport-Meta-Tag beendet das Zoomen vor 500 %.",
-      "metaViewportLarge_severity_zoomCapped_why": "Wer weiter als die von WCAG geforderten 200 % zoomen muss, kommt nicht so weit wie nötig; eine Grenze unter 200 % ist zudem ein Fehler von meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "Das Tag begrenzt das Zoomen auf 200 % oder mehr, aber unter 500 %: ein maximum-scale von 2 bis unter 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "Wer deutlich weiter als 200 % zoomen muss, kann die Seite nicht so weit vergrößern wie nötig.",
+      "metaViewportLarge_severity_zoomCapped_when": "Das Tag erlaubt das Zoomen, begrenzt es aber auf über 100 % und unter 200 %: ein maximum-scale über 1 und unter 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "Menschen mit Sehbehinderung können die Seite vergrößern, aber nicht auf die 200 %, die WCAG verlangt, sodass mancher Text für sie zu klein bleiben kann.",
+      "metaViewportLarge_severity_zoomDisabled_when": "Das Tag schaltet das Zoomen aus: user-scalable=no oder ein maximum-scale von 1 oder weniger.",
+      "metaViewportLarge_severity_zoomDisabled_why": "Menschen mit Sehbehinderung können die Seite per Fingerzoom gar nicht vergrößern und sind auf Browsereinstellungen angewiesen, die das womöglich nicht aufheben.",
       "metaViewportLarge_description": "Prüft, ob <meta name=\"viewport\"> nicht user-scalable=no oder maximum-scale unter 5 (500 %) setzt.",
       "metaViewportLarge_summary_cantTell": "Dieses viewport-Meta-Tag verhindert, dass Nutzende wie empfohlen auf 500 % vergrößern.",
       "metaViewportLarge_hint_cantTell": "Entfernen Sie user-scalable=no, und setzen Sie maximum-scale auf mindestens 5 oder lassen Sie es weg.",
@@ -139359,13 +139513,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "Der Einfügehandler des Feldes bricht das Einfügen nur ab, und ein vor den Skripten der Seite installierter Hook hat weder am Feld noch um es herum, am Dokument oder am Fenster einen anderen Einfüge-Listener gesehen; nichts setzt den eingefügten Text wieder ein.",
       "htmlXmlLangMismatch_title": "lang und xml:lang dürfen sich nicht widersprechen",
       "htmlXmlLangMismatch_severity_conflict_when": "Die Attribute lang und xml:lang des html-Elements nennen unterschiedliche primäre Sprachen.",
-      "htmlXmlLangMismatch_severity_conflict_why": "Eine der beiden Angaben ist falsch, und wo Browser oder Screenreader diese verwenden, wird die ganze Seite in der falschen Sprache und falsch ausgesprochen vorgelesen.",
+      "htmlXmlLangMismatch_severity_conflict_why": "Ist die Sprache, die Browser verwenden, die falsche, liest ein Screenreader die Seite mit falscher Aussprache vor.",
       "htmlXmlLangMismatch_description": "Prüft, ob die Attribute lang und xml:lang des <html>-Elements dieselbe Hauptsprache deklarieren, wenn beide vorhanden sind.",
       "htmlXmlLangMismatch_summary_fail": "Die Attribute lang („{{lang}}“) und xml:lang („{{xmlLang}}“) deklarieren unterschiedliche Sprachen.",
       "htmlXmlLangMismatch_hint_fail": "Lassen Sie lang und xml:lang dieselbe Hauptsprache deklarieren, oder entfernen Sie das veraltete Attribut xml:lang.",
       "avoidInlineSpacing_title": "Inline-Stile dürfen Nutzende nicht daran hindern, Textabstände zu vergrößern",
       "avoidInlineSpacing_severity_spacingBlocked_when": "Ein Inline-Stil erzwingt mit !important einen Zeilen-, Zeichen- oder Wortabstand unterhalb dessen, was WCAG 1.4.12 verlangt.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "Menschen, die zum Lesen größere Abstände brauchen, wie viele mit Legasthenie oder Sehbehinderung, können sie auf diesen Text nicht anwenden.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "Wer zum Lesen größere Textabstände einstellt, wie viele Menschen mit Legasthenie, kann sie für diesen Text mit Werkzeugen, die die Seite umgestalten, nicht vergrößern, er bleibt aber so lesbar, wie er ist.",
       "avoidInlineSpacing_description": "Prüft, dass ein per !important erzwungener Wert für line-height, letter-spacing oder word-spacing bereits die Abstände erreicht, die Nutzende anwenden können müssen (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), sodass dem Nutzer nichts zu überschreiben bleibt.",
       "avoidInlineSpacing_summary_fail": "Der Inline-Stil dieses Elements erzwingt {{declarations}} mit !important{{#fontSizePx}} bei seiner Schriftgröße von {{fontSizePx}}px{{/fontSizePx}}, unterhalb der Abstände, die Nutzende anwenden können müssen ({{limits}}), daher können sie sie nicht vergrößern.",
       "avoidInlineSpacing_hint_fail": "Entfernen Sie !important bei den Abständen im Inline-Stil, oder setzen Sie einen Wert, der die Vorgabe bereits erfüllt: {{limits}}.",
@@ -139417,13 +139571,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_severity_wordEnd_when": "Nur das Ende des letzten Worts wird abgeschnitten: Buchstaben, keine Ziffer und kein Symbol, und der Anfang des Worts ist noch zu sehen.",
       "textSpacingContentLoss_severity_wordEnd_why": "Das Wort lässt sich meist noch aus dem Sichtbaren lesen, auch wenn der Text nicht vollständig ist.",
       "textSpacingContentLoss_severity_partlyCut_when": "Eine Zeile reicht um weniger als die Hälfte ihrer Größe über den Rand ihres Felds hinaus.",
-      "textSpacingContentLoss_severity_partlyCut_why": "Ist sie nicht lesbar, geht nur ein Teil ihrer Buchstaben verloren, keine ganzen Wörter.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Nur ein Teil der Buchstaben der Zeile wird abgeschnitten, sodass der Text meist noch lesbar ist.",
       "textSpacingContentLoss_severity_contentLost_when": "Ein ganzes Wort oder mehr, eine Ziffer oder ein Symbol oder der ganze Text wird abgeschnitten, oder Text wird über anderen Text gezeichnet oder ist nicht erreichbar.",
       "textSpacingContentLoss_severity_contentLost_why": "Wörter, Zahlen oder ganze Beschriftungen sind mit den Abständen, die jemand braucht, nicht mehr lesbar.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "Ein Stylesheet erzwingt einen Abstand mit !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "Eigene Abstände einer Person wirken auf diesen Text nicht, sodass er so nicht lesbar gemacht werden kann.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Wer zum Lesen größere Textabstände einstellt, wie viele Menschen mit Legasthenie, kann sie für diesen Text mit Werkzeugen, die die Seite umgestalten, nicht vergrößern, er bleibt aber so lesbar, wie er ist.",
       "textSpacingContentLoss_severity_notChecked_when": "Die Abstände konnten nicht angewendet werden, oder nicht der ganze Text wurde gemessen.",
-      "textSpacingContentLoss_severity_notChecked_why": "Ungeprüfter Text kann überall abgeschnitten sein, genauso stark wie jeder andere.",
+      "textSpacingContentLoss_severity_notChecked_why": "Ein Teil des Textes wurde nicht geprüft, sodass Wörter darin für Menschen, die Textabstände vergrößern, abgeschnitten sein können.",
       "metaRefreshNoExceptions_title": "Die Seite darf keinen zeitgesteuerten Meta-Refresh verwenden (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "Die Seite lädt sich nach einer Verzögerung von mehr als 20 Stunden neu oder leitet weiter.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "Eine so späte Änderung unterbricht kaum jemanden, auch wenn sie weiterhin geschieht, ohne dass Nutzende es verlangen.",
@@ -139473,7 +139627,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "Dieser Link in einem Textblock unterscheidet sich vom umgebenden Text nur durch seine Farbe, mit {{ratio}}:1, bevor die Deckkraft eines Vorfahren beide verblassen lässt, was sie näher zusammenrückt. Das genügt nur, wenn die Farben, wie sie gezeichnet werden, noch 3:1 erreichen und Hover und Fokus auf dem Link auch ein Merkmal außer der Farbe zeigen, etwa eine Unterstreichung.",
       "noAutoplayAudio_title": "Automatisch abgespieltes Audio sollte einen Mechanismus zum Pausieren/Stoppen oder zur Lautstärkeregelung bieten",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Ton wird von selbst länger als 3 Sekunden abgespielt, ohne ein Bedienelement auf der Seite, um ihn zu pausieren, zu stoppen oder leiser zu stellen.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Screenreader-Nutzende hören ihren Screenreader nicht über den Ton hinweg und können die Seite erst nutzen, wenn er endet oder sie die Seite verlassen.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "Screenreader-Nutzende hören ihren Screenreader über den Ton hinweg kaum und können ihn nur mit System- oder Browsersteuerungen stoppen, die ohne zu hören schwer zu erreichen sind.",
       "noAutoplayAudio_description": "Markiert <audio>/<video>-Elemente, die unstummgeschaltet automatisch abspielen und kein natives controls-Attribut haben, sowie <embed>-, <object>- oder <bgsound>-Elemente, die Ton abspielen können, zur manuellen Prüfung, ob der Ton länger als 3 Sekunden spielt.",
       "noAutoplayAudio_summary_cantTell": "Dieses Element spielt Audio automatisch ab, ohne eingebaute Möglichkeit, es anzuhalten, zu stoppen oder die Lautstärke zu ändern.",
       "noAutoplayAudio_hint_cantTell": "Wenn es länger als 3 Sekunden spielt, fügen Sie das Attribut controls oder eigene Bedienelemente hinzu, damit Nutzende es anhalten, stoppen oder seine Lautstärke unabhängig von der Systemlautstärke ändern können.",
@@ -139491,7 +139645,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "noAutoplayAudio_lean_caution_obsolete": "Ältere Browser spielen es noch ab.",
       "videoCaption_title": "Voraufgezeichnetes Video sollte vollständige Untertitel bereitstellen",
       "videoCaption_severity_captionsMissing_when": "Ein Video, dessen Ton Informationen trägt, hat keine Untertitel (captions).",
-      "videoCaption_severity_captionsMissing_why": "Gehörlose und schwerhörige Menschen erhalten nichts von seinen Dialogen und Geräuschen, es sei denn, eine Transkription oder eine andere Fassung wird anderswo angeboten.",
+      "videoCaption_severity_captionsMissing_why": "Gehörlose und schwerhörige Menschen verpassen die Dialoge und Geräusche des Videos, es sei denn, eine Transkription oder eine untertitelte Fassung wird anderswo angeboten.",
       "videoCaption_severity_captionsIncomplete_when": "Die Untertitel oder subtitles eines Videos lassen Dialoge, die sprechende Person oder wichtige Geräusche aus.",
       "videoCaption_severity_captionsIncomplete_why": "Gehörlose und schwerhörige Menschen folgen dem Video größtenteils, verpassen aber, was die Untertitel auslassen.",
       "videoCaption_description": "Fragt bei jedem <video> nach: ohne <track kind=\"captions\">-Kind, ob es eine Tonspur hat, die Untertitel für Hörgeschädigte braucht (eine Untertitelspur allein kann nur eine Übersetzung sein); mit einem, ob die Untertitel vollständig sind und zum Ton passen.",
@@ -139535,7 +139689,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "identicalLinksSamePurpose_lean_caution_genericName": "Verschiedene Adressen können dieselbe Ressource sein, etwa ein Spiegel oder eine lokalisierte Fassung.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription müssen ein Nicht-Braille-Äquivalent haben",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel auf einem Element ohne anderen zugänglichen Namen, oder aria-brailleroledescription ohne aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "Der Brailletext ersetzt nichts, sodass jemand mit Sprachausgabe oder mit Braille ohne Unterstützung dafür weder Beschriftung noch Rollenbeschreibung daraus erhält; Rolle und Inhalt des Elements bleiben erhalten.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "Wer einen Screenreader mit Sprachausgabe nutzt, oder Braille, wo es nicht unterstützt wird, erhält daraus weder Beschriftung noch Rollenbeschreibung.",
       "ariaBrailleEquivalent_description": "Prüft, ob Elemente, die aria-braillelabel verwenden, auch einen regulären zugänglichen Namen haben, und Elemente, die aria-brailleroledescription verwenden, auch aria-roledescription haben.",
       "ariaBrailleEquivalent_summary_fail_label": "Dieses Element hat aria-braillelabel, aber keinen zugänglichen Namen, sein Nicht-Braille-Äquivalent.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel ist eine Braille-spezifische Ergänzung, kein Ersatz — geben Sie dem Element zusätzlich einen zugänglichen Namen (zum Beispiel über sichtbaren Text, aria-label oder aria-labelledby).",
@@ -139560,7 +139714,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaConditionalAttr_lean_caution_shown": "Der angezeigte Text kann ein ständiger Hinweis statt eines Fehlers sein.",
       "ariaCheckedStateMismatch_title": "Das aria-checked eines nativen Kontrollkästchens/Optionsfelds sollte seinem tatsächlichen Zustand entsprechen",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Assistive Technologien melden den Zustand, den aria-checked angibt, nicht den, in dem sich das Kontrollkästchen oder Optionsfeld befindet.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Wer einen Screenreader nutzt, erhält möglicherweise den falschen Zustand und muss die Auswahl auf anderem Weg prüfen, obwohl das Bedienelement funktioniert.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Wer einen Screenreader nutzt, erhält den falschen Zustand und lässt womöglich eine falsche Auswahl stehen, wenn er sie nicht auf anderem Weg prüft.",
       "ariaCheckedStateMismatch_description": "Markiert ein natives <input type=\"checkbox\">/<input type=\"radio\">, dessen expliziter aria-checked-Wert nicht mit seinem tatsächlichen aktivierten/unbestimmten Zustand übereinstimmt, zur manuellen Überprüfung.",
       "ariaCheckedStateMismatch_summary_cantTell": "Der aria-checked-Wert dieses Elements stimmt nicht mit seinem tatsächlichen aktivierten/unbestimmten Zustand überein.",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "Dieses <input type=\"{{type}}\"> hat aria-checked=\"{{written}}\", ist aber aktiviert.",
@@ -139650,7 +139804,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "Ein Scan während einer Aktualisierung der Seite kann das Feld erfassen, bevor ein Skript die Meldung hinzufügt.",
       "labelForValid_title": "Das for-Attribut einer Beschriftung sollte ein Bedienelement nennen, das sie beschriften kann",
       "labelForValid_severity_labelsNothing_when": "Das for-Attribut der Beschriftung nennt kein Element oder eines, das sich nicht beschriften lässt.",
-      "labelForValid_severity_labelsNothing_why": "Ein Klick auf die Beschriftung fokussiert nichts; ob ein Feld ohne Namen bleibt, bewerten die Regeln, die Namen prüfen.",
+      "labelForValid_severity_labelsNothing_why": "Ein Klick auf die Beschriftung führt zu keinem Feld, sodass Menschen, die auf ihre größere Klickfläche angewiesen sind, wie viele mit eingeschränkter Feinmotorik, das Feld selbst treffen müssen.",
       "labelForValid_description": "Markiert zur manuellen Prüfung eine Beschriftung, deren for-Attribut kein Element nennt oder eines, das sich nicht beschriften lässt, sodass sie nichts beschriftet.",
       "labelForValid_summary_cantTell_missing": "Das for=\"{{for}}\" dieser Beschriftung nennt kein Element, daher beschriftet sie nichts.",
       "labelForValid_summary_cantTell_notLabelable": "Das for=\"{{for}}\" dieser Beschriftung nennt ein <{{element}}>, das sich nicht beschriften lässt, daher beschriftet sie nichts.",
@@ -139659,7 +139813,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelForValid_lean_why_targetMissing": "Das for-Attribut des Labels nennt kein Element; das Label beschriftet also nichts.",
       "controlNameTitleOnly_title": "Ein Button oder Link sollte seinen Namen nicht nur aus seinem title erhalten",
       "controlNameTitleOnly_severity_titleOnlyName_when": "Der einzige Name des Buttons oder Links ist sein title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Screenreader lesen den Namen vor, doch wer Tastatur oder Touchscreen nutzt, sieht ihn nie und muss sich an das halten, was das Bedienelement zeigt.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Wer sehend Tastatur, Touchscreen oder Spracheingabe nutzt, sieht den Namen nie und muss am Symbol erraten, was das Bedienelement tut.",
       "controlNameTitleOnly_description": "Meldet einen Button oder Link, dessen einziger zugänglicher Name sein title-Attribut ist, das nur beim Überfahren mit der Maus erscheint, zur manuellen Prüfung.",
       "controlNameTitleOnly_summary_cantTell_button": "Der einzige Name dieses Buttons ist sein title, der nur beim Überfahren mit der Maus erscheint.",
       "controlNameTitleOnly_summary_cantTell_link": "Der einzige Name dieses Links ist sein title, der nur beim Überfahren mit der Maus erscheint.",
@@ -139672,7 +139826,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_severity_partRotated_when": "Eine Stilregel für eine Ausrichtung dreht ein Element um eine Vierteldrehung, das nicht den Inhalt der Seite enthält.",
       "cssOrientationLock_severity_partRotated_why": "Für Menschen, deren Gerät in dieser Ausrichtung fest montiert ist, erscheint nur dieser Teil seitlich gedreht; der Rest der Seite lässt sich wie gewohnt lesen.",
       "cssOrientationLock_severity_notChecked_when": "Einige Stylesheets konnten nicht gelesen werden.",
-      "cssOrientationLock_severity_notChecked_why": "Ein ungelesenes Stylesheet könnte die Seite für Menschen, deren Gerät in einer Ausrichtung fest montiert ist, seitlich drehen.",
+      "cssOrientationLock_severity_notChecked_why": "Ein Stylesheet, das nicht gelesen werden konnte, kann für Menschen, deren Gerät in einer Ausrichtung fest montiert ist, Inhalte ausblenden oder drehen.",
       "cssOrientationLock_description": "Prüft, ob keine @media (orientation: portrait|landscape)-Regel ein transform: rotate(...) auf der Seite setzt, eine bekannte Technik, um die Geräteausrichtung zu umgehen, und fragt nach jeder solchen Regel, die den Hauptinhalt der Seite ausblendet.",
       "cssOrientationLock_summary_fail": "Eine Media Query „{{mediaText}}“ dreht „{{selectorText}}“ und legt die Seite damit auf eine Ausrichtung fest.",
       "cssOrientationLock_summary_fail_unknownSelector": "Eine \"{{mediaText}}\"-Media-Query dreht ein Element ohne lesbaren Selektor und sperrt die Seite auf eine Ausrichtung.",
@@ -139694,7 +139848,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_lean_why_fontSheets": "Jedes nicht lesbare Stylesheet stammt von einem Webfont-Dienst, der nur Schriftdefinitionen liefert.",
       "ariaText_title": "Elemente mit role=\"text\" sollten keine fokussierbaren Nachfahren haben",
       "ariaText_severity_focusableInside_when": "Inhalt in einem Element mit role=\"text\" kann den Tastaturfokus erhalten.",
-      "ariaText_severity_focusableInside_why": "Ein Screenreader, der role=\"text\" beachtet, liest das Bedienelement darin womöglich als bloßen Text vor, es bleibt aber erreichbar und bedienbar.",
+      "ariaText_severity_focusableInside_why": "Ein Screenreader, der role=\"text\" beachtet, liest das Bedienelement darin womöglich als bloßen Text vor, sodass seine Nutzenden nicht erfahren, dass es ein Bedienelement ist; es bleibt aber erreichbar.",
       "ariaText_description": "Prüft, ob Elemente mit role=\"text\" keinen fokussierbaren Nachfahren enthalten (Link, Schaltfläche, Formularelement, tabindex, iframe oder contenteditable).",
       "ariaText_summary_cantTell": "Dieses Element mit role=\"text\" enthält etwas, das den Fokus erhalten kann.",
       "ariaText_summary_cantTell_focusable": "Dieses Element mit role=\"text\" enthält ein fokussierbares {{focusable}}, das role=\"text\" zu reinem Text abflacht.",
@@ -139787,7 +139941,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_lean_caution_layout": "Auch eine Datentabelle kann Bilder oder Bedienelemente in ihren Zellen enthalten, etwa eine Produktliste.",
       "movingContentPausable_title": "Sich selbst bewegende Inhalte sollten sich pausieren, stoppen oder ausblenden lassen",
       "movingContentPausable_severity_cannotStop_when": "Inhalte beginnen von selbst, sich länger als fünf Sekunden oder endlos zu bewegen, und lassen sich nicht pausieren, stoppen oder ausblenden.",
-      "movingContentPausable_severity_cannotStop_why": "Wer leicht abgelenkt wird, kann den Rest der Seite schwerer lesen, und der bewegte Inhalt selbst ist schwer lesbar, die Seite bleibt aber nutzbar.",
+      "movingContentPausable_severity_cannotStop_why": "Menschen mit Aufmerksamkeits- oder Leseschwierigkeiten können den bewegten Inhalt und die Seite um ihn herum nur schwer lesen.",
       "movingContentPausable_description": "Fragt bei Elementen, die beim Laden der Seite länger als fünf Sekunden oder endlos animiert sind, ob sich die Bewegung pausieren, stoppen oder ausblenden lässt.",
       "movingContentPausable_summary_cantTell_loops": "Dieses <{{element}}> bewegt sich von selbst ohne Ende{{#name}} (Animation „{{name}}“){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "Dieses <{{element}}> bewegt sich von selbst länger als fünf Sekunden{{#name}} (Animation „{{name}}“){{/name}}.",
@@ -139812,7 +139966,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotRemovedByScript_lean_caution_moves": "Ein Feld kann den Fokus absichtlich an das Bedienelement weitergeben, das es bearbeitet, etwa an eine eigene Datumsauswahl.",
       "mouseOnlyEventHandlers_title": "Nur für den Zeiger bestimmte Event-Handler sollten ein per Tastatur erreichbares Äquivalent haben",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Ein Zeiger-Handler am Element bewirkt etwas, das sich per Tastatur nicht auslösen lässt: Es gibt keinen Tasten-Handler, oder das Element kann keinen Fokus erhalten, um ihn auszuführen.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Tastaturnutzende können diese Funktion überhaupt nicht nutzen und haben keinen anderen Weg dorthin.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Wer nur die Tastatur nutzt, kann diese Aktion am Element nicht auslösen.",
       "mouseOnlyEventHandlers_description": "Markiert Elemente mit einem nur für den Zeiger bestimmten Event-Handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline oder, mit dem Listener-Hook, per Skript hinzugefügt, ohne per Tastatur erreichbares Äquivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), zur manuellen Überprüfung.",
       "mouseOnlyEventHandlers_summary_cantTell": "Dieses Element hat {{attrs}}, aber keinen entsprechenden, per Tastatur erreichbaren Handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Prüfen Sie mit der Tastatur, ob sich dieses Verhalten auslösen lässt: Ein per Skript hinzugefügter Tastatur-Handler zählt, und ein rein visueller Hover-Effekt braucht keinen. Falls nicht, fügen Sie eine Tastaturbedienung hinzu, die dasselbe bewirkt (onkeydown oder onfocus/onblur für Hover-Verhalten).",
@@ -139824,7 +139978,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "Der Handler zeichnet vielleicht nur einen Effekt oder verfolgt den Zeiger, oder ein anderes Bedienelement bietet dieselbe Funktion an.",
       "clickHandlerKeyboardOperable_title": "Klick-Handler an Elementen, die keine nativen Bedienelemente sind, müssen per Tastatur funktionieren",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "Ein Element mit einer Klick-Aktion kann den Tastaturfokus nicht erhalten, oder Eingabe und Leertaste erreichen keinen Handler, sodass die Tastatur die Aktion nicht ausführen kann.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "Wer nur die Tastatur nutzt, kann die Aktion gar nicht ausführen und die Aufgabe, der sie dient, nicht abschließen.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "Wer nur die Tastatur nutzt, kann diese Aktion am Element nicht auslösen.",
       "clickHandlerKeyboardOperable_description": "Prüft, dass ein Element, das kein natives Bedienelement ist und einen Klick-Handler hat (ein Inline-onclick oder einen Klick-Listener, den der Listener-Hook erfasst hat), den Tastaturfokus erhalten kann und ein Tasten-Handler am Element, einem Vorfahren oder einem Nachfahren seine Tasten erhält, damit Tastaturnutzer ausführen können, was ein Klick ausführt.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "Dieses <{{element}}> führt einen Klick-Handler aus und erhält den Tastaturfokus, hat aber keinen eigenen Tasten-Handler; Eingabe und Leertaste bewirken daher womöglich nichts.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Prüfen Sie, dass die Eingabetaste (und bei einer Schaltfläche die Leertaste) dasselbe bewirkt wie ein Klick. Falls nicht, verwenden Sie ein natives <button> oder <a href>, oder behandeln Sie keydown für diese Tasten.",
@@ -139855,7 +140009,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Behandeln Sie keydown so, dass die Tasten, auf die ein {{role}} reagiert (Eingabe und Leertaste sowie die Pfeiltasten seines Widgets), dasselbe bewirken wie ein Klick.",
       "headingQuality_title": "Überschriftentext sollte beschreibend sein, kein Platzhalter",
       "headingQuality_severity_notDescriptive_when": "Der Text der Überschrift ist ein Platzhalter, ein Dateiname oder eine Webadresse, keine Beschreibung des Folgenden.",
-      "headingQuality_severity_notDescriptive_why": "Der Abschnitt lässt sich weiterhin finden und lesen; nur sagt seine Überschrift nicht, was er enthält.",
+      "headingQuality_severity_notDescriptive_why": "Wer mit dem Screenreader von Überschrift zu Überschrift springt, erkennt an der Überschrift nicht, was der Abschnitt enthält, und muss ihn anlesen, um es zu erfahren.",
       "headingQuality_description": "Meldet Überschriften, deren zugänglicher Name ein Platzhalter statt einer Beschreibung des folgenden Inhalts ist: ein allgemeines Wort („Überschrift“, „Ohne Titel“), ein nummerierter Vorlagenplatz („Abschnitt 2“), ein Dateiname oder eine URL. Englische Formulierungen werden immer erkannt, deutsche, spanische, französische oder japanische zusätzlich, wenn die Überschrift in dieser Sprache ist.",
       "headingQuality_summary_cantTell_placeholder": "Der zugängliche Name dieser Überschrift („{{name}}“) ist ein Platzhalter und keine Beschreibung des eingeleiteten Inhalts.",
       "headingQuality_summary_cantTell_filename": "Der zugängliche Name dieser Überschrift (\"{{name}}\") ist ein Dateiname statt einer Beschreibung des Inhalts, den sie einleitet.",
@@ -139869,7 +140023,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_severity_purposeUnclear_when": "Der Name des Links ist eine generische Wendung oder nur ein Dateiformat, und nichts in seiner Umgebung sagt, wohin er führt.",
       "linkNameQuality_severity_purposeUnclear_why": "Screenreader-Nutzende erkennen nicht, wohin der Link führt, ohne ihm zu folgen, und finden den richtigen Link nur durch Ausprobieren.",
       "linkNameQuality_severity_contextOnly_when": "Der Name des Links ist eine generische Wendung, und nur der Text in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQuality_severity_contextOnly_why": "Wohin der Link führt, lässt sich aus dem umgebenden Text erschließen; nur wer die Links für sich auflistet, erfährt es nicht.",
+      "linkNameQuality_severity_contextOnly_why": "Screenreader-Nutzende, die eine Liste der Links ohne ihren Kontext durchgehen, erkennen nicht, wohin dieser führt.",
       "linkNameQuality_description": "Markiert Links, deren vollständiger zugänglicher Name eine bekannte, wenig aussagekräftige Formulierung ist (z. B. „hier klicken“, „mehr erfahren“, „mehr“) oder ein reiner Dateiformat-Name (z. B. „HTML“, „PDF“) ohne umgebenden Kontext, der das Ziel benennt, zur manuellen Überprüfung, ob der Zweck klar ist. Englische Formulierungen werden immer erkannt, deutsche, spanische, französische oder japanische zusätzlich, wenn der Link in dieser Sprache ist.",
       "linkNameQuality_summary_cantTell": "Der Name dieses Links (\"{{name}}\") ist eine allgemeine Formulierung, die nicht sagt, wohin er führt.",
       "linkNameQuality_hint_cantTell": "Lassen Sie den Linktext sagen, wohin er führt oder was er tut, etwa „Preisliste 2026 herunterladen“ statt „Herunterladen“, oder prüfen Sie, ob der umgebende Text das bereits klar macht.",
@@ -139885,7 +140039,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Der Name des Links ist eine generische Wendung oder nur ein Dateiformat, und nichts in seiner Umgebung sagt, wohin er führt.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screenreader-Nutzende erkennen nicht, wohin der Link führt, ohne ihm zu folgen, und finden den richtigen Link nur durch Ausprobieren.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "Der Name des Links ist eine generische Wendung, und nur der Text in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Wohin der Link führt, lässt sich aus dem umgebenden Text erschließen; nur wer die Links für sich auflistet, erfährt es nicht.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screenreader-Nutzende, die eine Liste der Links ohne ihren Kontext durchgehen, erkennen nicht, wohin dieser führt.",
       "linkNameQualityLinkOnly_description": "Markiert Links, deren vollständiger zugänglicher Name eine bekannte allgemeine Formulierung ist (z. B. „hier klicken“, „weiterlesen“), die nur der umgebende Text erklärt, zur manuellen Prüfung, ob der Linktext allein den Zweck klar macht.",
       "linkNameQualityLinkOnly_summary_cantTell": "Der Name dieses Links (\"{{name}}\") ist eine allgemeine Formulierung, die nicht sagt, wohin er führt.",
       "linkNameQualityLinkOnly_hint_cantTell": "Lassen Sie den Linktext sagen, wohin er führt oder was er tut, etwa „Preisliste 2026 herunterladen“ statt „Herunterladen“, oder prüfen Sie, ob der umgebende Text das bereits klar macht.",
@@ -139937,7 +140091,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "reflowHorizontalScroll_lean_caution_unattributed": "Es ließ sich kein Element benennen: Der Überlauf kann von einem Rand, generierten Inhalten oder einem geschlossenen Shadow Root stammen. Prüfen Sie, ob seitliches Scrollen Inhalte zeigt.",
       "resizeTextContentLoss_title": "Text wird bei 640 CSS-Pixeln Breite (200 % Zoom) nicht abgeschnitten",
       "resizeTextContentLoss_severity_partlyCut_when": "Eine Zeile reicht um weniger als die Hälfte ihrer Größe über den Rand des Felds hinaus, das sie verbirgt.",
-      "resizeTextContentLoss_severity_partlyCut_why": "Ist sie nicht lesbar, geht nur ein Teil ihrer Buchstaben verloren, keine ganzen Wörter.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Nur ein Teil der Buchstaben der Zeile wird abgeschnitten, sodass der Text meist noch lesbar ist.",
       "resizeTextContentLoss_severity_contentLost_when": "Mindestens eine halbe Zeile liegt jenseits des Rands des Felds, das sie verbirgt, oder das Feld kürzt den Text mit Auslassungspunkten oder einer Zeilenbegrenzung.",
       "resizeTextContentLoss_severity_contentLost_why": "Wörter des Texts sind mit dem Zoom, den jemand braucht, nicht mehr lesbar.",
       "resizeTextContentLoss_description": "Misst bei einem Viewport von höchstens 640 CSS-Pixeln Breite, wie ein 1280 Pixel breites Fenster eine Seite bei 200 % Zoom zeigt, jeden Text in einem Kasten, der seinen Überlauf verbirgt, und fragt nach Text, den der Kasten abschneidet oder mit Auslassungspunkten oder einer Zeilenbegrenzung kürzt, zur manuellen Prüfung, ob Inhalte verloren gehen.",
@@ -140181,7 +140335,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "embed_textAltPresent_hint_fail_alt": "Its alt=\"{{alt}}\" is not read: an <embed> has no alt attribute. Move the text to aria-label.",
       "img_altQuality_title": "<img> alt text must be appropriate (manual review)",
       "img_altQuality_severity_notEquivalent_when": "The alt text does not convey what the image shows or, for an image that is a link's or button's only content, what the control does.",
-      "img_altQuality_severity_notEquivalent_why": "A screen reader user does not get what the image conveys, or what the control does, and can only learn it from someone who sees it.",
+      "img_altQuality_severity_notEquivalent_why": "A screen reader user does not get what the image conveys, unless nearby text says the same.",
       "img_altQuality_description": "Flags <img> elements with non-empty alt text for human review of appropriateness, and says when the alt looks like a file name, a web address, a placeholder, an \"image of\" opening or is very long.",
       "img_altQuality_summary_cantTell": "Check that this image's alt text is accurate and fits its context.",
       "img_altQuality_hint_cantTell": "The alt text should give the information or purpose the image has on this page, without repeating nearby text or reading like a file name.",
@@ -140207,7 +140361,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textAlternative_hint_cantTellTooLong": "A text alternative is read in one go and can’t be navigated. If the image needs a long description, such as a chart or a diagram, keep the text alternative short and give the details in text on the page or in a linked description. A long one is fine when the image holds that much text itself, such as a short quotation.",
       "img_altDecorative_title": "Excluded <img>/<canvas>/<svg> must be decorative (manual review)",
       "img_altDecorative_severity_notDecorative_when": "The image hidden from assistive technology conveys information.",
-      "img_altDecorative_severity_notDecorative_why": "A screen reader user misses what the image conveys, and can only learn it from someone who sees it.",
+      "img_altDecorative_severity_notDecorative_why": "A screen reader user does not get what the image conveys, unless nearby text says the same.",
       "img_altDecorative_severity_controlUnnamed_when": "The hidden image is the only content of a link or button that has no other name.",
       "img_altDecorative_severity_controlUnnamed_why": "A screen reader user is not told what the link or button does, so can't choose to use it.",
       "img_altDecorative_description": "Flags <img>, <canvas> and <svg> elements excluded from the accessibility tree (aria-hidden, role=\"none\"/\"presentation\", empty alt, or an unlabeled svg/canvas) for human review that they are purely decorative.",
@@ -140262,7 +140416,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "inputImage_altDecorative_lean_why": "Its name is a file name, a web address or a generic word, which does not say what the button does.",
       "canvas_textAltQuality_title": "<canvas> text alternative must be appropriate (manual review)",
       "canvas_textAltQuality_severity_notEquivalent_when": "The canvas's text alternative does not convey what it shows or does.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "A person who can't see the canvas does not get its content, and can only learn it from someone who sees it.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "A screen reader user does not get what the canvas conveys, unless nearby text says the same.",
       "canvas_textAltQuality_description": "Flags <canvas> elements with a detected text alternative for human review of equivalence and appropriateness.",
       "canvas_textAltQuality_summary_cantTell": "Check that the text alternative of this <canvas> conveys what it shows.",
       "canvas_textAltQuality_summary_cantTell_name": "Check that the text alternative of this <canvas>, \"{{name}}\", conveys what it shows.",
@@ -140334,7 +140488,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "manualReview_summary_cantTell": "Check keyboard navigation and focus order by hand.",
       "manualReview_title": "Manual review: keyboard navigation and focus order",
       "manualReview_severity_keyboardReview_when": "A person's review finds part of the page that can't be used by keyboard, a focus order that doesn't follow the reading order, or focus that isn't visible.",
-      "manualReview_severity_keyboardReview_why": "The review covers problems from a confusing focus order to a control keyboard users can't reach, so the checklist takes the middle of that range and each problem found is graded on its own.",
+      "manualReview_severity_keyboardReview_why": "A keyboard user may be unable to reach or operate part of the page at all, lose track of focus, or meet controls out of reading order.",
       "formControlLabelQuality_title": "Form field labels should be descriptive and distinguishable",
       "formControlLabelQuality_severity_placeholderLabel_when": "The field's visible label is template text, such as \"label\" or \"enter text\", not a description of the field.",
       "formControlLabelQuality_severity_placeholderLabel_why": "No one is told what the field asks for, so a person has to guess what to enter.",
@@ -140355,8 +140509,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formControlLabelQuality_lean_why_duplicateFields": "The fields sharing the label are different fields of one form, with different names, and nothing visible tells them apart.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Visible text the rule does not read, such as a caption in a styled block, may tell the fields apart.",
       "formControl_programmaticLabelQuality_title": "Form controls should have a label shown on screen",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "The field shows no label while it is filled in: its name comes from aria-label, hidden elements, a title or a placeholder.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screen readers read its name, but people who see the page have to work out what to enter from what is around it.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "The field's only label is its placeholder, which disappears once someone types.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "The label shows until someone types; after that, people who see the page must remember it or clear the field to read it again.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "The field shows no label: its name comes only from aria-label, hidden elements or a title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Screen readers read its name, but people who see the page get no label and have to work out what to enter from what is around it.",
       "formControl_programmaticLabelQuality_description": "Flags form controls whose accessible name comes from placeholder, title, aria-label, or aria-labelledby pointing only at hidden text, none of which is a label shown on screen. Prefer a visible <label>, or aria-labelledby pointing at visible text.",
       "formControl_programmaticLabelQuality_summary_cantTell": "This form field is labelled only by its {{method}} attribute.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Give it a <label> that stays visible, or point aria-labelledby at visible text. A placeholder disappears once someone types, and a title shows only on hover.",
@@ -140382,7 +140538,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "html_lang_attr_hint_invalid_alpha3": "\"{{subtag}}\" is a three-letter ISO 639-2 code; a lang attribute uses the two-letter code for that language: <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Time-based media: transcript or text alternative evidence",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "An <audio> or <video> has no transcript or other text alternative, or the link that seems to lead to one doesn't.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Users who can't hear the audio, or see the video, get none of its content, unless they find or ask for it elsewhere.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "People who can't hear the audio, or can't see or hear the video, miss its content unless a text version is offered elsewhere.",
       "mediaTranscriptPresent_description": "Finds audio and video elements where a transcript or other text alternative is not strongly evidenced in the page content. This rule is conservative and reports cantTell when evidence is missing or cannot be verified.",
       "mediaTranscriptPresent_summary_cantTell_missing": "No transcript or other text alternative for this <{{element}}> could be found on the page.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Provide a clearly identified transcript or other text alternative for prerecorded audio-only or video-only media, for example a visible “Transcript” section or link. No transcript is needed when the media is itself an alternative for text on the page and is clearly labelled as one.",
@@ -140391,7 +140547,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Ensure a clearly identified transcript or other text alternative is available and visibly or programmatically associated with the media on the page. No transcript is needed when the media is itself an alternative for text on the page and is clearly labelled as one.",
       "pageTitlePresent_title": "Page has a non-empty title",
       "pageTitlePresent_severity_noTitle_when": "The page has no title element, or its title is empty or only white space.",
-      "pageTitlePresent_severity_noTitle_why": "A screen reader user hears no page name when it opens, and no one can tell it apart among tabs, windows or history, so finding and confirming the page means reading its content.",
+      "pageTitlePresent_severity_noTitle_why": "Screen reader users hear no page name when it opens, and anyone switching tabs sees only its address, so confirming the page takes reading it.",
       "pageTitlePresent_description": "Checks that the page includes a non-empty <title> element.",
       "pageTitlePresent_summary_fail": "This page has no title, or its title is empty.",
       "pageTitlePresent_hint_fail": "Add a <title> that says what the page is about or what it is for.",
@@ -140500,7 +140656,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Resize the window to see which words {{pseudoElement}} paints, and check that each color reaches its ratio there; if one falls short, change it.",
       "contrastMinimum_hint_cantTell_outline": "Zoom in and measure the color that forms most of each letter against the background; it needs {{threshold}}:1.",
       "contrastEnhanced_title": "Text meets enhanced color contrast (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "The text is below the enhanced ratio its size needs, but reaches 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
+      "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.",
       "contrastEnhanced_severity_belowThreeToOne_when": "The text is below 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
@@ -140544,7 +140702,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Its text \"{{text}}\" does not name it: role=\"{{role}}\" hides its content from screen readers. Put that text in aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "The <img alt=\"{{alt}}\"> inside it does not name it: role=\"{{role}}\" hides its content from screen readers. Move the alt text to aria-label on this element, or remove the role.",
       "targetSizeMinimum_title": "Pointer targets must be at least 24x24px large, or leave sufficient distance to other targets",
-      "targetSizeMinimum_severity_underMinimum_when": "The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets.",
+      "targetSizeMinimum_severity_underMinimum_when": "The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.",
       "targetSizeMinimum_severity_underMinimum_why": "People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.",
       "targetSizeMinimum_severity_meetsMinimum_when": "The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require.",
       "targetSizeMinimum_severity_meetsMinimum_why": "Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.",
@@ -140630,7 +140788,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_severity_partly_when": "Elements can take focus partly hidden behind such a box, none entirely.",
       "focusNotObscuredMinimum_severity_partly_why": "Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.",
       "focusNotObscuredMinimum_severity_behindModal_when": "A modal dialog is open, and elements behind it can still take focus.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       "focusNotObscuredMinimum_description": "Checks that no element in the tab order can take focus entirely hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} focusable elements, such as {{example}}, can take focus entirely hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} focusable elements, such as {{example}}, can take focus partly hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
@@ -140645,7 +140803,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredEnhanced_severity_partly_when": "Elements can take focus partly hidden behind such a box, none entirely.",
       "focusNotObscuredEnhanced_severity_partly_why": "Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "A modal dialog is open, and elements behind it can still take focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       "focusNotObscuredEnhanced_description": "Checks that no element in the tab order can take focus with any part of it hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} focusable elements, such as {{example}}, can take focus entirely hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} focusable elements, such as {{example}}, can take focus partly hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
@@ -140660,7 +140818,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_lean_caution_userOpened": "If the user opened this content and can close it without moving focus, such as with Escape, it passes.",
       "linkNamePresent_title": "Links have an accessible name",
       "linkNamePresent_severity_nameMissing_when": "The link has no accessible name, or its name could not be read.",
-      "linkNamePresent_severity_nameMissing_why": "Screen reader users can't tell where the link leads without working it out from what is around it, and speech input users can't call it by name.",
+      "linkNamePresent_severity_nameMissing_why": "The link has no name, so a screen reader user can't tell where it leads or choose it from the other links, and speech input users can't call it by name.",
       "linkNamePresent_description": "Checks that links expose a non-empty accessible name.",
       "linkNamePresent_summary_fail": "This link has no accessible name.",
       "linkNamePresent_hint_fail": "Give the link text, or name it with aria-label, so screen reader users know where it leads.",
@@ -140670,7 +140828,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Check its name in the browser's accessibility tree; browsers stop reading content that deep too, so give the link an aria-label or visible text near its top.",
       "buttonNamePresent_title": "Buttons have an accessible name",
       "buttonNamePresent_severity_nameMissing_when": "The button has no accessible name, or its name could not be read.",
-      "buttonNamePresent_severity_nameMissing_why": "Screen reader users can't tell what the button does without working it out from what is around it, and speech input users can't call it by name.",
+      "buttonNamePresent_severity_nameMissing_why": "The button has no name, so a screen reader user can't tell what it does before pressing it, and speech input users can't call it by name.",
       "buttonNamePresent_description": "Checks that buttons expose a non-empty accessible name.",
       "buttonNamePresent_summary_fail": "This button has no accessible name.",
       "buttonNamePresent_summary_fail_otherRole": "This <{{element}}> has role {{role}} and no accessible name.",
@@ -140706,7 +140864,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dialogNamePresent_hint_headingNoId": "Its heading {{tag}} \"{{text}}\" is not tied to it. Give the heading an id and point the dialog's aria-labelledby at it, so screen readers announce that heading as its name.",
       "menuitemNamePresent_title": "Menu items have an accessible name",
       "menuitemNamePresent_severity_nameMissing_when": "The menu item has no accessible name, or its name could not be read.",
-      "menuitemNamePresent_severity_nameMissing_why": "Screen reader users can't tell what the menu item does without working it out from what is around it, and speech input users can't call it by name.",
+      "menuitemNamePresent_severity_nameMissing_why": "The menu item has no name, so a screen reader user can't tell what it does before choosing it, and speech input users can't call it by name.",
       "menuitemNamePresent_description": "Checks that menu items (role=\"menuitem*\", including checkbox/radio variants) expose a non-empty accessible name.",
       "menuitemNamePresent_summary_fail": "This menu item has no accessible name.",
       "menuitemNamePresent_hint_fail": "Provide visible text that is not hidden from assistive technologies, or provide aria-label or aria-labelledby.",
@@ -140911,7 +141069,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "This element is already generic by its tag, so role=\"generic\" changes nothing that is exposed.",
       "ariaValidAttr_title": "aria-* attributes must be real, defined ARIA attributes",
       "ariaValidAttr_severity_attrUnknown_when": "An aria-* attribute name that WAI-ARIA does not define, such as a misspelling.",
-      "ariaValidAttr_severity_attrUnknown_why": "Assistive technology never exposes it, so a screen reader user does not get the name, state or property it was meant to give.",
+      "ariaValidAttr_severity_attrUnknown_why": "Assistive technology ignores it, so a screen reader user misses the property it was meant to give, though the element and its content are still exposed.",
       "ariaValidAttr_description": "Checks that every aria-* attribute name present in the DOM is a real attribute defined by the WAI-ARIA specification.",
       "ariaValidAttr_summary_fail": "{{attr}} is not a recognized ARIA attribute.",
       "ariaValidAttr_hint_fail": "Fix the attribute name if it is a typo, or remove it.",
@@ -140988,7 +141146,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "A cell can’t be selected: aria-selected is supported on a gridcell. If its cells can be selected, give the table role=\"grid\"; otherwise remove aria-selected.",
       "ariaProhibitedAttr_title": "ARIA naming attributes must not be used on roles that prohibit them",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Assistive technology may not announce the attribute, so a screen reader user can miss what it says; the element is not a control that needs a name.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "A screen reader user may not hear the label or role description the attribute gives, though the element's content is still read.",
       "ariaProhibitedAttr_description": "Checks that aria-label/aria-labelledby are not present on WAI-ARIA roles whose specification explicitly prohibits ARIA naming (e.g. generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} is prohibited on role=\"{{role}}\".",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} is prohibited on a <{{element}}>, whose role, {{role}}, can't be named.",
@@ -141113,8 +141271,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "iframeNamePresent_hint_fail": "Add a title attribute, aria-label or aria-labelledby that says what the frame contains.",
       "iframeNamePresent_hint_fail_nameAttr": "Its name=\"{{frameName}}\" is a target for links and forms, not a name screen readers read. Put the text in a title attribute.",
       "iframeTitleUnique_title": "Frame title uniqueness (deprecated)",
-      "iframeTitleUnique_severity_titleShared_when": "Frames share the same title.",
-      "iframeTitleUnique_severity_titleShared_why": "Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want.",
+      "iframeTitleUnique_severity_retired_when": "Never: the rule is deprecated and reports nothing; identical-iframes-same-purpose asks whether frames that share a name embed the same content.",
+      "iframeTitleUnique_severity_retired_why": "A rule that reports nothing has no finding to grade.",
       "iframeTitleUnique_description": "Deprecated since 1.8.0 and always notApplicable: whether frames sharing a name embed the same resource is checked by identical-iframes-same-purpose.",
       "identicalIframesSamePurpose_title": "Frames with the same name embed the same resource",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Frames share an accessible name but embed different resources, or resources that could not be compared.",
@@ -141181,7 +141339,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaHiddenBody_hint_failHtml": "Remove aria-hidden from <html>. Hide specific elements instead, if that was the intent.",
       "listChildrenValid_title": "Lists must only directly contain list items",
       "listChildrenValid_severity_notListItem_when": "The list holds something that is not one of its items: another element, text, or an li whose role replaces listitem.",
-      "listChildrenValid_severity_notListItem_why": "A screen reader user is told the wrong number of items or meets content outside any item, so the list's length and grouping can't be relied on without reading it all through.",
+      "listChildrenValid_severity_notListItem_why": "A screen reader user may be told the wrong number of items or meet content outside any item, though the content itself can still be read.",
       "listChildrenValid_description": "Checks that <ul>/<ol> elements only have <li>, <script>, or <template> as direct children.",
       "listChildrenValid_summary_fail": "This <{{element}}> contains a direct child that is not a list item: {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Only <li>, <script> and <template> may sit directly inside <ul> or <ol>; move other markup inside an <li>.",
@@ -141189,7 +141347,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Remove the role from the <li>, or take the element out of the list, or give the list itself the role its children need, such as tablist for tabs.",
       "listitemParentValid_title": "List items must be inside a list container",
       "listitemParentValid_severity_notInList_when": "An li is not in a list: its parent is not a list, or is a ul, ol or menu whose role replaces list.",
-      "listitemParentValid_severity_notInList_why": "A screen reader user is not told the item belongs to a list, or meets an item that a widget such as a tab list or menu does not expect, so the grouping must be worked out by reading.",
+      "listitemParentValid_severity_notInList_why": "A screen reader user is not told the item belongs to a list, or meets it in a widget such as a tab list or menu that does not expect it, though its content can still be read.",
       "listitemParentValid_description": "Checks that <li> elements are contained by <ul>, <ol>, <menu>, or an element with role=\"list\".",
       "listitemParentValid_summary_fail": "This list item's parent (<{{parentElement}}>) is not a list container.",
       "listitemParentValid_hint_fail": "Place this <li> inside a <ul> or <ol>, or give its parent role=\"list\".",
@@ -141230,7 +141388,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "liveRegionAnnouncements_lean_caution_modal": "Whether that text was a status message the user needed is a person’s call: the page may give its messages to a live region inside the dialog as well.",
       "definitionListChildrenValid_title": "Description lists must be structured correctly",
       "definitionListChildrenValid_severity_unpaired_when": "The description list holds something other than terms and their descriptions, a term with no description, or a description before any term.",
-      "definitionListChildrenValid_severity_unpaired_why": "A screen reader user is not reliably told which description belongs to which term, so the pairs must be worked out from the text alone.",
+      "definitionListChildrenValid_severity_unpaired_why": "A screen reader user may not be told which description belongs to which term, though the text usually makes the pairs clear.",
       "definitionListChildrenValid_description": "Checks that <dl> elements only directly contain <dt>/<dd> groups (optionally wrapped in one <div>), <script>, <template>, or <style>.",
       "definitionListChildrenValid_summary_fail_invalidChild": "This description list contains a direct or wrapped child that is not part of a dt/dd group: {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "Only use <dt>/<dd> (optionally wrapped in one <div>), <script>, <template>, or <style> inside <dl>.",
@@ -141246,7 +141404,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "definitionListChildrenValid_summary_fail_order_end": "In this description list, the last <dt>{{#lastTerm}} (\"{{lastTerm}}\"){{/lastTerm}} has no <dd> after it.",
       "dlitemParentValid_title": "Description-list items must be inside a description list",
       "dlitemParentValid_severity_notInList_when": "A dt or dd is not inside a dl, directly or through one div.",
-      "dlitemParentValid_severity_notInList_why": "A screen reader user is not told that the term and its description belong together, so the pairing must be worked out from the text alone.",
+      "dlitemParentValid_severity_notInList_why": "A screen reader user is not told that the term and its description belong together, though the text usually makes it clear.",
       "dlitemParentValid_description": "Checks that <dt>/<dd> elements are contained by a <dl>, directly or via one wrapping <div>.",
       "dlitemParentValid_summary_fail": "This <{{element}}>'s parent (<{{parentElement}}>) is not a description list.",
       "dlitemParentValid_hint_fail": "Place this <dt>/<dd> inside a <dl>, directly or wrapped in a single <div>.",
@@ -141254,7 +141412,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dlitemParentValid_hint_fail_wrapped": "Remove the extra wrapper, so the <{{element}}> sits directly in the <dl> or in one <div> directly inside it.",
       "duplicateId_title": "IDs must be unique",
       "duplicateId_severity_sharedId_when": "Two or more elements in the same tree have the same id.",
-      "duplicateId_severity_sharedId_why": "Anything that refers to the id, such as a label, a description or an in-page link, reaches only the first of them, so a person may be pointed at the wrong element.",
+      "duplicateId_severity_sharedId_why": "Most uses of an id don't affect access; an in-page link to it may land on the first element, not the one meant.",
       "duplicateId_description": "Checks that every non-empty id attribute value is unique within its own document or shadow tree.",
       "duplicateId_summary_fail": "The id \"{{id}}\" is used on {{count}} elements in the same tree.",
       "duplicateId_hint_fail": "Give each element its own id. A duplicate breaks <label for>, fragment links, getElementById and every ID-reference attribute, all of which resolve to the first match only.",
@@ -141538,8 +141696,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tableDuplicateName_hint_cantTell": "Remove the summary attribute, or use it to say something the caption doesn't.",
       "tableDuplicateName_lean_why": "The table's caption and summary say the same thing, so it is read twice.",
       "metaViewportLarge_title": "Viewport meta tag should allow zooming up to 500%",
-      "metaViewportLarge_severity_zoomCapped_when": "The viewport meta tag stops zoom before 500%.",
-      "metaViewportLarge_severity_zoomCapped_why": "Users who need to zoom past the 200% WCAG requires can't go as far as they need; a cap below 200% is also a failure of meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "The tag caps zoom at 200% or more but below 500%: a maximum-scale from 2 to under 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "People who need to zoom well past 200% can't enlarge the page as far as they need.",
+      "metaViewportLarge_severity_zoomCapped_when": "The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.",
+      "metaViewportLarge_severity_zoomDisabled_when": "The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.",
+      "metaViewportLarge_severity_zoomDisabled_why": "People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.",
       "metaViewportLarge_description": "Checks that <meta name=\"viewport\"> does not set user-scalable=no or maximum-scale below 5 (500%).",
       "metaViewportLarge_summary_cantTell": "This viewport meta tag keeps users from zooming in to 500%, as recommended.",
       "metaViewportLarge_hint_cantTell": "Remove user-scalable=no, and set maximum-scale to at least 5 or leave it out.",
@@ -141602,13 +141764,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "The field’s paste handler does nothing but cancel the paste, and a hook installed before the page’s scripts saw no other paste listener on the field, around it, on the document or the window, so nothing puts the pasted text back.",
       "htmlXmlLangMismatch_title": "lang and xml:lang must not disagree",
       "htmlXmlLangMismatch_severity_conflict_when": "The lang and xml:lang attributes of the html element name different primary languages.",
-      "htmlXmlLangMismatch_severity_conflict_why": "One of the two declarations is wrong, and where it is the one a browser or screen reader uses, the page is read in the wrong language and mispronounced throughout.",
+      "htmlXmlLangMismatch_severity_conflict_why": "If the language browsers use is the wrong one, a screen reader reads the page with the wrong pronunciation.",
       "htmlXmlLangMismatch_description": "Checks that the <html> element's lang and xml:lang attributes declare the same primary language, when both are present.",
       "htmlXmlLangMismatch_summary_fail": "The lang (\"{{lang}}\") and xml:lang (\"{{xmlLang}}\") attributes declare different languages.",
       "htmlXmlLangMismatch_hint_fail": "Make lang and xml:lang declare the same primary language, or remove the deprecated xml:lang attribute.",
       "avoidInlineSpacing_title": "Inline style must not keep users from increasing text spacing",
       "avoidInlineSpacing_severity_spacingBlocked_when": "An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "People who need wider spacing to read, as many with dyslexia or low vision do, cannot apply it to that text.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       "avoidInlineSpacing_description": "Checks that where inline style forces line-height, letter-spacing or word-spacing with !important, the value already reaches the spacing users must be able to apply (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), so the user has nothing left to override.",
       "avoidInlineSpacing_summary_fail": "This element's inline style forces {{declarations}} with !important{{#fontSizePx}} at its {{fontSizePx}}px font size{{/fontSizePx}}, below the spacing users must be able to apply ({{limits}}), so they can't increase it.",
       "avoidInlineSpacing_hint_fail": "Remove !important from the spacing in the inline style, or set a value that already meets the metric: {{limits}}.",
@@ -141660,13 +141822,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_severity_wordEnd_when": "Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.",
       "textSpacingContentLoss_severity_wordEnd_why": "The word can usually still be read from what shows, though the text is not all there.",
       "textSpacingContentLoss_severity_partlyCut_when": "A line reaches past the edge of its box by less than half its size.",
-      "textSpacingContentLoss_severity_partlyCut_why": "If it can't be read, only part of its letters is lost, not whole words.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Only part of the line's letters is cut off, so the text can usually still be read.",
       "textSpacingContentLoss_severity_contentLost_when": "A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.",
       "textSpacingContentLoss_severity_contentLost_why": "Words, numbers or whole labels can no longer be read with the spacing a user needs.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "A style sheet forces a spacing with !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       "textSpacingContentLoss_severity_notChecked_when": "The spacing could not be applied, or not all the text was measured.",
-      "textSpacingContentLoss_severity_notChecked_why": "Text left unchecked could be cut off anywhere, as badly as any.",
+      "textSpacingContentLoss_severity_notChecked_why": "Some text was not checked, so words in it may be cut off for people who widen text spacing.",
       "metaRefreshNoExceptions_title": "Page must not use a timed meta refresh (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "The page reloads or redirects itself after a delay over 20 hours.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "A change this far off rarely interrupts anyone, though it still happens without the user asking.",
@@ -141716,7 +141878,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "This link in a block of text is distinguished from the surrounding text only by its color, at {{ratio}}:1 before an ancestor's opacity fades both, which brings them closer. That is enough only if the colors as drawn still reach 3:1 and hovering and focusing the link also show a non-color cue, such as an underline.",
       "noAutoplayAudio_title": "Autoplaying audio should provide a pause/stop or volume-control mechanism",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Sound starts playing by itself for more than 3 seconds, with no control on the page to pause or stop it or turn it down.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Screen reader users can't hear their screen reader over it, so they can't use the page until the sound ends or they leave.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "Screen reader users struggle to hear their screen reader over the sound, and can stop it only with system or browser controls that are hard to reach without hearing.",
       "noAutoplayAudio_description": "Flags <audio>/<video> elements that autoplay unmuted with no native controls attribute, and <embed>, <object> or <bgsound> elements that may play sound, for manual review of whether the sound plays for more than 3 seconds.",
       "noAutoplayAudio_summary_cantTell": "This element plays audio automatically, with no built-in way to pause it, stop it or change its volume.",
       "noAutoplayAudio_hint_cantTell": "If it plays for more than 3 seconds, add the controls attribute or controls of your own, so users can pause or stop it, or change its volume separately from the system volume.",
@@ -141734,7 +141896,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "noAutoplayAudio_lean_caution_obsolete": "Older browsers still play it.",
       "videoCaption_title": "Prerecorded video should provide complete captions",
       "videoCaption_severity_captionsMissing_when": "A video whose sound carries information has no captions.",
-      "videoCaption_severity_captionsMissing_why": "Deaf and hard-of-hearing users get none of its dialogue or sounds, unless a transcript or another version is offered elsewhere.",
+      "videoCaption_severity_captionsMissing_why": "Deaf and hard-of-hearing users miss the video's dialogue and sounds unless a transcript or captioned version is offered elsewhere.",
       "videoCaption_severity_captionsIncomplete_when": "A video's captions or subtitles leave out dialogue, who is speaking, or sounds that matter.",
       "videoCaption_severity_captionsIncomplete_why": "Deaf and hard-of-hearing users follow most of the video but miss what the captions leave out.",
       "videoCaption_description": "Asks about each <video>: with no <track kind=\"captions\"> child, whether it has an audio track that needs captions (a subtitles track alone may be a translation only); with one, whether its captions are complete and match the audio.",
@@ -141778,7 +141940,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "identicalLinksSamePurpose_lean_caution_genericName": "Different addresses can still be one resource, such as a mirror or a localized copy.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription must have a non-braille equivalent",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel on an element with no other accessible name, or aria-brailleroledescription without aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "The braille text stands in for nothing, so a person using speech, or braille where it is not supported, gets no label or role description from it, though the element's role and content remain.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "A screen reader user listening by speech, or using braille where it isn't supported, gets no label or role description from it.",
       "ariaBrailleEquivalent_description": "Checks that elements using aria-braillelabel also have a regular accessible name, and elements using aria-brailleroledescription also have aria-roledescription.",
       "ariaBrailleEquivalent_summary_fail_label": "This element has aria-braillelabel but no accessible name, its non-braille equivalent.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel is a Braille-specific supplement, not a replacement, so also give the element an accessible name (for example visible text, aria-label or aria-labelledby).",
@@ -141803,7 +141965,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaConditionalAttr_lean_caution_shown": "The text shown may be a standing hint rather than an error.",
       "ariaCheckedStateMismatch_title": "Native checkbox/radio aria-checked should match its actual state",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "A screen reader user may be told the wrong state and has to confirm the choice another way, though the control still works.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "A screen reader user is told the wrong state, so may leave the wrong choice unless they confirm it some other way.",
       "ariaCheckedStateMismatch_description": "Flags a native <input type=\"checkbox\">/<input type=\"radio\"> whose explicit aria-checked value disagrees with its actual checked/indeterminate state, for manual review.",
       "ariaCheckedStateMismatch_summary_cantTell": "This element’s aria-checked value does not match its actual checked/indeterminate state.",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "This <input type=\"{{type}}\"> has aria-checked=\"{{written}}\", but it is checked.",
@@ -141893,7 +142055,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "A scan taken while the page updates may catch the field before a script adds the message.",
       "labelForValid_title": "A label’s for attribute should name a control it can label",
       "labelForValid_severity_labelsNothing_when": "The label's for attribute names no element, or one that can't be labelled.",
-      "labelForValid_severity_labelsNothing_why": "Clicking the label focuses nothing; whether a field is left without a name is graded by the rules that check names.",
+      "labelForValid_severity_labelsNothing_why": "Clicking the label doesn't move to a field, so people who rely on its larger click area, as many with limited dexterity do, must hit the field itself.",
       "labelForValid_description": "Flags a label whose for attribute names no element, or an element that cannot be labelled, so the label labels nothing, for manual review.",
       "labelForValid_summary_cantTell_missing": "This label’s for=\"{{for}}\" names no element, so it labels nothing.",
       "labelForValid_summary_cantTell_notLabelable": "This label’s for=\"{{for}}\" names a <{{element}}>, which can’t be labelled, so it labels nothing.",
@@ -141902,7 +142064,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelForValid_lean_why_targetMissing": "The label's for attribute names no element, so the label labels nothing.",
       "controlNameTitleOnly_title": "A button or link should not take its name only from its title",
       "controlNameTitleOnly_severity_titleOnlyName_when": "The button's or link's only name is its title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Screen readers read the name, but people using a keyboard or a touch screen never see it and go by what the control shows.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Sighted keyboard, touch and speech input users never see the name, so they must guess what the control does from its icon.",
       "controlNameTitleOnly_description": "Flags a button or link whose only accessible name is its title attribute, shown only on mouse hover, for manual review.",
       "controlNameTitleOnly_summary_cantTell_button": "This button’s only name is its title, which is shown only on mouse hover.",
       "controlNameTitleOnly_summary_cantTell_link": "This link’s only name is its title, which is shown only on mouse hover.",
@@ -141915,7 +142077,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_severity_partRotated_when": "A style rule for one orientation turns a quarter turn an element that does not hold the page's content.",
       "cssOrientationLock_severity_partRotated_why": "Only that part shows sideways for people whose device is fixed in that orientation; the rest of the page reads as usual.",
       "cssOrientationLock_severity_notChecked_when": "Some style sheets could not be read.",
-      "cssOrientationLock_severity_notChecked_why": "A style sheet left unread could turn the page sideways for people whose device is fixed in one orientation.",
+      "cssOrientationLock_severity_notChecked_why": "A style sheet that could not be read may hide or turn content for people whose device is fixed in one orientation.",
       "cssOrientationLock_description": "Checks that no @media (orientation: portrait|landscape) rule sets a transform: rotate(...) on the page, a known technique for defeating device orientation, and asks about any such rule that hides the page's main content.",
       "cssOrientationLock_summary_fail": "A \"{{mediaText}}\" media query rotates \"{{selectorText}}\", locking the page to one orientation.",
       "cssOrientationLock_summary_fail_unknownSelector": "A \"{{mediaText}}\" media query rotates an element with no readable selector, locking the page to one orientation.",
@@ -141937,7 +142099,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_lean_why_fontSheets": "Every style sheet that could not be read comes from a web-font service, which serves only font definitions.",
       "ariaText_title": "role=\"text\" elements should have no focusable descendants",
       "ariaText_severity_focusableInside_when": "Content inside a role=\"text\" element can take keyboard focus.",
-      "ariaText_severity_focusableInside_why": "A screen reader that honours role=\"text\" may read the control inside as plain text, though it can still be reached and used.",
+      "ariaText_severity_focusableInside_why": "A screen reader that honours role=\"text\" may read the control inside as plain text, so its user may not know it is a control, though it can still be reached.",
       "ariaText_description": "Checks that elements with role=\"text\" contain no focusable descendant (link, button, form control, tabindex, iframe, or contenteditable).",
       "ariaText_summary_cantTell": "This role=\"text\" element contains something that can take focus.",
       "ariaText_summary_cantTell_focusable": "This role=\"text\" element contains a focusable {{focusable}}, which role=\"text\" flattens into plain text.",
@@ -142030,7 +142192,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_lean_caution_layout": "A data table can hold images or controls in its cells, such as a product list.",
       "movingContentPausable_title": "Content that moves by itself should be possible to pause, stop or hide",
       "movingContentPausable_severity_cannotStop_when": "Content starts moving by itself, for more than five seconds or without end, and can't be paused, stopped or hidden.",
-      "movingContentPausable_severity_cannotStop_why": "Users who are easily distracted find the rest of the page harder to read, and the moving content is hard to read itself, though the page stays usable.",
+      "movingContentPausable_severity_cannotStop_why": "People with attention or reading difficulties find the moving content, and the page around it, hard to read.",
       "movingContentPausable_description": "Asks about elements animated when the page loads, for more than five seconds or without end, whether the movement can be paused, stopped or hidden.",
       "movingContentPausable_summary_cantTell_loops": "This <{{element}}> moves by itself without end{{#name}} (animation \"{{name}}\"){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "This <{{element}}> moves by itself for more than five seconds{{#name}} (animation \"{{name}}\"){{/name}}.",
@@ -142055,7 +142217,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotRemovedByScript_lean_caution_moves": "A field may forward focus on purpose to the control that edits it, such as a custom date picker.",
       "mouseOnlyEventHandlers_title": "Pointer-only event handlers should have a keyboard-reachable equivalent",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Keyboard users can't use that function at all, and have no other way to reach it.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "A person using only a keyboard can't trigger this action on the element.",
       "mouseOnlyEventHandlers_description": "Flags elements with a pointer-only event handler (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), inline or, with the listener hook, added from script, and no keyboard-reachable equivalent (onkeydown/onkeyup/onkeypress/onfocus/onblur), for manual review.",
       "mouseOnlyEventHandlers_summary_cantTell": "This element has {{attrs}} but no keyboard-reachable equivalent handler.",
       "mouseOnlyEventHandlers_hint_cantTell": "Check with the keyboard whether this behavior can be triggered: a keyboard handler added from script counts, and a purely visual hover effect needs none. If it can’t be, add keyboard handling that does the same thing (onkeydown, or onfocus/onblur for hover behavior).",
@@ -142067,7 +142229,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "The handler may only draw an effect or track the pointer, or another control may offer the same function.",
       "clickHandlerKeyboardOperable_title": "Click handlers on elements that are not native controls must work by keyboard",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "An element with a click action can't take keyboard focus, or Enter and Space reach no handler, so the keyboard can't run the action.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "A person using only a keyboard can't run the action at all, so they can't complete the task it serves.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "A person using only a keyboard can't trigger this action on the element.",
       "clickHandlerKeyboardOperable_description": "Checks that an element that is not a native control and has a click handler (an inline onclick, or a click listener the listener hook saw) can take keyboard focus and that a key handler on it, an ancestor or a descendant receives its keys, so a keyboard user can run what a click runs.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "This <{{element}}> runs a click handler and takes keyboard focus, but has no key handler of its own, so Enter and Space may do nothing.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Check that Enter (and Space, for a button) does what a click does. If not, use a native <button> or <a href>, or handle keydown for those keys.",
@@ -142098,7 +142260,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Handle keydown so that the keys a {{role}} answers to (Enter and Space, and the arrow keys of its widget) do what a click does.",
       "headingQuality_title": "Heading text should be descriptive, not a placeholder",
       "headingQuality_severity_notDescriptive_when": "The heading's text is a placeholder, a file name or a web address, not a description of what follows.",
-      "headingQuality_severity_notDescriptive_why": "The section can still be found and read; its heading just doesn't say what it holds.",
+      "headingQuality_severity_notDescriptive_why": "Screen reader users moving by headings can't tell what the section holds from its heading, and must read into it to find out.",
       "headingQuality_description": "Flags headings whose accessible name is a placeholder rather than a description of the content that follows: a generic word (\"Heading\", \"Untitled\"), a numbered template slot (\"Section 2\"), a filename, or a URL. English phrases are always recognized, and German, Spanish, French or Japanese ones when the heading is in that language.",
       "headingQuality_summary_cantTell_placeholder": "This heading's accessible name (\"{{name}}\") is a placeholder rather than a description of the content it introduces.",
       "headingQuality_summary_cantTell_filename": "This heading's accessible name (\"{{name}}\") is a file name rather than a description of the content it introduces.",
@@ -142112,7 +142274,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_severity_purposeUnclear_when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
       "linkNameQuality_severity_purposeUnclear_why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
       "linkNameQuality_severity_contextOnly_when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-      "linkNameQuality_severity_contextOnly_why": "Users can find where the link leads from the text around it; only those who list the links on their own miss it.",
+      "linkNameQuality_severity_contextOnly_why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       "linkNameQuality_description": "Flags links whose full accessible name is a known non-descriptive phrase (e.g. \"click here\", \"read more\", \"more\") or a bare file-format name (e.g. \"HTML\", \"PDF\") with no adjacent context naming what it leads to, for manual review of whether the purpose is clear. English phrases are always recognized, and German, Spanish, French or Japanese ones when the link is in that language.",
       "linkNameQuality_summary_cantTell": "This link's name (\"{{name}}\") is a generic phrase that doesn't say where it leads.",
       "linkNameQuality_hint_cantTell": "Make the link text say where it leads or what it does, such as \"Download the 2026 pricing guide\" rather than \"Download\", or check that the text around it already makes that clear.",
@@ -142128,7 +142290,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Users can find where the link leads from the text around it; only those who list the links on their own miss it.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       "linkNameQualityLinkOnly_description": "Flags links whose full accessible name is a known generic phrase (e.g. \"click here\", \"read more\") that only the text around them explains, for manual review of whether the link text alone makes the purpose clear.",
       "linkNameQualityLinkOnly_summary_cantTell": "This link's name (\"{{name}}\") is a generic phrase that doesn't say where it leads.",
       "linkNameQualityLinkOnly_hint_cantTell": "Make the link text say where it leads or what it does, such as \"Download the 2026 pricing guide\" rather than \"Download\", or check that the text around it already makes that clear.",
@@ -142180,7 +142342,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "reflowHorizontalScroll_lean_caution_unattributed": "No element could be named: the overflow may come from a margin, generated content or a closed shadow root. Check that scrolling sideways shows content.",
       "resizeTextContentLoss_title": "Text is not cut off at 640 CSS pixels wide (200% zoom)",
       "resizeTextContentLoss_severity_partlyCut_when": "A line reaches past the edge of the box that hides it by less than half its size.",
-      "resizeTextContentLoss_severity_partlyCut_why": "If it can't be read, only part of its letters is lost, not whole words.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Only part of the line's letters is cut off, so the text can usually still be read.",
       "resizeTextContentLoss_severity_contentLost_when": "At least half a line lies past the edge of the box that hides it, or the box shortens the text with an ellipsis or a line clamp.",
       "resizeTextContentLoss_severity_contentLost_why": "Words of the text can no longer be read at the zoom a user needs.",
       "resizeTextContentLoss_description": "At a viewport 640 CSS pixels wide or less, as a 1280 pixel window shows a page at 200% zoom, measures each text in a box that hides its overflow, and asks about text the box cuts off or shortens with an ellipsis or a line clamp, for manual review of whether content is lost.",
@@ -142424,7 +142586,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "embed_textAltPresent_hint_fail_alt": "Su alt=\"{{alt}}\" no se lee: un <embed> no tiene atributo alt. Mover el texto a aria-label.",
       "img_altQuality_title": "El texto alt de <img> debe ser apropiado (revisión manual)",
       "img_altQuality_severity_notEquivalent_when": "El texto alt no transmite lo que muestra la imagen o, si la imagen es el único contenido de un enlace o botón, lo que hace el control.",
-      "img_altQuality_severity_notEquivalent_why": "Quien usa un lector de pantalla no recibe lo que transmite la imagen, o lo que hace el control, y solo puede conocerlo por alguien que la vea.",
+      "img_altQuality_severity_notEquivalent_why": "Quien usa un lector de pantalla no recibe lo que transmite la imagen, salvo que un texto cercano diga lo mismo.",
       "img_altQuality_description": "Señala elementos <img> con texto alt no vacío para su revisión manual en cuanto a idoneidad, e indica cuándo el texto alt parece un nombre de archivo, una dirección web o un texto provisional, empieza por «imagen de» o es muy largo.",
       "img_altQuality_summary_cantTell": "Comprobar que el texto alt de esta imagen es correcto y encaja en su contexto.",
       "img_altQuality_hint_cantTell": "El texto alt debería dar la información o la función que tiene la imagen en esta página, sin repetir el texto cercano ni parecer un nombre de archivo.",
@@ -142450,7 +142612,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textAlternative_hint_cantTellTooLong": "Una alternativa textual se lee de una vez y no se puede recorrer por partes. Si la imagen necesita una descripción larga, como un gráfico o un diagrama, mantener la alternativa textual breve y dar los detalles en texto en la página o en una descripción enlazada. Una larga está bien cuando la propia imagen contiene tanto texto, como una cita breve.",
       "img_altDecorative_title": "Los <img>/<canvas>/<svg> excluidos deben ser decorativos (revisión manual)",
       "img_altDecorative_severity_notDecorative_when": "La imagen oculta a las tecnologías de apoyo transmite información.",
-      "img_altDecorative_severity_notDecorative_why": "Quien usa un lector de pantalla se pierde lo que transmite la imagen, y solo puede conocerlo por alguien que la vea.",
+      "img_altDecorative_severity_notDecorative_why": "Quien usa un lector de pantalla no recibe lo que transmite la imagen, salvo que un texto cercano diga lo mismo.",
       "img_altDecorative_severity_controlUnnamed_when": "La imagen oculta es el único contenido de un enlace o botón que no tiene otro nombre.",
       "img_altDecorative_severity_controlUnnamed_why": "Quien usa un lector de pantalla no sabe qué hace el enlace o el botón, así que no puede decidir usarlo.",
       "img_altDecorative_description": "Señala elementos <img>, <canvas> y <svg> excluidos del árbol de accesibilidad (aria-hidden, role=\"none\"/\"presentation\", alt vacío, o un svg/canvas sin etiqueta) para su revisión manual de que son puramente decorativos.",
@@ -142505,7 +142667,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "inputImage_altDecorative_lean_why": "Su nombre es un nombre de archivo, una dirección web o una palabra genérica, que no dice lo que hace el botón.",
       "canvas_textAltQuality_title": "La alternativa textual de <canvas> debe ser apropiada (revisión manual)",
       "canvas_textAltQuality_severity_notEquivalent_when": "La alternativa textual del canvas no transmite lo que muestra o hace.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "Quien no ve el canvas no recibe su contenido, y solo puede conocerlo por alguien que lo vea.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "Quien usa un lector de pantalla no recibe lo que transmite el canvas, salvo que un texto cercano diga lo mismo.",
       "canvas_textAltQuality_description": "Señala elementos <canvas> con una alternativa textual detectada para su revisión manual en cuanto a equivalencia e idoneidad.",
       "canvas_textAltQuality_summary_cantTell": "Comprobar que la alternativa textual de este <canvas> transmite lo que muestra.",
       "canvas_textAltQuality_summary_cantTell_name": "Comprobar que la alternativa textual de este <canvas>, \"{{name}}\", transmite lo que muestra.",
@@ -142577,7 +142739,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "manualReview_summary_cantTell": "Comprobar a mano la navegación con teclado y el orden del foco.",
       "manualReview_title": "Revisión manual: navegación por teclado y orden del foco",
       "manualReview_severity_keyboardReview_when": "Una revisión por una persona encuentra una parte de la página que no se puede usar con el teclado, un orden del foco que no sigue el orden de lectura o un foco que no es visible.",
-      "manualReview_severity_keyboardReview_why": "La revisión abarca desde un orden del foco confuso hasta un control que no se alcanza con el teclado, así que la lista de comprobación toma el punto medio de ese rango y cada problema encontrado se gradúa por separado.",
+      "manualReview_severity_keyboardReview_why": "Quien usa el teclado puede no poder alcanzar ni manejar en absoluto una parte de la página, perder de vista el foco o encontrar controles fuera del orden de lectura.",
       "formControlLabelQuality_title": "Las etiquetas de los campos de formulario deberían ser descriptivas y distinguirse entre sí",
       "formControlLabelQuality_severity_placeholderLabel_when": "La etiqueta visible del campo es texto de plantilla, como «label» o «enter text», no una descripción del campo.",
       "formControlLabelQuality_severity_placeholderLabel_why": "Nadie sabe qué pide el campo, así que hay que adivinar qué escribir.",
@@ -142598,8 +142760,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formControlLabelQuality_lean_why_duplicateFields": "Los campos que comparten la etiqueta son campos distintos de un mismo formulario, con nombres distintos, y nada visible los distingue.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Un texto visible que la regla no lee, como un título en un bloque con estilo, puede distinguir los campos.",
       "formControl_programmaticLabelQuality_title": "Los controles de formulario deberían tener una etiqueta visible en pantalla",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "El campo no muestra ninguna etiqueta mientras se rellena: su nombre viene de aria-label, de elementos ocultos, de un title o de un placeholder.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Los lectores de pantalla leen su nombre, pero quien ve la página tiene que deducir qué escribir por lo que lo rodea.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "La única etiqueta del campo es su placeholder, que desaparece en cuanto se escribe.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "La etiqueta se ve hasta que se escribe; después, quien ve la página tiene que recordarla o vaciar el campo para volver a leerla.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "El campo no muestra ninguna etiqueta: su nombre viene solo de aria-label, de elementos ocultos o de un title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Los lectores de pantalla leen su nombre, pero quien ve la página no tiene ninguna etiqueta y debe deducir qué escribir por lo que lo rodea.",
       "formControl_programmaticLabelQuality_description": "Señala controles de formulario cuyo nombre accesible proviene de placeholder, title, aria-label o de aria-labelledby que apunta solo a texto oculto; ninguno de ellos es una etiqueta visible en pantalla. Se prefiere un <label> visible, o aria-labelledby que apunte a texto visible.",
       "formControl_programmaticLabelQuality_summary_cantTell": "Este campo de formulario solo está etiquetado por su atributo {{method}}.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Darle un <label> que permanezca visible, o apuntar aria-labelledby a texto visible. Un placeholder desaparece en cuanto se escribe, y un title solo aparece al pasar el ratón.",
@@ -142625,7 +142789,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "html_lang_attr_hint_invalid_alpha3": "«{{subtag}}» es un código ISO 639-2 de tres letras; un atributo lang usa el código de dos letras de ese idioma: <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Medios basados en tiempo: evidencia de transcripción o alternativa textual",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "Un <audio> o <video> no tiene transcripción ni otra alternativa textual, o el enlace que parece llevar a una no lo hace.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Quien no puede oír el audio, o ver el video, no recibe nada de su contenido, salvo que lo encuentre en otro sitio o lo pida.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "Quien no puede oír el audio, o no puede ver u oír el video, se pierde su contenido, salvo que se ofrezca una versión en texto en otro sitio.",
       "mediaTranscriptPresent_description": "Encuentra elementos de audio y video en los que no hay evidencia sólida de una transcripción u otra alternativa textual en el contenido de la página. Esta regla es conservadora e informa cantTell (revisión manual) cuando falta evidencia o no se puede verificar.",
       "mediaTranscriptPresent_summary_cantTell_missing": "No se encontró en la página una transcripción ni otra alternativa textual para este <{{element}}>.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Proporcionar una transcripción claramente identificada u otra alternativa textual para medios de solo audio o solo video pregrabados, por ejemplo una sección o enlace visible de \"Transcripción\". No hace falta transcripción si el medio es en sí una alternativa a un texto de la página y está claramente identificado como tal.",
@@ -142634,7 +142798,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Asegurarse de que una transcripción claramente identificada u otra alternativa textual esté disponible y asociada visible o programáticamente con el medio en la página. No hace falta transcripción si el medio es en sí una alternativa a un texto de la página y está claramente identificado como tal.",
       "pageTitlePresent_title": "La página tiene un título no vacío",
       "pageTitlePresent_severity_noTitle_when": "La página no tiene elemento title, o su título está vacío o solo contiene espacios.",
-      "pageTitlePresent_severity_noTitle_why": "Quien usa lector de pantalla no oye ningún nombre al abrir la página, y nadie puede distinguirla entre pestañas, ventanas o el historial, así que encontrarla y confirmarla exige leer su contenido.",
+      "pageTitlePresent_severity_noTitle_why": "Quienes usan un lector de pantalla no oyen ningún nombre al abrir la página, y quien cambia de pestaña solo ve su dirección, así que confirmar la página exige leerla.",
       "pageTitlePresent_description": "Comprueba que la página incluya un elemento <title> no vacío.",
       "pageTitlePresent_summary_fail": "Esta página no tiene título, o su título está vacío.",
       "pageTitlePresent_hint_fail": "Agregar un <title> que diga de qué trata la página o para qué sirve.",
@@ -142743,7 +142907,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Cambiar el tamaño de la ventana para ver qué palabras dibuja {{pseudoElement}} y comprobar que cada color alcanza allí su relación; si uno no la alcanza, cambiarlo.",
       "contrastMinimum_hint_cantTell_outline": "Ampliar y medir frente al fondo el color que forma la mayor parte de cada letra; necesita {{threshold}}:1.",
       "contrastEnhanced_title": "El texto cumple el contraste de color mejorado (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto está por debajo de la relación de contraste mejorada que exige su tamaño, pero alcanza 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación de contraste que WCAG 1.4.3 pide en el nivel AA al texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen baja visión, pueden leer texto con el contraste que WCAG pide en el nivel AA; más contraste solo lo facilita.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "El texto alcanza 3:1, pero no 4,5:1, la relación que WCAG 1.4.3 pide en el nivel AA al texto que no es grande.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "Sigue pudiendo leerse, aunque con esfuerzo para las personas con baja visión: alcanza 3:1, el contraste que las WCAG piden al texto grande y a los gráficos.",
       "contrastEnhanced_severity_belowThreeToOne_when": "El texto está por debajo de 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Muchas personas con baja visión no pueden leerlo sin ampliarlo o cambiar sus colores: está por debajo de 3:1, el contraste más bajo que las WCAG piden a cualquier texto.",
@@ -142787,7 +142953,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Su texto «{{text}}» no lo nombra: role=\"{{role}}\" oculta su contenido a los lectores de pantalla. Poner ese texto en aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "El <img alt=\"{{alt}}\"> que contiene no lo nombra: role=\"{{role}}\" oculta su contenido a los lectores de pantalla. Mover el texto alt a un aria-label en este elemento, o quitar el rol.",
       "targetSizeMinimum_title": "Los objetivos de puntero deben tener al menos 24x24px de tamaño, o dejar suficiente distancia respecto a otros objetivos",
-      "targetSizeMinimum_severity_underMinimum_when": "La parte del objetivo que un puntero puede alcanzar no admite un cuadrado de 24 por 24 px CSS, el tamaño que fija WCAG 2.5.8.",
+      "targetSizeMinimum_severity_underMinimum_when": "El objetivo no admite un cuadrado de 24 por 24 px CSS y está demasiado cerca de otro objetivo para la excepción de espaciado.",
       "targetSizeMinimum_severity_underMinimum_why": "Las personas con temblor o poca precisión a menudo no lo alcanzan o pulsan el objetivo de al lado, y necesitan varios intentos para usarlo.",
       "targetSizeMinimum_severity_meetsMinimum_when": "El objetivo admite un cuadrado de 24 por 24 px CSS, como pide WCAG 2.5.8, pero no el tamaño mayor que la regla está configurada para exigir.",
       "targetSizeMinimum_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las que tienen poca precisión, pueden alcanzar un objetivo del tamaño que WCAG pide en el nivel AA; uno mayor solo lo facilita.",
@@ -142873,7 +143039,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_severity_partly_when": "Hay elementos que pueden recibir el foco parcialmente ocultos tras una caja así, ninguno del todo.",
       "focusNotObscuredMinimum_severity_partly_why": "Parte del elemento con el foco sigue visible, así que quien ve la pantalla y usa el teclado suele poder saber, con esfuerzo, dónde está el foco.",
       "focusNotObscuredMinimum_severity_behindModal_when": "Hay un diálogo modal abierto, y los elementos que tiene detrás aún pueden recibir el foco.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "El foco sale del diálogo hacia contenido que nadie ve, y quien ve la pantalla y usa el teclado lo pierde de vista.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "El foco pasa a elementos bajo el diálogo, así que quien ve la pantalla y usa el teclado no ve dónde está y pierde su sitio.",
       "focusNotObscuredMinimum_description": "Comprueba que ningún elemento del orden de tabulación pueda recibir el foco totalmente oculto tras contenido que la página mantiene fijo, como una cabecera o un pie fijos o un aviso de cookies.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco totalmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco parcialmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
@@ -142888,7 +143054,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredEnhanced_severity_partly_when": "Hay elementos que pueden recibir el foco parcialmente ocultos tras una caja así, ninguno del todo.",
       "focusNotObscuredEnhanced_severity_partly_why": "Parte del elemento con el foco sigue visible, así que quien ve la pantalla y usa el teclado suele poder saber, con esfuerzo, dónde está el foco.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "Hay un diálogo modal abierto, y los elementos que tiene detrás aún pueden recibir el foco.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "El foco sale del diálogo hacia contenido que nadie ve, y quien ve la pantalla y usa el teclado lo pierde de vista.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "El foco pasa a elementos bajo el diálogo, así que quien ve la pantalla y usa el teclado no ve dónde está y pierde su sitio.",
       "focusNotObscuredEnhanced_description": "Comprueba que ningún elemento del orden de tabulación pueda recibir el foco con alguna parte oculta tras contenido que la página mantiene fijo, como una cabecera o un pie fijos o un aviso de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco totalmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco parcialmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
@@ -142903,7 +143069,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_lean_caution_userOpened": "Si el usuario abrió este contenido y puede cerrarlo sin mover el foco, por ejemplo con Escape, se cumple.",
       "linkNamePresent_title": "Los enlaces tienen un nombre accesible",
       "linkNamePresent_severity_nameMissing_when": "El enlace no tiene nombre accesible, o su nombre no se pudo leer.",
-      "linkNamePresent_severity_nameMissing_why": "Quien usa un lector de pantalla solo puede deducir adónde lleva el enlace por lo que lo rodea, y quien usa entrada por voz no puede llamarlo por su nombre.",
+      "linkNamePresent_severity_nameMissing_why": "El enlace no tiene nombre, así que quien usa un lector de pantalla no puede saber adónde lleva ni elegirlo entre los demás enlaces, y quien usa entrada por voz no puede llamarlo por su nombre.",
       "linkNamePresent_description": "Comprueba que los enlaces expongan un nombre accesible no vacío.",
       "linkNamePresent_summary_fail": "Este enlace no tiene nombre accesible.",
       "linkNamePresent_hint_fail": "Darle texto al enlace, o un nombre con aria-label, para que quienes usan lector de pantalla sepan adónde lleva.",
@@ -142913,7 +143079,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Comprobar su nombre en el árbol de accesibilidad del navegador. Como los navegadores también dejan de leer contenido tan profundo, dar al enlace un aria-label o un texto visible cerca de su inicio.",
       "buttonNamePresent_title": "Los botones tienen un nombre accesible",
       "buttonNamePresent_severity_nameMissing_when": "El botón no tiene nombre accesible, o su nombre no se pudo leer.",
-      "buttonNamePresent_severity_nameMissing_why": "Quien usa un lector de pantalla solo puede deducir lo que hace el botón por lo que lo rodea, y quien usa entrada por voz no puede llamarlo por su nombre.",
+      "buttonNamePresent_severity_nameMissing_why": "El botón no tiene nombre, así que quien usa un lector de pantalla no puede saber lo que hace antes de pulsarlo, y quien usa entrada por voz no puede llamarlo por su nombre.",
       "buttonNamePresent_description": "Comprueba que los botones expongan un nombre accesible no vacío.",
       "buttonNamePresent_summary_fail": "Este botón no tiene nombre accesible.",
       "buttonNamePresent_summary_fail_otherRole": "Este <{{element}}> tiene el rol {{role}} y no tiene nombre accesible.",
@@ -142949,7 +143115,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dialogNamePresent_hint_headingNoId": "Su encabezado {{tag}} \"{{text}}\" no está vinculado a él. Dar un id al encabezado y hacer que el aria-labelledby del diálogo apunte a él, para que los lectores de pantalla anuncien ese encabezado como su nombre.",
       "menuitemNamePresent_title": "Los elementos de menú tienen un nombre accesible",
       "menuitemNamePresent_severity_nameMissing_when": "El elemento de menú no tiene nombre accesible, o su nombre no se pudo leer.",
-      "menuitemNamePresent_severity_nameMissing_why": "Quien usa un lector de pantalla solo puede deducir qué hace el elemento de menú por lo que lo rodea, y quien usa entrada por voz no puede llamarlo por su nombre.",
+      "menuitemNamePresent_severity_nameMissing_why": "El elemento de menú no tiene nombre, así que quien usa un lector de pantalla no puede saber qué hace antes de elegirlo, y quien usa entrada por voz no puede llamarlo por su nombre.",
       "menuitemNamePresent_description": "Comprueba que los elementos de menú (role=\"menuitem*\", incluidas las variantes casilla/opción) expongan un nombre accesible no vacío.",
       "menuitemNamePresent_summary_fail": "Este elemento de menú no tiene nombre accesible.",
       "menuitemNamePresent_hint_fail": "Proporcionar texto visible que no esté oculto a las tecnologías de apoyo, o proporcionar aria-label o aria-labelledby.",
@@ -143154,7 +143320,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "Este elemento ya es genérico por su etiqueta, así que role=\"generic\" no cambia nada de lo que se expone.",
       "ariaValidAttr_title": "Los atributos aria-* deben ser atributos ARIA reales y definidos",
       "ariaValidAttr_severity_attrUnknown_when": "Un nombre de atributo aria-* que WAI-ARIA no define, como una errata.",
-      "ariaValidAttr_severity_attrUnknown_why": "Las tecnologías de apoyo nunca lo exponen, así que quien usa un lector de pantalla no recibe el nombre, el estado o la propiedad que debía indicar.",
+      "ariaValidAttr_severity_attrUnknown_why": "Las tecnologías de apoyo lo ignoran, así que quien usa un lector de pantalla no recibe la propiedad que debía indicar, aunque el elemento y su contenido siguen expuestos.",
       "ariaValidAttr_description": "Comprueba que cada nombre de atributo aria-* presente en el DOM sea un atributo real definido por la especificación WAI-ARIA.",
       "ariaValidAttr_summary_fail": "{{attr}} no es un atributo ARIA reconocido.",
       "ariaValidAttr_hint_fail": "Corregir el nombre del atributo si es una errata, o quitarlo.",
@@ -143231,7 +143397,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "Una celda (cell) no se puede seleccionar: aria-selected se admite en una gridcell. Si sus celdas se pueden seleccionar, dar a la tabla role=\"grid\"; si no, quitar aria-selected.",
       "ariaProhibitedAttr_title": "Los atributos de nombrado ARIA no deben usarse en roles que los prohíban",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby o aria-roledescription en un elemento cuyo rol, o la falta de rol, no lo permite.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Las tecnologías de apoyo pueden no anunciar el atributo, así que quien usa un lector de pantalla puede perderse lo que dice; el elemento no es un control que necesite nombre.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "Quien usa un lector de pantalla puede no oír la etiqueta o la descripción del rol que da el atributo, aunque el contenido del elemento se sigue leyendo.",
       "ariaProhibitedAttr_description": "Comprueba que aria-label/aria-labelledby no estén presentes en roles WAI-ARIA cuya especificación prohíbe explícitamente el nombrado ARIA (por ejemplo, generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} está prohibido en role=\"{{role}}\".",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} está prohibido en un <{{element}}>, cuyo rol, {{role}}, no puede tener nombre.",
@@ -143356,8 +143522,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "iframeNamePresent_hint_fail": "Agregar un atributo title, aria-label o aria-labelledby que diga lo que contiene el marco.",
       "iframeNamePresent_hint_fail_nameAttr": "Su name=\"{{frameName}}\" es un destino para enlaces y formularios, no un nombre que lean los lectores de pantalla. Poner el texto en un atributo title.",
       "iframeTitleUnique_title": "Unicidad de los títulos de marcos (obsoleta)",
-      "iframeTitleUnique_severity_titleShared_when": "Varios marcos tienen el mismo título.",
-      "iframeTitleUnique_severity_titleShared_why": "Quien usa un lector de pantalla no puede distinguir los marcos por su nombre, y tiene que entrar en cada uno y leer su contenido para encontrar el que busca.",
+      "iframeTitleUnique_severity_retired_when": "Nunca: la regla está obsoleta y no informa de nada; identical-iframes-same-purpose pregunta si los marcos que comparten nombre incrustan el mismo contenido.",
+      "iframeTitleUnique_severity_retired_why": "Una regla que no informa de nada no tiene hallazgos que valorar.",
       "iframeTitleUnique_description": "Obsoleta desde la versión 1.8.0, esta regla devuelve siempre notApplicable: es identical-iframes-same-purpose la que comprueba que los marcos con el mismo nombre incrusten el mismo recurso.",
       "identicalIframesSamePurpose_title": "Los marcos con el mismo nombre incrustan el mismo recurso",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Varios marcos comparten nombre accesible pero incrustan recursos distintos, o recursos que no se pudieron comparar.",
@@ -143424,7 +143590,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaHiddenBody_hint_failHtml": "Eliminar aria-hidden de <html>. Ocultar elementos específicos en su lugar, si esa era la intención.",
       "listChildrenValid_title": "Las listas solo deben contener directamente elementos de lista",
       "listChildrenValid_severity_notListItem_when": "La lista contiene algo que no es uno de sus elementos de lista: otro elemento, texto o un li cuyo rol sustituye a listitem.",
-      "listChildrenValid_severity_notListItem_why": "Quien usa lector de pantalla oye un número de elementos equivocado o encuentra contenido fuera de todo elemento, así que no puede fiarse de la longitud ni de la agrupación de la lista sin leerla entera.",
+      "listChildrenValid_severity_notListItem_why": "Quien usa lector de pantalla puede oír un número de elementos equivocado o encontrar contenido fuera de todo elemento, aunque el contenido en sí sigue pudiendo leerse.",
       "listChildrenValid_description": "Comprueba que los elementos <ul>/<ol> solo tengan como hijos directos <li>, <script> o <template>.",
       "listChildrenValid_summary_fail": "Este <{{element}}> contiene un hijo directo que no es un elemento de lista: {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Solo <li>, <script> y <template> pueden ir directamente dentro de <ul> u <ol>; mover el resto del marcado dentro de un <li>.",
@@ -143432,7 +143598,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Quitar el rol del <li>, sacar el elemento de la lista o dar a la propia lista el rol que necesitan sus hijos, como tablist para pestañas.",
       "listitemParentValid_title": "Los elementos de lista deben estar dentro de un contenedor de lista",
       "listitemParentValid_severity_notInList_when": "Un li no está en una lista: su padre no es una lista, o es un ul, ol o menu cuyo rol sustituye a list.",
-      "listitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el elemento pertenece a una lista, o encuentra un elemento que un widget como una lista de pestañas o un menú no espera, así que la agrupación hay que deducirla leyendo.",
+      "listitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el elemento pertenece a una lista, o lo encuentra en un widget como una lista de pestañas o un menú que no lo espera, aunque su contenido sigue pudiendo leerse.",
       "listitemParentValid_description": "Comprueba que los elementos <li> estén contenidos por <ul>, <ol>, <menu>, o un elemento con role=\"list\".",
       "listitemParentValid_summary_fail": "El padre de este elemento de lista (<{{parentElement}}>) no es un contenedor de lista.",
       "listitemParentValid_hint_fail": "Colocar este <li> dentro de un <ul> u <ol>, o darle a su padre role=\"list\".",
@@ -143473,7 +143639,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "liveRegionAnnouncements_lean_caution_modal": "Si ese texto era un mensaje de estado que el usuario necesitaba debe decidirlo una persona: la página puede dar sus mensajes también a una región viva dentro del diálogo.",
       "definitionListChildrenValid_title": "Las listas de descripción deben estar estructuradas correctamente",
       "definitionListChildrenValid_severity_unpaired_when": "La lista de descripción contiene algo distinto de términos y sus descripciones, un término sin descripción o una descripción antes de cualquier término.",
-      "definitionListChildrenValid_severity_unpaired_why": "Quien usa lector de pantalla no sabe con seguridad qué descripción corresponde a qué término, así que debe deducir los pares solo a partir del texto.",
+      "definitionListChildrenValid_severity_unpaired_why": "Quien usa lector de pantalla puede no saber qué descripción corresponde a qué término, aunque el texto suele dejar claros los pares.",
       "definitionListChildrenValid_description": "Comprueba que los elementos <dl> solo contengan directamente grupos <dt>/<dd> (opcionalmente envueltos en un <div>), <script>, <template> o <style>.",
       "definitionListChildrenValid_summary_fail_invalidChild": "Esta lista de descripción contiene un hijo directo o envuelto que no forma parte de un grupo dt/dd: {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "Usar únicamente <dt>/<dd> (opcionalmente envueltos en un <div>), <script>, <template> o <style> dentro de <dl>.",
@@ -143489,7 +143655,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "definitionListChildrenValid_summary_fail_order_end": "En esta lista de descripción, el último <dt>{{#lastTerm}} (\"{{lastTerm}}\"){{/lastTerm}} no tiene ningún <dd> después.",
       "dlitemParentValid_title": "Los elementos de lista de descripción deben estar dentro de una lista de descripción",
       "dlitemParentValid_severity_notInList_when": "Un dt o dd no está dentro de un dl, ni directamente ni a través de un único div.",
-      "dlitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el término y su descripción van juntos, así que debe deducir la relación solo a partir del texto.",
+      "dlitemParentValid_severity_notInList_why": "Quien usa lector de pantalla no sabe que el término y su descripción van juntos, aunque el texto suele dejarlo claro.",
       "dlitemParentValid_description": "Comprueba que los elementos <dt>/<dd> estén contenidos por un <dl>, directamente o mediante un único <div> envolvente.",
       "dlitemParentValid_summary_fail": "El padre (<{{parentElement}}>) de este <{{element}}> no es una lista de descripción.",
       "dlitemParentValid_hint_fail": "Colocar este <dt>/<dd> dentro de un <dl>, directamente o envuelto en un único <div>.",
@@ -143497,7 +143663,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dlitemParentValid_hint_fail_wrapped": "Quitar el envoltorio de más, para que el <{{element}}> quede directamente en el <dl> o en un <div> directamente dentro de él.",
       "duplicateId_title": "Los ID deben ser únicos",
       "duplicateId_severity_sharedId_when": "Dos o más elementos del mismo árbol tienen el mismo id.",
-      "duplicateId_severity_sharedId_why": "Todo lo que se refiere al id, como una etiqueta, una descripción o un enlace dentro de la página, solo llega al primero de ellos, así que puede llevar a una persona al elemento equivocado.",
+      "duplicateId_severity_sharedId_why": "La mayoría de los usos de un id no afectan a la accesibilidad; un enlace dentro de la página que apunte a él puede llevar al primer elemento, no al previsto.",
       "duplicateId_description": "Comprueba que cada valor no vacío del atributo id es único dentro de su propio árbol de documento o de shadow DOM.",
       "duplicateId_summary_fail": "El id «{{id}}» se usa en {{count}} elementos del mismo árbol.",
       "duplicateId_hint_fail": "Dar a cada elemento su propio id. Un id duplicado rompe <label for>, los enlaces de fragmento, getElementById y todo atributo de referencia por id: todos resuelven solo a la primera coincidencia.",
@@ -143781,8 +143947,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tableDuplicateName_hint_cantTell": "Quitar el atributo summary, o usarlo para decir algo que el <caption> no dice.",
       "tableDuplicateName_lean_why": "El título y el resumen de la tabla dicen lo mismo, así que se lee dos veces.",
       "metaViewportLarge_title": "La etiqueta meta viewport debería permitir el zoom hasta el 500%",
-      "metaViewportLarge_severity_zoomCapped_when": "La etiqueta meta viewport detiene el zoom antes del 500%.",
-      "metaViewportLarge_severity_zoomCapped_why": "Quien necesita ampliar más allá del 200% que exige WCAG no puede llegar tan lejos como necesita; un límite por debajo del 200% es además un fallo de meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "La etiqueta limita el zoom al 200 % o más, pero por debajo del 500 %: un maximum-scale de 2 a menos de 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "Quien necesita ampliar mucho más allá del 200 % no puede agrandar la página tanto como necesita.",
+      "metaViewportLarge_severity_zoomCapped_when": "La etiqueta permite el zoom pero lo limita por encima del 100 % y por debajo del 200 %: un maximum-scale mayor que 1 y menor que 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "Las personas con baja visión pueden ampliar la página, pero no hasta el 200 % que pide WCAG, así que parte del texto puede seguir siendo demasiado pequeño para ellas.",
+      "metaViewportLarge_severity_zoomDisabled_when": "La etiqueta desactiva el zoom: user-scalable=no, o un maximum-scale de 1 o menos.",
+      "metaViewportLarge_severity_zoomDisabled_why": "Las personas con baja visión no pueden ampliar la página en absoluto con el gesto de pellizcar, y dependen de ajustes del navegador que quizá no lo anulen.",
       "metaViewportLarge_description": "Comprueba que <meta name=\"viewport\"> no establezca user-scalable=no ni maximum-scale por debajo de 5 (500%).",
       "metaViewportLarge_summary_cantTell": "Esta etiqueta meta viewport impide ampliar la página al 500 %, como se recomienda.",
       "metaViewportLarge_hint_cantTell": "Quitar user-scalable=no, y poner maximum-scale en 5 como mínimo u omitirlo.",
@@ -143845,13 +144015,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "El controlador de pegado del campo solo cancela el pegado, y un hook instalado antes de los scripts de la página no vio ningún otro detector de pegado en el campo, a su alrededor, en el documento ni en la ventana, así que nada vuelve a insertar el texto pegado.",
       "htmlXmlLangMismatch_title": "lang y xml:lang no deben estar en desacuerdo",
       "htmlXmlLangMismatch_severity_conflict_when": "Los atributos lang y xml:lang del elemento html indican idiomas principales distintos.",
-      "htmlXmlLangMismatch_severity_conflict_why": "Una de las dos declaraciones es errónea y, donde es la que usa un navegador o un lector de pantalla, la página se lee en el idioma equivocado y mal pronunciada de principio a fin.",
+      "htmlXmlLangMismatch_severity_conflict_why": "Si el idioma que usan los navegadores es el equivocado, un lector de pantalla lee la página con la pronunciación equivocada.",
       "htmlXmlLangMismatch_description": "Comprueba que los atributos lang y xml:lang del elemento <html> declaren el mismo idioma principal, cuando ambos están presentes.",
       "htmlXmlLangMismatch_summary_fail": "Los atributos lang (\"{{lang}}\") y xml:lang (\"{{xmlLang}}\") declaran idiomas diferentes.",
       "htmlXmlLangMismatch_hint_fail": "Hacer que lang y xml:lang declaren el mismo idioma principal, o eliminar el atributo obsoleto xml:lang.",
       "avoidInlineSpacing_title": "El estilo en línea no debe impedir que el usuario aumente el espaciado del texto",
       "avoidInlineSpacing_severity_spacingBlocked_when": "Un estilo en línea fuerza con !important un interlineado, espaciado entre letras o entre palabras por debajo de lo que pide WCAG 1.4.12.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "Las personas que necesitan un espaciado mayor para leer, como muchas con dislexia o baja visión, no pueden aplicarlo a ese texto.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "Quienes amplían el espaciado del texto para leer, como muchas personas con dislexia, no pueden ampliarlo en este texto con herramientas que cambian el estilo de la página, aunque sigue siendo legible tal como está.",
       "avoidInlineSpacing_description": "Comprueba que cuando el estilo en línea fuerza line-height, letter-spacing o word-spacing con !important, el valor ya alcanza el espaciado que el usuario debe poder aplicar (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), por lo que al usuario no le queda nada que anular.",
       "avoidInlineSpacing_summary_fail": "El estilo en línea de este elemento fuerza {{declarations}} con !important{{#fontSizePx}} con su tamaño de fuente de {{fontSizePx}}px{{/fontSizePx}}, por debajo del espaciado que el usuario debe poder aplicar ({{limits}}), así que no se puede aumentar.",
       "avoidInlineSpacing_hint_fail": "Quitar !important del espaciado en el estilo en línea, o poner un valor que ya cumpla la métrica: {{limits}}.",
@@ -143903,13 +144073,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_severity_wordEnd_when": "Solo se corta el final de la última palabra: letras, sin cifras ni símbolos, y el principio de la palabra sigue visible.",
       "textSpacingContentLoss_severity_wordEnd_why": "La palabra suele poder leerse por lo que se ve, aunque el texto no está completo.",
       "textSpacingContentLoss_severity_partlyCut_when": "Una línea sobrepasa el borde de su caja en menos de la mitad de su tamaño.",
-      "textSpacingContentLoss_severity_partlyCut_why": "Si no se puede leer, solo se pierde parte de sus letras, no palabras enteras.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Solo se corta parte de las letras de la línea, así que el texto suele poder leerse.",
       "textSpacingContentLoss_severity_contentLost_when": "Se corta una palabra entera o más, una cifra o un símbolo, o todo el texto, o el texto se dibuja sobre otro texto o queda fuera de alcance.",
       "textSpacingContentLoss_severity_contentLost_why": "Palabras, números o etiquetas enteras dejan de poder leerse con el espaciado que necesita una persona.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "Una hoja de estilo fuerza un espaciado con !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "El espaciado propio de una persona no puede aplicarse a ese texto, así que no puede hacerse legible de ese modo.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Quienes amplían el espaciado del texto para leer, como muchas personas con dislexia, no pueden ampliarlo en este texto con herramientas que cambian el estilo de la página, aunque sigue siendo legible tal como está.",
       "textSpacingContentLoss_severity_notChecked_when": "No se pudo aplicar el espaciado, o no se midió todo el texto.",
-      "textSpacingContentLoss_severity_notChecked_why": "El texto sin comprobar podría estar cortado en cualquier parte, tan gravemente como cualquier otro.",
+      "textSpacingContentLoss_severity_notChecked_why": "Parte del texto no se comprobó, así que sus palabras pueden quedar cortadas para quienes amplían el espaciado del texto.",
       "metaRefreshNoExceptions_title": "La página no debe usar una actualización temporizada mediante <meta http-equiv=\"refresh\"> (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "La página se recarga o redirige sola tras un retraso de más de 20 horas.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "Un cambio tan lejano rara vez interrumpe a nadie, aunque sigue ocurriendo sin que el usuario lo pida.",
@@ -143959,7 +144129,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "Este enlace dentro de un bloque de texto solo se distingue del texto circundante por su color, a {{ratio}}:1 antes de que la opacidad de un ancestro atenúe ambos, lo que los acerca. Eso solo basta si los colores tal como se dibujan siguen alcanzando 3:1 y si al pasar el cursor y al recibir el foco el enlace también muestra una señal distinta del color, como un subrayado.",
       "noAutoplayAudio_title": "El audio en reproducción automática debería proporcionar un mecanismo de pausa/detención o control de volumen",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Un sonido empieza a reproducirse solo durante más de 3 segundos, sin ningún control en la página para pausarlo, detenerlo o bajar su volumen.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Quienes usan un lector de pantalla no lo oyen por encima del sonido, así que no pueden usar la página hasta que el sonido termina o se van.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "A quienes usan un lector de pantalla les cuesta oírlo por encima del sonido, y solo pueden detenerlo con controles del sistema o del navegador difíciles de alcanzar sin oír.",
       "noAutoplayAudio_description": "Señala elementos <audio>/<video> que se reproducen automáticamente sin silenciar y sin un atributo controls nativo, y elementos <embed>, <object> o <bgsound> que pueden reproducir sonido, para revisar a mano si el sonido dura más de 3 segundos.",
       "noAutoplayAudio_summary_cantTell": "Este elemento reproduce audio automáticamente, sin una forma integrada de pausarlo, detenerlo o cambiar su volumen.",
       "noAutoplayAudio_hint_cantTell": "Si suena más de 3 segundos, agregar el atributo controls o controles propios, para que se pueda pausar o detener, o cambiar su volumen aparte del volumen del sistema.",
@@ -143977,7 +144147,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "noAutoplayAudio_lean_caution_obsolete": "Los navegadores más antiguos todavía lo reproducen.",
       "videoCaption_title": "El video pregrabado debería proporcionar subtítulos completos",
       "videoCaption_severity_captionsMissing_when": "Un video cuyo sonido transmite información no tiene subtítulos para personas sordas (captions).",
-      "videoCaption_severity_captionsMissing_why": "Las personas sordas o con pérdida auditiva no reciben nada de sus diálogos ni de sus sonidos, salvo que se ofrezca una transcripción u otra versión en otro sitio.",
+      "videoCaption_severity_captionsMissing_why": "Las personas sordas o con pérdida auditiva se pierden los diálogos y sonidos del video, salvo que se ofrezca en otro sitio una transcripción o una versión con subtítulos.",
       "videoCaption_severity_captionsIncomplete_when": "Los subtítulos de un video, para personas sordas o subtitles, omiten diálogos, quién habla o sonidos importantes.",
       "videoCaption_severity_captionsIncomplete_why": "Las personas sordas o con pérdida auditiva siguen casi todo el video, pero se pierden lo que omiten los subtítulos.",
       "videoCaption_description": "Pregunta por cada <video>: sin un hijo <track kind=\"captions\">, si tiene una pista de audio que necesite subtítulos para personas sordas (una pista de subtítulos sola puede ser solo una traducción); con uno, si sus subtítulos están completos y coinciden con el audio.",
@@ -144021,7 +144191,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "identicalLinksSamePurpose_lean_caution_genericName": "Direcciones distintas pueden ser el mismo recurso, como un espejo o una copia traducida.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription deben tener un equivalente no braille",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel en un elemento sin otro nombre accesible, o aria-brailleroledescription sin aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "El texto en braille no sustituye a nada, así que quien usa voz, o braille donde no se admite, no obtiene de él etiqueta ni descripción del rol, aunque el rol y el contenido del elemento se mantienen.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "Quien usa un lector de pantalla por voz, o braille donde no se admite, no obtiene de él etiqueta ni descripción del rol.",
       "ariaBrailleEquivalent_description": "Comprueba que los elementos que usan aria-braillelabel también tengan un nombre accesible normal, y que los elementos que usan aria-brailleroledescription también tengan aria-roledescription.",
       "ariaBrailleEquivalent_summary_fail_label": "Este elemento tiene aria-braillelabel pero no un nombre accesible, su equivalente no braille.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel es un complemento específico para braille, no un reemplazo; dar también al elemento un nombre accesible (por ejemplo, texto visible, aria-label o aria-labelledby).",
@@ -144046,7 +144216,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaConditionalAttr_lean_caution_shown": "El texto mostrado puede ser una indicación permanente y no un error.",
       "ariaCheckedStateMismatch_title": "El aria-checked de una casilla de verificación o un botón de opción nativo debería coincidir con su estado real",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Las tecnologías de apoyo comunican el estado que da aria-checked, no el que tiene la casilla de verificación o el botón de opción.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Quien usa un lector de pantalla puede oír un estado erróneo y tiene que confirmar la elección de otro modo, aunque el control funciona.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Quien usa un lector de pantalla oye un estado erróneo, así que puede dejar una elección equivocada si no la confirma de otro modo.",
       "ariaCheckedStateMismatch_description": "Señala un <input type=\"checkbox\">/<input type=\"radio\"> nativo cuyo valor explícito de aria-checked no coincide con su estado real marcado/indeterminado, para su revisión manual.",
       "ariaCheckedStateMismatch_summary_cantTell": "El valor de aria-checked de este elemento no coincide con su estado real marcado/indeterminado.",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "Este <input type=\"{{type}}\"> tiene aria-checked=\"{{written}}\", pero está marcado.",
@@ -144136,7 +144306,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "Un análisis hecho mientras la página se actualiza puede captar el campo antes de que un script añada el mensaje.",
       "labelForValid_title": "El atributo for de una etiqueta debería nombrar un control que pueda etiquetar",
       "labelForValid_severity_labelsNothing_when": "El atributo for de la etiqueta no nombra ningún elemento, o nombra uno que no puede etiquetarse.",
-      "labelForValid_severity_labelsNothing_why": "Al hacer clic en la etiqueta no se enfoca nada; si un campo queda sin nombre lo valoran las reglas que comprueban los nombres.",
+      "labelForValid_severity_labelsNothing_why": "Al hacer clic en la etiqueta no se pasa a ningún campo, así que quienes dependen de su área de clic más grande, como muchas personas con poca destreza, deben acertar en el propio campo.",
       "labelForValid_description": "Señala, para revisión manual, una etiqueta cuyo atributo for no nombra ningún elemento, o nombra uno que no se puede etiquetar, de modo que no etiqueta nada.",
       "labelForValid_summary_cantTell_missing": "El for=\"{{for}}\" de esta etiqueta no nombra ningún elemento, así que no etiqueta nada.",
       "labelForValid_summary_cantTell_notLabelable": "El for=\"{{for}}\" de esta etiqueta nombra un <{{element}}>, que no se puede etiquetar, así que no etiqueta nada.",
@@ -144145,7 +144315,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelForValid_lean_why_targetMissing": "El atributo for de la etiqueta no nombra ningún elemento, así que la etiqueta no etiqueta nada.",
       "controlNameTitleOnly_title": "Un botón o enlace no debería tomar su nombre solo de su title",
       "controlNameTitleOnly_severity_titleOnlyName_when": "El único nombre del botón o enlace es su title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Los lectores de pantalla leen el nombre, pero quien usa el teclado o una pantalla táctil nunca lo ve y se guía por lo que muestra el control.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Quienes ven la pantalla y usan el teclado, una pantalla táctil o la entrada por voz nunca ven el nombre, así que deben adivinar por su icono lo que hace el control.",
       "controlNameTitleOnly_description": "Señala un botón o enlace cuyo único nombre accesible es su atributo title, que solo se muestra al pasar el ratón, para revisión manual.",
       "controlNameTitleOnly_summary_cantTell_button": "El único nombre de este botón es su title, que solo se muestra al pasar el ratón.",
       "controlNameTitleOnly_summary_cantTell_link": "El único nombre de este enlace es su title, que solo se muestra al pasar el ratón.",
@@ -144158,7 +144328,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_severity_partRotated_when": "Una regla de estilo para una orientación gira un cuarto de vuelta un elemento que no contiene el contenido de la página.",
       "cssOrientationLock_severity_partRotated_why": "Para las personas cuyo dispositivo está fijo en esa orientación, solo esa parte aparece de lado; el resto de la página se lee con normalidad.",
       "cssOrientationLock_severity_notChecked_when": "Algunas hojas de estilo no se pudieron leer.",
-      "cssOrientationLock_severity_notChecked_why": "Una hoja de estilo sin leer podría poner la página de lado para las personas cuyo dispositivo está fijo en una orientación.",
+      "cssOrientationLock_severity_notChecked_why": "Una hoja de estilo que no se pudo leer puede ocultar o girar contenido para las personas cuyo dispositivo está fijo en una orientación.",
       "cssOrientationLock_description": "Comprueba que ninguna regla @media (orientation: portrait|landscape) establezca un transform: rotate(...) en la página, una técnica conocida para anular la orientación del dispositivo, y pregunta por cualquier regla de este tipo que oculte el contenido principal de la página.",
       "cssOrientationLock_summary_fail": "Una consulta de medios \"{{mediaText}}\" rota \"{{selectorText}}\", bloqueando la página a una sola orientación.",
       "cssOrientationLock_summary_fail_unknownSelector": "Una consulta de medios \"{{mediaText}}\" rota un elemento sin selector legible y bloquea la página en una sola orientación.",
@@ -144180,7 +144350,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_lean_why_fontSheets": "Cada hoja de estilos que no se pudo leer viene de un servicio de fuentes web, que solo sirve definiciones de fuentes.",
       "ariaText_title": "Los elementos con role=\"text\" no deberían tener descendientes enfocables",
       "ariaText_severity_focusableInside_when": "El contenido dentro de un elemento con role=\"text\" puede recibir el foco del teclado.",
-      "ariaText_severity_focusableInside_why": "Un lector de pantalla que respeta role=\"text\" puede leer el control interior como texto simple, aunque sigue pudiendo alcanzarse y usarse.",
+      "ariaText_severity_focusableInside_why": "Un lector de pantalla que respeta role=\"text\" puede leer el control interior como texto simple, así que quien lo usa puede no saber que es un control, aunque sigue pudiendo alcanzarse.",
       "ariaText_description": "Comprueba que los elementos con role=\"text\" no contengan ningún descendiente enfocable (enlace, botón, control de formulario, tabindex, iframe o contenteditable).",
       "ariaText_summary_cantTell": "Este elemento con role=\"text\" contiene algo que puede recibir el foco.",
       "ariaText_summary_cantTell_focusable": "Este elemento con role=\"text\" contiene un {{focusable}} enfocable, que role=\"text\" convierte en texto plano.",
@@ -144273,7 +144443,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_lean_caution_layout": "Una tabla de datos puede contener imágenes o controles en sus celdas, como una lista de productos.",
       "movingContentPausable_title": "El contenido que se mueve solo debería poder pausarse, detenerse u ocultarse",
       "movingContentPausable_severity_cannotStop_when": "Un contenido empieza a moverse solo, durante más de cinco segundos o sin fin, y no se puede pausar, detener ni ocultar.",
-      "movingContentPausable_severity_cannotStop_why": "A quien se distrae con facilidad le cuesta más leer el resto de la página, y el propio contenido en movimiento es difícil de leer, aunque la página sigue siendo utilizable.",
+      "movingContentPausable_severity_cannotStop_why": "A las personas con dificultades de atención o de lectura les cuesta leer el contenido en movimiento y la página que lo rodea.",
       "movingContentPausable_description": "Pregunta, de los elementos animados al cargar la página durante más de cinco segundos o sin fin, si su movimiento puede pausarse, detenerse u ocultarse.",
       "movingContentPausable_summary_cantTell_loops": "Este <{{element}}> se mueve solo sin fin{{#name}} (animación «{{name}}»){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "Este <{{element}}> se mueve solo durante más de cinco segundos{{#name}} (animación «{{name}}»){{/name}}.",
@@ -144298,7 +144468,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotRemovedByScript_lean_caution_moves": "Un campo puede pasar a propósito el foco al control que lo edita, como un selector de fecha personalizado.",
       "mouseOnlyEventHandlers_title": "Los controladores de eventos exclusivos de puntero deberían tener un equivalente alcanzable por teclado",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un controlador de puntero del elemento hace algo que no se puede activar con el teclado: no hay controlador de teclas, o el elemento no puede recibir el foco para ejecutarlo.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Quienes usan el teclado no pueden usar esa función en absoluto, y no tienen otra forma de llegar a ella.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Quien usa solo el teclado no puede activar esta acción en el elemento.",
       "mouseOnlyEventHandlers_description": "Señala elementos con un controlador de eventos exclusivo de puntero (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en línea o, con el hook de detectores, añadido por script, y sin un controlador equivalente alcanzable por teclado (onkeydown/onkeyup/onkeypress/onfocus/onblur), para su revisión manual.",
       "mouseOnlyEventHandlers_summary_cantTell": "Este elemento tiene {{attrs}} pero ningún controlador equivalente alcanzable por teclado.",
       "mouseOnlyEventHandlers_hint_cantTell": "Comprobar con el teclado si este comportamiento se puede activar: un manejador de teclado añadido por script cuenta, y un efecto puramente visual al pasar el ratón no necesita ninguno. Si no se puede, añadir un manejo de teclado que haga lo mismo (onkeydown, u onfocus/onblur para el comportamiento al pasar el ratón).",
@@ -144310,7 +144480,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "Puede que el controlador solo dibuje un efecto o siga el puntero, u otro control puede ofrecer la misma función.",
       "clickHandlerKeyboardOperable_title": "Los controladores de clic en elementos que no son controles nativos deben funcionar con el teclado",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "Un elemento con una acción de clic no puede recibir el foco del teclado, o Intro y Espacio no llegan a ningún controlador, así que el teclado no puede ejecutar la acción.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "Quien usa solo el teclado no puede ejecutar la acción de ningún modo, así que no puede completar la tarea a la que sirve.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "Quien usa solo el teclado no puede activar esta acción en el elemento.",
       "clickHandlerKeyboardOperable_description": "Comprueba que un elemento que no es un control nativo y tiene un controlador de clic (un onclick en línea, o un detector de clic que registró el hook de detectores) puede recibir el foco del teclado y que un controlador de teclas, en él, un ancestro o un descendiente, recibe sus teclas, para que quien usa el teclado pueda ejecutar lo que ejecuta un clic.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "Este <{{element}}> ejecuta un controlador de clic y recibe el foco del teclado, pero no tiene ningún controlador de teclas propio, así que Intro y Espacio pueden no hacer nada.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Comprobar que Intro (y Espacio, en un botón) hace lo mismo que un clic. Si no, usar un <button> o un <a href> nativo, o gestionar keydown para esas teclas.",
@@ -144341,7 +144511,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Gestionar keydown para que las teclas a las que responde un {{role}} (Intro y Espacio, y las flechas de su widget) hagan lo mismo que un clic.",
       "headingQuality_title": "El texto del encabezado debería describir el contenido, en lugar de ser un texto provisional",
       "headingQuality_severity_notDescriptive_when": "El texto del encabezado es un texto provisional, un nombre de archivo o una dirección web, no una descripción de lo que sigue.",
-      "headingQuality_severity_notDescriptive_why": "La sección sigue pudiendo encontrarse y leerse; solo que su encabezado no dice qué contiene.",
+      "headingQuality_severity_notDescriptive_why": "Quienes usan un lector de pantalla y navegan por encabezados no saben por el encabezado qué contiene la sección, y tienen que empezar a leerla para averiguarlo.",
       "headingQuality_description": "Señala encabezados cuyo nombre accesible es un texto provisional en lugar de una descripción del contenido que sigue: una palabra genérica («Encabezado», «Sin título»), una ranura numerada de plantilla («Sección 2»), un nombre de archivo o una URL. Las frases en inglés se reconocen siempre, y las alemanas, españolas, francesas o japonesas cuando el encabezado está en ese idioma.",
       "headingQuality_summary_cantTell_placeholder": "El nombre accesible de este encabezado («{{name}}») es un texto provisional, no una descripción del contenido que introduce.",
       "headingQuality_summary_cantTell_filename": "El nombre accesible de este encabezado (\"{{name}}\") es un nombre de archivo y no una descripción del contenido que introduce.",
@@ -144355,7 +144525,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_severity_purposeUnclear_when": "El nombre del enlace es una frase genérica o solo un formato de archivo, y nada a su alrededor dice adónde lleva.",
       "linkNameQuality_severity_purposeUnclear_why": "Quienes usan un lector de pantalla no saben adónde lleva el enlace sin seguirlo, así que encontrar el enlace correcto exige ir probando.",
       "linkNameQuality_severity_contextOnly_when": "El nombre del enlace es una frase genérica, y solo el texto a su alrededor dice adónde lleva.",
-      "linkNameQuality_severity_contextOnly_why": "Adónde lleva el enlace se deduce del texto que lo rodea; solo quien lista los enlaces por separado no lo sabe.",
+      "linkNameQuality_severity_contextOnly_why": "Quienes usan un lector de pantalla y recorren una lista de enlaces, fuera de contexto, no saben adónde lleva este.",
       "linkNameQuality_description": "Señala enlaces cuyo nombre accesible completo es una frase no descriptiva conocida (por ejemplo, \"haz clic aquí\", \"leer más\", \"más\") o un nombre de formato de archivo aislado (por ejemplo, \"HTML\", \"PDF\") sin contexto cercano que indique adónde lleva, para su revisión manual sobre si el propósito es claro. Las frases en inglés se reconocen siempre, y las alemanas, españolas, francesas o japonesas cuando el enlace está en ese idioma.",
       "linkNameQuality_summary_cantTell": "El nombre de este enlace (\"{{name}}\") es una frase genérica que no dice adónde lleva.",
       "linkNameQuality_hint_cantTell": "Hacer que el texto del enlace diga adónde lleva o qué hace, como \"Descargar la guía de precios 2026\" en vez de \"Descargar\", o comprobar que el texto que lo rodea ya lo deja claro.",
@@ -144371,7 +144541,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "El nombre del enlace es una frase genérica o solo un formato de archivo, y nada a su alrededor dice adónde lleva.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Quienes usan un lector de pantalla no saben adónde lleva el enlace sin seguirlo, así que encontrar el enlace correcto exige ir probando.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "El nombre del enlace es una frase genérica, y solo el texto a su alrededor dice adónde lleva.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Adónde lleva el enlace se deduce del texto que lo rodea; solo quien lista los enlaces por separado no lo sabe.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Quienes usan un lector de pantalla y recorren una lista de enlaces, fuera de contexto, no saben adónde lleva este.",
       "linkNameQualityLinkOnly_description": "Señala los enlaces cuyo nombre accesible completo es una frase genérica conocida (p. ej., \"haz clic aquí\", \"leer más\") que solo explica el texto que los rodea, para revisar manualmente si el texto del enlace por sí solo deja claro su propósito.",
       "linkNameQualityLinkOnly_summary_cantTell": "El nombre de este enlace (\"{{name}}\") es una frase genérica que no dice adónde lleva.",
       "linkNameQualityLinkOnly_hint_cantTell": "Hacer que el texto del enlace diga adónde lleva o qué hace, como \"Descargar la guía de precios 2026\" en vez de \"Descargar\", o comprobar que el texto que lo rodea ya lo deja claro.",
@@ -144423,7 +144593,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "reflowHorizontalScroll_lean_caution_unattributed": "No se pudo nombrar ningún elemento: el desbordamiento puede venir de un margen, de contenido generado o de un shadow root cerrado. Comprobar que el desplazamiento lateral muestra contenido.",
       "resizeTextContentLoss_title": "El texto no se recorta a 640 píxeles CSS de ancho (zoom al 200 %)",
       "resizeTextContentLoss_severity_partlyCut_when": "Una línea sobrepasa el borde de la caja que la oculta en menos de la mitad de su tamaño.",
-      "resizeTextContentLoss_severity_partlyCut_why": "Si no se puede leer, solo se pierde parte de sus letras, no palabras enteras.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Solo se corta parte de las letras de la línea, así que el texto suele poder leerse.",
       "resizeTextContentLoss_severity_contentLost_when": "Al menos media línea queda fuera del borde de la caja que la oculta, o la caja acorta el texto con puntos suspensivos o un límite de líneas.",
       "resizeTextContentLoss_severity_contentLost_why": "Palabras del texto dejan de poder leerse con el zoom que necesita una persona.",
       "resizeTextContentLoss_description": "En una ventana de 640 píxeles CSS de ancho o menos, como una ventana de 1280 píxeles muestra una página con zoom al 200 %, mide cada texto dentro de una caja que oculta su desbordamiento y pregunta por el texto que la caja recorta o acorta con puntos suspensivos o un límite de líneas, para revisar manualmente si se pierde contenido.",
@@ -144667,7 +144837,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "embed_textAltPresent_hint_fail_alt": "Son alt=\"{{alt}}\" n’est pas lu : un <embed> n’a pas d’attribut alt. Déplacez le texte dans aria-label.",
       "img_altQuality_title": "Le texte alt de <img> doit être approprié (vérification manuelle)",
       "img_altQuality_severity_notEquivalent_when": "Le texte alt ne transmet pas ce que montre l’image ou, pour une image seul contenu d’un lien ou d’un bouton, ce que fait le contrôle.",
-      "img_altQuality_severity_notEquivalent_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet l’image, ou ce que fait le contrôle, et ne peut l’apprendre que de quelqu’un qui la voit.",
+      "img_altQuality_severity_notEquivalent_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet l’image, sauf si un texte voisin dit la même chose.",
       "img_altQuality_description": "Signale les éléments <img> dont l’attribut alt n’est pas vide afin de vérifier manuellement sa pertinence, et indique quand le texte alt ressemble à un nom de fichier, à une adresse web ou à un texte provisoire, commence par « image de » ou est très long.",
       "img_altQuality_summary_cantTell": "Vérifiez que le texte alt de cette image est exact et adapté à son contexte.",
       "img_altQuality_hint_cantTell": "Le texte alt devrait donner l’information ou la fonction de l’image sur cette page, sans répéter le texte voisin ni ressembler à un nom de fichier.",
@@ -144693,7 +144863,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textAlternative_hint_cantTellTooLong": "Un équivalent textuel est lu d’un seul tenant et ne se parcourt pas. Si l’image demande une longue description, comme un graphique ou un schéma, gardez un équivalent court et donnez les détails dans le texte de la page ou dans une description liée. Un équivalent long convient quand l’image contient elle-même autant de texte, comme une courte citation.",
       "img_altDecorative_title": "Les <img>/<canvas>/<svg> exclus doivent être décoratifs (vérification manuelle)",
       "img_altDecorative_severity_notDecorative_when": "L’image masquée aux technologies d’assistance transmet une information.",
-      "img_altDecorative_severity_notDecorative_why": "Une personne qui utilise un lecteur d’écran manque ce que transmet l’image, et ne peut l’apprendre que de quelqu’un qui la voit.",
+      "img_altDecorative_severity_notDecorative_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet l’image, sauf si un texte voisin dit la même chose.",
       "img_altDecorative_severity_controlUnnamed_when": "L’image masquée est le seul contenu d’un lien ou d’un bouton qui n’a pas d’autre nom.",
       "img_altDecorative_severity_controlUnnamed_why": "Une personne qui utilise un lecteur d’écran ne sait pas ce que fait le lien ou le bouton, et ne peut donc pas choisir de l’utiliser.",
       "img_altDecorative_description": "Signale les éléments <img>, <canvas> et <svg> exclus de l’arbre d’accessibilité (aria-hidden, role=\"none\"/\"presentation\", alt vide, ou un svg/canvas sans étiquette) afin de confirmer qu’ils sont purement décoratifs.",
@@ -144748,7 +144918,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "inputImage_altDecorative_lean_why": "Son nom est un nom de fichier, une adresse web ou un mot générique, qui ne dit pas ce que fait le bouton.",
       "canvas_textAltQuality_title": "L’équivalent textuel de <canvas> doit être approprié (vérification manuelle)",
       "canvas_textAltQuality_severity_notEquivalent_when": "L’équivalent textuel du canvas ne transmet pas ce qu’il montre ou fait.",
-      "canvas_textAltQuality_severity_notEquivalent_why": "Une personne qui ne voit pas le canvas n’en reçoit pas le contenu, et ne peut le connaître que par quelqu’un qui le voit.",
+      "canvas_textAltQuality_severity_notEquivalent_why": "Une personne qui utilise un lecteur d’écran ne reçoit pas ce que transmet le canvas, sauf si un texte voisin dit la même chose.",
       "canvas_textAltQuality_description": "Signale les éléments <canvas> pour lesquels un équivalent textuel a été détecté, afin de vérifier manuellement son équivalence et sa pertinence.",
       "canvas_textAltQuality_summary_cantTell": "Vérifiez que l’équivalent textuel de ce <canvas> transmet ce qu’il affiche.",
       "canvas_textAltQuality_summary_cantTell_name": "Vérifiez que l’équivalent textuel de ce <canvas>, « {{name}} », transmet ce qu’il affiche.",
@@ -144820,7 +144990,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "manualReview_summary_cantTell": "Vérifiez à la main la navigation au clavier et l’ordre du focus.",
       "manualReview_title": "Vérification manuelle : navigation au clavier et ordre du focus",
       "manualReview_severity_keyboardReview_when": "Une vérification par une personne trouve une partie de la page inutilisable au clavier, un ordre du focus qui ne suit pas l’ordre de lecture, ou un focus invisible.",
-      "manualReview_severity_keyboardReview_why": "La vérification couvre des problèmes allant d’un ordre du focus déroutant à un contrôle inatteignable au clavier ; la liste de contrôle prend donc le milieu de cette plage, et chaque problème trouvé est évalué à part.",
+      "manualReview_severity_keyboardReview_why": "Une personne utilisant le clavier peut ne pas pouvoir du tout atteindre ou utiliser une partie de la page, perdre la trace du focus, ou rencontrer des contrôles hors de l’ordre de lecture.",
       "formControlLabelQuality_title": "Les étiquettes des champs de formulaire devraient être descriptives et distinctes",
       "formControlLabelQuality_severity_placeholderLabel_when": "L’étiquette visible du champ est un texte de modèle, comme « label » ou « enter text », et non une description du champ.",
       "formControlLabelQuality_severity_placeholderLabel_why": "Personne ne sait ce que demande le champ : il faut deviner ce qu’il faut saisir.",
@@ -144841,8 +145011,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formControlLabelQuality_lean_why_duplicateFields": "Les champs qui partagent l’étiquette sont des champs différents d’un même formulaire, avec des noms différents, et rien de visible ne les distingue.",
       "formControlLabelQuality_lean_caution_duplicateFields": "Un texte visible que la règle ne lit pas, comme un intitulé dans un bloc mis en forme, peut distinguer les champs.",
       "formControl_programmaticLabelQuality_title": "Les champs de formulaire devraient avoir un libellé affiché à l’écran",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Le champ n’affiche aucun libellé pendant qu’on le remplit : son nom vient d’aria-label, d’éléments masqués, d’un title ou d’un placeholder.",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Les lecteurs d’écran lisent son nom, mais les personnes qui voient la page doivent deviner quoi saisir d’après ce qui l’entoure.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "Le seul libellé du champ est son placeholder, qui disparaît dès qu’on tape.",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "Le libellé s’affiche jusqu’à ce qu’on tape ; ensuite, les personnes qui voient la page doivent s’en souvenir ou vider le champ pour le relire.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "Le champ n’affiche aucun libellé : son nom vient uniquement d’aria-label, d’éléments masqués ou d’un title.",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "Les lecteurs d’écran lisent son nom, mais les personnes qui voient la page n’ont aucun libellé et doivent deviner quoi saisir d’après ce qui l’entoure.",
       "formControl_programmaticLabelQuality_description": "Signale les champs de formulaire dont le nom accessible provient du placeholder, du title, d’aria-label ou d’aria-labelledby ne pointant que vers du texte masqué ; aucun d’eux n’est un libellé affiché à l’écran. Préférez un <label> visible, ou aria-labelledby pointant vers du texte visible.",
       "formControl_programmaticLabelQuality_summary_cantTell": "Ce champ de formulaire n’est étiqueté que par son attribut {{method}}.",
       "formControl_programmaticLabelQuality_hint_cantTell": "Donnez-lui un <label> qui reste visible, ou faites pointer aria-labelledby vers un texte visible. Un placeholder disparaît dès que l’on tape, et un title n’apparaît qu’au survol.",
@@ -144868,7 +145040,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "html_lang_attr_hint_invalid_alpha3": "« {{subtag}} » est un code ISO 639-2 à trois lettres ; un attribut lang utilise le code à deux lettres de cette langue : <html lang=\"{{suggestion}}\">.",
       "mediaTranscriptPresent_title": "Média temporel : preuve de transcription ou d’équivalent textuel",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "Un <audio> ou une <video> n’a ni transcription ni autre équivalent textuel, ou le lien qui semble y mener n’y mène pas.",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "Les personnes qui ne peuvent pas entendre l’audio, ou voir la vidéo, n’en reçoivent rien, à moins de trouver ou de demander le contenu ailleurs.",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "Les personnes qui ne peuvent pas entendre l’audio, ou pas voir ou entendre la vidéo, en manquent le contenu, sauf si une version texte est proposée ailleurs.",
       "mediaTranscriptPresent_description": "Détecte les éléments audio et vidéo pour lesquels la présence d’une transcription ou d’un autre équivalent textuel n’est pas clairement établie dans le contenu de la page. Cette règle est volontairement conservatrice et retourne cantTell lorsque la preuve est absente ou invérifiable.",
       "mediaTranscriptPresent_summary_cantTell_missing": "Aucune transcription ni autre équivalent textuel pour cet élément <{{element}}> n’a été trouvé sur la page.",
       "mediaTranscriptPresent_hint_cantTell_missing": "Fournissez une transcription ou un autre équivalent textuel clairement identifié pour les médias préenregistrés audio seuls ou vidéo seuls, par exemple une section ou un lien « Transcription » visible. Aucune transcription n’est nécessaire si le média est lui-même une alternative à un texte de la page et est clairement signalé comme tel.",
@@ -144877,7 +145049,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mediaTranscriptPresent_hint_cantTell_unverified": "Assurez-vous qu’une transcription ou un autre équivalent textuel clairement identifié est disponible et associé au média, visuellement ou par programmation, sur la page. Aucune transcription n’est nécessaire si le média est lui-même une alternative à un texte de la page et est clairement signalé comme tel.",
       "pageTitlePresent_title": "La page possède un titre non vide",
       "pageTitlePresent_severity_noTitle_when": "La page n’a pas d’élément title, ou son titre est vide ou ne contient que des espaces.",
-      "pageTitlePresent_severity_noTitle_why": "Une personne utilisant un lecteur d’écran n’entend aucun nom à l’ouverture de la page, et personne ne peut la distinguer parmi les onglets, les fenêtres ou l’historique : la retrouver et la reconnaître demande de lire son contenu.",
+      "pageTitlePresent_severity_noTitle_why": "Les personnes utilisant un lecteur d’écran n’entendent aucun nom à l’ouverture de la page, et quiconque change d’onglet n’en voit que l’adresse : la reconnaître demande de la lire.",
       "pageTitlePresent_description": "Vérifie que la page contient un élément <title> non vide.",
       "pageTitlePresent_summary_fail": "Cette page n’a pas de titre, ou son titre est vide.",
       "pageTitlePresent_hint_fail": "Ajoutez un <title> qui dit de quoi parle la page ou à quoi elle sert.",
@@ -144986,7 +145158,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Redimensionnez la fenêtre pour voir quels mots {{pseudoElement}} peint, et vérifiez que chaque couleur y atteint son ratio ; si l’une n’y parvient pas, modifiez-la.",
       "contrastMinimum_hint_cantTell_outline": "Zoomez et mesurez la couleur qui forme l’essentiel de chaque lettre par rapport à l’arrière-plan ; elle doit atteindre {{threshold}}:1.",
       "contrastEnhanced_title": "Le texte respecte le contraste renforcé (AAA)",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte est sous le ratio de contraste renforcé que demande sa taille, mais atteint 3:1.",
+      "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio de contraste que le WCAG 1.4.3 demande au niveau AA pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
+      "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, y compris les personnes malvoyantes, peuvent lire un texte au contraste que le WCAG demande au niveau AA ; plus de contraste ne fait que faciliter la lecture.",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "Le texte atteint 3:1, mais pas 4,5:1, le ratio que le WCAG 1.4.3 demande au niveau AA pour un texte qui n’est pas de grande taille.",
       "contrastEnhanced_severity_reachesThreeToOne_why": "Il reste lisible, mais avec effort pour les personnes malvoyantes : il atteint 3:1, le contraste que les WCAG demandent au texte de grande taille et aux éléments graphiques.",
       "contrastEnhanced_severity_belowThreeToOne_when": "Le texte est sous 3:1.",
       "contrastEnhanced_severity_belowThreeToOne_why": "Beaucoup de personnes malvoyantes ne peuvent pas le lire sans agrandir ou changer ses couleurs : il est sous 3:1, le contraste le plus bas que les WCAG demandent à un texte.",
@@ -145030,7 +145204,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "roleImg_textAlternativePresent_hint_fail_textInside": "Son texte « {{text}} » ne le nomme pas : role=\"{{role}}\" masque son contenu aux lecteurs d’écran. Mettez ce texte dans aria-label.",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "Le <img alt=\"{{alt}}\"> qu’il contient ne le nomme pas : role=\"{{role}}\" masque son contenu aux lecteurs d’écran. Déplacez le texte alt dans un aria-label sur cet élément, ou retirez le rôle.",
       "targetSizeMinimum_title": "Les cibles activables au pointeur doivent mesurer au moins 24×24px ou être suffisamment espacées des autres cibles",
-      "targetSizeMinimum_severity_underMinimum_when": "La partie de la cible qu’un pointeur peut atteindre ne contient aucun carré de 24 × 24 px CSS, la taille que fixe le WCAG 2.5.8.",
+      "targetSizeMinimum_severity_underMinimum_when": "La cible ne contient aucun carré de 24 × 24 px CSS et est trop proche d’une autre cible pour l’exception d’espacement.",
       "targetSizeMinimum_severity_underMinimum_why": "Les personnes ayant un tremblement ou une précision réduite le manquent souvent ou atteignent la cible voisine, et doivent s’y reprendre plusieurs fois pour l’utiliser.",
       "targetSizeMinimum_severity_meetsMinimum_when": "La cible contient un carré de 24 × 24 px CSS, comme le demande le WCAG 2.5.8, mais pas la taille plus grande que la règle est réglée pour exiger.",
       "targetSizeMinimum_severity_meetsMinimum_why": "La plupart des personnes, y compris celles dont la précision est réduite, peuvent atteindre une cible de la taille que le WCAG demande au niveau AA ; une cible plus grande ne fait que faciliter la tâche.",
@@ -145116,7 +145290,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_severity_partly_when": "Des éléments peuvent recevoir le focus en partie cachés derrière une telle boîte, aucun entièrement.",
       "focusNotObscuredMinimum_severity_partly_why": "Une partie de l’élément qui a le focus reste visible : une personne voyante qui utilise le clavier peut en général, avec effort, savoir où est le focus.",
       "focusNotObscuredMinimum_severity_behindModal_when": "Une boîte de dialogue modale est ouverte, et les éléments derrière elle peuvent encore recevoir le focus.",
-      "focusNotObscuredMinimum_severity_behindModal_why": "Le focus quitte la boîte de dialogue pour un contenu que personne ne voit, et une personne voyante qui utilise le clavier en perd la trace.",
+      "focusNotObscuredMinimum_severity_behindModal_why": "Le focus passe à des éléments sous la boîte de dialogue : une personne voyante qui utilise le clavier ne voit pas où il est et perd le fil.",
       "focusNotObscuredMinimum_description": "Vérifie qu’aucun élément de l’ordre de tabulation ne peut recevoir le focus entièrement caché derrière un contenu que la page garde en place, comme un en-tête ou un pied de page fixe, ou un bandeau de cookies.",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus entièrement cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus en partie cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
@@ -145131,7 +145305,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredEnhanced_severity_partly_when": "Des éléments peuvent recevoir le focus en partie cachés derrière une telle boîte, aucun entièrement.",
       "focusNotObscuredEnhanced_severity_partly_why": "Une partie de l’élément qui a le focus reste visible : une personne voyante qui utilise le clavier peut en général, avec effort, savoir où est le focus.",
       "focusNotObscuredEnhanced_severity_behindModal_when": "Une boîte de dialogue modale est ouverte, et les éléments derrière elle peuvent encore recevoir le focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Le focus quitte la boîte de dialogue pour un contenu que personne ne voit, et une personne voyante qui utilise le clavier en perd la trace.",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "Le focus passe à des éléments sous la boîte de dialogue : une personne voyante qui utilise le clavier ne voit pas où il est et perd le fil.",
       "focusNotObscuredEnhanced_description": "Vérifie qu’aucun élément de l’ordre de tabulation ne peut recevoir le focus avec une partie cachée derrière un contenu que la page garde en place, comme un en-tête ou un pied de page fixe, ou un bandeau de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus entièrement cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus en partie cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
@@ -145146,7 +145320,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_lean_caution_userOpened": "Si l’utilisateur a ouvert ce contenu et peut le fermer sans déplacer le focus, par exemple avec Échap, c’est conforme.",
       "linkNamePresent_title": "Les liens ont un nom accessible",
       "linkNamePresent_severity_nameMissing_when": "Le lien n’a pas de nom accessible, ou son nom n’a pas pu être lu.",
-      "linkNamePresent_severity_nameMissing_why": "Une personne utilisant un lecteur d’écran ne peut deviner où mène le lien qu’à partir de ce qui l’entoure, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
+      "linkNamePresent_severity_nameMissing_why": "Le lien n’a pas de nom : une personne utilisant un lecteur d’écran ne peut pas savoir où il mène, ni le choisir parmi les autres liens, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
       "linkNamePresent_description": "Vérifie que les liens exposent un nom accessible non vide.",
       "linkNamePresent_summary_fail": "Ce lien n’a pas de nom accessible.",
       "linkNamePresent_hint_fail": "Donnez du texte au lien, ou nommez-le avec aria-label, pour que les utilisateurs de lecteur d’écran sachent où il mène.",
@@ -145156,7 +145330,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNamePresent_hint_cantTell_contentTooDeep": "Vérifiez son nom dans l'arbre d'accessibilité du navigateur ; les navigateurs cessent aussi de lire un contenu aussi profond, donnez donc au lien un aria-label ou un texte visible près de son début.",
       "buttonNamePresent_title": "Les boutons ont un nom accessible",
       "buttonNamePresent_severity_nameMissing_when": "Le bouton n’a pas de nom accessible, ou son nom n’a pas pu être lu.",
-      "buttonNamePresent_severity_nameMissing_why": "Une personne utilisant un lecteur d’écran ne peut deviner ce que fait le bouton qu’à partir de ce qui l’entoure, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
+      "buttonNamePresent_severity_nameMissing_why": "Le bouton n’a pas de nom : une personne utilisant un lecteur d’écran ne peut pas savoir ce qu’il fait avant de l’activer, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
       "buttonNamePresent_description": "Vérifie que les boutons exposent un nom accessible non vide.",
       "buttonNamePresent_summary_fail": "Ce bouton n’a pas de nom accessible.",
       "buttonNamePresent_summary_fail_otherRole": "Cet élément <{{element}}> a le rôle {{role}} et n’a pas de nom accessible.",
@@ -145192,7 +145366,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dialogNamePresent_hint_headingNoId": "Son titre {{tag}} « {{text}} » ne lui est pas lié. Donnez un id au titre et faites pointer l’aria-labelledby de la boîte de dialogue vers lui, pour que les lecteurs d’écran annoncent ce titre comme son nom.",
       "menuitemNamePresent_title": "Les éléments de menu ont un nom accessible",
       "menuitemNamePresent_severity_nameMissing_when": "L’élément de menu n’a pas de nom accessible, ou son nom n’a pas pu être lu.",
-      "menuitemNamePresent_severity_nameMissing_why": "Une personne utilisant un lecteur d’écran ne peut deviner ce que fait l’élément de menu qu’à partir de ce qui l’entoure, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
+      "menuitemNamePresent_severity_nameMissing_why": "L’élément de menu n’a pas de nom : une personne utilisant un lecteur d’écran ne peut pas savoir ce qu’il fait avant de le choisir, et une personne utilisant la commande vocale ne peut pas l’appeler par son nom.",
       "menuitemNamePresent_description": "Vérifie que les éléments de menu (role=\"menuitem*\", y compris les variantes case à cocher/radio) exposent un nom accessible non vide.",
       "menuitemNamePresent_summary_fail": "Cet élément de menu n’a pas de nom accessible.",
       "menuitemNamePresent_hint_fail": "Fournissez un texte visible qui n’est pas masqué aux technologies d’assistance, ou fournissez aria-label ou aria-labelledby.",
@@ -145397,7 +145571,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "Cet élément est déjà générique par sa balise : role=\"generic\" ne change rien à ce qui est exposé.",
       "ariaValidAttr_title": "Les attributs aria-* doivent être des attributs ARIA réels et définis",
       "ariaValidAttr_severity_attrUnknown_when": "Un nom d’attribut aria-* que WAI-ARIA ne définit pas, comme une faute de frappe.",
-      "ariaValidAttr_severity_attrUnknown_why": "Les technologies d’assistance ne l’exposent jamais : une personne utilisant un lecteur d’écran ne reçoit pas le nom, l’état ou la propriété qu’il devait indiquer.",
+      "ariaValidAttr_severity_attrUnknown_why": "Les technologies d’assistance l’ignorent : une personne utilisant un lecteur d’écran ne reçoit pas la propriété qu’il devait indiquer, même si l’élément et son contenu restent exposés.",
       "ariaValidAttr_description": "Vérifie que chaque nom d’attribut aria-* présent dans le DOM est un attribut réel défini par la spécification WAI-ARIA.",
       "ariaValidAttr_summary_fail": "{{attr}} n’est pas un attribut ARIA reconnu.",
       "ariaValidAttr_hint_fail": "Corrigez le nom de l’attribut s’il s’agit d’une faute de frappe, ou retirez-le.",
@@ -145474,7 +145648,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "Une cellule (cell) ne peut pas être sélectionnée : aria-selected est pris en charge sur une gridcell. Si ses cellules peuvent être sélectionnées, donnez au tableau role=\"grid\" ; sinon, retirez aria-selected.",
       "ariaProhibitedAttr_title": "Les attributs de nommage ARIA ne doivent pas être utilisés sur des rôles qui les interdisent",
       "ariaProhibitedAttr_severity_labelProhibited_when": "aria-label, aria-labelledby ou aria-roledescription sur un élément dont le rôle, ou l’absence de rôle, ne le permet pas.",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "Les technologies d’assistance peuvent ne pas annoncer l’attribut : une personne utilisant un lecteur d’écran peut manquer ce qu’il dit ; l’élément n’est pas un contrôle qui a besoin d’un nom.",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "Une personne utilisant un lecteur d’écran peut ne pas entendre le libellé ou la description de rôle que donne l’attribut, mais le contenu de l’élément est toujours lu.",
       "ariaProhibitedAttr_description": "Vérifie que aria-label/aria-labelledby ne sont pas présents sur des rôles WAI-ARIA dont la spécification interdit explicitement le nommage ARIA (ex. generic, emphasis, strong, paragraph).",
       "ariaProhibitedAttr_summary_fail": "{{attr}} est interdit sur role=\"{{role}}\".",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} est interdit sur un élément <{{element}}>, dont le rôle, {{role}}, ne peut pas être nommé.",
@@ -145599,8 +145773,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "iframeNamePresent_hint_fail": "Ajoutez un attribut title, aria-label ou aria-labelledby qui dit ce que contient le cadre.",
       "iframeNamePresent_hint_fail_nameAttr": "Son name=\"{{frameName}}\" est une cible pour les liens et les formulaires, pas un nom que les lecteurs d’écran lisent. Mettez le texte dans un attribut title.",
       "iframeTitleUnique_title": "Unicité des titres de cadres (obsolète)",
-      "iframeTitleUnique_severity_titleShared_when": "Des cadres ont le même titre.",
-      "iframeTitleUnique_severity_titleShared_why": "Une personne utilisant un lecteur d’écran ne peut pas distinguer les cadres par leur nom, et doit entrer dans chacun et en lire le contenu pour trouver celui qu’elle cherche.",
+      "iframeTitleUnique_severity_retired_when": "Jamais : la règle est obsolète et ne signale rien ; identical-iframes-same-purpose demande si des cadres qui partagent un nom intègrent le même contenu.",
+      "iframeTitleUnique_severity_retired_why": "Une règle qui ne signale rien n’a aucun résultat à évaluer.",
       "iframeTitleUnique_description": "Obsolète depuis la version 1.8.0, cette règle renvoie toujours notApplicable : c’est identical-iframes-same-purpose qui vérifie que les cadres portant le même nom intègrent la même ressource.",
       "identicalIframesSamePurpose_title": "Les cadres portant le même nom intègrent la même ressource",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "Des cadres partagent un nom accessible mais intègrent des ressources différentes, ou des ressources qui n’ont pas pu être comparées.",
@@ -145667,7 +145841,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaHiddenBody_hint_failHtml": "Retirez aria-hidden de <html>. Masquez des éléments spécifiques à la place, si c’était l’intention.",
       "listChildrenValid_title": "Les listes ne doivent contenir directement que des éléments de liste",
       "listChildrenValid_severity_notListItem_when": "La liste contient quelque chose qui n’est pas l’un de ses éléments de liste : un autre élément, du texte, ou un li dont le rôle remplace listitem.",
-      "listChildrenValid_severity_notListItem_why": "Une personne utilisant un lecteur d’écran entend un mauvais nombre d’éléments ou rencontre du contenu hors de tout élément, et ne peut se fier à la longueur ni au regroupement de la liste sans la lire en entier.",
+      "listChildrenValid_severity_notListItem_why": "Une personne utilisant un lecteur d’écran peut entendre un mauvais nombre d’éléments ou rencontrer du contenu hors de tout élément, mais le contenu lui-même reste lisible.",
       "listChildrenValid_description": "Vérifie que les éléments <ul>/<ol> n’ont comme enfants directs que <li>, <script> ou <template>.",
       "listChildrenValid_summary_fail": "Ce <{{element}}> contient un enfant direct qui n’est pas un élément de liste : {{invalidChildren}}.",
       "listChildrenValid_hint_fail": "Seuls <li>, <script> et <template> peuvent se trouver directement dans <ul> ou <ol> ; placez le reste du balisage dans un <li>.",
@@ -145675,7 +145849,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "listChildrenValid_hint_fail_itemRoleOverridden": "Retirez le rôle du <li>, sortez l’élément de la liste, ou donnez à la liste elle-même le rôle qu’attendent ses enfants, comme tablist pour des onglets.",
       "listitemParentValid_title": "Les éléments de liste doivent se trouver à l’intérieur d’un conteneur de liste",
       "listitemParentValid_severity_notInList_when": "Un li n’est pas dans une liste : son parent n’est pas une liste, ou est un ul, ol ou menu dont le rôle remplace list.",
-      "listitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que l’élément fait partie d’une liste, ou rencontre un élément qu’un widget comme une liste d’onglets ou un menu n’attend pas, et doit déduire le regroupement en lisant.",
+      "listitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que l’élément fait partie d’une liste, ou le rencontre dans un widget comme une liste d’onglets ou un menu qui ne l’attend pas, mais son contenu reste lisible.",
       "listitemParentValid_description": "Vérifie que les éléments <li> sont contenus par <ul>, <ol>, <menu>, ou un élément ayant role=\"list\".",
       "listitemParentValid_summary_fail": "Le parent de cet élément de liste (<{{parentElement}}>) n’est pas un conteneur de liste.",
       "listitemParentValid_hint_fail": "Placez ce <li> dans un <ul> ou un <ol>, ou donnez à son parent role=\"list\".",
@@ -145716,7 +145890,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "liveRegionAnnouncements_lean_caution_modal": "Savoir si ce texte était un message d’état utile à l’utilisateur relève d’une personne : la page peut aussi transmettre ses messages à une région dynamique située dans la boîte de dialogue.",
       "definitionListChildrenValid_title": "Les listes de descriptions doivent être structurées correctement",
       "definitionListChildrenValid_severity_unpaired_when": "La liste de descriptions contient autre chose que des termes et leurs descriptions, un terme sans description, ou une description avant tout terme.",
-      "definitionListChildrenValid_severity_unpaired_why": "Une personne utilisant un lecteur d’écran ne sait pas de façon fiable quelle description va avec quel terme, et doit reconstituer les paires à partir du seul texte.",
+      "definitionListChildrenValid_severity_unpaired_why": "Une personne utilisant un lecteur d’écran peut ne pas savoir quelle description va avec quel terme, mais le texte rend en général les paires évidentes.",
       "definitionListChildrenValid_description": "Vérifie que les éléments <dl> ne contiennent directement que des groupes <dt>/<dd> (éventuellement enveloppés dans un seul <div>), <script>, <template>, ou <style>.",
       "definitionListChildrenValid_summary_fail_invalidChild": "Cette liste de descriptions contient un enfant direct ou enveloppé qui ne fait pas partie d’un groupe dt/dd : {{invalidChildren}}.",
       "definitionListChildrenValid_hint_fail_invalidChild": "N’utilisez que <dt>/<dd> (éventuellement enveloppés dans un seul <div>), <script>, <template>, ou <style> à l’intérieur de <dl>.",
@@ -145732,7 +145906,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "definitionListChildrenValid_summary_fail_order_end": "Dans cette liste de description, le dernier <dt>{{#lastTerm}} (« {{lastTerm}} »){{/lastTerm}} n’est suivi d’aucun <dd>.",
       "dlitemParentValid_title": "Les éléments d’une liste de descriptions doivent se trouver à l’intérieur d’une liste de descriptions",
       "dlitemParentValid_severity_notInList_when": "Un dt ou un dd n’est pas dans un dl, ni directement ni à travers un seul div.",
-      "dlitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que le terme et sa description vont ensemble, et doit reconstituer l’association à partir du seul texte.",
+      "dlitemParentValid_severity_notInList_why": "Une personne utilisant un lecteur d’écran n’apprend pas que le terme et sa description vont ensemble, mais le texte le rend en général évident.",
       "dlitemParentValid_description": "Vérifie que les éléments <dt>/<dd> sont contenus par un <dl>, directement ou via un <div> englobant.",
       "dlitemParentValid_summary_fail": "Le parent (<{{parentElement}}>) de ce <{{element}}> n’est pas une liste de descriptions.",
       "dlitemParentValid_hint_fail": "Placez ce <dt>/<dd> à l’intérieur d’un <dl>, directement ou enveloppé dans un seul <div>.",
@@ -145740,7 +145914,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dlitemParentValid_hint_fail_wrapped": "Supprimez l’enveloppe en trop, pour que l’élément <{{element}}> se trouve directement dans le <dl> ou dans un <div> directement à l’intérieur.",
       "duplicateId_title": "Les identifiants doivent être uniques",
       "duplicateId_severity_sharedId_when": "Deux éléments ou plus du même arbre ont le même identifiant.",
-      "duplicateId_severity_sharedId_why": "Tout ce qui renvoie à l’identifiant, comme une étiquette, une description ou un lien interne à la page, n’atteint que le premier d’entre eux, et peut donc mener une personne au mauvais élément.",
+      "duplicateId_severity_sharedId_why": "La plupart des usages d’un identifiant n’affectent pas l’accessibilité ; un lien interne à la page qui y renvoie peut mener au premier élément, et non à celui visé.",
       "duplicateId_description": "Vérifie que chaque valeur non vide d’un attribut id est unique au sein de son propre arbre de document ou de shadow DOM.",
       "duplicateId_summary_fail": "L’identifiant « {{id}} » est utilisé sur {{count}} éléments du même arbre.",
       "duplicateId_hint_fail": "Donnez à chaque élément son propre identifiant. Un doublon casse <label for>, les liens d’ancrage, getElementById et tout attribut de référence par identifiant : tous ne résolvent que la première correspondance.",
@@ -146024,8 +146198,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tableDuplicateName_hint_cantTell": "Retirez l’attribut summary, ou utilisez-le pour dire quelque chose que la légende ne dit pas.",
       "tableDuplicateName_lean_why": "La légende et le résumé du tableau disent la même chose, qui est donc lue deux fois.",
       "metaViewportLarge_title": "La balise meta viewport devrait permettre un zoom jusqu’à 500 %",
-      "metaViewportLarge_severity_zoomCapped_when": "La balise meta viewport arrête le zoom avant 500 %.",
-      "metaViewportLarge_severity_zoomCapped_why": "Les personnes qui doivent zoomer au-delà des 200 % exigés par les WCAG ne peuvent pas aller aussi loin que nécessaire ; une limite sous 200 % est aussi un échec de meta-viewport-zoom-enabled.",
+      "metaViewportLarge_severity_zoomLimited_when": "La balise plafonne le zoom à 200 % ou plus, mais en dessous de 500 % : un maximum-scale de 2 à moins de 5.",
+      "metaViewportLarge_severity_zoomLimited_why": "Les personnes qui doivent zoomer bien au-delà de 200 % ne peuvent pas agrandir la page autant que nécessaire.",
+      "metaViewportLarge_severity_zoomCapped_when": "La balise permet le zoom mais le plafonne au-dessus de 100 % et en dessous de 200 % : un maximum-scale supérieur à 1 et inférieur à 2.",
+      "metaViewportLarge_severity_zoomCapped_why": "Les personnes malvoyantes peuvent agrandir la page, mais pas jusqu’aux 200 % que demande le WCAG : une partie du texte peut rester trop petite pour elles.",
+      "metaViewportLarge_severity_zoomDisabled_when": "La balise désactive le zoom : user-scalable=no, ou un maximum-scale de 1 ou moins.",
+      "metaViewportLarge_severity_zoomDisabled_why": "Les personnes malvoyantes ne peuvent pas du tout agrandir la page en pinçant l’écran, et dépendent de réglages du navigateur qui ne passent pas toujours outre.",
       "metaViewportLarge_description": "Vérifie que <meta name=\"viewport\"> ne définit pas user-scalable=no ni maximum-scale en dessous de 5 (500 %).",
       "metaViewportLarge_summary_cantTell": "Cette balise meta viewport empêche de zoomer jusqu’à 500 %, comme recommandé.",
       "metaViewportLarge_hint_cantTell": "Retirez user-scalable=no, et donnez à maximum-scale au moins 5 ou omettez-le.",
@@ -146088,13 +146266,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "Le gestionnaire de collage du champ ne fait qu’annuler le collage, et un hook installé avant les scripts de la page n’a vu aucun autre écouteur de collage sur le champ, autour, sur le document ni sur la fenêtre : rien ne remet le texte collé.",
       "htmlXmlLangMismatch_title": "lang et xml:lang ne doivent pas se contredire",
       "htmlXmlLangMismatch_severity_conflict_when": "Les attributs lang et xml:lang de l’élément html indiquent des langues principales différentes.",
-      "htmlXmlLangMismatch_severity_conflict_why": "L’une des deux déclarations est fausse et, là où c’est celle qu’utilise un navigateur ou un lecteur d’écran, la page est lue dans la mauvaise langue et mal prononcée d’un bout à l’autre.",
+      "htmlXmlLangMismatch_severity_conflict_why": "Si la langue qu’utilisent les navigateurs est la mauvaise, un lecteur d’écran lit la page avec une mauvaise prononciation.",
       "htmlXmlLangMismatch_description": "Vérifie que les attributs lang et xml:lang de l’élément <html> déclarent la même langue principale, lorsque les deux sont présents.",
       "htmlXmlLangMismatch_summary_fail": "Les attributs lang (« {{lang}} ») et xml:lang (« {{xmlLang}} ») déclarent des langues différentes.",
       "htmlXmlLangMismatch_hint_fail": "Faites en sorte que lang et xml:lang déclarent la même langue principale, ou retirez l’attribut obsolète xml:lang.",
       "avoidInlineSpacing_title": "Un style en ligne ne doit pas empêcher l’utilisateur d’augmenter l’espacement du texte",
       "avoidInlineSpacing_severity_spacingBlocked_when": "Un style en ligne force avec !important un interlignage, un espacement des lettres ou des mots inférieur à ce que demande le WCAG 1.4.12.",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "Les personnes qui ont besoin d’un espacement plus large pour lire, comme beaucoup de personnes dyslexiques ou malvoyantes, ne peuvent pas l’appliquer à ce texte.",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "Les personnes qui élargissent l’espacement du texte pour lire, comme beaucoup de personnes dyslexiques, ne peuvent pas l’élargir pour ce texte avec des outils qui modifient le style de la page, mais il reste lisible tel quel.",
       "avoidInlineSpacing_description": "Vérifie que lorsqu’un style en ligne force line-height, letter-spacing ou word-spacing avec !important, la valeur atteint déjà l’espacement que l’utilisateur doit pouvoir appliquer (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em), ne laissant rien à surcharger à l’utilisateur.",
       "avoidInlineSpacing_summary_fail": "Le style en ligne de cet élément force {{declarations}} avec !important{{#fontSizePx}} pour sa taille de police de {{fontSizePx}}px{{/fontSizePx}}, en dessous de l’espacement que l’utilisateur doit pouvoir appliquer ({{limits}}) : on ne peut donc pas l’augmenter.",
       "avoidInlineSpacing_hint_fail": "Retirez !important de l’espacement dans le style en ligne, ou définissez une valeur qui respecte déjà la métrique : {{limits}}.",
@@ -146146,13 +146324,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_severity_wordEnd_when": "Seule la fin du dernier mot est coupée : des lettres, sans chiffre ni symbole, et le début du mot reste visible.",
       "textSpacingContentLoss_severity_wordEnd_why": "Le mot se lit généralement encore à partir de ce qui reste visible, même si le texte n’est pas complet.",
       "textSpacingContentLoss_severity_partlyCut_when": "Une ligne dépasse le bord de sa boîte de moins de la moitié de sa taille.",
-      "textSpacingContentLoss_severity_partlyCut_why": "Si elle ne se lit pas, seule une partie de ses lettres est perdue, pas des mots entiers.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Seule une partie des lettres de la ligne est coupée, et le texte reste en général lisible.",
       "textSpacingContentLoss_severity_contentLost_when": "Un mot entier ou plus, un chiffre ou un symbole, ou tout le texte est coupé, ou du texte est dessiné sur un autre texte ou hors d’atteinte.",
       "textSpacingContentLoss_severity_contentLost_why": "Des mots, des nombres ou des libellés entiers ne se lisent plus avec l’espacement dont une personne a besoin.",
       "textSpacingContentLoss_severity_spacingBlocked_when": "Une feuille de style impose un espacement avec !important.",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "L’espacement propre d’une personne ne peut pas s’appliquer à ce texte, qui ne peut donc pas être rendu lisible ainsi.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Les personnes qui élargissent l’espacement du texte pour lire, comme beaucoup de personnes dyslexiques, ne peuvent pas l’élargir pour ce texte avec des outils qui modifient le style de la page, mais il reste lisible tel quel.",
       "textSpacingContentLoss_severity_notChecked_when": "L’espacement n’a pas pu être appliqué, ou tout le texte n’a pas été mesuré.",
-      "textSpacingContentLoss_severity_notChecked_why": "Un texte non vérifié pourrait être coupé n’importe où, aussi gravement que n’importe quel autre.",
+      "textSpacingContentLoss_severity_notChecked_why": "Une partie du texte n’a pas été vérifiée : des mots peuvent y être coupés pour les personnes qui élargissent l’espacement du texte.",
       "metaRefreshNoExceptions_title": "La page ne doit pas utiliser un rafraîchissement meta minuté (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "La page se recharge ou redirige d’elle-même après un délai de plus de 20 heures.",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "Un changement aussi lointain n’interrompt presque personne, même s’il se produit toujours sans que l’utilisateur le demande.",
@@ -146202,7 +146380,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "Ce lien dans un bloc de texte se distingue du texte environnant uniquement par sa couleur, à {{ratio}}:1 avant que l’opacité d’un ancêtre n’estompe les deux, ce qui les rapproche. Cela ne suffit que si les couleurs telles qu’elles sont affichées atteignent encore 3:1 et que le survol et le focus du lien affichent aussi un indice autre que la couleur, comme un soulignement.",
       "noAutoplayAudio_title": "Un audio en lecture automatique devrait proposer un mécanisme de pause/arrêt ou de contrôle du volume",
       "noAutoplayAudio_severity_soundUnstoppable_when": "Un son se lance de lui-même pendant plus de 3 secondes, sans contrôle sur la page pour le mettre en pause, l’arrêter ou en baisser le volume.",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "Les personnes utilisant un lecteur d’écran ne l’entendent plus par-dessus le son, et ne peuvent pas utiliser la page avant que le son ne s’arrête ou qu’elles ne la quittent.",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "Les personnes utilisant un lecteur d’écran l’entendent mal par-dessus le son, et ne peuvent l’arrêter qu’avec des commandes du système ou du navigateur difficiles à atteindre sans entendre.",
       "noAutoplayAudio_description": "Signale les éléments <audio>/<video> qui se lancent automatiquement sans être coupés et sans attribut controls natif, ainsi que les éléments <embed>, <object> ou <bgsound> susceptibles de jouer un son, pour vérifier à la main si le son dure plus de 3 secondes.",
       "noAutoplayAudio_summary_cantTell": "Cet élément lit du son automatiquement, sans moyen intégré de le mettre en pause, de l’arrêter ou d’en régler le volume.",
       "noAutoplayAudio_hint_cantTell": "S’il dure plus de 3 secondes, ajoutez l’attribut controls ou vos propres commandes, pour qu’on puisse le mettre en pause, l’arrêter ou en régler le volume indépendamment de celui du système.",
@@ -146220,7 +146398,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "noAutoplayAudio_lean_caution_obsolete": "Des navigateurs plus anciens le jouent encore.",
       "videoCaption_title": "Une vidéo préenregistrée devrait proposer des sous-titres complets",
       "videoCaption_severity_captionsMissing_when": "Une vidéo dont le son porte de l’information n’a pas de sous-titres pour sourds et malentendants (captions).",
-      "videoCaption_severity_captionsMissing_why": "Les personnes sourdes ou malentendantes ne reçoivent rien de ses dialogues ni de ses sons, sauf si une transcription ou une autre version est proposée ailleurs.",
+      "videoCaption_severity_captionsMissing_why": "Les personnes sourdes ou malentendantes manquent les dialogues et les sons de la vidéo, sauf si une transcription ou une version sous-titrée est proposée ailleurs.",
       "videoCaption_severity_captionsIncomplete_when": "Les sous-titres d’une vidéo, pour sourds et malentendants ou subtitles, omettent des dialogues, qui parle ou des sons importants.",
       "videoCaption_severity_captionsIncomplete_why": "Les personnes sourdes ou malentendantes suivent l’essentiel de la vidéo, mais manquent ce que les sous-titres omettent.",
       "videoCaption_description": "Pose une question sur chaque <video> : sans enfant <track kind=\"captions\">, s’il a une piste audio qui demande des sous-titres pour sourds et malentendants (une piste de sous-titres seule peut n’être qu’une traduction) ; avec un, si ses sous-titres sont complets et correspondent à l’audio.",
@@ -146264,7 +146442,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "identicalLinksSamePurpose_lean_caution_genericName": "Des adresses différentes peuvent désigner une même ressource, comme un miroir ou une version traduite.",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription doivent avoir un équivalent non braille",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "aria-braillelabel sur un élément sans autre nom accessible, ou aria-brailleroledescription sans aria-roledescription.",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "Le texte braille ne remplace rien : une personne utilisant la synthèse vocale, ou le braille là où il n’est pas pris en charge, n’en reçoit ni libellé ni description de rôle, même si le rôle et le contenu de l’élément restent.",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "Une personne utilisant un lecteur d’écran en synthèse vocale, ou le braille là où il n’est pas pris en charge, n’en reçoit ni libellé ni description de rôle.",
       "ariaBrailleEquivalent_description": "Vérifie que les éléments utilisant aria-braillelabel ont aussi un nom accessible ordinaire, et que ceux utilisant aria-brailleroledescription ont aussi aria-roledescription.",
       "ariaBrailleEquivalent_summary_fail_label": "Cet élément a aria-braillelabel mais pas de nom accessible, son équivalent non braille.",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel est un complément spécifique au braille, pas un remplacement — donnez aussi un nom accessible à l’élément (par exemple un texte visible, aria-label ou aria-labelledby).",
@@ -146289,7 +146467,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaConditionalAttr_lean_caution_shown": "Le texte affiché peut être une indication permanente plutôt qu’une erreur.",
       "ariaCheckedStateMismatch_title": "L’aria-checked d’une case à cocher/d’un bouton radio natif devrait correspondre à son état réel",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "Les technologies d’assistance annoncent l’état que donne aria-checked, et non celui de la case à cocher ou du bouton radio.",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Une personne qui utilise un lecteur d’écran peut entendre un état erroné et doit vérifier son choix autrement, même si le contrôle fonctionne.",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "Une personne qui utilise un lecteur d’écran entend un état erroné, et peut laisser un mauvais choix si elle ne le vérifie pas autrement.",
       "ariaCheckedStateMismatch_description": "Signale un <input type=\"checkbox\">/<input type=\"radio\"> natif dont la valeur explicite d’aria-checked ne correspond pas à son état réel (coché/indéterminé), pour une vérification manuelle.",
       "ariaCheckedStateMismatch_summary_cantTell": "La valeur d’aria-checked de cet élément ne correspond pas à son état réel (coché/indéterminé).",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "Cet <input type=\"{{type}}\"> a aria-checked=\"{{written}}\", mais il est coché.",
@@ -146379,7 +146557,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "Une analyse faite pendant une mise à jour de la page peut saisir le champ avant qu’un script n’ajoute le message.",
       "labelForValid_title": "L’attribut for d’un libellé devrait nommer un contrôle qu’il peut libeller",
       "labelForValid_severity_labelsNothing_when": "L’attribut for du libellé ne nomme aucun élément, ou un élément qui ne peut pas être libellé.",
-      "labelForValid_severity_labelsNothing_why": "Cliquer sur le libellé ne donne le focus à rien ; un champ resté sans nom est évalué par les règles qui vérifient les noms.",
+      "labelForValid_severity_labelsNothing_why": "Cliquer sur le libellé ne mène à aucun champ : les personnes qui comptent sur sa zone de clic plus grande, comme beaucoup de personnes à la dextérité réduite, doivent viser le champ lui-même.",
       "labelForValid_description": "Signale, pour revue manuelle, un libellé dont l’attribut for ne nomme aucun élément, ou un élément qui ne peut pas être libellé, de sorte qu’il ne libelle rien.",
       "labelForValid_summary_cantTell_missing": "Le for=\"{{for}}\" de ce libellé ne nomme aucun élément : il ne libelle rien.",
       "labelForValid_summary_cantTell_notLabelable": "Le for=\"{{for}}\" de ce libellé nomme un <{{element}}>, qui ne peut pas être libellé : il ne libelle rien.",
@@ -146388,7 +146566,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelForValid_lean_why_targetMissing": "L’attribut for du label ne désigne aucun élément : le label n’étiquette rien.",
       "controlNameTitleOnly_title": "Un bouton ou un lien ne devrait pas tirer son nom uniquement de son title",
       "controlNameTitleOnly_severity_titleOnlyName_when": "Le seul nom du bouton ou du lien est son title.",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "Les lecteurs d’écran lisent le nom, mais les personnes qui utilisent le clavier ou un écran tactile ne le voient jamais et se fient à ce que montre le contrôle.",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "Les personnes voyantes qui utilisent le clavier, un écran tactile ou la commande vocale ne voient jamais le nom, et doivent deviner d’après son icône ce que fait le contrôle.",
       "controlNameTitleOnly_description": "Signale un bouton ou un lien dont le seul nom accessible est son attribut title, affiché seulement au survol de la souris, pour revue manuelle.",
       "controlNameTitleOnly_summary_cantTell_button": "Le seul nom de ce bouton est son title, affiché seulement au survol de la souris.",
       "controlNameTitleOnly_summary_cantTell_link": "Le seul nom de ce lien est son title, affiché seulement au survol de la souris.",
@@ -146401,7 +146579,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_severity_partRotated_when": "Une règle de style pour une orientation fait pivoter d’un quart de tour un élément qui ne contient pas le contenu de la page.",
       "cssOrientationLock_severity_partRotated_why": "Pour les personnes dont l’appareil est fixé dans cette orientation, seule cette partie apparaît de côté ; le reste de la page se lit normalement.",
       "cssOrientationLock_severity_notChecked_when": "Certaines feuilles de style n’ont pas pu être lues.",
-      "cssOrientationLock_severity_notChecked_why": "Une feuille de style non lue pourrait faire pivoter la page de côté pour les personnes dont l’appareil est fixé dans une orientation.",
+      "cssOrientationLock_severity_notChecked_why": "Une feuille de style qui n’a pas pu être lue peut masquer ou faire pivoter du contenu pour les personnes dont l’appareil est fixé dans une orientation.",
       "cssOrientationLock_description": "Vérifie qu’aucune règle @media (orientation: portrait|landscape) ne définit un transform: rotate(...) sur la page, une technique connue pour contourner l’orientation de l’appareil, et pose la question pour toute règle de ce type qui masque le contenu principal de la page.",
       "cssOrientationLock_summary_fail": "Une media query « {{mediaText}} » fait pivoter « {{selectorText}} », verrouillant la page à une seule orientation.",
       "cssOrientationLock_summary_fail_unknownSelector": "Une media query \"{{mediaText}}\" fait pivoter un élément sans sélecteur lisible et verrouille la page dans une seule orientation.",
@@ -146423,7 +146601,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_lean_why_fontSheets": "Chaque feuille de style illisible provient d’un service de polices web, qui ne fournit que des définitions de polices.",
       "ariaText_title": "Les éléments role=\"text\" ne devraient avoir aucun descendant focalisable",
       "ariaText_severity_focusableInside_when": "Du contenu à l’intérieur d’un élément role=\"text\" peut recevoir le focus clavier.",
-      "ariaText_severity_focusableInside_why": "Un lecteur d’écran qui respecte role=\"text\" peut lire le contrôle qu’il contient comme du simple texte, même s’il reste atteignable et utilisable.",
+      "ariaText_severity_focusableInside_why": "Un lecteur d’écran qui respecte role=\"text\" peut lire le contrôle qu’il contient comme du simple texte, et la personne qui l’utilise peut ignorer que c’est un contrôle, même s’il reste atteignable.",
       "ariaText_description": "Vérifie que les éléments ayant role=\"text\" ne contiennent aucun descendant focalisable (lien, bouton, contrôle de formulaire, tabindex, iframe, ou contenteditable).",
       "ariaText_summary_cantTell": "Cet élément avec role=\"text\" contient quelque chose qui peut recevoir le focus.",
       "ariaText_summary_cantTell_focusable": "Cet élément avec role=\"text\" contient un élément focalisable {{focusable}}, que role=\"text\" réduit à du texte brut.",
@@ -146516,7 +146694,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_lean_caution_layout": "Un tableau de données peut contenir des images ou des contrôles dans ses cellules, comme une liste de produits.",
       "movingContentPausable_title": "Un contenu qui bouge de lui-même devrait pouvoir être mis en pause, arrêté ou masqué",
       "movingContentPausable_severity_cannotStop_when": "Un contenu se met à bouger de lui-même, plus de cinq secondes ou sans fin, et ne peut être ni mis en pause, ni arrêté, ni masqué.",
-      "movingContentPausable_severity_cannotStop_why": "Les personnes facilement distraites lisent plus difficilement le reste de la page, et le contenu en mouvement est lui-même difficile à lire, mais la page reste utilisable.",
+      "movingContentPausable_severity_cannotStop_why": "Les personnes ayant des difficultés d’attention ou de lecture lisent difficilement le contenu en mouvement et la page qui l’entoure.",
       "movingContentPausable_description": "Interroge sur les éléments animés au chargement de la page, plus de cinq secondes ou sans fin : leur mouvement peut-il être mis en pause, arrêté ou masqué ?",
       "movingContentPausable_summary_cantTell_loops": "Cet élément <{{element}}> bouge de lui-même sans fin{{#name}} (animation « {{name}} »){{/name}}.",
       "movingContentPausable_summary_cantTell_long": "Cet élément <{{element}}> bouge de lui-même plus de cinq secondes{{#name}} (animation « {{name}} »){{/name}}.",
@@ -146541,7 +146719,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotRemovedByScript_lean_caution_moves": "Un champ peut renvoyer volontairement le focus vers la commande qui le modifie, comme un sélecteur de date personnalisé.",
       "mouseOnlyEventHandlers_title": "Les gestionnaires d’événements réservés au pointeur devraient avoir un équivalent accessible au clavier",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "Un gestionnaire de pointeur de l’élément fait quelque chose qu’on ne peut pas déclencher au clavier : il n’y a pas de gestionnaire de touches, ou l’élément ne peut pas recevoir le focus pour l’exécuter.",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Les personnes utilisant le clavier ne peuvent pas du tout se servir de cette fonction, et n’ont pas d’autre moyen d’y accéder.",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "Une personne qui n’utilise que le clavier ne peut pas déclencher cette action sur l’élément.",
       "mouseOnlyEventHandlers_description": "Signale les éléments ayant un gestionnaire d’événement réservé au pointeur (onmouseover, onmouseout, onmousedown, onmouseup, ondblclick, onmousemove, onmouseenter, onmouseleave), en ligne ou, avec le hook d’écouteurs, ajouté par script, sans équivalent accessible au clavier (onkeydown/onkeyup/onkeypress/onfocus/onblur), pour une vérification manuelle.",
       "mouseOnlyEventHandlers_summary_cantTell": "Cet élément a {{attrs}} mais aucun gestionnaire équivalent accessible au clavier.",
       "mouseOnlyEventHandlers_hint_cantTell": "Vérifiez au clavier si ce comportement peut être déclenché : un gestionnaire clavier ajouté par script compte, et un simple effet visuel au survol n’en demande aucun. Sinon, ajoutez une gestion du clavier qui fait la même chose (onkeydown, ou onfocus/onblur pour un comportement au survol).",
@@ -146553,7 +146731,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "Le gestionnaire peut ne faire que dessiner un effet ou suivre le pointeur, ou une autre commande peut offrir la même fonction.",
       "clickHandlerKeyboardOperable_title": "Les gestionnaires de clic sur des éléments qui ne sont pas des contrôles natifs doivent fonctionner au clavier",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "Un élément doté d’une action au clic ne peut pas recevoir le focus clavier, ou Entrée et Espace n’atteignent aucun gestionnaire : le clavier ne peut pas exécuter l’action.",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "Une personne qui n’utilise que le clavier ne peut pas du tout exécuter l’action, ni donc achever la tâche qu’elle sert.",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "Une personne qui n’utilise que le clavier ne peut pas déclencher cette action sur l’élément.",
       "clickHandlerKeyboardOperable_description": "Vérifie qu’un élément qui n’est pas un contrôle natif et a un gestionnaire de clic (un onclick en ligne, ou un écouteur de clic relevé par le hook d’écouteurs) peut recevoir le focus clavier et qu’un gestionnaire de touches, sur lui, un ancêtre ou un descendant, reçoit ses touches, afin qu’un utilisateur du clavier puisse exécuter ce qu’exécute un clic.",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "Cet élément <{{element}}> exécute un gestionnaire de clic et reçoit le focus clavier, mais n’a aucun gestionnaire de touches qui lui soit propre : Entrée et Espace risquent de ne rien faire.",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Vérifiez qu’Entrée (et Espace, pour un bouton) fait ce que fait un clic. Sinon, utilisez un <button> ou un <a href> natif, ou gérez keydown pour ces touches.",
@@ -146584,7 +146762,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "Gérez keydown pour que les touches auxquelles répond un {{role}} (Entrée et Espace, et les flèches de son composant) fassent ce que fait un clic.",
       "headingQuality_title": "Le texte du titre devrait être descriptif, plutôt qu’un texte provisoire",
       "headingQuality_severity_notDescriptive_when": "Le texte du titre est un texte provisoire, un nom de fichier ou une adresse web, et non une description de ce qui suit.",
-      "headingQuality_severity_notDescriptive_why": "La section peut toujours être trouvée et lue ; son titre ne dit simplement pas ce qu’elle contient.",
+      "headingQuality_severity_notDescriptive_why": "Les personnes utilisant un lecteur d’écran qui naviguent par titres ne savent pas, d’après le titre, ce que contient la section, et doivent commencer à la lire pour le découvrir.",
       "headingQuality_description": "Signale les titres dont le nom accessible est un texte de remplacement plutôt qu’une description du contenu qui suit : un mot générique (« Titre », « Sans titre »), un emplacement de gabarit numéroté (« Section 2 »), un nom de fichier ou une URL. Les formules anglaises sont toujours reconnues, et les formules allemandes, espagnoles, françaises ou japonaises lorsque le titre est dans cette langue.",
       "headingQuality_summary_cantTell_placeholder": "Le nom accessible de ce titre (« {{name}} ») est un texte de remplacement, pas une description du contenu qu’il introduit.",
       "headingQuality_summary_cantTell_filename": "Le nom accessible de ce titre (\"{{name}}\") est un nom de fichier plutôt qu’une description du contenu qu’il introduit.",
@@ -146598,7 +146776,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_severity_purposeUnclear_when": "Le nom du lien est une formule générique ou un simple format de fichier, et rien autour ne dit où il mène.",
       "linkNameQuality_severity_purposeUnclear_why": "Les personnes utilisant un lecteur d’écran ne savent pas où mène le lien sans le suivre, et doivent tâtonner pour trouver le bon.",
       "linkNameQuality_severity_contextOnly_when": "Le nom du lien est une formule générique, et seul le texte autour dit où il mène.",
-      "linkNameQuality_severity_contextOnly_why": "On trouve où mène le lien grâce au texte qui l’entoure ; seules les personnes qui listent les liens à part ne le savent pas.",
+      "linkNameQuality_severity_contextOnly_why": "Les personnes utilisant un lecteur d’écran qui parcourent une liste des liens, hors contexte, ne savent pas où mène celui-ci.",
       "linkNameQuality_description": "Signale les liens dont le nom accessible complet est une formule connue comme non descriptive (ex. « cliquez ici », « en savoir plus », « plus ») ou un simple nom de format de fichier (ex. « HTML », « PDF ») sans contexte proche indiquant la destination du lien, pour une vérification manuelle visant à déterminer si l’objet du lien est clair. Les formules anglaises sont toujours reconnues, et les formules allemandes, espagnoles, françaises ou japonaises lorsque le lien est dans cette langue.",
       "linkNameQuality_summary_cantTell": "Le nom de ce lien (\"{{name}}\") est une formule générique qui ne dit pas où il mène.",
       "linkNameQuality_hint_cantTell": "Faites dire au texte du lien où il mène ou ce qu’il fait, comme « Télécharger le guide tarifaire 2026 » plutôt que « Télécharger », ou vérifiez que le texte autour le précise déjà.",
@@ -146614,7 +146792,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Le nom du lien est une formule générique ou un simple format de fichier, et rien autour ne dit où il mène.",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Les personnes utilisant un lecteur d’écran ne savent pas où mène le lien sans le suivre, et doivent tâtonner pour trouver le bon.",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "Le nom du lien est une formule générique, et seul le texte autour dit où il mène.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "On trouve où mène le lien grâce au texte qui l’entoure ; seules les personnes qui listent les liens à part ne le savent pas.",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "Les personnes utilisant un lecteur d’écran qui parcourent une liste des liens, hors contexte, ne savent pas où mène celui-ci.",
       "linkNameQualityLinkOnly_description": "Signale les liens dont le nom accessible complet est une formule générique connue (p. ex. « cliquez ici », « lire la suite ») que seul le texte qui les entoure explique, pour vérifier manuellement si le texte du lien suffit à lui seul à en indiquer le but.",
       "linkNameQualityLinkOnly_summary_cantTell": "Le nom de ce lien (\"{{name}}\") est une formule générique qui ne dit pas où il mène.",
       "linkNameQualityLinkOnly_hint_cantTell": "Faites dire au texte du lien où il mène ou ce qu’il fait, comme « Télécharger le guide tarifaire 2026 » plutôt que « Télécharger », ou vérifiez que le texte autour le précise déjà.",
@@ -146666,7 +146844,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "reflowHorizontalScroll_lean_caution_unattributed": "Aucun élément n’a pu être nommé : le débordement peut venir d’une marge, d’un contenu généré ou d’un shadow root fermé. Vérifiez que le défilement horizontal montre du contenu.",
       "resizeTextContentLoss_title": "Le texte n’est pas rogné à 640 pixels CSS de large (zoom à 200 %)",
       "resizeTextContentLoss_severity_partlyCut_when": "Une ligne dépasse le bord de la boîte qui la masque de moins de la moitié de sa taille.",
-      "resizeTextContentLoss_severity_partlyCut_why": "Si elle ne se lit pas, seule une partie de ses lettres est perdue, pas des mots entiers.",
+      "resizeTextContentLoss_severity_partlyCut_why": "Seule une partie des lettres de la ligne est coupée, et le texte reste en général lisible.",
       "resizeTextContentLoss_severity_contentLost_when": "Au moins une demi-ligne se trouve au-delà du bord de la boîte qui la masque, ou la boîte raccourcit le texte par des points de suspension ou une limite de lignes.",
       "resizeTextContentLoss_severity_contentLost_why": "Des mots du texte ne se lisent plus au zoom dont une personne a besoin.",
       "resizeTextContentLoss_description": "Dans une zone d’affichage de 640 pixels CSS de large ou moins, comme une fenêtre de 1280 pixels affiche une page zoomée à 200 %, mesure chaque texte placé dans une boîte qui masque son débordement, et pose la question pour le texte que la boîte rogne ou raccourcit par des points de suspension ou une limite de lignes, pour une vérification manuelle de la perte de contenu.",
@@ -146910,7 +147088,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "embed_textAltPresent_hint_fail_alt": "alt=\"{{alt}}\" は読まれません。<embed> には alt 属性がありません。そのテキストを aria-label に移してください。",
       "img_altQuality_title": "<img> の代替テキストが適切であること (手動確認)",
       "img_altQuality_severity_notEquivalent_when": "代替テキストが、画像の内容を伝えていない。または、リンクやボタンの唯一のコンテンツである画像の場合、コントロールの働きを伝えていない。",
-      "img_altQuality_severity_notEquivalent_why": "スクリーンリーダー利用者は、画像が伝える内容やコントロールの働きを得られず、見える人から教わるしかありません。",
+      "img_altQuality_severity_notEquivalent_why": "スクリーンリーダー利用者は、近くのテキストが同じことを伝えていない限り、画像が伝える内容を得られません。",
       "img_altQuality_description": "空でない代替テキストを持つ <img> 要素を検出し、その内容が適切かを人が確認できるようにします。代替テキストがファイル名、Web アドレス、仮の文字列のように見える場合、「〜の画像」のように画像であることを述べている場合、非常に長い場合は、そのことも伝えます。",
       "img_altQuality_summary_cantTell": "この画像の alt テキストが正確で、文脈に合っているか確認してください。",
       "img_altQuality_hint_cantTell": "alt テキストは、このページでその画像が伝える情報や役割を表すものにしてください。近くのテキストの繰り返しや、ファイル名のような文字列は避けます。",
@@ -146936,7 +147114,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textAlternative_hint_cantTellTooLong": "テキストによる代替は一続きに読み上げられ、途中を行き来できません。グラフや図のように長い説明が必要な画像では、テキストによる代替は短くし、詳細はページ上のテキストかリンク先の説明で示してください。短い引用文のように、画像自体がそれだけの文字を含む場合は、長くても構いません。",
       "img_altDecorative_title": "支援技術から除外された <img>/<canvas>/<svg> が装飾であること (手動確認)",
       "img_altDecorative_severity_notDecorative_when": "支援技術から隠された画像が情報を伝えている。",
-      "img_altDecorative_severity_notDecorative_why": "スクリーンリーダー利用者は画像が伝える内容を得られず、見える人から教わるしかありません。",
+      "img_altDecorative_severity_notDecorative_why": "スクリーンリーダー利用者は、近くのテキストが同じことを伝えていない限り、画像が伝える内容を得られません。",
       "img_altDecorative_severity_controlUnnamed_when": "隠された画像が、ほかに名前のないリンクやボタンの唯一のコンテンツである。",
       "img_altDecorative_severity_controlUnnamed_why": "スクリーンリーダー利用者は、そのリンクやボタンが何をするのか知らされず、使うかどうかを選べません。",
       "img_altDecorative_description": "アクセシビリティツリーから除外されている <img>、<canvas>、<svg> 要素 (aria-hidden、role=\"none\"/\"presentation\"、空の alt、ラベルのない svg/canvas) を検出し、純粋な装飾かどうかを人が確認できるようにします。",
@@ -146991,7 +147169,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "inputImage_altDecorative_lean_why": "この名前はファイル名、Web アドレス、または汎用的な語であり、ボタンの働きを伝えません。",
       "canvas_textAltQuality_title": "<canvas> のテキストによる代替が適切であること (手動確認)",
       "canvas_textAltQuality_severity_notEquivalent_when": "canvas のテキストによる代替が、表示内容や働きを伝えていない。",
-      "canvas_textAltQuality_severity_notEquivalent_why": "canvas を見られない人はその内容を得られず、見える人から教わるしかありません。",
+      "canvas_textAltQuality_severity_notEquivalent_why": "スクリーンリーダー利用者は、近くのテキストが同じことを伝えていない限り、canvas が伝える内容を得られません。",
       "canvas_textAltQuality_description": "テキストによる代替が検出された <canvas> 要素を示し、同等性と適切さを人が確認できるようにします。",
       "canvas_textAltQuality_summary_cantTell": "この <canvas> のテキストによる代替が、表示内容を伝えているか確認してください。",
       "canvas_textAltQuality_summary_cantTell_name": "この <canvas> のテキストによる代替「{{name}}」が、表示内容を伝えているか確認してください。",
@@ -147063,7 +147241,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "manualReview_summary_cantTell": "キーボード操作とフォーカス順序を手作業で確認してください。",
       "manualReview_title": "手動確認: キーボード操作とフォーカス順序",
       "manualReview_severity_keyboardReview_when": "人による確認で、キーボードで使えない箇所、読む順序に沿わないフォーカス順序、または見えないフォーカスが見つかります。",
-      "manualReview_severity_keyboardReview_why": "確認の対象は、わかりにくいフォーカス順序からキーボードで到達できないコントロールまで幅があるため、このチェックリストはその中間とし、見つかった問題はそれぞれ個別に評価します。",
+      "manualReview_severity_keyboardReview_why": "キーボード利用者は、ページの一部にまったく到達できないか操作できない、フォーカスを見失う、または読む順序に沿わないコントロールに出会うことがあります。",
       "formControlLabelQuality_title": "フォームフィールドのラベルは内容がわかり、互いに区別できることが望ましい",
       "formControlLabelQuality_severity_placeholderLabel_when": "フィールドの表示ラベルが「label」や「enter text」のようなテンプレートの文字列で、フィールドの説明になっていない。",
       "formControlLabelQuality_severity_placeholderLabel_why": "フィールドが何を求めているのか誰にもわからず、何を入力するか推測するしかありません。",
@@ -147084,8 +147262,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formControlLabelQuality_lean_why_duplicateFields": "ラベルを共有するフィールドは同じフォーム内の名前の異なる別々のフィールドで、見た目で区別できるものがありません。",
       "formControlLabelQuality_lean_caution_duplicateFields": "スタイル付きのブロック内の見出しなど、このルールが読まない表示テキストでフィールドが区別されている可能性があります。",
       "formControl_programmaticLabelQuality_title": "フォームコントロールには画面に表示されるラベルがあることが望ましい",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "入力中にフィールドのラベルが表示されない。名前は aria-label、隠れた要素、title、またはプレースホルダーから来ている。",
-      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "スクリーンリーダーは名前を読み上げますが、画面を見ている人は周囲の内容から何を入力するか判断する必要があります。",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_when": "フィールドのラベルはプレースホルダーだけで、入力を始めると消えます。",
+      "formControl_programmaticLabelQuality_severity_placeholderOnly_why": "ラベルは入力を始めるまで表示されますが、その後、画面を見ている人は覚えておくか、フィールドを空にして読み直す必要があります。",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_when": "フィールドにラベルが表示されない。名前は aria-label、隠れた要素、または title だけから来ている。",
+      "formControl_programmaticLabelQuality_severity_noVisibleLabel_why": "スクリーンリーダーは名前を読み上げますが、画面を見ている人にはラベルがなく、周囲の内容から何を入力するか判断する必要があります。",
       "formControl_programmaticLabelQuality_description": "アクセシブルな名前が placeholder、title、aria-label、または非表示のテキストだけを参照する aria-labelledby から取得されているフォームコントロールを検出します。これらはいずれも画面に表示されるラベルではありません。表示される <label>、または表示されているテキストを参照する aria-labelledby の使用を推奨します。",
       "formControl_programmaticLabelQuality_summary_cantTell": "このフォーム項目のラベルは {{method}} 属性だけです。",
       "formControl_programmaticLabelQuality_hint_cantTell": "常に表示される <label> を付けるか、aria-labelledby で表示テキストを参照してください。placeholder は入力を始めると消え、title はマウスを重ねたときにしか表示されません。",
@@ -147111,7 +147291,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "html_lang_attr_hint_invalid_alpha3": "「{{subtag}}」は 3 文字の ISO 639-2 コードです。lang 属性ではその言語の 2 文字のコードを使います: <html lang=\"{{suggestion}}\">。",
       "mediaTranscriptPresent_title": "時間ベースのメディア: トランスクリプトまたはテキストによる代替の手がかり",
       "mediaTranscriptPresent_severity_alternativeMissing_when": "<audio> または <video> にトランスクリプトなどのテキストによる代替がないか、それらしいリンクがその代替ではありません。",
-      "mediaTranscriptPresent_severity_alternativeMissing_why": "音声を聞けない、または動画を見られない利用者は、別の場所で見つけるか問い合わせない限り、その内容をまったく得られません。",
+      "mediaTranscriptPresent_severity_alternativeMissing_why": "音声を聞けない人、または動画を見たり聞いたりできない人は、テキスト版がほかで提供されていない限り、その内容を得られません。",
       "mediaTranscriptPresent_description": "トランスクリプトやその他のテキストによる代替の存在が、ページのコンテンツから十分に裏付けられない音声要素と動画要素を検出します。このルールは慎重な判定を行い、手がかりが見つからない場合や検証できない場合は cantTell を報告します。",
       "mediaTranscriptPresent_summary_cantTell_missing": "この <{{element}}> の書き起こしやその他のテキストによる代替が、ページ上に見つかりませんでした。",
       "mediaTranscriptPresent_hint_cantTell_missing": "収録済みの音声のみ・映像のみのメディアには、明確にそれとわかるトランスクリプトまたはその他のテキストによる代替を提供してください (見出し「トランスクリプト」のついたセクションやリンクを表示するなど)。メディア自体がページ上のテキストの代替であり、そのことが明示されている場合、トランスクリプトは不要です。",
@@ -147120,7 +147300,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mediaTranscriptPresent_hint_cantTell_unverified": "明確にそれとわかるトランスクリプトまたはその他のテキストによる代替が用意され、ページ上でメディアと視覚的またはプログラム的に関連付けられているか確認してください。メディア自体がページ上のテキストの代替であり、そのことが明示されている場合、トランスクリプトは不要です。",
       "pageTitlePresent_title": "ページに空でないタイトルがあること",
       "pageTitlePresent_severity_noTitle_when": "ページに title 要素がないか、タイトルが空または空白だけです。",
-      "pageTitlePresent_severity_noTitle_why": "スクリーンリーダーの利用者にはページを開いても名前が読み上げられず、誰もタブ、ウィンドウ、履歴の中でページを見分けられないため、ページを見つけて確かめるには内容を読む必要があります。",
+      "pageTitlePresent_severity_noTitle_why": "スクリーンリーダーの利用者にはページを開いても名前が読み上げられず、タブを切り替える人にはアドレスしか見えないため、ページを確かめるには内容を読む必要があります。",
       "pageTitlePresent_description": "ページに空でない <title> 要素があるかを確認します。",
       "pageTitlePresent_summary_fail": "このページにはタイトルがないか、タイトルが空です。",
       "pageTitlePresent_hint_fail": "ページの内容や目的を伝える <title> を追加してください。",
@@ -147229,7 +147409,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_hint_cantTell_pseudoElementColor": "ウィンドウの大きさを変えて {{pseudoElement}} がどの単語を描画するか確認し、そこでそれぞれの色が必要な比に達しているか確かめてください。達していない色があれば変更してください。",
       "contrastMinimum_hint_cantTell_outline": "拡大して、各文字の大部分を形作っている色を背景に対して測定してください。{{threshold}}:1 が必要です。",
       "contrastEnhanced_title": "テキストが高度な色のコントラスト (AAA) を満たしていること",
-      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストはそのサイズに必要な高度なコントラスト比を下回っていますが、3:1 には達しています。",
+      "contrastEnhanced_severity_meetsMinimum_when": "テキストは、WCAG 1.4.3 がレベル AA でそのサイズのテキストに求めるコントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
+      "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人も含め、ほとんどの人は WCAG がレベル AA で求めるコントラストのテキストを読めます。コントラストが高ければ読みやすくなるだけです。",
+      "contrastEnhanced_severity_reachesThreeToOne_when": "テキストは 3:1 に達していますが、WCAG 1.4.3 がレベル AA で大きくないテキストに求める 4.5:1 には達していません。",
       "contrastEnhanced_severity_reachesThreeToOne_why": "読むことはできますが、ロービジョンの人には負担がかかります。WCAG が大きなテキストとグラフィックに求める 3:1 は満たしています。",
       "contrastEnhanced_severity_belowThreeToOne_when": "テキストのコントラスト比が 3:1 未満です。",
       "contrastEnhanced_severity_belowThreeToOne_why": "ロービジョンの人の多くは、拡大したり色を変えたりしなければ読めません。WCAG がテキストに求める最も低いコントラストである 3:1 を下回っています。",
@@ -147273,7 +147455,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "roleImg_textAlternativePresent_hint_fail_textInside": "テキスト「{{text}}」は名前になりません。role=\"{{role}}\" は内容をスクリーンリーダーから隠します。そのテキストを aria-label に入れてください。",
       "roleImg_textAlternativePresent_hint_fail_imgInside": "中の <img alt=\"{{alt}}\"> は名前になりません。role=\"{{role}}\" は内容をスクリーンリーダーから隠します。alt テキストをこの要素の aria-label に移すか、role を削除してください。",
       "targetSizeMinimum_title": "ポインターのターゲットは 24×24px 以上の大きさか、ほかのターゲットとの間に十分な間隔が必要",
-      "targetSizeMinimum_severity_underMinimum_when": "ポインターで押せるターゲットの部分に、WCAG 2.5.8 が定める 24×24 CSS px の正方形が収まりません。",
+      "targetSizeMinimum_severity_underMinimum_when": "ターゲットに 24×24 CSS px の正方形が収まらず、間隔の例外が適用されるには別のターゲットに近すぎます。",
       "targetSizeMinimum_severity_underMinimum_why": "震えがある人や細かい操作が難しい人は、よく押し損ねたり隣のターゲットを押したりして、使うまでに何度も試す必要があります。",
       "targetSizeMinimum_severity_meetsMinimum_when": "ターゲットには WCAG 2.5.8 が求める 24×24 CSS px の正方形は収まりますが、このルールに設定された、より大きなサイズは収まりません。",
       "targetSizeMinimum_severity_meetsMinimum_why": "細かい操作が難しい人も含め、ほとんどの人は WCAG がレベル AA で求める大きさのターゲットを押せます。より大きければ押しやすくなるだけです。",
@@ -147359,7 +147541,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_severity_partly_when": "そのようなボックスの後ろに一部が隠れた状態で要素がフォーカスを受け取れるが、完全に隠れるものはない。",
       "focusNotObscuredMinimum_severity_partly_why": "フォーカスされた要素の一部は見えるので、画面を見てキーボードを使う人も、手間はかかりますが、たいていフォーカスの位置がわかります。",
       "focusNotObscuredMinimum_severity_behindModal_when": "モーダルダイアログが開いているのに、その後ろの要素がまだフォーカスを受け取れる。",
-      "focusNotObscuredMinimum_severity_behindModal_why": "フォーカスがダイアログから誰にも見えないコンテンツへ移り、画面を見てキーボードを使う人はフォーカスを見失います。",
+      "focusNotObscuredMinimum_severity_behindModal_why": "フォーカスがダイアログの下の要素へ移るため、画面を見てキーボードを使う人はフォーカスの位置が見えず、どこにいるかわからなくなります。",
       "focusNotObscuredMinimum_description": "タブ順序のどの要素も、固定ヘッダーやフッター、Cookie バナーなど、ページが定位置に保つコンテンツの後ろに完全に隠れたままフォーカスを受けないことを確認します。",
       "focusNotObscuredMinimum_summary_cantTell_entirely": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに完全に隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
       "focusNotObscuredMinimum_summary_cantTell_partly": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに一部隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
@@ -147374,7 +147556,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredEnhanced_severity_partly_when": "そのようなボックスの後ろに一部が隠れた状態で要素がフォーカスを受け取れるが、完全に隠れるものはない。",
       "focusNotObscuredEnhanced_severity_partly_why": "フォーカスされた要素の一部は見えるので、画面を見てキーボードを使う人も、手間はかかりますが、たいていフォーカスの位置がわかります。",
       "focusNotObscuredEnhanced_severity_behindModal_when": "モーダルダイアログが開いているのに、その後ろの要素がまだフォーカスを受け取れる。",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "フォーカスがダイアログから誰にも見えないコンテンツへ移り、画面を見てキーボードを使う人はフォーカスを見失います。",
+      "focusNotObscuredEnhanced_severity_behindModal_why": "フォーカスがダイアログの下の要素へ移るため、画面を見てキーボードを使う人はフォーカスの位置が見えず、どこにいるかわからなくなります。",
       "focusNotObscuredEnhanced_description": "タブ順序のどの要素も、固定ヘッダーやフッター、Cookie バナーなど、ページが定位置に保つコンテンツの後ろに一部でも隠れたままフォーカスを受けないことを確認します。",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに完全に隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに一部隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
@@ -147389,7 +147571,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_lean_caution_userOpened": "ユーザーがこのコンテンツを開き、Escape キーなどでフォーカスを移動せずに閉じられる場合は適合です。",
       "linkNamePresent_title": "リンクにアクセシブルな名前があること",
       "linkNamePresent_severity_nameMissing_when": "リンクにアクセシブルな名前がないか、名前を読み取れませんでした。",
-      "linkNamePresent_severity_nameMissing_why": "スクリーンリーダーの利用者はリンク先を周囲から推測するしかなく、音声入力の利用者は名前で呼び出せません。",
+      "linkNamePresent_severity_nameMissing_why": "リンクには名前がないため、スクリーンリーダーの利用者はリンク先がわからず、他のリンクから選ぶこともできません。音声入力の利用者は名前で呼び出せません。",
       "linkNamePresent_description": "リンクが空でないアクセシブルな名前を公開しているかを確認します。",
       "linkNamePresent_summary_fail": "このリンクにはアクセシブルな名前がありません。",
       "linkNamePresent_hint_fail": "リンクにテキストを入れるか、aria-label で名前を付けて、スクリーンリーダーの利用者がリンク先を分かるようにしてください。",
@@ -147399,7 +147581,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNamePresent_hint_cantTell_contentTooDeep": "ブラウザーのアクセシビリティツリーで名前を確認してください。ブラウザーもこれほど深い内容は読まないため、リンクに aria-label か、先頭近くに見えるテキストを付けてください。",
       "buttonNamePresent_title": "ボタンにアクセシブルな名前があること",
       "buttonNamePresent_severity_nameMissing_when": "ボタンにアクセシブルな名前がないか、名前を読み取れませんでした。",
-      "buttonNamePresent_severity_nameMissing_why": "スクリーンリーダーの利用者はボタンが何をするのかを周囲から推測するしかなく、音声入力の利用者は名前で呼び出せません。",
+      "buttonNamePresent_severity_nameMissing_why": "ボタンには名前がないため、スクリーンリーダーの利用者は押す前にその働きを知ることができず、音声入力の利用者は名前で呼び出せません。",
       "buttonNamePresent_description": "ボタンが空でないアクセシブルな名前を公開しているかを確認します。",
       "buttonNamePresent_summary_fail": "このボタンにはアクセシブルな名前がありません。",
       "buttonNamePresent_summary_fail_otherRole": "この <{{element}}> のロールは {{role}} で、アクセシブルな名前がありません。",
@@ -147435,7 +147617,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dialogNamePresent_hint_headingNoId": "見出し {{tag}}「{{text}}」がダイアログに関連付けられていません。見出しに id を付けてダイアログの aria-labelledby で参照し、スクリーンリーダーがその見出しを名前として読み上げるようにしてください。",
       "menuitemNamePresent_title": "メニュー項目にアクセシブルな名前があること",
       "menuitemNamePresent_severity_nameMissing_when": "メニュー項目にアクセシブルな名前がないか、名前を読み取れませんでした。",
-      "menuitemNamePresent_severity_nameMissing_why": "スクリーンリーダーの利用者はメニュー項目が何をするのかを周囲から推測するしかなく、音声入力の利用者は名前で呼び出せません。",
+      "menuitemNamePresent_severity_nameMissing_why": "メニュー項目には名前がないため、スクリーンリーダーの利用者は選ぶ前にその働きを知ることができず、音声入力の利用者は名前で呼び出せません。",
       "menuitemNamePresent_description": "メニュー項目 (チェックボックス型やラジオ型を含む role=\"menuitem*\") が、空でないアクセシブルな名前を公開しているかを確認します。",
       "menuitemNamePresent_summary_fail": "このメニュー項目にはアクセシブルな名前がありません。",
       "menuitemNamePresent_hint_fail": "支援技術から隠されていないテキストを表示するか、aria-label または aria-labelledby を指定してください。",
@@ -147640,7 +147822,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaDeprecatedRole_lean_why_nativeGeneric": "この要素はタグによってすでに generic なので、role=\"generic\" は公開される内容を何も変えません。",
       "ariaValidAttr_title": "aria-* 属性は ARIA で定義された実在の属性であること",
       "ariaValidAttr_severity_attrUnknown_when": "スペルミスなど、WAI-ARIA が定義していない aria-* 属性名です。",
-      "ariaValidAttr_severity_attrUnknown_why": "支援技術はこの属性を一切公開しないため、スクリーンリーダー利用者は、属性が伝えるはずだった名前、状態、プロパティを受け取れません。",
+      "ariaValidAttr_severity_attrUnknown_why": "支援技術はこの属性を無視するため、スクリーンリーダー利用者は属性が伝えるはずだったプロパティを受け取れませんが、要素とその内容は公開されたままです。",
       "ariaValidAttr_description": "DOM 内に存在するすべての aria-* 属性名が、WAI-ARIA 仕様で定義された実在の属性であるかを確認します。",
       "ariaValidAttr_summary_fail": "{{attr}} は認識されない ARIA 属性です。",
       "ariaValidAttr_hint_fail": "入力ミスであれば属性名を修正し、そうでなければ削除してください。",
@@ -147717,7 +147899,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaAllowedAttr_hint_cantTell_cellSelected": "cell は選択できません。aria-selected がサポートされるのは gridcell です。セルを選択できるなら table に role=\"grid\" を付け、そうでなければ aria-selected を削除してください。",
       "ariaProhibitedAttr_title": "名前付けを禁止しているロールに ARIA の名前付け属性を使用してはならない",
       "ariaProhibitedAttr_severity_labelProhibited_when": "ロール、またはロールがないことにより許可されていない要素に指定された aria-label、aria-labelledby、aria-roledescription です。",
-      "ariaProhibitedAttr_severity_labelProhibited_why": "支援技術がこの属性を読み上げない場合があり、スクリーンリーダー利用者はその内容を聞き逃すことがあります。この要素は名前を必要とするコントロールではありません。",
+      "ariaProhibitedAttr_severity_labelProhibited_why": "スクリーンリーダー利用者には属性が与えるラベルやロールの説明が読み上げられないことがありますが、要素の内容は読み上げられます。",
       "ariaProhibitedAttr_description": "仕様で ARIA による名前付けが明示的に禁止されている WAI-ARIA ロール (generic、emphasis、strong、paragraph など) に、aria-label/aria-labelledby が指定されていないかを確認します。",
       "ariaProhibitedAttr_summary_fail": "{{attr}} は role=\"{{role}}\" では禁止されています。",
       "ariaProhibitedAttr_summary_fail_implicitRole": "{{attr}} は <{{element}}> では禁止されています。そのロール {{role}} には名前を付けられません。",
@@ -147842,8 +148024,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "iframeNamePresent_hint_fail": "フレームの内容を伝える title 属性、aria-label、または aria-labelledby を追加してください。",
       "iframeNamePresent_hint_fail_nameAttr": "name=\"{{frameName}}\" はリンクやフォームの送信先を示すもので、スクリーンリーダーが読む名前ではありません。そのテキストを title 属性に入れてください。",
       "iframeTitleUnique_title": "フレームのタイトルの一意性（非推奨）",
-      "iframeTitleUnique_severity_titleShared_when": "複数のフレームが同じタイトルを持っています。",
-      "iframeTitleUnique_severity_titleShared_why": "スクリーンリーダーの利用者は名前でフレームを区別できず、目的のものを見つけるには一つずつ中に入って内容を読む必要があります。",
+      "iframeTitleUnique_severity_retired_when": "該当なし。このルールは非推奨で何も報告しない。同じ名前のフレームが同じコンテンツを埋め込んでいるかは identical-iframes-same-purpose が確認する。",
+      "iframeTitleUnique_severity_retired_why": "何も報告しないルールには、評価する検出結果がありません。",
       "iframeTitleUnique_description": "バージョン 1.8.0 で非推奨となり、このルールは常に notApplicable を返します。同じ名前のフレームが同じリソースを埋め込んでいるかは、identical-iframes-same-purpose が確認します。",
       "identicalIframesSamePurpose_title": "同じ名前のフレームが同じリソースを埋め込んでいること",
       "identicalIframesSamePurpose_severity_sameNameDifferentContent_when": "複数のフレームが同じアクセシブルな名前を持ちながら、異なるリソース、または比較できなかったリソースを埋め込んでいます。",
@@ -147910,7 +148092,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaHiddenBody_hint_failHtml": "<html> から aria-hidden を削除してください。特定の要素を隠す意図だった場合は、その要素に指定してください。",
       "listChildrenValid_title": "リストの直接の子はリスト項目のみであること",
       "listChildrenValid_severity_notListItem_when": "リストに、リスト項目でないものが含まれています: 別の要素、テキスト、またはロールが listitem を置き換えている li。",
-      "listChildrenValid_severity_notListItem_why": "スクリーンリーダーの利用者には誤った項目数が伝わるか、どの項目にも属さないコンテンツに出会うため、リストの長さやまとまりは全体を読み通さないと分かりません。",
+      "listChildrenValid_severity_notListItem_why": "スクリーンリーダーの利用者には誤った項目数が伝わったり、どの項目にも属さないコンテンツに出会ったりすることがありますが、コンテンツ自体は読めます。",
       "listChildrenValid_description": "<ul>/<ol> 要素の直接の子が <li>、<script>、<template> のみであるかを確認します。",
       "listChildrenValid_summary_fail": "この <{{element}}> には、リスト項目でない直接の子があります: {{invalidChildren}}。",
       "listChildrenValid_hint_fail": "<ul> や <ol> の直下に置けるのは <li>、<script>、<template> だけです。それ以外のマークアップは <li> の中に移してください。",
@@ -147918,7 +148100,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "listChildrenValid_hint_fail_itemRoleOverridden": "<li> から role を外すか、その要素をリストの外に出すか、タブなら tablist のように、子要素に合った role をリスト自体に付けてください。",
       "listitemParentValid_title": "リスト項目はリストのコンテナー内にあること",
       "listitemParentValid_severity_notInList_when": "li がリスト内にありません: 親がリストでないか、ロールが list を置き換えている ul、ol、menu です。",
-      "listitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には、項目がリストに属することが伝わらないか、タブリストやメニューなどのウィジェットが想定しない項目に出会うため、まとまりは読んで推測するしかありません。",
+      "listitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には、項目がリストに属することが伝わらないか、タブリストやメニューなどそれを想定しないウィジェットの中で出会うことになりますが、内容は読めます。",
       "listitemParentValid_description": "<li> 要素が、<ul>、<ol>、<menu>、または role=\"list\" を持つ要素に含まれているかを確認します。",
       "listitemParentValid_summary_fail": "このリスト項目の親 (<{{parentElement}}>) はリストのコンテナーではありません。",
       "listitemParentValid_hint_fail": "この <li> を <ul> または <ol> の中に置くか、親要素に role=\"list\" を付けてください。",
@@ -147959,7 +148141,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "liveRegionAnnouncements_lean_caution_modal": "そのテキストがユーザーに必要なステータスメッセージだったかどうかは人が判断する必要があります。ページはダイアログ内のライブリージョンにもメッセージを渡している可能性があります。",
       "definitionListChildrenValid_title": "記述リストは正しく構造化されていること",
       "definitionListChildrenValid_severity_unpaired_when": "記述リストに、用語とその説明以外のもの、説明のない用語、または最初の用語より前の説明が含まれています。",
-      "definitionListChildrenValid_severity_unpaired_why": "スクリーンリーダーの利用者には、どの説明がどの用語に対応するかが確実には伝わらず、組み合わせはテキストだけから推測するしかありません。",
+      "definitionListChildrenValid_severity_unpaired_why": "スクリーンリーダーの利用者には、どの説明がどの用語に対応するかが伝わらないことがありますが、通常はテキストから組み合わせがわかります。",
       "definitionListChildrenValid_description": "<dl> 要素の直接の子が、<dt>/<dd> のグループ (1 つの <div> で囲むことも可)、<script>、<template>、<style> のみであるかを確認します。",
       "definitionListChildrenValid_summary_fail_invalidChild": "この記述リストには、dt/dd のグループに属さない直接の子 (または <div> で囲まれた子) があります: {{invalidChildren}}。",
       "definitionListChildrenValid_hint_fail_invalidChild": "<dl> の中では、<dt>/<dd> (1 つの <div> で囲むことも可)、<script>、<template>、<style> のみを使用してください。",
@@ -147975,7 +148157,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "definitionListChildrenValid_summary_fail_order_end": "この説明リストの最後の <dt>{{#lastTerm}} (「{{lastTerm}}」){{/lastTerm}} の後に <dd> がありません。",
       "dlitemParentValid_title": "記述リストの項目は記述リスト内にあること",
       "dlitemParentValid_severity_notInList_when": "dt または dd が、直接にも 1 つの div を介しても dl の中にありません。",
-      "dlitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には用語とその説明が組であることが伝わらず、対応はテキストだけから推測するしかありません。",
+      "dlitemParentValid_severity_notInList_why": "スクリーンリーダーの利用者には用語とその説明が組であることが伝わりませんが、通常はテキストからわかります。",
       "dlitemParentValid_description": "<dt>/<dd> 要素が、直接または 1 つの <div> を介して <dl> に含まれているかを確認します。",
       "dlitemParentValid_summary_fail": "この <{{element}}> の親 (<{{parentElement}}>) は記述リストではありません。",
       "dlitemParentValid_hint_fail": "この <dt>/<dd> を、直接または 1 つの <div> で囲んで <dl> の中に配置してください。",
@@ -147983,7 +148165,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "dlitemParentValid_hint_fail_wrapped": "余分なラッパーを削除し、<{{element}}> が <dl> の直下か、その直下の 1 つの <div> の中に入るようにしてください。",
       "duplicateId_title": "ID は一意であること",
       "duplicateId_severity_sharedId_when": "同じツリー内の 2 つ以上の要素が同じ id を持っています。",
-      "duplicateId_severity_sharedId_why": "ラベル、説明、ページ内リンクなど、その id を参照するものは最初の要素にしか届かないため、利用者が誤った要素に導かれることがあります。",
+      "duplicateId_severity_sharedId_why": "id の多くの用途はアクセシビリティに影響しません。その id へのページ内リンクが、意図した要素ではなく最初の要素に移動することがあります。",
       "duplicateId_description": "空でない id 属性の値が、それぞれの文書またはシャドウツリー内で一意であるかを確認します。",
       "duplicateId_summary_fail": "id「{{id}}」が、同じツリー内の {{count}} 個の要素で使われています。",
       "duplicateId_hint_fail": "要素ごとに固有の id を付けてください。id が重複すると、<label for>、フラグメントリンク、getElementById、ID を参照するすべての属性が、最初に一致した要素しか参照しなくなり、正しく機能しません。",
@@ -148267,8 +148449,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tableDuplicateName_hint_cantTell": "summary 属性を削除するか、キャプションにない情報を伝えるのに使ってください。",
       "tableDuplicateName_lean_why": "表のキャプションと要約が同じ内容のため、二度読み上げられます。",
       "metaViewportLarge_title": "viewport の meta タグは 500% までのズームを許可することが望ましい",
-      "metaViewportLarge_severity_zoomCapped_when": "viewport の meta タグにより、ズームが 500% に達する前に止まります。",
-      "metaViewportLarge_severity_zoomCapped_why": "WCAG が求める 200% を超えてズームする必要がある利用者は必要なところまで拡大できません。200% 未満の上限は meta-viewport-zoom-enabled の不適合でもあります。",
+      "metaViewportLarge_severity_zoomLimited_when": "タグはズームを 200% 以上 500% 未満に制限しています（2 以上 5 未満の maximum-scale）。",
+      "metaViewportLarge_severity_zoomLimited_why": "200% を大きく超えてズームする必要がある人は、必要なところまでページを拡大できません。",
+      "metaViewportLarge_severity_zoomCapped_when": "タグはズームを許可していますが、100% を超え 200% 未満に制限しています（1 より大きく 2 未満の maximum-scale）。",
+      "metaViewportLarge_severity_zoomCapped_why": "ロービジョンの人はページを拡大できますが、WCAG が求める 200% までは拡大できないため、一部のテキストが小さすぎるままになることがあります。",
+      "metaViewportLarge_severity_zoomDisabled_when": "タグがズームを無効にしています（user-scalable=no、または 1 以下の maximum-scale）。",
+      "metaViewportLarge_severity_zoomDisabled_why": "ロービジョンの人はピンチズームでページをまったく拡大できず、それを無効にできるとは限らないブラウザーの設定に頼るしかありません。",
       "metaViewportLarge_description": "<meta name=\"viewport\"> で user-scalable=no や 5 (500%) 未満の maximum-scale が指定されていないかを確認します。",
       "metaViewportLarge_summary_cantTell": "この viewport の meta タグは、推奨される 500% までの拡大を妨げています。",
       "metaViewportLarge_hint_cantTell": "user-scalable=no を削除し、maximum-scale は 5 以上にするか、指定しないでください。",
@@ -148331,13 +148517,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "passwordPasteEnabled_lean_why_cancelledNoListener": "このフィールドの paste ハンドラーは貼り付けを取り消すだけで、ページのスクリプトより前に組み込んだフックは、フィールド自体にもその祖先にも document にも window にもほかの paste リスナーを見つけませんでした。貼り付けたテキストを入れ直すものはありません。",
       "htmlXmlLangMismatch_title": "lang と xml:lang が食い違ってはならない",
       "htmlXmlLangMismatch_severity_conflict_when": "html 要素の lang 属性と xml:lang 属性が異なる主言語を示しています。",
-      "htmlXmlLangMismatch_severity_conflict_why": "どちらかの宣言は誤りで、ブラウザーやスクリーンリーダーがその宣言を使う場合、ページ全体が誤った言語で読まれ、発音を誤ります。",
+      "htmlXmlLangMismatch_severity_conflict_why": "ブラウザーが使う言語が誤っている場合、スクリーンリーダーはページを誤った発音で読み上げます。",
       "htmlXmlLangMismatch_description": "<html> 要素に lang 属性と xml:lang 属性の両方がある場合に、同じ主言語を宣言しているかを確認します。",
       "htmlXmlLangMismatch_summary_fail": "lang 属性 (「{{lang}}」) と xml:lang 属性 (「{{xmlLang}}」) が異なる言語を宣言しています。",
       "htmlXmlLangMismatch_hint_fail": "lang と xml:lang で同じ主言語を宣言するか、非推奨の xml:lang 属性を削除してください。",
       "avoidInlineSpacing_title": "インラインスタイルで、利用者がテキストの間隔を広げるのを妨げてはならない",
       "avoidInlineSpacing_severity_spacingBlocked_when": "インラインスタイルが、WCAG 1.4.12 が求める値より小さい行間、文字間隔、または単語間隔を !important で固定しています。",
-      "avoidInlineSpacing_severity_spacingBlocked_why": "読むために広い間隔を必要とする人（ディスレクシアやロービジョンの人の多くなど）は、そのテキストに間隔を適用できません。",
+      "avoidInlineSpacing_severity_spacingBlocked_why": "読むために文字の間隔を広げる人（ディスレクシアの人の多くなど）は、ページのスタイルを変えるツールではこのテキストの間隔を広げられませんが、テキストはそのままで読めます。",
       "avoidInlineSpacing_description": "インラインスタイルで line-height、letter-spacing、word-spacing を !important 付きで固定している場合に、その値がすでに利用者が適用できるべき間隔（line-height 1.5、letter-spacing 0.12em、word-spacing 0.16em）に達していて、利用者が上書きする必要がないかを確認します。",
       "avoidInlineSpacing_summary_fail": "この要素のインラインスタイルは{{#fontSizePx}}、フォントサイズ {{fontSizePx}}px に対して{{/fontSizePx}} {{declarations}} を !important で、利用者が適用できるべき間隔（{{limits}}）より小さく固定しているため、利用者が間隔を広げられません。",
       "avoidInlineSpacing_hint_fail": "インラインスタイルの間隔指定から !important を外すか、基準を満たす値 ({{limits}}) を指定してください。",
@@ -148389,13 +148575,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_severity_wordEnd_when": "最後の単語の末尾だけが切れています。数字や記号を含まない文字で、単語の先頭はまだ表示されています。",
       "textSpacingContentLoss_severity_wordEnd_why": "テキストはすべて表示されていませんが、見えている部分から通常は単語を読み取れます。",
       "textSpacingContentLoss_severity_partlyCut_when": "行がボックスの端をその大きさの半分未満だけはみ出しています。",
-      "textSpacingContentLoss_severity_partlyCut_why": "読めない場合でも、失われるのは文字の一部だけで、単語全体ではありません。",
+      "textSpacingContentLoss_severity_partlyCut_why": "切れるのは行の文字の一部だけなので、通常はテキストを読むことができます。",
       "textSpacingContentLoss_severity_contentLost_when": "単語全体以上、数字や記号、またはテキスト全体が切れているか、テキストが別のテキストに重なって描画されるか、届かない位置にあります。",
       "textSpacingContentLoss_severity_contentLost_why": "利用者が必要とする間隔では、単語、数字、またはラベル全体が読めなくなります。",
       "textSpacingContentLoss_severity_spacingBlocked_when": "スタイルシートが !important で間隔を強制しています。",
-      "textSpacingContentLoss_severity_spacingBlocked_why": "利用者独自の間隔がそのテキストに適用されないため、その方法では読みやすくできません。",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "読むために文字の間隔を広げる人（ディスレクシアの人の多くなど）は、ページのスタイルを変えるツールではこのテキストの間隔を広げられませんが、テキストはそのままで読めます。",
       "textSpacingContentLoss_severity_notChecked_when": "間隔を適用できなかったか、すべてのテキストを測定できませんでした。",
-      "textSpacingContentLoss_severity_notChecked_why": "確認されていないテキストは、どこでも、ほかと同じくらいひどく切れている可能性があります。",
+      "textSpacingContentLoss_severity_notChecked_why": "一部のテキストは確認されていないため、文字の間隔を広げる人には、その中の単語が切れて見える可能性があります。",
       "metaRefreshNoExceptions_title": "ページで時間指定の meta refresh を使用してはならない (AAA)",
       "metaRefreshNoExceptions_severity_overTwentyHours_when": "ページが 20 時間を超える遅延の後に自動的に再読み込みまたはリダイレクトします。",
       "metaRefreshNoExceptions_severity_overTwentyHours_why": "これほど先の変化で作業が中断されることはまれですが、利用者が求めていないのに起こることに変わりはありません。",
@@ -148445,7 +148631,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_summary_cantTell_contrastOnlyBeforeOpacity": "文中のこのリンクは、周囲のテキストと色だけで区別されています。祖先要素の不透明度で両方が薄められる前の時点で {{ratio}}:1 ですが、薄められると両者の差は縮まります。これで十分なのは、描画された色でもなお 3:1 に達し、かつホバー時とフォーカス時にも下線などの色以外の手がかりが表示される場合に限られます。",
       "noAutoplayAudio_title": "自動再生される音声には、一時停止/停止または音量調節の仕組みがあることが望ましい",
       "noAutoplayAudio_severity_soundUnstoppable_when": "音声が自動で 3 秒を超えて再生され、一時停止、停止、音量を下げるためのコントロールがページにありません。",
-      "noAutoplayAudio_severity_soundUnstoppable_why": "スクリーンリーダー利用者は音声にかき消されて読み上げが聞こえず、音が止まるかページを離れるまでページを使えません。",
+      "noAutoplayAudio_severity_soundUnstoppable_why": "スクリーンリーダー利用者は音声にかき消されて読み上げを聞き取りにくく、音を止めるには、聞こえないままでは操作しにくいシステムやブラウザーの機能に頼るしかありません。",
       "noAutoplayAudio_description": "ミュートされずに自動再生され、ネイティブの controls 属性もない <audio>/<video> 要素と、音声を再生する可能性のある <embed>、<object>、<bgsound> 要素を検出し、音声が 3 秒を超えて再生されるかを人が確認できるようにします。",
       "noAutoplayAudio_summary_cantTell": "この要素は音声を自動再生しますが、一時停止、停止、音量調整を行う組み込みの手段がありません。",
       "noAutoplayAudio_hint_cantTell": "3 秒より長く再生される場合は、controls 属性か独自のコントロールを追加し、一時停止、停止、またはシステムの音量とは別に音量を調整できるようにしてください。",
@@ -148463,7 +148649,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "noAutoplayAudio_lean_caution_obsolete": "古いブラウザーでは今も再生されます。",
       "videoCaption_title": "収録済みの動画には完全なキャプションがあることが望ましい",
       "videoCaption_severity_captionsMissing_when": "音声が情報を伝える動画にキャプション (captions) がありません。",
-      "videoCaption_severity_captionsMissing_why": "ろう者や難聴者は、トランスクリプトや別の版がほかで提供されていない限り、台詞や音をまったく得られません。",
+      "videoCaption_severity_captionsMissing_why": "ろう者や難聴者は、トランスクリプトやキャプション付きの版がほかで提供されていない限り、動画の台詞や音を得られません。",
       "videoCaption_severity_captionsIncomplete_when": "動画のキャプションや字幕 (subtitles) に、台詞、話者、または重要な音が欠けています。",
       "videoCaption_severity_captionsIncomplete_why": "ろう者や難聴者は動画の大部分を理解できますが、キャプションが欠いている部分は得られません。",
       "videoCaption_description": "各 <video> について確認を求めます。<track kind=\"captions\"> の子がない場合は、キャプションが必要な音声トラックがあるかを (字幕トラックだけでは翻訳のみの場合があります)、ある場合は、キャプションが完全で音声と一致しているかを確認します。",
@@ -148507,7 +148693,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "identicalLinksSamePurpose_lean_caution_genericName": "ミラーや翻訳版のように、異なるアドレスが同じリソースであることもあります。",
       "ariaBrailleEquivalent_title": "aria-braillelabel/aria-brailleroledescription には、点字以外の同等の表現が必要",
       "ariaBrailleEquivalent_severity_brailleOnly_when": "ほかにアクセシブルな名前のない要素の aria-braillelabel、または aria-roledescription のない aria-brailleroledescription です。",
-      "ariaBrailleEquivalent_severity_brailleOnly_why": "点字テキストが置き換える元のテキストがないため、音声を使う人や、サポートされていない環境で点字を使う人は、そこからラベルもロールの説明も得られません。ただし要素のロールと内容は残ります。",
+      "ariaBrailleEquivalent_severity_brailleOnly_why": "音声でスクリーンリーダーを使う人や、サポートされていない環境で点字を使う人は、そこからラベルもロールの説明も得られません。",
       "ariaBrailleEquivalent_description": "aria-braillelabel を使用する要素に通常のアクセシブルな名前もあり、aria-brailleroledescription を使用する要素に aria-roledescription もあるかを確認します。",
       "ariaBrailleEquivalent_summary_fail_label": "この要素には aria-braillelabel がありますが、点字以外で対応するアクセシブルな名前がありません。",
       "ariaBrailleEquivalent_hint_fail_label": "aria-braillelabel は点字用の補足であり、代わりになるものではありません。表示テキスト、aria-label、aria-labelledby などで、要素にアクセシブルな名前も付けてください。",
@@ -148532,7 +148718,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaConditionalAttr_lean_caution_shown": "表示されているテキストは、エラーではなく常設のヒントである可能性があります。",
       "ariaCheckedStateMismatch_title": "ネイティブのチェックボックス/ラジオボタンの aria-checked は実際の状態と一致していることが望ましい",
       "ariaCheckedStateMismatch_severity_stateMismatch_when": "支援技術が、チェックボックスやラジオボタンの実際の状態ではなく、aria-checked の示す状態を伝える。",
-      "ariaCheckedStateMismatch_severity_stateMismatch_why": "スクリーンリーダー利用者は誤った状態を伝えられ、選択を別の方法で確かめる必要がありますが、コントロール自体は動作します。",
+      "ariaCheckedStateMismatch_severity_stateMismatch_why": "スクリーンリーダー利用者には誤った状態が伝わるため、別の方法で確かめない限り、誤った選択のままにしてしまうことがあります。",
       "ariaCheckedStateMismatch_description": "明示的な aria-checked の値が、実際の checked/indeterminate の状態と食い違っているネイティブの <input type=\"checkbox\">/<input type=\"radio\"> を検出し、人が確認できるようにします。",
       "ariaCheckedStateMismatch_summary_cantTell": "この要素の aria-checked の値は、実際の checked/indeterminate の状態と一致していません。",
       "ariaCheckedStateMismatch_summary_cantTell_actualChecked": "この <input type=\"{{type}}\"> には aria-checked=\"{{written}}\" がありますが、実際はチェックされています。",
@@ -148622,7 +148808,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "invalidFieldErrorMessage_lean_caution_targetMissing": "ページの更新中に実行したスキャンでは、スクリプトがメッセージを追加する前のフィールドを捉えている可能性があります。",
       "labelForValid_title": "ラベルの for 属性は、ラベル付けできるコントロールを指すことが望ましい",
       "labelForValid_severity_labelsNothing_when": "ラベルの for 属性が、どの要素も指していない、またはラベル付けできない要素を指している。",
-      "labelForValid_severity_labelsNothing_why": "ラベルをクリックしても何にもフォーカスが移りません。フィールドに名前がないかどうかは、名前を確認するルールが評価します。",
+      "labelForValid_severity_labelsNothing_why": "ラベルをクリックしてもフィールドに移動しないため、ラベルの広いクリック範囲に頼る人（手先の操作が難しい人の多くなど）は、フィールド自体を狙う必要があります。",
       "labelForValid_description": "for 属性がどの要素も指していない、またはラベル付けできない要素を指しているため、何もラベル付けしていないラベルを、手動確認のために報告します。",
       "labelForValid_summary_cantTell_missing": "このラベルの for=\"{{for}}\" はどの要素も指していないため、何もラベル付けしていません。",
       "labelForValid_summary_cantTell_notLabelable": "このラベルの for=\"{{for}}\" はラベル付けできない <{{element}}> を指しているため、何もラベル付けしていません。",
@@ -148631,7 +148817,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelForValid_lean_why_targetMissing": "label の for 属性がどの要素も指していないため、この label は何もラベル付けしていません。",
       "controlNameTitleOnly_title": "ボタンやリンクの名前を title だけから得るべきではありません",
       "controlNameTitleOnly_severity_titleOnlyName_when": "ボタンやリンクの唯一の名前が title である。",
-      "controlNameTitleOnly_severity_titleOnlyName_why": "スクリーンリーダーは名前を読み上げますが、キーボードやタッチスクリーンの利用者には表示されず、コントロールの見た目から判断することになります。",
+      "controlNameTitleOnly_severity_titleOnlyName_why": "画面を見てキーボード、タッチ、音声入力を使う人には名前が表示されないため、アイコンからコントロールの働きを推測するしかありません。",
       "controlNameTitleOnly_description": "アクセシブルな名前が title 属性だけのボタンやリンクを、手動での確認のために示します。title はマウスを重ねたときにしか表示されません。",
       "controlNameTitleOnly_summary_cantTell_button": "このボタンの名前は title だけです。title はマウスを重ねたときにしか表示されません。",
       "controlNameTitleOnly_summary_cantTell_link": "このリンクの名前は title だけです。title はマウスを重ねたときにしか表示されません。",
@@ -148644,7 +148830,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_severity_partRotated_when": "一方の向き用のスタイルルールが、ページのコンテンツを含まない要素を 4 分の 1 回転させています。",
       "cssOrientationLock_severity_partRotated_why": "端末がその向きに固定されている人にとって、横倒しになるのはその部分だけで、ページの残りは通常どおり読めます。",
       "cssOrientationLock_severity_notChecked_when": "一部のスタイルシートを読み取れませんでした。",
-      "cssOrientationLock_severity_notChecked_why": "読み取れなかったスタイルシートが、端末が一方の向きに固定されている人に対してページを横倒しにしている可能性があります。",
+      "cssOrientationLock_severity_notChecked_why": "読み取れなかったスタイルシートが、端末が一方の向きに固定されている人に対してコンテンツを隠したり回転させたりしている可能性があります。",
       "cssOrientationLock_description": "@media (orientation: portrait|landscape) のルールでページに transform: rotate(...) を設定していないかを確認します。これは端末の表示の向きを無効にする手法として知られています。また、そのようなルールがページの主要なコンテンツを非表示にしている場合は確認を求めます。",
       "cssOrientationLock_summary_fail": "「{{mediaText}}」のメディアクエリが「{{selectorText}}」を回転させており、ページが 1 つの向きに固定されています。",
       "cssOrientationLock_summary_fail_unknownSelector": "「{{mediaText}}」のメディアクエリが、セレクターを読み取れない要素を回転させており、ページが 1 つの向きに固定されています。",
@@ -148666,7 +148852,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "cssOrientationLock_lean_why_fontSheets": "読み取れなかったスタイルシートはすべて Web フォントサービスのもので、フォント定義しか提供しません。",
       "ariaText_title": "role=\"text\" の要素にはフォーカス可能な子孫要素がないことが望ましい",
       "ariaText_severity_focusableInside_when": "role=\"text\" の要素の中のコンテンツがキーボードフォーカスを受け取れる。",
-      "ariaText_severity_focusableInside_why": "role=\"text\" に従うスクリーンリーダーは中のコントロールを単なるテキストとして読むことがありますが、到達して使うことはできます。",
+      "ariaText_severity_focusableInside_why": "role=\"text\" に従うスクリーンリーダーは中のコントロールを単なるテキストとして読むことがあり、利用者はそれがコントロールだとわからないことがありますが、到達することはできます。",
       "ariaText_description": "role=\"text\" を持つ要素に、フォーカス可能な子孫要素 (リンク、ボタン、フォームコントロール、tabindex、iframe、contenteditable) が含まれていないかを確認します。",
       "ariaText_summary_cantTell": "role=\"text\" のこの要素の中に、フォーカスを受け取れるものがあります。",
       "ariaText_summary_cantTell_focusable": "role=\"text\" のこの要素には、フォーカス可能な {{focusable}} が含まれていますが、role=\"text\" はそれを単なるテキストに平坦化します。",
@@ -148759,7 +148945,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_lean_caution_layout": "商品一覧のように、データ表のセルにも画像やコントロールが入っていることがあります。",
       "movingContentPausable_title": "自動で動くコンテンツは一時停止、停止、または非表示にできることが望ましい",
       "movingContentPausable_severity_cannotStop_when": "コンテンツが自動で 5 秒を超えて、または終わりなく動き、一時停止、停止、非表示のいずれもできません。",
-      "movingContentPausable_severity_cannotStop_why": "注意がそれやすい利用者にはページのほかの部分が読みにくくなり、動くコンテンツ自体も読みにくくなりますが、ページは使えます。",
+      "movingContentPausable_severity_cannotStop_why": "注意や読みに困難のある人には、動くコンテンツもその周りのページも読みにくくなります。",
       "movingContentPausable_description": "ページの読み込み時に 5 秒を超えて、または終わりなくアニメーションする要素について、その動きを一時停止、停止、または非表示にできるかを確認します。",
       "movingContentPausable_summary_cantTell_loops": "この <{{element}}> は終わりなく自動で動いています{{#name}} (アニメーション「{{name}}」){{/name}}。",
       "movingContentPausable_summary_cantTell_long": "この <{{element}}> は 5 秒を超えて自動で動いています{{#name}} (アニメーション「{{name}}」){{/name}}。",
@@ -148784,7 +148970,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotRemovedByScript_lean_caution_moves": "フィールドが、その値を編集するコントロール(独自の日付選択など)へ意図的にフォーカスを渡している場合があります。",
       "mouseOnlyEventHandlers_title": "ポインター専用のイベントハンドラーには、キーボードで操作できる同等の手段があることが望ましい",
       "mouseOnlyEventHandlers_severity_pointerOnly_when": "要素のポインターハンドラーが、キーボードでは起動できない動作をします。キーハンドラーがないか、要素がフォーカスを受け取れずハンドラーが実行されません。",
-      "mouseOnlyEventHandlers_severity_pointerOnly_why": "キーボード利用者はその機能をまったく使えず、ほかに到達する手段もありません。",
+      "mouseOnlyEventHandlers_severity_pointerOnly_why": "キーボードだけを使う人は、この要素でこの動作を起動できません。",
       "mouseOnlyEventHandlers_description": "ポインター専用のイベントハンドラー (onmouseover、onmouseout、onmousedown、onmouseup、ondblclick、onmousemove、onmouseenter、onmouseleave) を、インラインで、またはリスナー フックがある場合はスクリプトで追加されたものとして持ち、キーボードで操作できる同等のハンドラー (onkeydown/onkeyup/onkeypress/onfocus/onblur) がない要素を検出し、人が確認できるようにします。",
       "mouseOnlyEventHandlers_summary_cantTell": "この要素には {{attrs}} がありますが、キーボードで操作できる同等のハンドラーがありません。",
       "mouseOnlyEventHandlers_hint_cantTell": "キーボードでこの動作を実行できるか確認してください。スクリプトで追加したキーボードのハンドラーも有効で、見た目だけのホバー効果には不要です。実行できない場合は、同じ動作をするキーボード操作 (onkeydown、ホバー時の動作には onfocus/onblur) を追加してください。",
@@ -148796,7 +148982,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "mouseOnlyEventHandlers_lean_caution_noKeyboard": "ハンドラーは効果を描くか、ポインターを追跡するだけかもしれません。また、別のコントロールが同じ機能を提供している可能性があります。",
       "clickHandlerKeyboardOperable_title": "ネイティブのコントロールではない要素のクリック ハンドラーはキーボードで操作できなければならない",
       "clickHandlerKeyboardOperable_severity_notOperable_when": "クリック動作を持つ要素がキーボード フォーカスを受け取れない、または Enter や Space がどのハンドラーにも届かないため、キーボードではその動作を実行できません。",
-      "clickHandlerKeyboardOperable_severity_notOperable_why": "キーボードだけを使う人はその動作をまったく実行できず、それが担うタスクを完了できません。",
+      "clickHandlerKeyboardOperable_severity_notOperable_why": "キーボードだけを使う人は、この要素でこの動作を起動できません。",
       "clickHandlerKeyboardOperable_description": "ネイティブのコントロールではなく、クリック ハンドラー(インラインの onclick、またはリスナー フックが記録したクリック リスナー)を持つ要素が、キーボード フォーカスを受け取れ、要素自身、祖先、または子孫のキー ハンドラーがそのキー入力を受け取ることを確認します。キーボード利用者がクリックと同じ処理を実行できるようにするためです。",
       "clickHandlerKeyboardOperable_summary_cantTell_noKeyHandler": "この <{{element}}> はクリック ハンドラーを実行し、キーボード フォーカスを受け取りますが、要素自体のキー ハンドラーがないため、Enter や Space では何も起きない可能性があります。",
       "clickHandlerKeyboardOperable_hint_cantTell_noKeyHandler": "Enter(ボタンの場合は Space も)でクリックと同じことが起きるか確認してください。起きない場合は、ネイティブの <button> または <a href> を使うか、それらのキーの keydown を処理してください。",
@@ -148827,7 +149013,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "clickHandlerKeyboardOperable_hint_fail_noKeyListenerItem": "keydown を処理して、{{role}} が応答するキー (Enter と Space、そのウィジェットの矢印キー) でクリックと同じことが起きるようにしてください。",
       "headingQuality_title": "見出しのテキストは仮の文字列ではなく、内容を説明していることが望ましい",
       "headingQuality_severity_notDescriptive_when": "見出しのテキストが仮の文字列、ファイル名、またはウェブアドレスで、続く内容の説明になっていない。",
-      "headingQuality_severity_notDescriptive_why": "セクションは見つけて読むことができます。見出しがその内容を示していないだけです。",
+      "headingQuality_severity_notDescriptive_why": "見出しで移動するスクリーンリーダー利用者は、見出しからセクションの内容がわからず、知るには読み進める必要があります。",
       "headingQuality_description": "アクセシブルな名前が後続のコンテンツの説明になっておらず、仮の文字列である見出しを検出します。汎用的な語 (「見出し」「無題」、\"Heading\" など)、番号付きのテンプレートの枠 (「セクション 2」「第 1 章」)、ファイル名、URL などが該当します。英語の語句は常に対象とし、ドイツ語、スペイン語、フランス語、日本語の語句は、見出しがその言語で書かれている場合に対象とします。",
       "headingQuality_summary_cantTell_placeholder": "この見出しのアクセシブルな名前 (「{{name}}」) は仮の文字列であり、導入するコンテンツを説明していません。",
       "headingQuality_summary_cantTell_filename": "この見出しのアクセシブルな名前「{{name}}」は、続く内容の説明ではなくファイル名です。",
@@ -148841,7 +149027,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_severity_purposeUnclear_when": "リンクの名前が汎用的な語句やファイル形式だけで、周囲にもリンク先を示すものがありません。",
       "linkNameQuality_severity_purposeUnclear_why": "スクリーンリーダー利用者はリンクをたどらないとリンク先がわからず、目的のリンクを試行錯誤で探すことになります。",
       "linkNameQuality_severity_contextOnly_when": "リンクの名前が汎用的な語句で、周囲のテキストだけがリンク先を示しています。",
-      "linkNameQuality_severity_contextOnly_why": "リンク先は周囲のテキストからわかります。リンクだけを一覧で確認する利用者にはわかりません。",
+      "linkNameQuality_severity_contextOnly_why": "リンクの一覧を文脈から離れて確認するスクリーンリーダー利用者には、このリンクの行き先がわかりません。",
       "linkNameQuality_description": "アクセシブルな名前の全体が、説明的でないことが知られている語句 (「こちら」「詳しくはこちら」「続きを読む」、\"click here\" など) やファイル形式名だけ (\"HTML\"、\"PDF\" など) で、リンク先を示す文脈が近くにないリンクを検出し、目的が明確かを人が確認できるようにします。英語の語句は常に対象とし、ドイツ語、スペイン語、フランス語、日本語の語句は、リンクがその言語で書かれている場合に対象とします。",
       "linkNameQuality_summary_cantTell": "このリンクの名前「{{name}}」は、リンク先を伝えない一般的な語句です。",
       "linkNameQuality_hint_cantTell": "「ダウンロード」ではなく「2026 年版料金ガイドをダウンロード」のように、リンクテキストでリンク先や働きを伝えるか、周りのテキストですでに明らかになっているか確認してください。",
@@ -148857,7 +149043,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQualityLinkOnly_severity_purposeUnclear_when": "リンクの名前が汎用的な語句やファイル形式だけで、周囲にもリンク先を示すものがありません。",
       "linkNameQualityLinkOnly_severity_purposeUnclear_why": "スクリーンリーダー利用者はリンクをたどらないとリンク先がわからず、目的のリンクを試行錯誤で探すことになります。",
       "linkNameQualityLinkOnly_severity_contextOnly_when": "リンクの名前が汎用的な語句で、周囲のテキストだけがリンク先を示しています。",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "リンク先は周囲のテキストからわかります。リンクだけを一覧で確認する利用者にはわかりません。",
+      "linkNameQualityLinkOnly_severity_contextOnly_why": "リンクの一覧を文脈から離れて確認するスクリーンリーダー利用者には、このリンクの行き先がわかりません。",
       "linkNameQualityLinkOnly_description": "周囲のテキストだけが説明している既知の一般的な語句 (例: 「こちらをクリック」「続きを読む」) を完全なアクセシブルな名前とするリンクを、リンクテキストだけで目的が明確かどうかの手動確認のために示します。",
       "linkNameQualityLinkOnly_summary_cantTell": "このリンクの名前「{{name}}」は、リンク先を伝えない一般的な語句です。",
       "linkNameQualityLinkOnly_hint_cantTell": "「ダウンロード」ではなく「2026 年版料金ガイドをダウンロード」のように、リンクテキストでリンク先や働きを伝えるか、周りのテキストですでに明らかになっているか確認してください。",
@@ -148909,7 +149095,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "reflowHorizontalScroll_lean_caution_unattributed": "要素を特定できませんでした。はみ出しはマージン、生成コンテンツ、または閉じたシャドウ ルートによる可能性があります。横スクロールでコンテンツが表示されるかを確認してください。",
       "resizeTextContentLoss_title": "幅 640 CSS ピクセル（200% ズーム）でテキストが切り取られない",
       "resizeTextContentLoss_severity_partlyCut_when": "行が、それを隠すボックスの端をその大きさの半分未満だけはみ出しています。",
-      "resizeTextContentLoss_severity_partlyCut_why": "読めない場合でも、失われるのは文字の一部だけで、単語全体ではありません。",
+      "resizeTextContentLoss_severity_partlyCut_why": "切れるのは行の文字の一部だけなので、通常はテキストを読むことができます。",
       "resizeTextContentLoss_severity_contentLost_when": "少なくとも行の半分が、それを隠すボックスの端の外にあるか、ボックスが省略記号や行数制限でテキストを短くしています。",
       "resizeTextContentLoss_severity_contentLost_why": "利用者が必要とするズームでは、テキストの単語が読めなくなります。",
       "resizeTextContentLoss_description": "幅 1280 ピクセルのウィンドウでページを 200% にズームしたときと同じ、幅 640 CSS ピクセル以下のビューポートで、はみ出しを隠すボックス内の各テキストを測定し、ボックスが切り取るテキストや、省略記号または行数制限で短くするテキストについて、コンテンツが失われていないかを手動で確認するよう求めます。",
