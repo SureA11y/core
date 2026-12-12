@@ -44,6 +44,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'scopeInvalid',
+      when: 'A th has a scope value that is not row, col, rowgroup or colgroup.',
+      why: "Browsers then work out the header's direction themselves, usually correctly, so screen reader users rarely lose the link between header and cells.",
+      i18n: {
+        whenKey: 'scopeAttrValid_severity_scopeInvalid_when',
+        whyKey: 'scopeAttrValid_severity_scopeInvalid_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

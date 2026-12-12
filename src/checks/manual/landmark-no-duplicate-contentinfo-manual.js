@@ -50,6 +50,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'duplicateLandmark',
+      when: 'The page exposes more than one contentinfo landmark.',
+      why: 'Screen reader users moving by landmarks meet more than one page footer, which is confusing but leaves all the content within reach.',
+      i18n: {
+        whenKey: 'landmarkNoDuplicateContentinfo_severity_duplicateLandmark_when',
+        whyKey: 'landmarkNoDuplicateContentinfo_severity_duplicateLandmark_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

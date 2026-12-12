@@ -131,6 +131,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'notAnnounced',
+      when: "A live region is hidden, busy, or given its text in a way that screen readers don't announce.",
+      why: "Screen reader users aren't told of the status message and may miss the change, unless they search the page for it.",
+      i18n: {
+        whenKey: 'liveRegionAnnouncements_severity_notAnnounced_when',
+        whyKey: 'liveRegionAnnouncements_severity_notAnnounced_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',

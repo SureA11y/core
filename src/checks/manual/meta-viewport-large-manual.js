@@ -51,6 +51,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'zoomCapped',
+      when: 'The viewport meta tag stops zoom before 500%.',
+      why: "Users who need to zoom past the 200% WCAG requires can't go as far as they need; a cap below 200% is also a failure of meta-viewport-zoom-enabled.",
+      i18n: {
+        whenKey: 'metaViewportLarge_severity_zoomCapped_when',
+        whyKey: 'metaViewportLarge_severity_zoomCapped_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

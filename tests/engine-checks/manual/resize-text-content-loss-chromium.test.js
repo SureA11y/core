@@ -357,6 +357,42 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
     assert.equal(truncated.lean, undefined);
   });
 
+  await t.test('the severity follows how much of a line is cut', async () => {
+    const graded = (check) =>
+      check.occurrences.map((o) => [
+        (String(o.html || '').match(/id="([^"]+)"/) || [])[1] || null,
+        o.severity,
+        o.severityBasis.key
+      ]);
+    const check = await scan(FIXTURE);
+    assert.deepEqual(graded(check), [
+      ['rtcl_case_03', 'serious', 'contentLost'],
+      ['rtcl_case_04', 'serious', 'contentLost'],
+      ['rtcl_case_05', 'serious', 'contentLost'],
+      ['rtcl_case_06', 'moderate', 'partlyCut'],
+      ['rtcl_case_13', 'serious', 'contentLost'],
+      ['rtcl_case_07', 'serious', 'contentLost'],
+      ['rtcl_case_08', 'serious', 'contentLost']
+    ]);
+    assert.equal(check.severity, 'serious');
+    for (const o of check.occurrences) assert.ok(o.severityBasis.why, o.severityBasis.key);
+    // Below 600 pixels the finding has no lean, but the same cut is as bad.
+    const narrow = await scan(
+      page('.box{width:200px;height:20px;overflow:hidden}', `<div class="box">${LONG}</div>`),
+      { pageOptions: { viewport: { width: 320, height: 800 } } }
+    );
+    assert.equal(narrow.occurrences[0].lean, undefined);
+    assert.deepEqual(graded(narrow), [[null, 'serious', 'contentLost']]);
+    const partly = await scan(
+      page(
+        '.box{width:200px;height:34px;overflow:hidden}',
+        '<div class="box">Opening hours today, nine in the morning to five.</div>'
+      )
+    );
+    assert.deepEqual(graded(partly), [[null, 'moderate', 'partlyCut']]);
+    assert.equal(partly.severity, 'moderate');
+  });
+
   // The CSS quoted is the CSS the author wrote: content-visibility, which
   // Chromium computes into contain (round 12, U12-3).
   await t.test('a box clipped by content-visibility: auto quotes it', async () => {

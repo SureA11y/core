@@ -40,6 +40,18 @@ const meta = {
   helpUrl: null,
   tags: ['wcag2a', 'wcag2aa', 'wcag211', 'wcag243', 'wcag247', 'nontext', 'atomic', 'manual'],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'keyboardReview',
+      when: "A person's review finds part of the page that can't be used by keyboard, a focus order that doesn't follow the reading order, or focus that isn't visible.",
+      why: "The review covers problems from a confusing focus order to a control keyboard users can't reach, so the checklist takes the middle of that range and each problem found is graded on its own.",
+      i18n: {
+        whenKey: 'manualReview_severity_keyboardReview_when',
+        whyKey: 'manualReview_severity_keyboardReview_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

@@ -100,6 +100,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'cannotStop',
+      when: "Content starts moving by itself, for more than five seconds or without end, and can't be paused, stopped or hidden.",
+      why: 'Users who are easily distracted find the rest of the page harder to read, and the moving content is hard to read itself, though the page stays usable.',
+      i18n: {
+        whenKey: 'movingContentPausable_severity_cannotStop_when',
+        whyKey: 'movingContentPausable_severity_cannotStop_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',

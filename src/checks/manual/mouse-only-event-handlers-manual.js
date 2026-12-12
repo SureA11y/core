@@ -111,7 +111,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'pointerOnly',
+      when: "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
+      why: "Keyboard users can't use that function at all, and have no other way to reach it.",
+      i18n: {
+        whenKey: 'mouseOnlyEventHandlers_severity_pointerOnly_when',
+        whyKey: 'mouseOnlyEventHandlers_severity_pointerOnly_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',

@@ -61,7 +61,7 @@ module.exports = {
         conformanceLevel: 'AAA'
       }
     ],
-    defaultSeverity: 'minor',
+    defaultSeverity: 'moderate',
     category: 'operable',
     type: 'manual',
     defaultConfidence: 'medium',
