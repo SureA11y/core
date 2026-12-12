@@ -816,3 +816,15 @@ test(`${RULE_ID}: the fail names the neighbour it is too close to`, () => {
   const b = rule.occurrences.find((o) => /#b\b/.test(o.selector));
   assert.strictEqual(b.i18n.params.neighbour, '<button> "A"');
 });
+
+test(`${RULE_ID}: a target under 24 too close to another is serious`, () => {
+  const html = `<!doctype html><html><body>
+    <button id="a" data-rect="10,80,23.9,23.9">A</button>
+    <button id="b" data-rect="34,80,10,10">B</button>
+  </body></html>`;
+  const rule = assertRule(run(html), RULE_ID, 'fail', { minOccurrences: 1 });
+  for (const occ of rule.occurrences) {
+    assert.deepStrictEqual([occ.severity, occ.severityBasis.key], ['serious', 'underMinimum']);
+  }
+  assert.strictEqual(rule.severity, 'serious');
+});

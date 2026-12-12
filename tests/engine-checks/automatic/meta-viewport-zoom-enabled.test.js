@@ -240,3 +240,34 @@ test(`${RULE_ID}: a replaced tag leans pass when the later one sets the restrict
   assert.equal(replaced('user-scalable=no', 'width=device-width').lean, undefined);
   assert.equal(replaced('user-scalable=no, maximum-scale=1', 'user-scalable=yes').lean, undefined);
 });
+
+test(`${RULE_ID}: zoom turned off is serious, zoom capped short of 200% moderate`, () => {
+  for (const [content, severity, key] of [
+    ['user-scalable=no', 'serious', 'zoomDisabled'],
+    ['maximum-scale=1', 'serious', 'zoomDisabled'],
+    ['maximum-scale=yes', 'serious', 'zoomDisabled'],
+    ['user-scalable=no, maximum-scale=1.5', 'serious', 'zoomDisabled'],
+    ['maximum-scale=1.01', 'moderate', 'zoomCapped'],
+    ['maximum-scale=1.99', 'moderate', 'zoomCapped']
+  ]) {
+    const html = `<!doctype html><html><head><meta name="viewport" content="${content}"></head><body></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+    const occ = rule.occurrences[0];
+    assert.deepStrictEqual(
+      [occ.severity, occ.severityBasis.key, rule.severity],
+      [severity, key, severity],
+      content
+    );
+  }
+});
+
+test(`${RULE_ID}: a replaced tag is graded by what it restricts`, () => {
+  const html = `<!doctype html><html><head><meta name="viewport" content="maximum-scale=1.5"><meta name="viewport" content="width=device-width"></head><body></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assert.deepStrictEqual(
+    [rule.occurrences[0].severity, rule.occurrences[0].severityBasis.key],
+    ['moderate', 'zoomCapped']
+  );
+});

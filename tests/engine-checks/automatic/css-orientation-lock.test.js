@@ -466,3 +466,27 @@ test(`${RULE_ID}: the summary names the stylesheets it could not read`, () => {
     '1 stylesheet(s) could not be read (https://cdn.example.com/site.css), so whether this page locks its orientation could not be determined.'
   );
 });
+
+test(`${RULE_ID}: hidden content is critical, a turned page serious, a turned part moderate`, () => {
+  const P = '@media (orientation: portrait)';
+  const cases = [
+    [`${P}{ main{display:none} }`, 'critical', 'contentHidden'],
+    [`${P}{ main{transform:rotate(90deg)} }`, 'serious', 'pageRotated'],
+    [`${P}{ .chevron{transform:rotate(90deg)} }`, 'moderate', 'partRotated']
+  ];
+  for (const [css, severity, key] of cases) {
+    const html = styled(
+      css,
+      `<main><h1>Title</h1><p>Most of the page's text sits here.</p></main><span class="chevron">›</span>`
+    );
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+    assert.strictEqual(rule.occurrences.length, 1, css);
+    const occ = rule.occurrences[0];
+    assert.deepStrictEqual(
+      [occ.severity, occ.severityBasis.key, rule.severity],
+      [severity, key, severity],
+      css
+    );
+  }
+});
