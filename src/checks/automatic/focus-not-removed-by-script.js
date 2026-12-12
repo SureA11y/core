@@ -132,7 +132,19 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'focusLost',
+      when: 'A script takes focus away from the element as it receives it, with blur() or with focus() on another element.',
+      why: "A person using a keyboard can't keep focus on the element, so they can't operate it or see where they are.",
+      i18n: {
+        whenKey: 'focusNotRemovedByScript_severity_focusLost_when',
+        whyKey: 'focusNotRemovedByScript_severity_focusLost_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'medium',
@@ -524,7 +536,7 @@ function runInPage(ctx) {
   }
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome(fails, occurrences, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome(fails, occurrences, rule.defaultSeverity || 'critical')
   };
 }
 

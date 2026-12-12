@@ -78,6 +78,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'timedChange',
+      when: "The page reloads or redirects itself after a delay above 0 and at most 20 hours, which the user can't turn off, adjust or extend.",
+      why: 'People who read slowly or use a screen reader lose their place, or the page, before they finish, and nothing on the page lets them stop it.',
+      i18n: {
+        whenKey: 'metaRefreshTimingAbsent_severity_timedChange_when',
+        whyKey: 'metaRefreshTimingAbsent_severity_timedChange_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',
