@@ -804,6 +804,12 @@ function severitiesProblems(pack, rule, where) {
     for (const f of ['when', 'why']) {
       if (typeof g[f] !== 'string' || !g[f].trim()) problems.push(`${at}: ${f} must be a sentence`);
     }
+    if (
+      g.reasonCodes !== undefined &&
+      (!Array.isArray(g.reasonCodes) || !g.reasonCodes.every((c) => typeof c === 'string' && c))
+    ) {
+      problems.push(`${at}: reasonCodes must be a list of reason codes`);
+    }
     if (g.i18n !== undefined) {
       if (!isObject(g.i18n)) return problems.push(`${at}: i18n must be { whenKey, whyKey }`);
       for (const f of ['whenKey', 'whyKey']) {

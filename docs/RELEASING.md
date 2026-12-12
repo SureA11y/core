@@ -16,6 +16,7 @@ On a branch `release-x.y.z` from `main`:
 ## 2. Check and open the pull request
 
 - [ ] `npm test`: every `:check` script and the full suite pass on the branch.
+- [ ] `scripts/data/severities-pending.json` lists no rule: every rule declares how its findings are graded (`meta.severities`).
 - [ ] Open `Release x.y.z` with the pull request template: what the release adds and changes, the version's kind and why, and the finding identities.
 
 ## 3. Publish

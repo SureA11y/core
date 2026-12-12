@@ -2262,6 +2262,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
   // Uncertainty codes outside the closed set, dropped and noted in error.
   const __invalidUncertaintyCodes = [];
   const __unknownSeverityKeys = [];
+  const __unmatchedSeverityCodes = [];
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -2397,13 +2398,30 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     } else delete o.lean;
 
     // A rule that grades its findings (meta.severities) names the criterion
-    // each one meets; the finding takes its severity and its reason. Only a
-    // failing or undecided finding has one.
-    const basisKey =
+    // each one meets, or lets the engine pick it: a rule's only criterion, or
+    // the one whose reasonCodes hold the finding's. The finding takes its
+    // severity and its reason. Only a failing or undecided finding has one.
+    const named =
       o.severityBasis && typeof o.severityBasis === 'object' && typeof o.severityBasis.key === 'string'
         ? o.severityBasis.key
         : null;
     const graded = o.occurrenceOutcome !== 'pass' && (occTier === 'fail' || occTier === 'cantTell');
+    const findingCode = o.data && o.data.details && typeof o.data.details.reasonCode === 'string'
+      ? o.data.details.reasonCode
+      : null;
+    let basisKey = named;
+    if (!basisKey && graded && Array.isArray(def.severities)) {
+      if (def.severities.length === 1) basisKey = def.severities[0].key;
+      else {
+        const byCode = findingCode
+          ? def.severities.find((g) => Array.isArray(g.reasonCodes) && g.reasonCodes.includes(findingCode))
+          : null;
+        if (byCode) basisKey = byCode.key;
+        else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
+          __unmatchedSeverityCodes.push(findingCode || '(none)');
+        }
+      }
+    }
     const band =
       graded && basisKey && Array.isArray(def.severities)
         ? def.severities.find((g) => g.key === basisKey) || null
@@ -2471,6 +2489,13 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     if (highest >= 0) out.severity = ranks[highest];
   }
 
+  if (__unmatchedSeverityCodes.length) {
+    out.error =
+      (out.error ? String(out.error) + ' | ' : '') +
+      'No criterion of the rule covers reason code ' + __unmatchedSeverityCodes.join(', ') +
+      '; those findings keep the severity of the rule.';
+  }
+
   if (__unknownSeverityKeys.length) {
     out.error =
       (out.error ? String(out.error) + ' | ' : '') +
@@ -2531,6 +2556,7 @@ function severityEntry(g, engineOptions) {
     key: g.key,
     when: keys.whenKey ? t(keys.whenKey, g.when, null, engineOptions) : g.when,
     why: keys.whyKey ? t(keys.whyKey, g.why, null, engineOptions) : g.why,
+    ...(Array.isArray(g.reasonCodes) ? { reasonCodes: g.reasonCodes.slice() } : {}),
     ...(g.i18n ? { i18n: { ...g.i18n } } : {})
   };
 }
@@ -27951,6 +27977,12 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
       const why = typeof s.why === 'string' ? s.why.trim() : '';
       if (!when || !why) continue;
       const entry = { severity: s.severity, key, when, why };
+      // The reason codes whose findings meet this criterion, so the engine
+      // can name it for them.
+      if (Array.isArray(s.reasonCodes)) {
+        const codes = s.reasonCodes.filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim());
+        if (codes.length) entry.reasonCodes = codes;
+      }
       const si = s.i18n;
       if (si && typeof si === 'object' && !Array.isArray(si)) {
         const keys = {};
@@ -143843,6 +143875,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
   // Uncertainty codes outside the closed set, dropped and noted in error.
   const __invalidUncertaintyCodes = [];
   const __unknownSeverityKeys = [];
+  const __unmatchedSeverityCodes = [];
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -143978,13 +144011,30 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     } else delete o.lean;
 
     // A rule that grades its findings (meta.severities) names the criterion
-    // each one meets; the finding takes its severity and its reason. Only a
-    // failing or undecided finding has one.
-    const basisKey =
+    // each one meets, or lets the engine pick it: a rule's only criterion, or
+    // the one whose reasonCodes hold the finding's. The finding takes its
+    // severity and its reason. Only a failing or undecided finding has one.
+    const named =
       o.severityBasis && typeof o.severityBasis === 'object' && typeof o.severityBasis.key === 'string'
         ? o.severityBasis.key
         : null;
     const graded = o.occurrenceOutcome !== 'pass' && (occTier === 'fail' || occTier === 'cantTell');
+    const findingCode = o.data && o.data.details && typeof o.data.details.reasonCode === 'string'
+      ? o.data.details.reasonCode
+      : null;
+    let basisKey = named;
+    if (!basisKey && graded && Array.isArray(def.severities)) {
+      if (def.severities.length === 1) basisKey = def.severities[0].key;
+      else {
+        const byCode = findingCode
+          ? def.severities.find((g) => Array.isArray(g.reasonCodes) && g.reasonCodes.includes(findingCode))
+          : null;
+        if (byCode) basisKey = byCode.key;
+        else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
+          __unmatchedSeverityCodes.push(findingCode || '(none)');
+        }
+      }
+    }
     const band =
       graded && basisKey && Array.isArray(def.severities)
         ? def.severities.find((g) => g.key === basisKey) || null
@@ -144052,6 +144102,13 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
     if (highest >= 0) out.severity = ranks[highest];
   }
 
+  if (__unmatchedSeverityCodes.length) {
+    out.error =
+      (out.error ? String(out.error) + ' | ' : '') +
+      'No criterion of the rule covers reason code ' + __unmatchedSeverityCodes.join(', ') +
+      '; those findings keep the severity of the rule.';
+  }
+
   if (__unknownSeverityKeys.length) {
     out.error =
       (out.error ? String(out.error) + ' | ' : '') +
@@ -144112,6 +144169,7 @@ function severityEntry(g, engineOptions) {
     key: g.key,
     when: keys.whenKey ? t(keys.whenKey, g.when, null, engineOptions) : g.when,
     why: keys.whyKey ? t(keys.whyKey, g.why, null, engineOptions) : g.why,
+    ...(Array.isArray(g.reasonCodes) ? { reasonCodes: g.reasonCodes.slice() } : {}),
     ...(g.i18n ? { i18n: { ...g.i18n } } : {})
   };
 }
@@ -169532,6 +169590,12 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
       const why = typeof s.why === 'string' ? s.why.trim() : '';
       if (!when || !why) continue;
       const entry = { severity: s.severity, key, when, why };
+      // The reason codes whose findings meet this criterion, so the engine
+      // can name it for them.
+      if (Array.isArray(s.reasonCodes)) {
+        const codes = s.reasonCodes.filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim());
+        if (codes.length) entry.reasonCodes = codes;
+      }
       const si = s.i18n;
       if (si && typeof si === 'object' && !Array.isArray(si)) {
         const keys = {};

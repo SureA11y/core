@@ -282,7 +282,7 @@ reasonCodes: ['TEXT_CLIPPED', 'TEXT_CLIPPED_MOVING', 'TEXT_CLIPPED_PARTLY', 'TEX
 
 #### `meta.severities`
 
-Optional. Grades the rule's findings: the severities a finding can have, and when. Declare it when the harm of a finding depends on what it found, as how much text a box cuts off does; a rule whose findings are all equally bad keeps its `defaultSeverity`.
+Required (`npm run validate:rules`; `scripts/data/severities-pending.json` lists the rules not yet done). Says how the rule's findings are graded: the severities a finding can have, when, and why. A rule whose findings are all equally bad declares one criterion, which every finding takes; one whose harm depends on what it found, as how much text a box cuts off does, declares several. Its `defaultSeverity` is the highest it declares.
 
 ```js
 severities: [
@@ -302,7 +302,7 @@ severities: [
 
 Ground each criterion in the standard's own thresholds where it sets them (WCAG's 4.5:1, 3:1 and 7:1 for contrast), else in what the user loses: content, a function, a name. Never in how sure the rule is: that is `confidence`, and the `cantTell` tier.
 
-Each failing or undecided finding names its criterion, `severityBasis: { key }`, beside its summary. The runner gives it that criterion's severity and its `why`, translated, and the result the highest of its tier; a key the rule doesn't list gives no severity, and is noted in the result's `error`. `npm run validate:rules` checks each entry, that its `i18n` keys hold its English text, and that the rule's source names each key outside the list; a pack's `definePack` and `checkPack` check each entry, and that its `i18n` keys are in the pack's English dictionary.
+A rule with several criteria gives each finding its own: an entry's `reasonCodes` lists the reason codes whose findings meet it, so the engine names it for them, or, where the criterion depends on a measured value rather than the code, the finding names it, `severityBasis: { key }`, beside its summary. Without `severityBasis` in its source, each failing or undecided reason code must be listed under one criterion. The runner gives it that criterion's severity and its `why`, translated, and the result the highest of its tier; a key the rule doesn't list gives no severity, and is noted in the result's `error`. `npm run validate:rules` checks each entry, that its `i18n` keys hold its English text, and that the rule's source names each key outside the list; a pack's `definePack` and `checkPack` check each entry, and that its `i18n` keys are in the pack's English dictionary.
 
 #### `meta.margin`
 

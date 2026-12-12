@@ -358,3 +358,67 @@ test("a pack's variant of a graded rule grades its findings, in its base's words
     SEVERITIES.map((g) => [g.key, g.why])
   );
 });
+
+const CODED = `function (ctx) {
+  const occurrences = [];
+  for (const el of ctx.document.querySelectorAll('[data-code]')) {
+    occurrences.push(ctx.helpers.reportOccurrence(el, {
+      summary: 'Found.',
+      hint: 'Fix it.',
+      data: { details: { reasonCode: el.getAttribute('data-code') } }
+    }));
+  }
+  return { ruleId: ctx.rule.ruleId, outcome: occurrences.length ? 'fail' : 'pass', occurrences };
+}`;
+
+for (const [name, entry] of [
+  ['runa11yCoreInPage', main.runa11yCoreInPage],
+  ['runDomRulesInPage', main.runDomRulesInPage]
+]) {
+  test(`${name}: a rule's only criterion is every finding's`, () => {
+    const only = [{ severity: 'moderate', key: 'any', when: 'Always.', why: 'Because.' }];
+    const check = checkOf(
+      scan(entry, '<p data-code="A">a</p><p data-code="B">b</p>', {
+        customRules: [{ ...rule({ severities: only }), runInPage: CODED }]
+      })
+    );
+    assert.deepEqual(
+      check.occurrences.map((o) => [o.severity, o.severityBasis.key, o.severityBasis.why]),
+      [
+        ['moderate', 'any', 'Because.'],
+        ['moderate', 'any', 'Because.']
+      ]
+    );
+    assert.equal(check.severity, 'moderate');
+  });
+
+  test(`${name}: a finding takes the criterion that lists its reason code`, () => {
+    const coded = [
+      { severity: 'minor', key: 'a', when: 'A.', why: 'Small.', reasonCodes: ['A'] },
+      { severity: 'critical', key: 'b', when: 'B.', why: 'Big.', reasonCodes: ['B'] }
+    ];
+    const check = checkOf(
+      scan(entry, '<p data-code="A">a</p><p data-code="B">b</p><p data-code="C">c</p>', {
+        customRules: [{ ...rule({ severities: coded }), runInPage: CODED }]
+      })
+    );
+    assert.deepEqual(
+      check.occurrences.map((o) => o.severity),
+      ['minor', 'critical', undefined]
+    );
+    assert.equal(check.severity, 'critical');
+    assert.match(check.error, /No criterion of the rule covers reason code C/);
+  });
+}
+
+test('the catalog lists the reason codes a criterion covers', () => {
+  const coded = [
+    { severity: 'minor', key: 'a', when: 'A.', why: 'Small.', reasonCodes: ['A', 7, ''] },
+    { severity: 'critical', key: 'b', when: 'B.', why: 'Big.' }
+  ];
+  const listed = main
+    .getChecksCatalog({ customRules: [rule({ severities: coded })] })
+    .find((r) => r.ruleId === 'acme-graded').severities;
+  assert.deepEqual(listed[0].reasonCodes, ['A']);
+  assert.equal(listed[1].reasonCodes, undefined);
+});
