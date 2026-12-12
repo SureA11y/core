@@ -61,7 +61,31 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'defaultName',
+      reasonCodes: ['default_name'],
+      when: 'An image button\'s name is a browser default, "Submit" or "Submit Query", that does not say what the button does.',
+      why: 'The button can still be found and pressed, but a screen reader user hears a generic name and has to work out its purpose from the form around it.',
+      i18n: {
+        whenKey: 'inputImage_altPresent_severity_defaultName_when',
+        whyKey: 'inputImage_altPresent_severity_defaultName_why'
+      }
+    },
+    {
+      severity: 'critical',
+      key: 'unnamedButton',
+      reasonCodes: ['missing_alt', 'empty_alt'],
+      when: 'An image button has no alt text, or an empty one, and no name from aria-label, aria-labelledby or title.',
+      why: 'The button has no name and no text of its own, so a screen reader user cannot tell what it does before pressing it.',
+      i18n: {
+        whenKey: 'inputImage_altPresent_severity_unnamedButton_when',
+        whyKey: 'inputImage_altPresent_severity_unnamedButton_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

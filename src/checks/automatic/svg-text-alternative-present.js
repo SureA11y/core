@@ -72,6 +72,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noTextAlternative',
+      when: 'An <svg> that appears meant to convey something has no <title> child with text and no name from aria-label or aria-labelledby.',
+      why: 'A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same.',
+      i18n: {
+        whenKey: 'svg_textAltPresent_severity_noTextAlternative_when',
+        whyKey: 'svg_textAltPresent_severity_noTextAlternative_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

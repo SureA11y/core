@@ -772,6 +772,8 @@ export interface SeverityLevel {
   when: string;
   /** Why it is that severity, in the scan's locale. */
   why: string;
+  /** The reason codes whose findings meet it, when the rule grades by reason code. */
+  reasonCodes?: string[];
   i18n?: { whenKey?: string; whyKey?: string };
 }
 
