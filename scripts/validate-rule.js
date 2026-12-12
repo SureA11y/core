@@ -461,6 +461,13 @@ function validateSeverities(meta, enDict, runFilePath, ruleId) {
       );
     }
   }
+  const ranks = ['minor', 'moderate', 'serious', 'critical'];
+  const highest = ranks[Math.max(...list.map((g) => ranks.indexOf(g.severity)))];
+  assert.equal(
+    meta.defaultSeverity,
+    highest,
+    `meta.defaultSeverity must be the highest severity meta.severities declares (${highest})`
+  );
   if (list.length > 1 && !namesKeys) {
     for (const c of declared) {
       if (!c.outcomes.some((o) => o === 'fail' || o === 'cantTell')) continue;
