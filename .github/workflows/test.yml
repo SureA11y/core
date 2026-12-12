@@ -115,12 +115,38 @@ jobs:
         timeout-minutes: 5
       - run: node scripts/run-tests.js --test-shard=${{ matrix.shard }}
 
+  # The suite again on jsdom 29, which leaves var(), em, calc() and flex
+  # blockification to the engine's emulation: jsdom users who haven't moved
+  # to 31 run that code.
+  test-jsdom-29:
+    needs: playwright
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.playwright.outputs.image }}
+      options: --ipc=host
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium
+        timeout-minutes: 5
+      - run: node scripts/run-tests.js --jsdom=29 --test-shard=${{ matrix.shard }}
+
   # The one check branch protection requires besides `checks`: it passes only
   # when every test job above passed, so a change of Node versions or shards
   # needs no change to the required checks.
   tests-passed:
     name: tests passed
-    needs: [checks, test]
+    needs: [checks, test, test-jsdom-29]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -128,9 +154,10 @@ jobs:
         env:
           CHECKS: ${{ needs.checks.result }}
           TESTS: ${{ needs.test.result }}
+          TESTS_JSDOM_29: ${{ needs.test-jsdom-29.result }}
         run: |
-          echo "checks: $CHECKS, test: $TESTS"
-          [ "$CHECKS" = success ] && [ "$TESTS" = success ]
+          echo "checks: $CHECKS, test: $TESTS, test on jsdom 29: $TESTS_JSDOM_29"
+          [ "$CHECKS" = success ] && [ "$TESTS" = success ] && [ "$TESTS_JSDOM_29" = success ]
 
   # CONTRIBUTING.md asks for a DCO sign-off on every commit. Dependabot's
   # pull requests are left out: a bot can't certify the DCO.

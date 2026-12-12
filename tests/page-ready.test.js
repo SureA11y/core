@@ -61,9 +61,10 @@ test('a DOM that never stops changing runs out the time, and says so', async () 
 test('it never rejects, even when fonts.ready does', async () => {
   const dom = domOf();
   const doc = dom.window.document;
-  Object.defineProperty(doc, 'fonts', {
-    value: { ready: Promise.reject(new Error('no fonts')), forEach() {} }
-  });
+  const ready = Promise.reject(new Error('no fonts'));
+  // Handled here, so Node doesn't report it before the wait reaches it.
+  ready.catch(() => {});
+  Object.defineProperty(doc, 'fonts', { value: { ready, forEach() {} } });
   const r = await waitForPageReady({ document: doc, timeoutMs: 200 });
   assert.equal(r.ready, true);
   dom.window.close();

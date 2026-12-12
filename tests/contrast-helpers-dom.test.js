@@ -6,6 +6,7 @@ const { JSDOM } = require('jsdom');
 
 const { createContrastHelpers } = require('../src/core/contrast-helpers.js');
 const { runa11yCoreOnHtml, createDom, runa11yCoreOnDom } = require('./helpers/runa11yCoreOnHtml');
+const { COMPUTES_LIKE_BROWSER } = require('./helpers/jsdom-version.js');
 
 // DOM-facing functions (computeEffectiveForeground/Background,
 // getComputabilityBlocker, getTextScan, isInactiveUiComponent) need a real
@@ -938,9 +939,9 @@ test('contrast rules: a background set with var() changes nothing in the documen
     runOnly: ['contrast-computable', 'contrast-minimum', 'contrast-enhanced']
   });
   assert.deepStrictEqual(observer.takeRecords(), []);
-  // The background can't be read in jsdom, as before.
+  // jsdom 29 can't read the background; jsdom 31 substitutes var() as a browser does.
   assert.equal(
     res.checksResults.find((c) => c.ruleId === 'contrast-computable').outcome,
-    'cantTell'
+    COMPUTES_LIKE_BROWSER ? 'pass' : 'cantTell'
   );
 });

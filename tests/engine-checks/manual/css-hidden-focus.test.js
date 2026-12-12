@@ -11,6 +11,7 @@ const {
   runa11yCoreOnDom,
   runa11yCoreOnHtml
 } = require('../../helpers/runDomRulesOnHtml.js');
+const { COMPUTES_LIKE_BROWSER } = require('../../helpers/jsdom-version.js');
 
 const RULE_ID = 'css-hidden-focus';
 
@@ -640,7 +641,11 @@ for (const [name, style] of [
   [
     'above the viewport with border-box sizing',
     'overflow:hidden;position:fixed;box-sizing:border-box;height:8px;padding:3px;top:-8px'
-  ]
+  ],
+  // jsdom 31 computes em to pixels, as a browser does.
+  ...(COMPUTES_LIKE_BROWSER
+    ? [['sized in em', 'overflow:hidden;position:fixed;height:1em;top:-1em']]
+    : [])
 ]) {
   test(`${RULE_ID}: cantTell outOfReach for a button in a fixed clipping box ${name}`, () => {
     const result = runa11yCoreOnHtml(fixedBarCase(style), { runOnly: [RULE_ID] });
@@ -663,7 +668,9 @@ for (const [name, style, head] of [
   ['that does not clip its content', 'position:fixed;height:1px;top:-1px'],
   ['that clips only the other axis', 'overflow-x:hidden;position:fixed;height:1px;top:-1px'],
   ['positioned absolute, not fixed', 'overflow:hidden;position:absolute;height:1px;top:-1px'],
-  ['sized in em, which needs layout', 'overflow:hidden;position:fixed;height:1em;top:-1em'],
+  ...(COMPUTES_LIKE_BROWSER
+    ? []
+    : [['sized in em, which needs layout', 'overflow:hidden;position:fixed;height:1em;top:-1em']]),
   [
     'brought into view by a :focus-within rule',
     '',

@@ -24,6 +24,7 @@ const {
   UNSEEN_TEXT_CASES_C12_11,
   REVERT_LINK_CASES_C12_14
 } = require('./contrast-round-12-cases.js');
+const { COMPUTES_LIKE_BROWSER } = require('../helpers/jsdom-version.js');
 
 const page = (body, head = '') =>
   `<!doctype html><html lang="en"><head><title>t</title>${head}</head><body><main>${body}</main></body></html>`;
@@ -105,14 +106,17 @@ test('SVG text over a drawn shape is asked about, without a layout', () => {
 });
 
 // Without a layout, a flex or grid item, a float and a positioned box are
-// not taken as block boundaries: jsdom doesn't blockify their display, and
-// the box structure is not guessed. A sign there is read with the digits
-// beside it, as text; Chromium, which computes their display as block,
-// keeps it a graphic (docs/LIMITATIONS.md).
+// not taken as block boundaries where jsdom doesn't blockify their display
+// (29): a sign there is read with the digits beside it, as text. Chromium,
+// and jsdom 31, compute their display as block and keep it a graphic
+// (docs/LIMITATIONS.md).
 test('a sign that is a flex or grid item, or beside a float or a positioned box, is read with its text, without a layout (C12-1)', () => {
+  const [minimum, symbol] = COMPUTES_LIKE_BROWSER
+    ? ['pass', 'cantTell']
+    : ['fail', 'notApplicable'];
   for (const body of SIGN_CASES_C12_1) {
-    assert.equal(check(page(body), 'contrast-minimum').outcome, 'fail', body);
-    assert.equal(check(page(body), 'symbol-graphic-contrast').outcome, 'notApplicable', body);
+    assert.equal(check(page(body), 'contrast-minimum').outcome, minimum, body);
+    assert.equal(check(page(body), 'symbol-graphic-contrast').outcome, symbol, body);
   }
   // Across a block element, the sign is a graphic.
   const block = '<div style="color:#000"><div style="color:#aaa">$</div><div>45.00</div></div>';
@@ -293,7 +297,10 @@ test('text no slot takes, and slot fallback that is not shown, are left out of t
   };
   // No slot: the host's grey text is not rendered.
   assert.notEqual(
-    run('<x-s id="h" style="color:#bbb">Unrendered grey</x-s>', '<p>Shadow only</p>').outcome,
+    run(
+      '<x-s id="h" style="color:#bbb">Unrendered grey</x-s>',
+      '<p style="color:#000">Shadow only</p>'
+    ).outcome,
     'fail'
   );
   // Only a named slot: the unassigned grey text is not rendered.

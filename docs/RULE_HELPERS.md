@@ -280,9 +280,9 @@ throws. A browser computes it, and it is read as any other.
 Also without a layout, the properties core reads to tell whether an element is shown
 (`display`, `visibility`, `position`, `clip-path`, `opacity`, `width`, `height`,
 `overflow`, `overflow-x`, `overflow-y`, `content-visibility`, `pointer-events`, `left`,
-`top`, `text-indent`, `transform`, `scale` and `contain`) take the rules jsdom's
+`top`, `text-indent`, `transform`, `scale` and `contain`) take the rules jsdom 29's
 `getComputedStyle` leaves out: those inside `@layer`, `@supports` and `@container`, and
-those nested in another at-rule. Where the declaration that wins the cascade for the
+those nested in another at-rule. jsdom 31 applies them itself, and is left to. Where the declaration that wins the cascade for the
 element is one of those, its value is read in place of jsdom's, by property
 (`cs.display`, `cs['clip-path']`, `getPropertyValue('display')`); `visibility`,
 `pointer-events` and `text-indent` come down to an element that declares none. `@media` is

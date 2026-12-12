@@ -479,7 +479,9 @@ function rootCanvasFallbackIsOpaque(given, parse, computeColor) {
   else if (!rgba && supported !== false && typeof computeColor === 'function') {
     // Valid, but not a form the parser reads: as the browser computes it.
     try {
-      rgba = typeof parse === 'function' ? parse(computeColor(text)) : null;
+      const computed = computeColor(text);
+      if (computed === null) return true;
+      rgba = typeof parse === 'function' ? parse(computed) : null;
     } catch {
       rgba = null;
     }
@@ -2771,7 +2773,8 @@ function runCoreSettled(
       dom.appendChild(dom.documentElement(document), probe);
       const computed = dom.defaultView(document).getComputedStyle(probe).color;
       dom.removeChild(dom.documentElement(document), probe);
-      return computed;
+      // A page that computes nothing (a closed window) can't tell.
+      return computed || null;
     };
     if (!rootCanvasFallbackIsOpaque(given, parse, computeColor)) {
       const message = rootCanvasFallbackMessage(given);
