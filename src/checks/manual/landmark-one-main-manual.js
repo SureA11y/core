@@ -56,6 +56,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'mainMissing',
+      when: 'The page exposes no main landmark.',
+      why: "Screen reader users can't jump to the main content by landmark, but can still reach it by its headings or by reading on.",
+      i18n: {
+        whenKey: 'landmarkOneMain_severity_mainMissing_when',
+        whyKey: 'landmarkOneMain_severity_mainMissing_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

@@ -43,6 +43,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'announcedTwice',
+      when: "A table's caption and its summary attribute say the same text.",
+      why: 'Screen reader users may hear the same text twice, which is redundant but takes nothing away.',
+      i18n: {
+        whenKey: 'tableDuplicateName_severity_announcedTwice_when',
+        whyKey: 'tableDuplicateName_severity_announcedTwice_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

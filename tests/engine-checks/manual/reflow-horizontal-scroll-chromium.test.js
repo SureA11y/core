@@ -272,6 +272,35 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
     assert.deepEqual(findings(check), [['cut', 'cantTell', 'CLIPPED_AT_VIEWPORT_EDGE', 'fail']]);
   });
 
+  await t.test('content cut off is graded above content reached by scrolling', async () => {
+    const graded = (check) =>
+      check.occurrences.map((o) => [o.data.details.reasonCode, o.severity, o.severityBasis.key]);
+    const scrolls = await scan(
+      page(
+        'table{width:600px} .tabs{display:flex;white-space:nowrap;width:560px}',
+        '<div class="tabs"><button>All</button><button>Executed</button><button>Rejected</button><button>Failed</button><button>Pending</button></div>' +
+          '<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>'
+      )
+    );
+    assert.deepEqual(graded(scrolls), [
+      ['HORIZONTAL_SCROLL', 'moderate', 'scrollsSideways'],
+      ['WIDE_TABLE', 'moderate', 'scrollsSideways']
+    ]);
+    assert.equal(scrolls.severity, 'moderate');
+    const boxCut = await scan(
+      page(
+        '',
+        '<p style="overflow-x:hidden">https://example.org/a/very/long/address/that/cannot/wrap/at/all</p>'
+      )
+    );
+    assert.deepEqual(graded(boxCut), [['CLIPPED_BY_CONTAINER', 'serious', 'contentCut']]);
+    const edgeCut = await scan(
+      page('html{overflow-x:hidden} .wide{width:600px}', '<div class="wide">Cut by the edge</div>')
+    );
+    assert.deepEqual(graded(edgeCut), [['CLIPPED_AT_VIEWPORT_EDGE', 'serious', 'contentCut']]);
+    assert.equal(edgeCut.severity, 'serious');
+  });
+
   await t.test(
     'scrolling with no element to name is asked about on the document, leaning fail',
     async () => {

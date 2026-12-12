@@ -105,6 +105,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'outsideLandmark',
+      when: 'Content is outside every landmark.',
+      why: 'Screen reader users who move by landmarks can skip past it, though they can still find it by reading the page in order.',
+      i18n: {
+        whenKey: 'region_severity_outsideLandmark_when',
+        whyKey: 'region_severity_outsideLandmark_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

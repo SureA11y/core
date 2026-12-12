@@ -71,7 +71,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'alternativeMissing',
+      when: "An <audio> or <video> has no transcript or other text alternative, or the link that seems to lead to one doesn't.",
+      why: "Users who can't hear the audio, or see the video, get none of its content, unless they find or ask for it elsewhere.",
+      i18n: {
+        whenKey: 'mediaTranscriptPresent_severity_alternativeMissing_when',
+        whyKey: 'mediaTranscriptPresent_severity_alternativeMissing_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'low',

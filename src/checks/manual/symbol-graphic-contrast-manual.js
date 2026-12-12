@@ -101,7 +101,19 @@ const meta = {
       conformanceLevel: 'AA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'belowThreshold',
+      when: 'Symbols that carry information are under 3:1 against their background.',
+      why: 'Users with low vision may not make out the symbols, which miss the lowest contrast WCAG sets for any text or graphic.',
+      i18n: {
+        whenKey: 'symbolGraphicContrast_severity_belowThreshold_when',
+        whyKey: 'symbolGraphicContrast_severity_belowThreshold_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

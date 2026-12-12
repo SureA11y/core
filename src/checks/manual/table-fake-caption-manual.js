@@ -66,6 +66,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'titleInCell',
+      when: "A table's title is the only cell of its first row instead of a caption.",
+      why: "Screen reader users still hear the title as the first cell, but it isn't given as the table's name when they move to the table.",
+      i18n: {
+        whenKey: 'tableFakeCaption_severity_titleInCell_when',
+        whyKey: 'tableFakeCaption_severity_titleInCell_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'low',

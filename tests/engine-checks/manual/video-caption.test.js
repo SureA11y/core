@@ -113,3 +113,31 @@ test(`${RULE_ID}: a background video with no captions track leans pass`, () => {
     assert.strictEqual(o.lean, undefined, video);
   }
 });
+
+test(`${RULE_ID}: a video with no captions is graded above one whose captions may be incomplete`, () => {
+  const graded = (video) => {
+    const html = `<!doctype html><html><body>${video}</body></html>`;
+    const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+      minOccurrences: 1,
+      maxOccurrences: 1
+    });
+    const o = rule.occurrences[0];
+    return [o.data.details.reasonCode, o.severity, o.severityBasis.key, rule.severity];
+  };
+  assert.deepStrictEqual(graded('<video src="x.mp4"></video>'), [
+    'CAPTIONS_TRACK_NOT_DETECTED',
+    'serious',
+    'captionsMissing',
+    'serious'
+  ]);
+  assert.deepStrictEqual(graded('<video src="x.mp4"><track kind="captions" src="c.vtt"></video>'), [
+    'CAPTIONS_REVIEW',
+    'moderate',
+    'captionsIncomplete',
+    'moderate'
+  ]);
+  assert.deepStrictEqual(
+    graded('<video src="x.mp4"><track kind="subtitles" src="s.vtt"></video>'),
+    ['SUBTITLES_TRACK_ONLY', 'moderate', 'captionsIncomplete', 'moderate']
+  );
+});

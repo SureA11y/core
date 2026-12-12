@@ -93,6 +93,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'pasteBlocked',
+      when: 'An authentication field stops a password manager or the clipboard from filling it.',
+      why: "Users who rely on a password manager or on pasting must remember and type the password, which many with cognitive or motor disabilities can't do reliably.",
+      i18n: {
+        whenKey: 'passwordPasteEnabled_severity_pasteBlocked_when',
+        whyKey: 'passwordPasteEnabled_severity_pasteBlocked_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'manual',
   defaultConfidence: 'medium',

@@ -98,7 +98,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'soundUnstoppable',
+      when: 'Sound starts playing by itself for more than 3 seconds, with no control on the page to pause or stop it or turn it down.',
+      why: "Screen reader users can't hear their screen reader over it, so they can't use the page until the sound ends or they leave.",
+      i18n: {
+        whenKey: 'noAutoplayAudio_severity_soundUnstoppable_when',
+        whyKey: 'noAutoplayAudio_severity_soundUnstoppable_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'low',

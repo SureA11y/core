@@ -91,6 +91,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'roleExposed',
+      when: 'An element marked presentational is exposed with its own role, because it has a global ARIA attribute or can take focus.',
+      why: 'Assistive technology announces a role the author meant to hide, which adds noise but takes nothing away.',
+      i18n: {
+        whenKey: 'presentationRoleConflict_severity_roleExposed_when',
+        whyKey: 'presentationRoleConflict_severity_roleExposed_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',
