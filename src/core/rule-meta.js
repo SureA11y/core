@@ -198,7 +198,9 @@ function normalizeRuleMeta(ruleId, id, meta, engineTag) {
       // The reason codes whose findings meet this criterion, so the engine
       // can name it for them.
       if (Array.isArray(s.reasonCodes)) {
-        const codes = s.reasonCodes.filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim());
+        const codes = s.reasonCodes
+          .filter((c) => typeof c === 'string' && c.trim())
+          .map((c) => c.trim());
         if (codes.length) entry.reasonCodes = codes;
       }
       const si = s.i18n;
