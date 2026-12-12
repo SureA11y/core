@@ -61,4 +61,16 @@ function reviewGroupOf(check, occurrence) {
   return 'open';
 }
 
-module.exports = { tierOf, occurrenceOutcome, reviewGroupOf };
+const SEVERITIES = ['minor', 'moderate', 'serious', 'critical'];
+
+// An occurrence's severity: its own, on a finding of a rule that grades
+// them, or else its check's; null when neither is one of the four.
+function occurrenceSeverity(check, occurrence) {
+  const own =
+    occurrence && typeof occurrence === 'object' ? ownField(occurrence, 'severity') : undefined;
+  if (SEVERITIES.includes(own)) return own;
+  const severity = check && typeof check === 'object' ? ownField(check, 'severity') : undefined;
+  return SEVERITIES.includes(severity) ? severity : null;
+}
+
+module.exports = { tierOf, occurrenceOutcome, occurrenceSeverity, reviewGroupOf };

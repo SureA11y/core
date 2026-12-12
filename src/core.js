@@ -2261,6 +2261,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       : null;
   // Uncertainty codes outside the closed set, dropped and noted in error.
   const __invalidUncertaintyCodes = [];
+  const __unknownSeverityKeys = [];
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -2395,6 +2396,34 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       o.lean = normalizedLean;
     } else delete o.lean;
 
+    // A rule that grades its findings (meta.severities) names the criterion
+    // each one meets; the finding takes its severity and its reason. Only a
+    // failing or undecided finding has one.
+    const basisKey =
+      o.severityBasis && typeof o.severityBasis === 'object' && typeof o.severityBasis.key === 'string'
+        ? o.severityBasis.key
+        : null;
+    const graded = o.occurrenceOutcome !== 'pass' && (occTier === 'fail' || occTier === 'cantTell');
+    const band =
+      graded && basisKey && Array.isArray(def.severities)
+        ? def.severities.find((g) => g.key === basisKey) || null
+        : null;
+    if (band) {
+      const entry = severityEntry(band, out.engineOptions || null);
+      o.severity = entry.severity;
+      o.severityBasis = {
+        key: entry.key,
+        why: entry.why,
+        ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
+      };
+    } else {
+      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+        __unknownSeverityKeys.push(basisKey);
+      }
+      delete o.severity;
+      delete o.severityBasis;
+    }
+
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
     if (o.i18n && typeof o.i18n === 'object' && !Array.isArray(o.i18n)) {
       const ii = { ...o.i18n };
@@ -2425,6 +2454,28 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       out.outcomeNormalized = 'cantTell';
       out.ancestorWalkLimit.coercedFrom = 'fail';
     }
+  }
+
+  // A graded rule's result takes the highest severity among its findings of
+  // the result's own tier: its failures, or its questions when none fails.
+  if (Array.isArray(def.severities) && (out.outcome === 'fail' || out.outcome === 'cantTell')) {
+    const ranks = ['minor', 'moderate', 'serious', 'critical'];
+    let highest = -1;
+    for (const o of out.occurrences) {
+      if (!o || typeof o !== 'object' || o.occurrenceOutcome === 'pass') continue;
+      const tier = o.occurrenceOutcome === 'fail' || o.occurrenceOutcome === 'cantTell' ? o.occurrenceOutcome : out.outcome;
+      if (tier !== out.outcome) continue;
+      const rank = ranks.indexOf(o.severity || def.defaultSeverity);
+      if (rank > highest) highest = rank;
+    }
+    if (highest >= 0) out.severity = ranks[highest];
+  }
+
+  if (__unknownSeverityKeys.length) {
+    out.error =
+      (out.error ? String(out.error) + ' | ' : '') +
+      'The rule named severity ' + __unknownSeverityKeys.join(', ') +
+      ', which its meta.severities does not list; those findings keep the severity of the rule.';
   }
 
   if (__invalidUncertaintyCodes.length) {
@@ -2472,6 +2523,18 @@ function catalogProfileRuns(engineOptions, runOnly) {
   return applied.length ? applied : runs.slice(0, 1);
 }
 
+// A severity a rule grades by, its criterion and reason translated.
+function severityEntry(g, engineOptions) {
+  const keys = g.i18n || {};
+  return {
+    severity: g.severity,
+    key: g.key,
+    when: keys.whenKey ? t(keys.whenKey, g.when, null, engineOptions) : g.when,
+    why: keys.whyKey ? t(keys.whyKey, g.why, null, engineOptions) : g.why,
+    ...(g.i18n ? { i18n: { ...g.i18n } } : {})
+  };
+}
+
 function toCatalogEntry(r, engineOptions, mappingTokens) {
   const tokens = Array.isArray(mappingTokens) ? mappingTokens : catalogMappingTokens(engineOptions, null);
   return {
@@ -2508,6 +2571,11 @@ function toCatalogEntry(r, engineOptions, mappingTokens) {
     margin: r.margin
       ? { ...r.margin, ...(r.margin.band ? { band: { ...r.margin.band } } : {}) }
       : null,
+    // The severities it grades its findings by, translated; absent when it
+    // gives every finding its defaultSeverity.
+    ...(Array.isArray(r.severities) && r.severities.length
+      ? { severities: r.severities.map((g) => severityEntry(g, engineOptions)) }
+      : {}),
     // The settings it offers a pack's variant, described; absent when none.
     ...(Array.isArray(r.variantSettings) && r.variantSettings.length
       ? {
@@ -27866,6 +27934,35 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
     return declared;
   })();
 
+  // The severities a rule grades its findings by, when it grades them:
+  // [{ severity, key, when, why, i18n? }], each finding naming its key in
+  // severityBasis. A malformed entry is dropped, and a key given twice
+  // keeps its first; scripts/validate-rule.js rejects either on a built-in
+  // rule. null when the rule gives every finding its defaultSeverity.
+  const severities = (() => {
+    if (!Array.isArray(m.severities)) return null;
+    const out = [];
+    for (const s of m.severities) {
+      if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
+      if (['minor', 'moderate', 'serious', 'critical'].indexOf(s.severity) === -1) continue;
+      const key = typeof s.key === 'string' ? s.key.trim() : '';
+      if (!/^[a-z][A-Za-z0-9]*$/.test(key) || out.some((o) => o.key === key)) continue;
+      const when = typeof s.when === 'string' ? s.when.trim() : '';
+      const why = typeof s.why === 'string' ? s.why.trim() : '';
+      if (!when || !why) continue;
+      const entry = { severity: s.severity, key, when, why };
+      const si = s.i18n;
+      if (si && typeof si === 'object' && !Array.isArray(si)) {
+        const keys = {};
+        if (typeof si.whenKey === 'string' && si.whenKey.trim()) keys.whenKey = si.whenKey.trim();
+        if (typeof si.whyKey === 'string' && si.whyKey.trim()) keys.whyKey = si.whyKey.trim();
+        if (keys.whenKey || keys.whyKey) entry.i18n = keys;
+      }
+      out.push(entry);
+    }
+    return out.length ? out : null;
+  })();
+
   if (i18n) {
     if (typeof i18n.titleKey !== 'string' || !i18n.titleKey.trim()) {
       throw new Error(`Rule ${ruleId}: meta.i18n.titleKey must be a non-empty string`);
@@ -27907,7 +28004,8 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
     references,
     requirements,
     mappings,
-    margin
+    margin,
+    severities
   };
 });
 
@@ -29712,6 +29810,7 @@ const resolveCustomRules = (function resolveCustomRules(customRules, CHECK_DEFS,
       requirements: normalizedMeta.requirements,
       mappings: normalizedMeta.mappings,
       margin: normalizedMeta.margin,
+      severities: normalizedMeta.severities,
       // Read by selection and the rollups, never copied to a result.
       custom: true
     });
@@ -31176,6 +31275,8 @@ const runCoreSettled = (function runCoreSettled(
 
   // The severity the applied profile gives a rule replaces the rule's own,
   // which the result keeps as ruleSeverity; the rollups take the profile's.
+  // A graded finding's severity is replaced too, and kept as its
+  // ruleSeverity, which its severityBasis explains.
   const profileSeverity =
     appliedProfile && typeof PROFILE_SEVERITY === 'object' && PROFILE_SEVERITY
       ? PROFILE_SEVERITY[appliedProfile]
@@ -31186,6 +31287,16 @@ const runCoreSettled = (function runCoreSettled(
       const level = c && profileSeverity[c.ruleId];
       if (level && level !== c.severity) {
         checksResults[i] = { ...c, severity: level, ruleSeverity: c.severity };
+      }
+      if (level && Array.isArray(c.occurrences) && c.occurrences.some((o) => o && o.severity)) {
+        checksResults[i] = {
+          ...checksResults[i],
+          occurrences: c.occurrences.map((o) =>
+            o && o.severity && o.severity !== level
+              ? { ...o, severity: level, ruleSeverity: o.severity }
+              : o
+          )
+        };
       }
     }
   }
@@ -33330,7 +33441,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "area-alt-present",
@@ -33407,7 +33519,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "area-alt-quality",
@@ -33484,7 +33597,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-allowed-attr",
@@ -33560,7 +33674,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-allowed-role",
@@ -33599,7 +33714,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-braille-equivalent",
@@ -33675,7 +33791,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-checked-state-mismatch",
@@ -33751,7 +33868,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-conditional-attr",
@@ -33827,7 +33945,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-deprecated-role",
@@ -33903,7 +34022,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-expanded-state-mismatch",
@@ -33979,7 +34099,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-hidden-body",
@@ -34087,7 +34208,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-hidden-focus",
@@ -34164,7 +34286,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-owns-valid",
@@ -34240,7 +34363,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-prohibited-attr",
@@ -34316,7 +34440,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-prohibited-children",
@@ -34392,7 +34517,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-required-attr",
@@ -34468,7 +34594,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-required-children",
@@ -34544,7 +34671,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-required-parent",
@@ -34620,7 +34748,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-role-name-present",
@@ -34698,6 +34827,7 @@ const RUNTIME_CATALOG = {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "roles"
     ],
@@ -34820,7 +34950,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-text",
@@ -34859,7 +34990,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-valid-attr",
@@ -34935,7 +35067,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-valid-attr-value",
@@ -35011,7 +35144,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "autocomplete-valid",
@@ -35086,7 +35220,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "avoid-inline-spacing",
@@ -35161,7 +35296,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "binary-control-name-present",
@@ -35242,7 +35378,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "button-name-present",
@@ -35319,7 +35456,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "bypass-blocks-present",
@@ -35394,7 +35532,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "canvas-text-alternative-present",
@@ -35470,7 +35609,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "canvas-text-alternative-quality",
@@ -35546,7 +35686,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "click-handler-keyboard-operable",
@@ -35636,7 +35777,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "combobox-name-present",
@@ -35713,7 +35855,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "contrast-computable",
@@ -35806,7 +35949,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "contrast-enhanced",
@@ -35873,7 +36017,8 @@ const RUNTIME_CATALOG = {
       "band": {
         "relative": 0.1
       }
-    }
+    },
+    "severities": null
   },
   {
     "ruleId": "contrast-minimum",
@@ -35959,6 +36104,7 @@ const RUNTIME_CATALOG = {
         "relative": 0.1
       }
     },
+    "severities": null,
     "settings": [
       "boldLargeMinPx",
       "largeTextRatio",
@@ -36059,7 +36205,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "css-focus-indicator-suppressed",
@@ -36184,7 +36331,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "css-hidden-focus",
@@ -36261,7 +36409,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "css-orientation-lock",
@@ -36336,7 +36485,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "definition-list-children-valid",
@@ -36412,7 +36562,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "deprecated-elements-not-used",
@@ -36487,7 +36638,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "dialog-name-present",
@@ -36564,7 +36716,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "dlitem-parent-valid",
@@ -36640,7 +36793,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "duplicate-id",
@@ -36707,7 +36861,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "duplicate-id-aria",
@@ -36783,7 +36938,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "embed-text-alternative-present",
@@ -36859,7 +37015,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "embed-text-alternative-quality",
@@ -36935,7 +37092,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "empty-heading",
@@ -36974,7 +37132,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "empty-table-header",
@@ -37013,7 +37172,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "focus-not-obscured-enhanced",
@@ -37074,6 +37234,7 @@ const RUNTIME_CATALOG = {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "variant": {
       "of": "focus-not-obscured-minimum",
       "config": {
@@ -37156,6 +37317,7 @@ const RUNTIME_CATALOG = {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "obscured"
     ],
@@ -37309,7 +37471,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "focus-order-semantics",
@@ -37348,7 +37511,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-label-quality",
@@ -37425,7 +37589,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-programmatic-label-present",
@@ -37565,7 +37730,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-programmatic-label-quality",
@@ -37642,7 +37808,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-single-label",
@@ -37717,7 +37884,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-group-name-present",
@@ -37792,7 +37960,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "heading-order",
@@ -37831,7 +38000,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "heading-quality",
@@ -37908,7 +38078,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "html-lang-attr-present",
@@ -37984,7 +38155,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "html-xml-lang-mismatch",
@@ -38060,7 +38232,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "identical-iframes-same-purpose",
@@ -38137,7 +38310,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "identical-links-same-purpose",
@@ -38194,7 +38368,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "iframe-focusable-content",
@@ -38286,7 +38461,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "iframe-name-present",
@@ -38363,7 +38539,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "iframe-title-unique",
@@ -38444,7 +38621,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "image-of-text",
@@ -38520,7 +38698,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "image-redundant-alt",
@@ -38559,7 +38738,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "img-alt-decorative",
@@ -38635,7 +38815,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "img-alt-present",
@@ -38711,7 +38892,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "img-alt-quality",
@@ -38787,7 +38969,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "input-image-alt-decorative",
@@ -38863,7 +39046,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "input-image-alt-present",
@@ -38971,7 +39155,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "input-image-alt-quality",
@@ -39047,7 +39232,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "invalid-field-error-message",
@@ -39123,7 +39309,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "label-for-valid",
@@ -39161,7 +39348,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "label-in-name",
@@ -39236,7 +39424,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "label-title-only",
@@ -39279,7 +39468,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-banner-is-top-level",
@@ -39318,7 +39508,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-complementary-is-top-level",
@@ -39357,7 +39548,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-contentinfo-is-top-level",
@@ -39396,7 +39588,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-main-is-top-level",
@@ -39435,7 +39628,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-no-duplicate-banner",
@@ -39474,7 +39668,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-no-duplicate-contentinfo",
@@ -39513,7 +39708,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-no-duplicate-main",
@@ -39552,7 +39748,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-one-main",
@@ -39591,7 +39788,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-role-name-present",
@@ -39631,7 +39829,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-unique",
@@ -39670,7 +39869,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "link-in-text-block",
@@ -39756,7 +39956,8 @@ const RUNTIME_CATALOG = {
       "band": {
         "relative": 0.1
       }
-    }
+    },
+    "severities": null
   },
   {
     "ruleId": "link-name-present",
@@ -39880,7 +40081,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "link-name-quality",
@@ -39972,6 +40174,7 @@ const RUNTIME_CATALOG = {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "whenContextFound"
     ],
@@ -40045,6 +40248,7 @@ const RUNTIME_CATALOG = {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "variant": {
       "of": "link-name-quality",
       "config": {
@@ -40133,7 +40337,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "listbox-name-present",
@@ -40210,7 +40415,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "listitem-parent-valid",
@@ -40286,7 +40492,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "live-region-announcements",
@@ -40363,7 +40570,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "manual-review",
@@ -40515,7 +40723,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "media-alternative-transcript-evidence",
@@ -40591,7 +40800,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "menuitem-name-present",
@@ -40668,7 +40878,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-refresh-no-exceptions",
@@ -40739,7 +40950,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-refresh-timing-absent",
@@ -40843,7 +41055,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-viewport-large",
@@ -40881,7 +41094,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-viewport-zoom-enabled",
@@ -40956,7 +41170,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meter-name-present",
@@ -41032,7 +41247,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "mouse-only-event-handlers",
@@ -41122,7 +41338,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "moving-content-pausable",
@@ -41197,7 +41414,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "nested-interactive-controls-absent",
@@ -41272,7 +41490,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "no-autoplay-audio",
@@ -41347,7 +41566,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "object-text-alternative-present",
@@ -41423,7 +41643,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "object-text-alternative-quality",
@@ -41499,7 +41720,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "option-name-present",
@@ -41576,7 +41798,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "p-as-heading",
@@ -41651,7 +41874,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-has-heading-one",
@@ -41690,7 +41914,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-title-patterns",
@@ -41766,7 +41991,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-title-present",
@@ -41842,7 +42068,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-zones-landmark",
@@ -41881,7 +42108,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "password-paste-enabled",
@@ -41949,7 +42177,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "presentation-role-conflict",
@@ -41988,7 +42217,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "presentational-children-focusable-absent",
@@ -42065,7 +42295,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "progressbar-name-present",
@@ -42141,7 +42372,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "reflow-horizontal-scroll",
@@ -42216,7 +42448,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "region",
@@ -42255,7 +42488,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "resize-text-content-loss",
@@ -42330,7 +42564,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "role-img-text-alternative-present",
@@ -42407,7 +42642,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "scope-attr-valid",
@@ -42446,7 +42682,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "scrollable-region-focusable",
@@ -42536,7 +42773,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "searchbox-name-present",
@@ -42613,7 +42851,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "server-side-image-map-absent",
@@ -42704,7 +42943,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "skip-link",
@@ -42743,7 +42983,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "slider-name-present",
@@ -42820,7 +43061,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "spinbutton-name-present",
@@ -42897,7 +43139,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "summary-name-present",
@@ -42973,7 +43216,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "svg-image-text-alternative-present",
@@ -43050,7 +43294,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "svg-text-alternative-present",
@@ -43127,7 +43372,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "svg-text-alternative-quality",
@@ -43203,7 +43449,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "symbol-graphic-contrast",
@@ -43280,7 +43527,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "tab-name-present",
@@ -43357,7 +43605,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "tabindex",
@@ -43396,7 +43645,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-duplicate-name",
@@ -43435,7 +43685,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-fake-caption",
@@ -43510,7 +43761,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-headers-attr-valid",
@@ -43586,7 +43838,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-th-has-data-cells",
@@ -43662,7 +43915,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "target-size-enhanced",
@@ -43731,6 +43985,7 @@ const RUNTIME_CATALOG = {
         "absolute": 6
       }
     },
+    "severities": null,
     "variant": {
       "of": "target-size-minimum",
       "config": {
@@ -43823,6 +44078,7 @@ const RUNTIME_CATALOG = {
         "absolute": 6
       }
     },
+    "severities": null,
     "settings": [
       "minSizePx",
       "spacingException"
@@ -43920,7 +44176,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "text-spacing-content-loss",
@@ -44002,7 +44259,59 @@ const RUNTIME_CATALOG = {
       "band": {
         "absolute": 8
       }
-    }
+    },
+    "severities": [
+      {
+        "severity": "moderate",
+        "key": "wordEnd",
+        "when": "Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.",
+        "why": "The word can usually still be read from what shows, though the text is not all there.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_wordEnd_when",
+          "whyKey": "textSpacingContentLoss_severity_wordEnd_why"
+        }
+      },
+      {
+        "severity": "moderate",
+        "key": "partlyCut",
+        "when": "A line reaches past the edge of its box by less than half its size.",
+        "why": "If it can't be read, only part of its letters is lost, not whole words.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_partlyCut_when",
+          "whyKey": "textSpacingContentLoss_severity_partlyCut_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "contentLost",
+        "when": "A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.",
+        "why": "Words, numbers or whole labels can no longer be read with the spacing a user needs.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_contentLost_when",
+          "whyKey": "textSpacingContentLoss_severity_contentLost_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "spacingBlocked",
+        "when": "A style sheet forces a spacing with !important.",
+        "why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_spacingBlocked_when",
+          "whyKey": "textSpacingContentLoss_severity_spacingBlocked_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "notChecked",
+        "when": "The spacing could not be applied, or not all the text was measured.",
+        "why": "Text left unchecked could be cut off anywhere, as badly as any.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_notChecked_when",
+          "whyKey": "textSpacingContentLoss_severity_notChecked_why"
+        }
+      }
+    ]
   },
   {
     "ruleId": "textbox-name-present",
@@ -44079,7 +44388,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "tooltip-name-present",
@@ -44155,7 +44465,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "treeitem-name-present",
@@ -44232,7 +44543,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "valid-lang",
@@ -44309,6 +44621,7 @@ const RUNTIME_CATALOG = {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "codes"
     ],
@@ -44399,7 +44712,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "video-poster-text-alternative-present",
@@ -44475,7 +44789,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "widget-keyboard-focusable",
@@ -44567,7 +44882,8 @@ const RUNTIME_CATALOG = {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   }
 ],
   composites: [
@@ -47462,6 +47778,16 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_lean_caution_clippedFurther": "Der vollständige Text kann anderswo angeboten werden, etwa über einen Link „Weiterlesen“.",
       "textSpacingContentLoss_lean_why_overlaps": "Mit den Abständen wird der Text über mehr als die halbe Höhe des anderen Texts gezeichnet, auf mehr als einem em Länge.",
       "textSpacingContentLoss_lean_caution_overlaps": "Text, der eine transparente oder dekorative Textebene überlagert, kann lesbar bleiben.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Nur das Ende des letzten Worts wird abgeschnitten: Buchstaben, keine Ziffer und kein Symbol, und der Anfang des Worts ist noch zu sehen.",
+      "textSpacingContentLoss_severity_wordEnd_why": "Das Wort lässt sich meist noch aus dem Sichtbaren lesen, auch wenn der Text nicht vollständig ist.",
+      "textSpacingContentLoss_severity_partlyCut_when": "Eine Zeile reicht um weniger als die Hälfte ihrer Größe über den Rand ihres Felds hinaus.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Ist sie nicht lesbar, geht nur ein Teil ihrer Buchstaben verloren, keine ganzen Wörter.",
+      "textSpacingContentLoss_severity_contentLost_when": "Ein ganzes Wort oder mehr, eine Ziffer oder ein Symbol oder der ganze Text wird abgeschnitten, oder Text wird über anderen Text gezeichnet oder ist nicht erreichbar.",
+      "textSpacingContentLoss_severity_contentLost_why": "Wörter, Zahlen oder ganze Beschriftungen sind mit den Abständen, die jemand braucht, nicht mehr lesbar.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "Ein Stylesheet erzwingt einen Abstand mit !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Eigene Abstände einer Person wirken auf diesen Text nicht, sodass er so nicht lesbar gemacht werden kann.",
+      "textSpacingContentLoss_severity_notChecked_when": "Die Abstände konnten nicht angewendet werden, oder nicht der ganze Text wurde gemessen.",
+      "textSpacingContentLoss_severity_notChecked_why": "Ungeprüfter Text kann überall abgeschnitten sein, genauso stark wie jeder andere.",
       "metaRefreshNoExceptions_title": "Die Seite darf keinen zeitgesteuerten Meta-Refresh verwenden (AAA)",
       "metaRefreshNoExceptions_description": "Prüft, dass <meta http-equiv=\"refresh\"> keine positive Verzögerung setzt, egal wie lang; eine sofortige Weiterleitung (Verzögerung 0) besteht. Das ist das strengere AAA-Gegenstück zur A-Prüfung, die Verzögerungen über 20 Stunden ausnimmt.",
       "metaRefreshNoExceptions_summary_fail": "Diese Seite lädt sich alle {{delay}} Sekunden{{#delayHours}} ({{delayHours}} Stunden){{/delayHours}} neu, ohne dass Nutzende es verlangen.{{#overTwentyHours}} Auf Stufe AAA scheitert jede Verzögerung, auch eine über 20 Stunden, die die Regel für Stufe A zulässt.{{/overTwentyHours}}",
@@ -48009,6 +48335,7 @@ const RUNTIME_CATALOG = {
       "report_card_leanFail": "Wahrscheinlich nicht erfüllt: {{why}}",
       "report_card_leanPass": "Wahrscheinlich erfüllt: {{why}}",
       "report_card_leanCaution": "Achtung: {{caution}}",
+      "report_card_severityBasis": "Schweregrad {{severity}}: {{why}}",
       "report_card_howToCheck": "So prüfen Sie es",
       "report_card_howToCheck_pass": "Erfüllt: {{text}}",
       "report_card_howToCheck_fail": "Nicht erfüllt: {{text}}",
@@ -49324,6 +49651,16 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_lean_caution_clippedFurther": "The full text may be offered elsewhere, such as through a \"read more\" link.",
       "textSpacingContentLoss_lean_why_overlaps": "With the spacing applied, the text is drawn over more than half the height of the other text, for more than an em along it.",
       "textSpacingContentLoss_lean_caution_overlaps": "Text overlapping a transparent or decorative text layer may still be readable.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.",
+      "textSpacingContentLoss_severity_wordEnd_why": "The word can usually still be read from what shows, though the text is not all there.",
+      "textSpacingContentLoss_severity_partlyCut_when": "A line reaches past the edge of its box by less than half its size.",
+      "textSpacingContentLoss_severity_partlyCut_why": "If it can't be read, only part of its letters is lost, not whole words.",
+      "textSpacingContentLoss_severity_contentLost_when": "A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.",
+      "textSpacingContentLoss_severity_contentLost_why": "Words, numbers or whole labels can no longer be read with the spacing a user needs.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "A style sheet forces a spacing with !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      "textSpacingContentLoss_severity_notChecked_when": "The spacing could not be applied, or not all the text was measured.",
+      "textSpacingContentLoss_severity_notChecked_why": "Text left unchecked could be cut off anywhere, as badly as any.",
       "metaRefreshNoExceptions_title": "Page must not use a timed meta refresh (AAA)",
       "metaRefreshNoExceptions_description": "Checks that <meta http-equiv=\"refresh\"> does not set a positive delay, however long; an immediate redirect (delay 0) passes. This is the stricter AAA-level counterpart of the A-level check, which exempts delays over 20 hours.",
       "metaRefreshNoExceptions_summary_fail": "This page reloads itself every {{delay}} seconds{{#delayHours}} ({{delayHours}} hours){{/delayHours}}, without the user asking.{{#overTwentyHours}} At AAA any delay fails, even one over 20 hours that the Level A rule allows.{{/overTwentyHours}}",
@@ -49871,6 +50208,7 @@ const RUNTIME_CATALOG = {
       "report_card_leanFail": "Likely fails: {{why}}",
       "report_card_leanPass": "Likely passes: {{why}}",
       "report_card_leanCaution": "Caution: {{caution}}",
+      "report_card_severityBasis": "Severity {{severity}}: {{why}}",
       "report_card_howToCheck": "How to check",
       "report_card_howToCheck_pass": "Passes: {{text}}",
       "report_card_howToCheck_fail": "Fails: {{text}}",
@@ -51186,6 +51524,16 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_lean_caution_clippedFurther": "El texto completo puede ofrecerse en otro lugar, por ejemplo con un enlace «leer más».",
       "textSpacingContentLoss_lean_why_overlaps": "Con el espaciado aplicado, el texto se dibuja sobre más de la mitad de la altura del otro texto, a lo largo de más de un em.",
       "textSpacingContentLoss_lean_caution_overlaps": "Un texto superpuesto a una capa de texto transparente o decorativa puede seguir siendo legible.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Solo se corta el final de la última palabra: letras, sin cifras ni símbolos, y el principio de la palabra sigue visible.",
+      "textSpacingContentLoss_severity_wordEnd_why": "La palabra suele poder leerse por lo que se ve, aunque el texto no está completo.",
+      "textSpacingContentLoss_severity_partlyCut_when": "Una línea sobrepasa el borde de su caja en menos de la mitad de su tamaño.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Si no se puede leer, solo se pierde parte de sus letras, no palabras enteras.",
+      "textSpacingContentLoss_severity_contentLost_when": "Se corta una palabra entera o más, una cifra o un símbolo, o todo el texto, o el texto se dibuja sobre otro texto o queda fuera de alcance.",
+      "textSpacingContentLoss_severity_contentLost_why": "Palabras, números o etiquetas enteras dejan de poder leerse con el espaciado que necesita una persona.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "Una hoja de estilo fuerza un espaciado con !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "El espaciado propio de una persona no puede aplicarse a ese texto, así que no puede hacerse legible de ese modo.",
+      "textSpacingContentLoss_severity_notChecked_when": "No se pudo aplicar el espaciado, o no se midió todo el texto.",
+      "textSpacingContentLoss_severity_notChecked_why": "El texto sin comprobar podría estar cortado en cualquier parte, tan gravemente como cualquier otro.",
       "metaRefreshNoExceptions_title": "La página no debe usar una actualización temporizada mediante <meta http-equiv=\"refresh\"> (AAA)",
       "metaRefreshNoExceptions_description": "Comprueba que <meta http-equiv=\"refresh\"> no establezca un retraso positivo, por largo que sea; una redirección inmediata (retraso 0) pasa. Es la contraparte más estricta de nivel AAA de la comprobación de nivel A, que exime los retrasos de más de 20 horas.",
       "metaRefreshNoExceptions_summary_fail": "Esta página se recarga sola cada {{delay}} segundos{{#delayHours}} ({{delayHours}} horas){{/delayHours}}, sin que el usuario lo pida.{{#overTwentyHours}} En el nivel AAA falla cualquier retraso, incluso uno de más de 20 horas que la regla de nivel A permite.{{/overTwentyHours}}",
@@ -51733,6 +52081,7 @@ const RUNTIME_CATALOG = {
       "report_card_leanFail": "Probable fallo: {{why}}",
       "report_card_leanPass": "Probablemente cumple: {{why}}",
       "report_card_leanCaution": "Atención: {{caution}}",
+      "report_card_severityBasis": "Gravedad {{severity}}: {{why}}",
       "report_card_howToCheck": "Cómo comprobarlo",
       "report_card_howToCheck_pass": "Cumple: {{text}}",
       "report_card_howToCheck_fail": "Falla: {{text}}",
@@ -53048,6 +53397,16 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_lean_caution_clippedFurther": "Le texte complet peut être proposé ailleurs, par exemple par un lien « lire la suite ».",
       "textSpacingContentLoss_lean_why_overlaps": "Avec l’espacement appliqué, le texte se dessine sur plus de la moitié de la hauteur de l’autre texte, sur plus d’un em de long.",
       "textSpacingContentLoss_lean_caution_overlaps": "Un texte superposé à un calque de texte transparent ou décoratif peut rester lisible.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Seule la fin du dernier mot est coupée : des lettres, sans chiffre ni symbole, et le début du mot reste visible.",
+      "textSpacingContentLoss_severity_wordEnd_why": "Le mot se lit généralement encore à partir de ce qui reste visible, même si le texte n’est pas complet.",
+      "textSpacingContentLoss_severity_partlyCut_when": "Une ligne dépasse le bord de sa boîte de moins de la moitié de sa taille.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Si elle ne se lit pas, seule une partie de ses lettres est perdue, pas des mots entiers.",
+      "textSpacingContentLoss_severity_contentLost_when": "Un mot entier ou plus, un chiffre ou un symbole, ou tout le texte est coupé, ou du texte est dessiné sur un autre texte ou hors d’atteinte.",
+      "textSpacingContentLoss_severity_contentLost_why": "Des mots, des nombres ou des libellés entiers ne se lisent plus avec l’espacement dont une personne a besoin.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "Une feuille de style impose un espacement avec !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "L’espacement propre d’une personne ne peut pas s’appliquer à ce texte, qui ne peut donc pas être rendu lisible ainsi.",
+      "textSpacingContentLoss_severity_notChecked_when": "L’espacement n’a pas pu être appliqué, ou tout le texte n’a pas été mesuré.",
+      "textSpacingContentLoss_severity_notChecked_why": "Un texte non vérifié pourrait être coupé n’importe où, aussi gravement que n’importe quel autre.",
       "metaRefreshNoExceptions_title": "La page ne doit pas utiliser un rafraîchissement meta minuté (AAA)",
       "metaRefreshNoExceptions_description": "Vérifie que <meta http-equiv=\"refresh\"> ne définit aucun délai positif, quelle que soit sa durée ; une redirection immédiate (délai 0) est conforme. C’est la variante plus stricte, de niveau AAA, de la vérification de niveau A, qui exempte les délais de plus de 20 heures.",
       "metaRefreshNoExceptions_summary_fail": "Cette page se recharge toutes les {{delay}} secondes{{#delayHours}} ({{delayHours}} heures){{/delayHours}}, sans que l’utilisateur le demande.{{#overTwentyHours}} Au niveau AAA, tout délai échoue, même un délai de plus de 20 heures que la règle de niveau A accepte.{{/overTwentyHours}}",
@@ -53595,6 +53954,7 @@ const RUNTIME_CATALOG = {
       "report_card_leanFail": "Échec probable : {{why}}",
       "report_card_leanPass": "Réussite probable : {{why}}",
       "report_card_leanCaution": "Attention : {{caution}}",
+      "report_card_severityBasis": "Gravité {{severity}} : {{why}}",
       "report_card_howToCheck": "Comment vérifier",
       "report_card_howToCheck_pass": "Réussite : {{text}}",
       "report_card_howToCheck_fail": "Échec : {{text}}",
@@ -54910,6 +55270,16 @@ const RUNTIME_CATALOG = {
       "textSpacingContentLoss_lean_caution_clippedFurther": "全文が「続きを読む」リンクなど、別の場所で提供されている場合があります。",
       "textSpacingContentLoss_lean_why_overlaps": "間隔を適用すると、テキストが別のテキストの高さの半分以上にわたって、1 em を超える長さで重なって描画されます。",
       "textSpacingContentLoss_lean_caution_overlaps": "透明または装飾的なテキストのレイヤーとの重なりであれば、読めることもあります。",
+      "textSpacingContentLoss_severity_wordEnd_when": "最後の単語の末尾だけが切れています。数字や記号を含まない文字で、単語の先頭はまだ表示されています。",
+      "textSpacingContentLoss_severity_wordEnd_why": "テキストはすべて表示されていませんが、見えている部分から通常は単語を読み取れます。",
+      "textSpacingContentLoss_severity_partlyCut_when": "行がボックスの端をその大きさの半分未満だけはみ出しています。",
+      "textSpacingContentLoss_severity_partlyCut_why": "読めない場合でも、失われるのは文字の一部だけで、単語全体ではありません。",
+      "textSpacingContentLoss_severity_contentLost_when": "単語全体以上、数字や記号、またはテキスト全体が切れているか、テキストが別のテキストに重なって描画されるか、届かない位置にあります。",
+      "textSpacingContentLoss_severity_contentLost_why": "利用者が必要とする間隔では、単語、数字、またはラベル全体が読めなくなります。",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "スタイルシートが !important で間隔を強制しています。",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "利用者独自の間隔がそのテキストに適用されないため、その方法では読みやすくできません。",
+      "textSpacingContentLoss_severity_notChecked_when": "間隔を適用できなかったか、すべてのテキストを測定できませんでした。",
+      "textSpacingContentLoss_severity_notChecked_why": "確認されていないテキストは、どこでも、ほかと同じくらいひどく切れている可能性があります。",
       "metaRefreshNoExceptions_title": "ページで時間指定の meta refresh を使用してはならない (AAA)",
       "metaRefreshNoExceptions_description": "<meta http-equiv=\"refresh\"> が、長さにかかわらず正の遅延を設定していないかを確認します。即時のリダイレクト (遅延 0) は合格です。20 時間を超える遅延を除外するレベル A のチェックに対応する、より厳格なレベル AAA のチェックです。",
       "metaRefreshNoExceptions_summary_fail": "このページは、利用者が求めていないのに {{delay}} 秒{{#delayHours}} ({{delayHours}} 時間){{/delayHours}}ごとに再読み込みされます。{{#overTwentyHours}}AAA では、レベル A のルールが認める 20 時間を超える遅延も含め、どんな遅延も不適合です。{{/overTwentyHours}}",
@@ -55457,6 +55827,7 @@ const RUNTIME_CATALOG = {
       "report_card_leanFail": "不適合の可能性が高い: {{why}}",
       "report_card_leanPass": "適合の可能性が高い: {{why}}",
       "report_card_leanCaution": "注意: {{caution}}",
+      "report_card_severityBasis": "重大度 {{severity}}: {{why}}",
       "report_card_howToCheck": "確認方法",
       "report_card_howToCheck_pass": "適合: {{text}}",
       "report_card_howToCheck_fail": "不適合: {{text}}",
@@ -56107,7 +56478,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "area-alt-present",
@@ -56184,7 +56556,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "area-alt-quality",
@@ -56261,7 +56634,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-allowed-attr",
@@ -56337,7 +56711,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-allowed-role",
@@ -56376,7 +56751,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-braille-equivalent",
@@ -56452,7 +56828,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-checked-state-mismatch",
@@ -56528,7 +56905,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-conditional-attr",
@@ -56604,7 +56982,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-deprecated-role",
@@ -56680,7 +57059,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-expanded-state-mismatch",
@@ -56756,7 +57136,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-hidden-body",
@@ -56864,7 +57245,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-hidden-focus",
@@ -56941,7 +57323,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-owns-valid",
@@ -57017,7 +57400,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-prohibited-attr",
@@ -57093,7 +57477,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-prohibited-children",
@@ -57169,7 +57554,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-required-attr",
@@ -57245,7 +57631,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-required-children",
@@ -57321,7 +57708,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-required-parent",
@@ -57397,7 +57785,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-role-name-present",
@@ -57475,6 +57864,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "roles"
     ],
@@ -57597,7 +57987,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-text",
@@ -57636,7 +58027,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-valid-attr",
@@ -57712,7 +58104,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "aria-valid-attr-value",
@@ -57788,7 +58181,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "autocomplete-valid",
@@ -57863,7 +58257,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "avoid-inline-spacing",
@@ -57938,7 +58333,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "binary-control-name-present",
@@ -58019,7 +58415,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "button-name-present",
@@ -58096,7 +58493,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "bypass-blocks-present",
@@ -58171,7 +58569,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "canvas-text-alternative-present",
@@ -58247,7 +58646,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "canvas-text-alternative-quality",
@@ -58323,7 +58723,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "click-handler-keyboard-operable",
@@ -58413,7 +58814,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "combobox-name-present",
@@ -58490,7 +58892,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "contrast-computable",
@@ -58583,7 +58986,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "contrast-enhanced",
@@ -58650,7 +59054,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "band": {
         "relative": 0.1
       }
-    }
+    },
+    "severities": null
   },
   {
     "ruleId": "contrast-minimum",
@@ -58736,6 +59141,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         "relative": 0.1
       }
     },
+    "severities": null,
     "settings": [
       "boldLargeMinPx",
       "largeTextRatio",
@@ -58836,7 +59242,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "css-focus-indicator-suppressed",
@@ -58961,7 +59368,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "css-hidden-focus",
@@ -59038,7 +59446,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "css-orientation-lock",
@@ -59113,7 +59522,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "definition-list-children-valid",
@@ -59189,7 +59599,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "deprecated-elements-not-used",
@@ -59264,7 +59675,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "dialog-name-present",
@@ -59341,7 +59753,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "dlitem-parent-valid",
@@ -59417,7 +59830,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "duplicate-id",
@@ -59484,7 +59898,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "duplicate-id-aria",
@@ -59560,7 +59975,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "embed-text-alternative-present",
@@ -59636,7 +60052,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "embed-text-alternative-quality",
@@ -59712,7 +60129,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "empty-heading",
@@ -59751,7 +60169,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "empty-table-header",
@@ -59790,7 +60209,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "focus-not-obscured-enhanced",
@@ -59851,6 +60271,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "variant": {
       "of": "focus-not-obscured-minimum",
       "config": {
@@ -59933,6 +60354,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "obscured"
     ],
@@ -60086,7 +60508,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "focus-order-semantics",
@@ -60125,7 +60548,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-label-quality",
@@ -60202,7 +60626,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-programmatic-label-present",
@@ -60342,7 +60767,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-programmatic-label-quality",
@@ -60419,7 +60845,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-control-single-label",
@@ -60494,7 +60921,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "form-group-name-present",
@@ -60569,7 +60997,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "heading-order",
@@ -60608,7 +61037,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "heading-quality",
@@ -60685,7 +61115,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "html-lang-attr-present",
@@ -60761,7 +61192,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "html-xml-lang-mismatch",
@@ -60837,7 +61269,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "identical-iframes-same-purpose",
@@ -60914,7 +61347,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "identical-links-same-purpose",
@@ -60971,7 +61405,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "iframe-focusable-content",
@@ -61063,7 +61498,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "iframe-name-present",
@@ -61140,7 +61576,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "iframe-title-unique",
@@ -61221,7 +61658,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "image-of-text",
@@ -61297,7 +61735,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "image-redundant-alt",
@@ -61336,7 +61775,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "img-alt-decorative",
@@ -61412,7 +61852,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "img-alt-present",
@@ -61488,7 +61929,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "img-alt-quality",
@@ -61564,7 +62006,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "input-image-alt-decorative",
@@ -61640,7 +62083,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "input-image-alt-present",
@@ -61748,7 +62192,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "input-image-alt-quality",
@@ -61824,7 +62269,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "invalid-field-error-message",
@@ -61900,7 +62346,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "label-for-valid",
@@ -61938,7 +62385,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "label-in-name",
@@ -62013,7 +62461,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "label-title-only",
@@ -62056,7 +62505,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-banner-is-top-level",
@@ -62095,7 +62545,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-complementary-is-top-level",
@@ -62134,7 +62585,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-contentinfo-is-top-level",
@@ -62173,7 +62625,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-main-is-top-level",
@@ -62212,7 +62665,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-no-duplicate-banner",
@@ -62251,7 +62705,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-no-duplicate-contentinfo",
@@ -62290,7 +62745,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-no-duplicate-main",
@@ -62329,7 +62785,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-one-main",
@@ -62368,7 +62825,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-role-name-present",
@@ -62408,7 +62866,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "landmark-unique",
@@ -62447,7 +62906,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "link-in-text-block",
@@ -62533,7 +62993,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "band": {
         "relative": 0.1
       }
-    }
+    },
+    "severities": null
   },
   {
     "ruleId": "link-name-present",
@@ -62657,7 +63118,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "link-name-quality",
@@ -62749,6 +63211,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "whenContextFound"
     ],
@@ -62822,6 +63285,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "variant": {
       "of": "link-name-quality",
       "config": {
@@ -62910,7 +63374,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "listbox-name-present",
@@ -62987,7 +63452,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "listitem-parent-valid",
@@ -63063,7 +63529,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "live-region-announcements",
@@ -63140,7 +63607,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "manual-review",
@@ -63292,7 +63760,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "media-alternative-transcript-evidence",
@@ -63368,7 +63837,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "menuitem-name-present",
@@ -63445,7 +63915,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-refresh-no-exceptions",
@@ -63516,7 +63987,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-refresh-timing-absent",
@@ -63620,7 +64092,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-viewport-large",
@@ -63658,7 +64131,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meta-viewport-zoom-enabled",
@@ -63733,7 +64207,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "meter-name-present",
@@ -63809,7 +64284,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "mouse-only-event-handlers",
@@ -63899,7 +64375,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "moving-content-pausable",
@@ -63974,7 +64451,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "nested-interactive-controls-absent",
@@ -64049,7 +64527,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "no-autoplay-audio",
@@ -64124,7 +64603,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "object-text-alternative-present",
@@ -64200,7 +64680,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "object-text-alternative-quality",
@@ -64276,7 +64757,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "option-name-present",
@@ -64353,7 +64835,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "p-as-heading",
@@ -64428,7 +64911,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-has-heading-one",
@@ -64467,7 +64951,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-title-patterns",
@@ -64543,7 +65028,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-title-present",
@@ -64619,7 +65105,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "page-zones-landmark",
@@ -64658,7 +65145,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "password-paste-enabled",
@@ -64726,7 +65214,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "presentation-role-conflict",
@@ -64765,7 +65254,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "presentational-children-focusable-absent",
@@ -64842,7 +65332,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "progressbar-name-present",
@@ -64918,7 +65409,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "reflow-horizontal-scroll",
@@ -64993,7 +65485,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "region",
@@ -65032,7 +65525,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "resize-text-content-loss",
@@ -65107,7 +65601,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "role-img-text-alternative-present",
@@ -65184,7 +65679,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "scope-attr-valid",
@@ -65223,7 +65719,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "scrollable-region-focusable",
@@ -65313,7 +65810,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "searchbox-name-present",
@@ -65390,7 +65888,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "server-side-image-map-absent",
@@ -65481,7 +65980,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "skip-link",
@@ -65520,7 +66020,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "slider-name-present",
@@ -65597,7 +66098,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "spinbutton-name-present",
@@ -65674,7 +66176,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "summary-name-present",
@@ -65750,7 +66253,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "svg-image-text-alternative-present",
@@ -65827,7 +66331,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "svg-text-alternative-present",
@@ -65904,7 +66409,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "svg-text-alternative-quality",
@@ -65980,7 +66486,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "symbol-graphic-contrast",
@@ -66057,7 +66564,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "tab-name-present",
@@ -66134,7 +66642,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "tabindex",
@@ -66173,7 +66682,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-duplicate-name",
@@ -66212,7 +66722,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-fake-caption",
@@ -66287,7 +66798,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-headers-attr-valid",
@@ -66363,7 +66875,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "table-th-has-data-cells",
@@ -66439,7 +66952,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "target-size-enhanced",
@@ -66508,6 +67022,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         "absolute": 6
       }
     },
+    "severities": null,
     "variant": {
       "of": "target-size-minimum",
       "config": {
@@ -66600,6 +67115,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         "absolute": 6
       }
     },
+    "severities": null,
     "settings": [
       "minSizePx",
       "spacingException"
@@ -66697,7 +67213,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "text-spacing-content-loss",
@@ -66779,7 +67296,59 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "band": {
         "absolute": 8
       }
-    }
+    },
+    "severities": [
+      {
+        "severity": "moderate",
+        "key": "wordEnd",
+        "when": "Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.",
+        "why": "The word can usually still be read from what shows, though the text is not all there.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_wordEnd_when",
+          "whyKey": "textSpacingContentLoss_severity_wordEnd_why"
+        }
+      },
+      {
+        "severity": "moderate",
+        "key": "partlyCut",
+        "when": "A line reaches past the edge of its box by less than half its size.",
+        "why": "If it can't be read, only part of its letters is lost, not whole words.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_partlyCut_when",
+          "whyKey": "textSpacingContentLoss_severity_partlyCut_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "contentLost",
+        "when": "A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.",
+        "why": "Words, numbers or whole labels can no longer be read with the spacing a user needs.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_contentLost_when",
+          "whyKey": "textSpacingContentLoss_severity_contentLost_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "spacingBlocked",
+        "when": "A style sheet forces a spacing with !important.",
+        "why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_spacingBlocked_when",
+          "whyKey": "textSpacingContentLoss_severity_spacingBlocked_why"
+        }
+      },
+      {
+        "severity": "serious",
+        "key": "notChecked",
+        "when": "The spacing could not be applied, or not all the text was measured.",
+        "why": "Text left unchecked could be cut off anywhere, as badly as any.",
+        "i18n": {
+          "whenKey": "textSpacingContentLoss_severity_notChecked_when",
+          "whyKey": "textSpacingContentLoss_severity_notChecked_why"
+        }
+      }
+    ]
   },
   {
     "ruleId": "textbox-name-present",
@@ -66856,7 +67425,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "tooltip-name-present",
@@ -66932,7 +67502,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "treeitem-name-present",
@@ -67009,7 +67580,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "valid-lang",
@@ -67086,6 +67658,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "requirements": null,
     "mappings": null,
     "margin": null,
+    "severities": null,
     "settings": [
       "codes"
     ],
@@ -67176,7 +67749,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "video-poster-text-alternative-present",
@@ -67252,7 +67826,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   },
   {
     "ruleId": "widget-keyboard-focusable",
@@ -67344,7 +67919,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "references": [],
     "requirements": null,
     "mappings": null,
-    "margin": null
+    "margin": null,
+    "severities": null
   }
 ],
     composites: [
@@ -128667,6 +129243,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const oy = sy();
       const runs = [];
       let run = '';
+      // All the text read, to tell whether what is hidden ends a word that
+      // starts in view.
+      let all = '';
       const add = (text) => {
         run += text;
       };
@@ -128686,6 +129265,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         for (const m of nodesClippedBy(c.el)) {
           if (!visibleBefore.has(m) || !judged.has(m)) continue;
           const value = dom.nodeValue(m) || '';
+          all += value;
           const lines = linesOf(m);
           if (!lines.length) continue;
           if (lines.every(inside)) {
@@ -128728,7 +129308,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
       end();
       const text = runs.join(' ');
-      return text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text;
+      const shown = all.replace(/\s+/g, ' ').trim();
+      const wordEnd =
+        runs.length === 1 &&
+        /^[\p{L}\p{M}]+$/u.test(text) &&
+        shown.length > text.length &&
+        shown.endsWith(text) &&
+        /[\p{L}\p{M}]$/u.test(shown.slice(0, -text.length));
+      return {
+        text: text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text,
+        wordEnd
+      };
     }
     // Whether a clamp hid any of its text before the spacing.
     const cutBefore = new Map();
@@ -129164,7 +129754,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           again = adoptSpacing();
         }
         if (sheet.sheet || again) {
-          for (const f of clipped) f.hiddenText = hiddenTextOf(f.clipper);
+          for (const f of clipped) {
+            const read = hiddenTextOf(f.clipper);
+            f.hiddenText = read ? read.text : null;
+            f.wordEnd = !!read && read.wordEnd;
+          }
         }
       } finally {
         removeSpacing(again);
@@ -129401,10 +129995,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   ]);
   // `params` fill in the summary; `details` are what the rule found, with
   // the measurements behind it.
-  function report(reasonCode, el, params, details, uncertaintyCode, lean, message) {
+  // The criterion of meta.severities a finding meets.
+  function severityKeyOf(reasonCode, wordEnd) {
+    if (reasonCode === 'TEXT_CLIPPED') return wordEnd ? 'wordEnd' : 'contentLost';
+    if (reasonCode === 'TEXT_CLIPPED_PARTLY') return 'partlyCut';
+    if (reasonCode === 'STYLESHEET_IMPORTANT') return 'spacingBlocked';
+    if (reasonCode === 'SPACING_NOT_APPLIED' || reasonCode === 'TEXT_LIMIT_REACHED')
+      return 'notChecked';
+    return 'contentLost';
+  }
+  function report(reasonCode, el, params, details, uncertaintyCode, lean, message, wordEnd) {
     const msg = MESSAGES[message || reasonCode];
     const occ = helpers.reportOccurrence(el, {
       ...(lean ? { lean } : {}),
+      severityBasis: { key: severityKeyOf(reasonCode, wordEnd) },
       summary: msg.summary(params),
       hint: typeof msg.hint === 'function' ? msg.hint(params) : msg.hint,
       i18n: {
@@ -129439,7 +130043,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ['TEXT_CLIPPED_SCRIPT_SIZED', scriptSized, 'runtime-dependent']
   ]) {
     for (const f of list) {
-      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText } = f;
+      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText, wordEnd } = f;
       // The edge the text crosses and the CSS that clips it there, said in
       // the summary of a box that cuts text off (TEXT_CLIPPED,
       // TEXT_CLIPPED_PARTLY).
@@ -129479,7 +130083,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         },
         uncertaintyCode,
         lean,
-        reasonCode === 'TEXT_CLIPPED' && clippedBy ? 'TEXT_CLIPPED_CONTENT_VISIBILITY' : null
+        reasonCode === 'TEXT_CLIPPED' && clippedBy ? 'TEXT_CLIPPED_CONTENT_VISIBILITY' : null,
+        !!wordEnd
       );
     }
   }
@@ -132563,6 +133168,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_lean_caution_clippedFurther": "Der vollständige Text kann anderswo angeboten werden, etwa über einen Link „Weiterlesen“.",
       "textSpacingContentLoss_lean_why_overlaps": "Mit den Abständen wird der Text über mehr als die halbe Höhe des anderen Texts gezeichnet, auf mehr als einem em Länge.",
       "textSpacingContentLoss_lean_caution_overlaps": "Text, der eine transparente oder dekorative Textebene überlagert, kann lesbar bleiben.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Nur das Ende des letzten Worts wird abgeschnitten: Buchstaben, keine Ziffer und kein Symbol, und der Anfang des Worts ist noch zu sehen.",
+      "textSpacingContentLoss_severity_wordEnd_why": "Das Wort lässt sich meist noch aus dem Sichtbaren lesen, auch wenn der Text nicht vollständig ist.",
+      "textSpacingContentLoss_severity_partlyCut_when": "Eine Zeile reicht um weniger als die Hälfte ihrer Größe über den Rand ihres Felds hinaus.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Ist sie nicht lesbar, geht nur ein Teil ihrer Buchstaben verloren, keine ganzen Wörter.",
+      "textSpacingContentLoss_severity_contentLost_when": "Ein ganzes Wort oder mehr, eine Ziffer oder ein Symbol oder der ganze Text wird abgeschnitten, oder Text wird über anderen Text gezeichnet oder ist nicht erreichbar.",
+      "textSpacingContentLoss_severity_contentLost_why": "Wörter, Zahlen oder ganze Beschriftungen sind mit den Abständen, die jemand braucht, nicht mehr lesbar.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "Ein Stylesheet erzwingt einen Abstand mit !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "Eigene Abstände einer Person wirken auf diesen Text nicht, sodass er so nicht lesbar gemacht werden kann.",
+      "textSpacingContentLoss_severity_notChecked_when": "Die Abstände konnten nicht angewendet werden, oder nicht der ganze Text wurde gemessen.",
+      "textSpacingContentLoss_severity_notChecked_why": "Ungeprüfter Text kann überall abgeschnitten sein, genauso stark wie jeder andere.",
       "metaRefreshNoExceptions_title": "Die Seite darf keinen zeitgesteuerten Meta-Refresh verwenden (AAA)",
       "metaRefreshNoExceptions_description": "Prüft, dass <meta http-equiv=\"refresh\"> keine positive Verzögerung setzt, egal wie lang; eine sofortige Weiterleitung (Verzögerung 0) besteht. Das ist das strengere AAA-Gegenstück zur A-Prüfung, die Verzögerungen über 20 Stunden ausnimmt.",
       "metaRefreshNoExceptions_summary_fail": "Diese Seite lädt sich alle {{delay}} Sekunden{{#delayHours}} ({{delayHours}} Stunden){{/delayHours}} neu, ohne dass Nutzende es verlangen.{{#overTwentyHours}} Auf Stufe AAA scheitert jede Verzögerung, auch eine über 20 Stunden, die die Regel für Stufe A zulässt.{{/overTwentyHours}}",
@@ -133110,6 +133725,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "report_card_leanFail": "Wahrscheinlich nicht erfüllt: {{why}}",
       "report_card_leanPass": "Wahrscheinlich erfüllt: {{why}}",
       "report_card_leanCaution": "Achtung: {{caution}}",
+      "report_card_severityBasis": "Schweregrad {{severity}}: {{why}}",
       "report_card_howToCheck": "So prüfen Sie es",
       "report_card_howToCheck_pass": "Erfüllt: {{text}}",
       "report_card_howToCheck_fail": "Nicht erfüllt: {{text}}",
@@ -134425,6 +135041,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_lean_caution_clippedFurther": "The full text may be offered elsewhere, such as through a \"read more\" link.",
       "textSpacingContentLoss_lean_why_overlaps": "With the spacing applied, the text is drawn over more than half the height of the other text, for more than an em along it.",
       "textSpacingContentLoss_lean_caution_overlaps": "Text overlapping a transparent or decorative text layer may still be readable.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Only the end of the last word is cut off: letters, no digit or symbol, with the start of the word still shown.",
+      "textSpacingContentLoss_severity_wordEnd_why": "The word can usually still be read from what shows, though the text is not all there.",
+      "textSpacingContentLoss_severity_partlyCut_when": "A line reaches past the edge of its box by less than half its size.",
+      "textSpacingContentLoss_severity_partlyCut_why": "If it can't be read, only part of its letters is lost, not whole words.",
+      "textSpacingContentLoss_severity_contentLost_when": "A whole word or more, a digit or symbol, or all the text is cut off, or text is drawn over other text or out of reach.",
+      "textSpacingContentLoss_severity_contentLost_why": "Words, numbers or whole labels can no longer be read with the spacing a user needs.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "A style sheet forces a spacing with !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      "textSpacingContentLoss_severity_notChecked_when": "The spacing could not be applied, or not all the text was measured.",
+      "textSpacingContentLoss_severity_notChecked_why": "Text left unchecked could be cut off anywhere, as badly as any.",
       "metaRefreshNoExceptions_title": "Page must not use a timed meta refresh (AAA)",
       "metaRefreshNoExceptions_description": "Checks that <meta http-equiv=\"refresh\"> does not set a positive delay, however long; an immediate redirect (delay 0) passes. This is the stricter AAA-level counterpart of the A-level check, which exempts delays over 20 hours.",
       "metaRefreshNoExceptions_summary_fail": "This page reloads itself every {{delay}} seconds{{#delayHours}} ({{delayHours}} hours){{/delayHours}}, without the user asking.{{#overTwentyHours}} At AAA any delay fails, even one over 20 hours that the Level A rule allows.{{/overTwentyHours}}",
@@ -134972,6 +135598,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "report_card_leanFail": "Likely fails: {{why}}",
       "report_card_leanPass": "Likely passes: {{why}}",
       "report_card_leanCaution": "Caution: {{caution}}",
+      "report_card_severityBasis": "Severity {{severity}}: {{why}}",
       "report_card_howToCheck": "How to check",
       "report_card_howToCheck_pass": "Passes: {{text}}",
       "report_card_howToCheck_fail": "Fails: {{text}}",
@@ -136287,6 +136914,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_lean_caution_clippedFurther": "El texto completo puede ofrecerse en otro lugar, por ejemplo con un enlace «leer más».",
       "textSpacingContentLoss_lean_why_overlaps": "Con el espaciado aplicado, el texto se dibuja sobre más de la mitad de la altura del otro texto, a lo largo de más de un em.",
       "textSpacingContentLoss_lean_caution_overlaps": "Un texto superpuesto a una capa de texto transparente o decorativa puede seguir siendo legible.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Solo se corta el final de la última palabra: letras, sin cifras ni símbolos, y el principio de la palabra sigue visible.",
+      "textSpacingContentLoss_severity_wordEnd_why": "La palabra suele poder leerse por lo que se ve, aunque el texto no está completo.",
+      "textSpacingContentLoss_severity_partlyCut_when": "Una línea sobrepasa el borde de su caja en menos de la mitad de su tamaño.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Si no se puede leer, solo se pierde parte de sus letras, no palabras enteras.",
+      "textSpacingContentLoss_severity_contentLost_when": "Se corta una palabra entera o más, una cifra o un símbolo, o todo el texto, o el texto se dibuja sobre otro texto o queda fuera de alcance.",
+      "textSpacingContentLoss_severity_contentLost_why": "Palabras, números o etiquetas enteras dejan de poder leerse con el espaciado que necesita una persona.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "Una hoja de estilo fuerza un espaciado con !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "El espaciado propio de una persona no puede aplicarse a ese texto, así que no puede hacerse legible de ese modo.",
+      "textSpacingContentLoss_severity_notChecked_when": "No se pudo aplicar el espaciado, o no se midió todo el texto.",
+      "textSpacingContentLoss_severity_notChecked_why": "El texto sin comprobar podría estar cortado en cualquier parte, tan gravemente como cualquier otro.",
       "metaRefreshNoExceptions_title": "La página no debe usar una actualización temporizada mediante <meta http-equiv=\"refresh\"> (AAA)",
       "metaRefreshNoExceptions_description": "Comprueba que <meta http-equiv=\"refresh\"> no establezca un retraso positivo, por largo que sea; una redirección inmediata (retraso 0) pasa. Es la contraparte más estricta de nivel AAA de la comprobación de nivel A, que exime los retrasos de más de 20 horas.",
       "metaRefreshNoExceptions_summary_fail": "Esta página se recarga sola cada {{delay}} segundos{{#delayHours}} ({{delayHours}} horas){{/delayHours}}, sin que el usuario lo pida.{{#overTwentyHours}} En el nivel AAA falla cualquier retraso, incluso uno de más de 20 horas que la regla de nivel A permite.{{/overTwentyHours}}",
@@ -136834,6 +137471,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "report_card_leanFail": "Probable fallo: {{why}}",
       "report_card_leanPass": "Probablemente cumple: {{why}}",
       "report_card_leanCaution": "Atención: {{caution}}",
+      "report_card_severityBasis": "Gravedad {{severity}}: {{why}}",
       "report_card_howToCheck": "Cómo comprobarlo",
       "report_card_howToCheck_pass": "Cumple: {{text}}",
       "report_card_howToCheck_fail": "Falla: {{text}}",
@@ -138149,6 +138787,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_lean_caution_clippedFurther": "Le texte complet peut être proposé ailleurs, par exemple par un lien « lire la suite ».",
       "textSpacingContentLoss_lean_why_overlaps": "Avec l’espacement appliqué, le texte se dessine sur plus de la moitié de la hauteur de l’autre texte, sur plus d’un em de long.",
       "textSpacingContentLoss_lean_caution_overlaps": "Un texte superposé à un calque de texte transparent ou décoratif peut rester lisible.",
+      "textSpacingContentLoss_severity_wordEnd_when": "Seule la fin du dernier mot est coupée : des lettres, sans chiffre ni symbole, et le début du mot reste visible.",
+      "textSpacingContentLoss_severity_wordEnd_why": "Le mot se lit généralement encore à partir de ce qui reste visible, même si le texte n’est pas complet.",
+      "textSpacingContentLoss_severity_partlyCut_when": "Une ligne dépasse le bord de sa boîte de moins de la moitié de sa taille.",
+      "textSpacingContentLoss_severity_partlyCut_why": "Si elle ne se lit pas, seule une partie de ses lettres est perdue, pas des mots entiers.",
+      "textSpacingContentLoss_severity_contentLost_when": "Un mot entier ou plus, un chiffre ou un symbole, ou tout le texte est coupé, ou du texte est dessiné sur un autre texte ou hors d’atteinte.",
+      "textSpacingContentLoss_severity_contentLost_why": "Des mots, des nombres ou des libellés entiers ne se lisent plus avec l’espacement dont une personne a besoin.",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "Une feuille de style impose un espacement avec !important.",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "L’espacement propre d’une personne ne peut pas s’appliquer à ce texte, qui ne peut donc pas être rendu lisible ainsi.",
+      "textSpacingContentLoss_severity_notChecked_when": "L’espacement n’a pas pu être appliqué, ou tout le texte n’a pas été mesuré.",
+      "textSpacingContentLoss_severity_notChecked_why": "Un texte non vérifié pourrait être coupé n’importe où, aussi gravement que n’importe quel autre.",
       "metaRefreshNoExceptions_title": "La page ne doit pas utiliser un rafraîchissement meta minuté (AAA)",
       "metaRefreshNoExceptions_description": "Vérifie que <meta http-equiv=\"refresh\"> ne définit aucun délai positif, quelle que soit sa durée ; une redirection immédiate (délai 0) est conforme. C’est la variante plus stricte, de niveau AAA, de la vérification de niveau A, qui exempte les délais de plus de 20 heures.",
       "metaRefreshNoExceptions_summary_fail": "Cette page se recharge toutes les {{delay}} secondes{{#delayHours}} ({{delayHours}} heures){{/delayHours}}, sans que l’utilisateur le demande.{{#overTwentyHours}} Au niveau AAA, tout délai échoue, même un délai de plus de 20 heures que la règle de niveau A accepte.{{/overTwentyHours}}",
@@ -138696,6 +139344,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "report_card_leanFail": "Échec probable : {{why}}",
       "report_card_leanPass": "Réussite probable : {{why}}",
       "report_card_leanCaution": "Attention : {{caution}}",
+      "report_card_severityBasis": "Gravité {{severity}} : {{why}}",
       "report_card_howToCheck": "Comment vérifier",
       "report_card_howToCheck_pass": "Réussite : {{text}}",
       "report_card_howToCheck_fail": "Échec : {{text}}",
@@ -140011,6 +140660,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "textSpacingContentLoss_lean_caution_clippedFurther": "全文が「続きを読む」リンクなど、別の場所で提供されている場合があります。",
       "textSpacingContentLoss_lean_why_overlaps": "間隔を適用すると、テキストが別のテキストの高さの半分以上にわたって、1 em を超える長さで重なって描画されます。",
       "textSpacingContentLoss_lean_caution_overlaps": "透明または装飾的なテキストのレイヤーとの重なりであれば、読めることもあります。",
+      "textSpacingContentLoss_severity_wordEnd_when": "最後の単語の末尾だけが切れています。数字や記号を含まない文字で、単語の先頭はまだ表示されています。",
+      "textSpacingContentLoss_severity_wordEnd_why": "テキストはすべて表示されていませんが、見えている部分から通常は単語を読み取れます。",
+      "textSpacingContentLoss_severity_partlyCut_when": "行がボックスの端をその大きさの半分未満だけはみ出しています。",
+      "textSpacingContentLoss_severity_partlyCut_why": "読めない場合でも、失われるのは文字の一部だけで、単語全体ではありません。",
+      "textSpacingContentLoss_severity_contentLost_when": "単語全体以上、数字や記号、またはテキスト全体が切れているか、テキストが別のテキストに重なって描画されるか、届かない位置にあります。",
+      "textSpacingContentLoss_severity_contentLost_why": "利用者が必要とする間隔では、単語、数字、またはラベル全体が読めなくなります。",
+      "textSpacingContentLoss_severity_spacingBlocked_when": "スタイルシートが !important で間隔を強制しています。",
+      "textSpacingContentLoss_severity_spacingBlocked_why": "利用者独自の間隔がそのテキストに適用されないため、その方法では読みやすくできません。",
+      "textSpacingContentLoss_severity_notChecked_when": "間隔を適用できなかったか、すべてのテキストを測定できませんでした。",
+      "textSpacingContentLoss_severity_notChecked_why": "確認されていないテキストは、どこでも、ほかと同じくらいひどく切れている可能性があります。",
       "metaRefreshNoExceptions_title": "ページで時間指定の meta refresh を使用してはならない (AAA)",
       "metaRefreshNoExceptions_description": "<meta http-equiv=\"refresh\"> が、長さにかかわらず正の遅延を設定していないかを確認します。即時のリダイレクト (遅延 0) は合格です。20 時間を超える遅延を除外するレベル A のチェックに対応する、より厳格なレベル AAA のチェックです。",
       "metaRefreshNoExceptions_summary_fail": "このページは、利用者が求めていないのに {{delay}} 秒{{#delayHours}} ({{delayHours}} 時間){{/delayHours}}ごとに再読み込みされます。{{#overTwentyHours}}AAA では、レベル A のルールが認める 20 時間を超える遅延も含め、どんな遅延も不適合です。{{/overTwentyHours}}",
@@ -140558,6 +141217,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "report_card_leanFail": "不適合の可能性が高い: {{why}}",
       "report_card_leanPass": "適合の可能性が高い: {{why}}",
       "report_card_leanCaution": "注意: {{caution}}",
+      "report_card_severityBasis": "重大度 {{severity}}: {{why}}",
       "report_card_howToCheck": "確認方法",
       "report_card_howToCheck_pass": "適合: {{text}}",
       "report_card_howToCheck_fail": "不適合: {{text}}",
@@ -143088,6 +143748,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       : null;
   // Uncertainty codes outside the closed set, dropped and noted in error.
   const __invalidUncertaintyCodes = [];
+  const __unknownSeverityKeys = [];
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -143222,6 +143883,34 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       o.lean = normalizedLean;
     } else delete o.lean;
 
+    // A rule that grades its findings (meta.severities) names the criterion
+    // each one meets; the finding takes its severity and its reason. Only a
+    // failing or undecided finding has one.
+    const basisKey =
+      o.severityBasis && typeof o.severityBasis === 'object' && typeof o.severityBasis.key === 'string'
+        ? o.severityBasis.key
+        : null;
+    const graded = o.occurrenceOutcome !== 'pass' && (occTier === 'fail' || occTier === 'cantTell');
+    const band =
+      graded && basisKey && Array.isArray(def.severities)
+        ? def.severities.find((g) => g.key === basisKey) || null
+        : null;
+    if (band) {
+      const entry = severityEntry(band, out.engineOptions || null);
+      o.severity = entry.severity;
+      o.severityBasis = {
+        key: entry.key,
+        why: entry.why,
+        ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
+      };
+    } else {
+      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+        __unknownSeverityKeys.push(basisKey);
+      }
+      delete o.severity;
+      delete o.severityBasis;
+    }
+
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
     if (o.i18n && typeof o.i18n === 'object' && !Array.isArray(o.i18n)) {
       const ii = { ...o.i18n };
@@ -143252,6 +143941,28 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       out.outcomeNormalized = 'cantTell';
       out.ancestorWalkLimit.coercedFrom = 'fail';
     }
+  }
+
+  // A graded rule's result takes the highest severity among its findings of
+  // the result's own tier: its failures, or its questions when none fails.
+  if (Array.isArray(def.severities) && (out.outcome === 'fail' || out.outcome === 'cantTell')) {
+    const ranks = ['minor', 'moderate', 'serious', 'critical'];
+    let highest = -1;
+    for (const o of out.occurrences) {
+      if (!o || typeof o !== 'object' || o.occurrenceOutcome === 'pass') continue;
+      const tier = o.occurrenceOutcome === 'fail' || o.occurrenceOutcome === 'cantTell' ? o.occurrenceOutcome : out.outcome;
+      if (tier !== out.outcome) continue;
+      const rank = ranks.indexOf(o.severity || def.defaultSeverity);
+      if (rank > highest) highest = rank;
+    }
+    if (highest >= 0) out.severity = ranks[highest];
+  }
+
+  if (__unknownSeverityKeys.length) {
+    out.error =
+      (out.error ? String(out.error) + ' | ' : '') +
+      'The rule named severity ' + __unknownSeverityKeys.join(', ') +
+      ', which its meta.severities does not list; those findings keep the severity of the rule.';
   }
 
   if (__invalidUncertaintyCodes.length) {
@@ -143299,6 +144010,18 @@ function catalogProfileRuns(engineOptions, runOnly) {
   return applied.length ? applied : runs.slice(0, 1);
 }
 
+// A severity a rule grades by, its criterion and reason translated.
+function severityEntry(g, engineOptions) {
+  const keys = g.i18n || {};
+  return {
+    severity: g.severity,
+    key: g.key,
+    when: keys.whenKey ? t(keys.whenKey, g.when, null, engineOptions) : g.when,
+    why: keys.whyKey ? t(keys.whyKey, g.why, null, engineOptions) : g.why,
+    ...(g.i18n ? { i18n: { ...g.i18n } } : {})
+  };
+}
+
 function toCatalogEntry(r, engineOptions, mappingTokens) {
   const tokens = Array.isArray(mappingTokens) ? mappingTokens : catalogMappingTokens(engineOptions, null);
   return {
@@ -143335,6 +144058,11 @@ function toCatalogEntry(r, engineOptions, mappingTokens) {
     margin: r.margin
       ? { ...r.margin, ...(r.margin.band ? { band: { ...r.margin.band } } : {}) }
       : null,
+    // The severities it grades its findings by, translated; absent when it
+    // gives every finding its defaultSeverity.
+    ...(Array.isArray(r.severities) && r.severities.length
+      ? { severities: r.severities.map((g) => severityEntry(g, engineOptions)) }
+      : {}),
     // The settings it offers a pack's variant, described; absent when none.
     ...(Array.isArray(r.variantSettings) && r.variantSettings.length
       ? {
@@ -168693,6 +169421,35 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
     return declared;
   })();
 
+  // The severities a rule grades its findings by, when it grades them:
+  // [{ severity, key, when, why, i18n? }], each finding naming its key in
+  // severityBasis. A malformed entry is dropped, and a key given twice
+  // keeps its first; scripts/validate-rule.js rejects either on a built-in
+  // rule. null when the rule gives every finding its defaultSeverity.
+  const severities = (() => {
+    if (!Array.isArray(m.severities)) return null;
+    const out = [];
+    for (const s of m.severities) {
+      if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
+      if (['minor', 'moderate', 'serious', 'critical'].indexOf(s.severity) === -1) continue;
+      const key = typeof s.key === 'string' ? s.key.trim() : '';
+      if (!/^[a-z][A-Za-z0-9]*$/.test(key) || out.some((o) => o.key === key)) continue;
+      const when = typeof s.when === 'string' ? s.when.trim() : '';
+      const why = typeof s.why === 'string' ? s.why.trim() : '';
+      if (!when || !why) continue;
+      const entry = { severity: s.severity, key, when, why };
+      const si = s.i18n;
+      if (si && typeof si === 'object' && !Array.isArray(si)) {
+        const keys = {};
+        if (typeof si.whenKey === 'string' && si.whenKey.trim()) keys.whenKey = si.whenKey.trim();
+        if (typeof si.whyKey === 'string' && si.whyKey.trim()) keys.whyKey = si.whyKey.trim();
+        if (keys.whenKey || keys.whyKey) entry.i18n = keys;
+      }
+      out.push(entry);
+    }
+    return out.length ? out : null;
+  })();
+
   if (i18n) {
     if (typeof i18n.titleKey !== 'string' || !i18n.titleKey.trim()) {
       throw new Error(`Rule ${ruleId}: meta.i18n.titleKey must be a non-empty string`);
@@ -168734,7 +169491,8 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
     references,
     requirements,
     mappings,
-    margin
+    margin,
+    severities
   };
 });
 
@@ -170539,6 +171297,7 @@ const resolveCustomRules = (function resolveCustomRules(customRules, CHECK_DEFS,
       requirements: normalizedMeta.requirements,
       mappings: normalizedMeta.mappings,
       margin: normalizedMeta.margin,
+      severities: normalizedMeta.severities,
       // Read by selection and the rollups, never copied to a result.
       custom: true
     });
@@ -172003,6 +172762,8 @@ const runCoreSettled = (function runCoreSettled(
 
   // The severity the applied profile gives a rule replaces the rule's own,
   // which the result keeps as ruleSeverity; the rollups take the profile's.
+  // A graded finding's severity is replaced too, and kept as its
+  // ruleSeverity, which its severityBasis explains.
   const profileSeverity =
     appliedProfile && typeof PROFILE_SEVERITY === 'object' && PROFILE_SEVERITY
       ? PROFILE_SEVERITY[appliedProfile]
@@ -172013,6 +172774,16 @@ const runCoreSettled = (function runCoreSettled(
       const level = c && profileSeverity[c.ruleId];
       if (level && level !== c.severity) {
         checksResults[i] = { ...c, severity: level, ruleSeverity: c.severity };
+      }
+      if (level && Array.isArray(c.occurrences) && c.occurrences.some((o) => o && o.severity)) {
+        checksResults[i] = {
+          ...checksResults[i],
+          occurrences: c.occurrences.map((o) =>
+            o && o.severity && o.severity !== level
+              ? { ...o, severity: level, ruleSeverity: o.severity }
+              : o
+          )
+        };
       }
     }
   }

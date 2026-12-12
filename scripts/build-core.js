@@ -2511,6 +2511,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       : null;
   // Uncertainty codes outside the closed set, dropped and noted in error.
   const __invalidUncertaintyCodes = [];
+  const __unknownSeverityKeys = [];
   out.occurrences = occ.map((item) => {
     const o = bare(item && typeof item === 'object' ? item : null);
 
@@ -2645,6 +2646,34 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       o.lean = normalizedLean;
     } else delete o.lean;
 
+    // A rule that grades its findings (meta.severities) names the criterion
+    // each one meets; the finding takes its severity and its reason. Only a
+    // failing or undecided finding has one.
+    const basisKey =
+      o.severityBasis && typeof o.severityBasis === 'object' && typeof o.severityBasis.key === 'string'
+        ? o.severityBasis.key
+        : null;
+    const graded = o.occurrenceOutcome !== 'pass' && (occTier === 'fail' || occTier === 'cantTell');
+    const band =
+      graded && basisKey && Array.isArray(def.severities)
+        ? def.severities.find((g) => g.key === basisKey) || null
+        : null;
+    if (band) {
+      const entry = severityEntry(band, out.engineOptions || null);
+      o.severity = entry.severity;
+      o.severityBasis = {
+        key: entry.key,
+        why: entry.why,
+        ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
+      };
+    } else {
+      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+        __unknownSeverityKeys.push(basisKey);
+      }
+      delete o.severity;
+      delete o.severityBasis;
+    }
+
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
     if (o.i18n && typeof o.i18n === 'object' && !Array.isArray(o.i18n)) {
       const ii = { ...o.i18n };
@@ -2675,6 +2704,28 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       out.outcomeNormalized = 'cantTell';
       out.ancestorWalkLimit.coercedFrom = 'fail';
     }
+  }
+
+  // A graded rule's result takes the highest severity among its findings of
+  // the result's own tier: its failures, or its questions when none fails.
+  if (Array.isArray(def.severities) && (out.outcome === 'fail' || out.outcome === 'cantTell')) {
+    const ranks = ['minor', 'moderate', 'serious', 'critical'];
+    let highest = -1;
+    for (const o of out.occurrences) {
+      if (!o || typeof o !== 'object' || o.occurrenceOutcome === 'pass') continue;
+      const tier = o.occurrenceOutcome === 'fail' || o.occurrenceOutcome === 'cantTell' ? o.occurrenceOutcome : out.outcome;
+      if (tier !== out.outcome) continue;
+      const rank = ranks.indexOf(o.severity || def.defaultSeverity);
+      if (rank > highest) highest = rank;
+    }
+    if (highest >= 0) out.severity = ranks[highest];
+  }
+
+  if (__unknownSeverityKeys.length) {
+    out.error =
+      (out.error ? String(out.error) + ' | ' : '') +
+      'The rule named severity ' + __unknownSeverityKeys.join(', ') +
+      ', which its meta.severities does not list; those findings keep the severity of the rule.';
   }
 
   if (__invalidUncertaintyCodes.length) {
@@ -2722,6 +2773,18 @@ function catalogProfileRuns(engineOptions, runOnly) {
   return applied.length ? applied : runs.slice(0, 1);
 }
 
+// A severity a rule grades by, its criterion and reason translated.
+function severityEntry(g, engineOptions) {
+  const keys = g.i18n || {};
+  return {
+    severity: g.severity,
+    key: g.key,
+    when: keys.whenKey ? t(keys.whenKey, g.when, null, engineOptions) : g.when,
+    why: keys.whyKey ? t(keys.whyKey, g.why, null, engineOptions) : g.why,
+    ...(g.i18n ? { i18n: { ...g.i18n } } : {})
+  };
+}
+
 function toCatalogEntry(r, engineOptions, mappingTokens) {
   const tokens = Array.isArray(mappingTokens) ? mappingTokens : catalogMappingTokens(engineOptions, null);
   return {
@@ -2758,6 +2821,11 @@ function toCatalogEntry(r, engineOptions, mappingTokens) {
     margin: r.margin
       ? { ...r.margin, ...(r.margin.band ? { band: { ...r.margin.band } } : {}) }
       : null,
+    // The severities it grades its findings by, translated; absent when it
+    // gives every finding its defaultSeverity.
+    ...(Array.isArray(r.severities) && r.severities.length
+      ? { severities: r.severities.map((g) => severityEntry(g, engineOptions)) }
+      : {}),
     // The settings it offers a pack's variant, described; absent when none.
     ...(Array.isArray(r.variantSettings) && r.variantSettings.length
       ? {

@@ -1152,6 +1152,32 @@ test(`${RULE_ID} in Chromium: the text a cut-off box hides`, { skip }, async (t)
       await p.close();
     }
   }
+  async function scanResult(html) {
+    const p = await browser.newPage();
+    try {
+      await p.setContent(html);
+      await p.evaluate(() => {
+        for (const el of document.querySelectorAll('.fit')) {
+          const probe = document.createElement('span');
+          probe.textContent = el.textContent;
+          probe.style.whiteSpace = 'nowrap';
+          el.parentNode.insertBefore(probe, el);
+          const width = probe.getBoundingClientRect().width + Number(el.dataset.extra || 2);
+          probe.remove();
+          const sheet = document.createElement('style');
+          sheet.textContent = `#${el.id}{width:${width}px}`;
+          document.head.appendChild(sheet);
+        }
+      });
+      await addBundle(p);
+      return await p.evaluate(
+        (id) => window.a11ycore.runa11yCoreInPage(null, null, { rules: { include: id } }, null),
+        RULE_ID
+      );
+    } finally {
+      await p.close();
+    }
+  }
   const hidden = (occurrences) =>
     occurrences.map((o) => [o.data.details.reasonCode, o.data.details.hiddenText]);
 
@@ -1207,6 +1233,42 @@ test(`${RULE_ID} in Chromium: the text a cut-off box hides`, { skip }, async (t)
     assert.equal(reasonCode, 'TEXT_CLIPPED');
     assert.equal(hiddenText.length, 200);
     assert.ok(hiddenText.endsWith('\u2026'), hiddenText);
+  });
+
+  await t.test('the severity follows what is hidden', async () => {
+    const box = (id, text) => `<div class="fit gap" id="${id}" data-extra="1">${text}</div>`;
+    const occurrences = await scan(
+      page(
+        '.fit{white-space:nowrap;overflow:hidden}',
+        box('word', 'Delhi Traffic advisory') +
+          box('digits', 'Total due 1250') +
+          box('whole', 'Open a')
+      )
+    );
+    const byId = Object.fromEntries(
+      occurrences.map((o) => [
+        (String(o.html).match(/id="([^"]+)"/) || [])[1],
+        [o.data.details.hiddenText, o.severity, o.severityBasis.key]
+      ])
+    );
+    assert.equal(byId.word[1], 'moderate', JSON.stringify(byId.word));
+    assert.equal(byId.word[2], 'wordEnd');
+    assert.ok('advisory'.endsWith(byId.word[0]) && byId.word[0] !== 'advisory', byId.word[0]);
+    assert.deepEqual(byId.digits.slice(1), ['serious', 'contentLost'], JSON.stringify(byId.digits));
+    assert.deepEqual(byId.whole.slice(1), ['serious', 'contentLost'], JSON.stringify(byId.whole));
+    for (const o of occurrences) assert.ok(o.severityBasis.why, o.severityBasis.key);
+  });
+
+  await t.test('a page whose text loses only word ends is moderate', async () => {
+    const result = await scanResult(
+      page(
+        '#b{white-space:nowrap;overflow:hidden}',
+        '<div class="fit" id="b" data-extra="1">Delhi Traffic advisory</div>'
+      )
+    );
+    const check = result.checksResults.find((r) => r.ruleId === RULE_ID);
+    assert.equal(check.outcome, 'fail');
+    assert.equal(check.severity, 'moderate');
   });
 
   await t.test('only on text cut off for certain', async () => {

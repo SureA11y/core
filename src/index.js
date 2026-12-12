@@ -10,6 +10,7 @@ const core = require('./core');
 const {
   flattenCrossFrameResult,
   occurrenceOutcome,
+  occurrenceSeverity,
   reviewGroupOf,
   leaningFailures
 } = require('./scan-result');
@@ -409,6 +410,7 @@ module.exports = {
   renderProcedures,
   flattenCrossFrameResult,
   occurrenceOutcome,
+  occurrenceSeverity,
   reviewGroupOf,
   leaningFailures,
   internalsHookScript,

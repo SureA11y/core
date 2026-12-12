@@ -178,6 +178,35 @@ function normalizeRuleMeta(ruleId, id, meta, engineTag) {
     return declared;
   })();
 
+  // The severities a rule grades its findings by, when it grades them:
+  // [{ severity, key, when, why, i18n? }], each finding naming its key in
+  // severityBasis. A malformed entry is dropped, and a key given twice
+  // keeps its first; scripts/validate-rule.js rejects either on a built-in
+  // rule. null when the rule gives every finding its defaultSeverity.
+  const severities = (() => {
+    if (!Array.isArray(m.severities)) return null;
+    const out = [];
+    for (const s of m.severities) {
+      if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
+      if (['minor', 'moderate', 'serious', 'critical'].indexOf(s.severity) === -1) continue;
+      const key = typeof s.key === 'string' ? s.key.trim() : '';
+      if (!/^[a-z][A-Za-z0-9]*$/.test(key) || out.some((o) => o.key === key)) continue;
+      const when = typeof s.when === 'string' ? s.when.trim() : '';
+      const why = typeof s.why === 'string' ? s.why.trim() : '';
+      if (!when || !why) continue;
+      const entry = { severity: s.severity, key, when, why };
+      const si = s.i18n;
+      if (si && typeof si === 'object' && !Array.isArray(si)) {
+        const keys = {};
+        if (typeof si.whenKey === 'string' && si.whenKey.trim()) keys.whenKey = si.whenKey.trim();
+        if (typeof si.whyKey === 'string' && si.whyKey.trim()) keys.whyKey = si.whyKey.trim();
+        if (keys.whenKey || keys.whyKey) entry.i18n = keys;
+      }
+      out.push(entry);
+    }
+    return out.length ? out : null;
+  })();
+
   if (i18n) {
     if (typeof i18n.titleKey !== 'string' || !i18n.titleKey.trim()) {
       throw new Error(`Rule ${ruleId}: meta.i18n.titleKey must be a non-empty string`);
@@ -219,7 +248,8 @@ function normalizeRuleMeta(ruleId, id, meta, engineTag) {
     references,
     requirements,
     mappings,
-    margin
+    margin,
+    severities
   };
 }
 
