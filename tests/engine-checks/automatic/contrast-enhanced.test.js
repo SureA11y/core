@@ -781,3 +781,25 @@ test(`${RULE_ID}: a background painted by an ancestor names the ancestor`, () =>
     /The background #777777 is painted by its ancestor <section id="band">\.$/
   );
 });
+
+test(`${RULE_ID}: the severity follows the ratio, 3:1 parting moderate from serious`, () => {
+  // #767676 on white is 4.54:1, rgb(148,148,148) 3.03:1, rgb(149,149,149) 2.99:1.
+  const html = `<!doctype html><html style="background-color:#fff"><body style="background-color:#fff">
+    <p id="aa" style="color:#767676">Meets the AA ratio</p>
+    <p id="near" style="color:rgb(148,148,148)">Just above three to one</p>
+    <p id="low" style="color:rgb(149,149,149)">Just below three to one</p>
+    <div style="background-image:linear-gradient(90deg, #fff, #000)">
+      <p id="unknown" style="color:#777777">Gray text on a gradient</p>
+    </div>
+  </body></html>`;
+  const rule = assertRule(run(html), RULE_ID, 'fail', { minOccurrences: 4, maxOccurrences: 4 });
+  const gradeOf = (id) => {
+    const o = rule.occurrences.find((x) => x.html.includes(`id="${id}"`));
+    assert.ok(o.severityBasis.why, id);
+    return [o.severity, o.severityBasis.key];
+  };
+  assert.deepStrictEqual(gradeOf('aa'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf('near'), ['moderate', 'reachesThreeToOne']);
+  assert.deepStrictEqual(gradeOf('low'), ['serious', 'belowThreeToOne']);
+  assert.deepStrictEqual(gradeOf('unknown'), ['serious', 'notMeasured']);
+});

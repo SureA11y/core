@@ -183,6 +183,39 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'reachesThreeToOne',
+      when: 'The text is below the enhanced ratio its size needs, but reaches 3:1.',
+      why: 'It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.',
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_reachesThreeToOne_when',
+        whyKey: 'contrastEnhanced_severity_reachesThreeToOne_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'belowThreeToOne',
+      when: 'The text is below 3:1.',
+      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_belowThreeToOne_when',
+        whyKey: 'contrastEnhanced_severity_belowThreeToOne_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'notMeasured',
+      when: 'The contrast the text is seen at is not known: its background could not be worked out, or the measurement was lost or not completed.',
+      why: "If the text falls short, it could be as hard to read as text below 3:1, which many people with low vision can't read without help.",
+      reasonCodes: ['CONTRAST_UNREACHABLE_ANY_BACKGROUND', 'ENGINE_EXCEPTION', 'UNKNOWN'],
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_notMeasured_when',
+        whyKey: 'contrastEnhanced_severity_notMeasured_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -502,6 +535,13 @@ function runInPage(ctx) {
     return null;
   }
 
+  // The criterion of meta.severities a measured ratio meets, whatever the
+  // threshold: 3:1 is the lowest contrast WCAG asks of any text.
+  function severityKeyOf(ratio) {
+    if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return null;
+    return ratio < 3 ? 'belowThreeToOne' : 'reachesThreeToOne';
+  }
+
   function pushFailOccurrence(el, params, details, placeholder, pseudo, symbol, special) {
     try {
       if (pseudo && !seenGenerated.has(pseudo)) seenGenerated.set(pseudo, new Set());
@@ -560,6 +600,7 @@ function runInPage(ctx) {
               }
             : null;
 
+      const severityKey = severityKeyOf(det.metrics && det.metrics.ratio);
       const occBase = {
         selector: '',
         html: '',
@@ -595,6 +636,7 @@ function runInPage(ctx) {
         },
         ...(uncertainty ? { uncertainty } : {}),
         ...(placeholder === 'ask' || symbol ? { occurrenceOutcome: 'cantTell' } : {}),
+        ...(severityKey ? { severityBasis: { key: severityKey } } : {}),
         data: { details: det }
       };
 
