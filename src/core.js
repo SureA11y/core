@@ -133965,6 +133965,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const CSS_STYLE_RULE = 1;
   const CSS_IMPORT_RULE = 3;
   const LAYER = 'surea11y-text-spacing';
+  // One segmenter per granularity for the scan: building one is far dearer than using it.
+  const segmenters = {};
+  function segmenterFor(granularity) {
+    if (granularity in segmenters) return segmenters[granularity];
+    const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
+    try {
+      segmenters[granularity] =
+        typeof Segmenter === 'function' ? new Segmenter(undefined, { granularity }) : null;
+    } catch {
+      segmenters[granularity] = null;
+    }
+    return segmenters[granularity];
+  }
 
   function styleOf(el, pseudo) {
     try {
@@ -135145,6 +135158,21 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
       return nodesByClipper.get(el) || [];
     }
+    // The same, only for the text judged and shown before the spacing, whose boxes are already known.
+    let judgedByClipper = null;
+    function judgedClippedBy(el) {
+      if (!judgedByClipper) {
+        judgedByClipper = new Map();
+        for (const m of nodes) {
+          if (!visibleBefore.has(m) || !judged.has(m)) continue;
+          for (const x of clippersOf(textEl(m))) {
+            if (!judgedByClipper.has(x.el)) judgedByClipper.set(x.el, []);
+            judgedByClipper.get(x.el).push(m);
+          }
+        }
+      }
+      return judgedByClipper.get(el) || [];
+    }
     // The characters box c hides with the spacing applied: each counts as
     // hidden when at least half of it is outside, as a line does. A text
     // whose lines are all inside or all outside is read whole; only one
@@ -135207,14 +135235,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       // The offsets where value's characters start, and its length.
       const graphemeBounds = (value) => {
         const out = [];
-        const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
-        if (typeof Segmenter === 'function') {
+        // Text with nothing that joins characters is one character per code unit, read without a segmenter.
+        const joins = /[\p{M}\p{Cf}\u1100-\u11ff\ua960-\ua97f\ud7b0-\ud7ff\ud800-\udfff\r]/u.test(
+          value
+        );
+        const graphemes = joins ? segmenterFor('grapheme') : null;
+        if (graphemes) {
           try {
-            for (const seg of new Segmenter(undefined, { granularity: 'grapheme' }).segment(
-              value
-            )) {
-              out.push(seg.index);
-            }
+            for (const seg of graphemes.segment(value)) out.push(seg.index);
           } catch {
             out.length = 0;
           }
@@ -135245,11 +135273,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         return true;
       };
       try {
-        for (const m of nodesClippedBy(c.el)) {
-          if (!visibleBefore.has(m) || !judged.has(m)) continue;
+        for (const m of judgedClippedBy(c.el)) {
           const value = dom.nodeValue(m) || '';
           all += value;
-          const lines = linesOf(m);
+          // The lines the spacing pass measured, when it measured this text.
+          const lines = (after && after.lines.get(m)) || linesOf(m);
           if (!lines.length) continue;
           if (lines.every(inside)) {
             end();
@@ -135328,15 +135356,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     function endsLastWord(shown, text) {
       const head = shown.slice(0, -text.length);
       if (!/[\p{L}\p{M}]$/u.test(head)) return false;
-      const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
-      if (typeof Segmenter !== 'function') {
-        return !/[\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(
-          text
-        );
-      }
+      // Letters on both sides of the cut, in a script that spaces its words, are one word.
+      const unspaced =
+        /[\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;
+      if (!unspaced.test(text) && !unspaced.test(head.slice(-2))) return true;
+      const words = segmenterFor('word');
+      if (!words) return false;
       try {
         let last = null;
-        for (const seg of new Segmenter(undefined, { granularity: 'word' }).segment(shown)) {
+        for (const seg of words.segment(shown)) {
           if (seg.isWordLike) last = seg;
         }
         return (
