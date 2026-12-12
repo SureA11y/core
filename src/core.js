@@ -129066,6 +129066,51 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         (c.x && (l.left >= box.right || l.right <= box.left)) ||
         (c.y && (l.top >= box.bottom || l.bottom <= box.top));
       const range = dom.createRange(document);
+      // One character, [from, to) of text m: a space, hidden (at least half
+      // outside), shown, or not drawn; null once the page's measures run out.
+      const charAt = (m, from, to) => {
+        const text = dom.nodeValue(m).slice(from, to);
+        if (/\s/.test(text)) return { text, space: true };
+        if (hiddenMeasures >= HIDDEN_MEASURES) return null;
+        hiddenMeasures += 1;
+        range.setStart(m, from);
+        range.setEnd(m, to);
+        const r = dom.getBoundingClientRect(range);
+        if (!r || !(r.width > 0) || !(r.height > 0)) return { text, blank: true };
+        const o = outside(
+          { left: r.left + ox, top: r.top + oy, right: r.right + ox, bottom: r.bottom + oy },
+          box,
+          c
+        );
+        return o.dx >= r.width / 2 || o.dy >= r.height / 2
+          ? { text, hidden: true }
+          : { text, shown: true };
+      };
+      const take = (ch) => {
+        if (ch.space) {
+          if (run) add(' ');
+        } else if (ch.hidden) add(ch.text);
+        else if (ch.shown) end();
+      };
+      // Whether [from, to) of text m is all inside the box, read as one range.
+      const shownWhole = (m, from, to) => {
+        if (hiddenMeasures >= HIDDEN_MEASURES) return false;
+        hiddenMeasures += 1;
+        range.setStart(m, from);
+        range.setEnd(m, to);
+        const rects = dom.getClientRects(range) || [];
+        for (const r of rects) {
+          if (!(r.width > 0) || !(r.height > 0)) continue;
+          const l = {
+            left: r.left + ox,
+            top: r.top + oy,
+            right: r.right + ox,
+            bottom: r.bottom + oy
+          };
+          if (!inside(l)) return false;
+        }
+        return true;
+      };
       try {
         for (const m of nodesClippedBy(c.el)) {
           if (!visibleBefore.has(m) || !judged.has(m)) continue;
@@ -129081,28 +129126,43 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             add(value);
             continue;
           }
-          for (let i = 0; i < value.length;) {
-            if (hiddenMeasures >= HIDDEN_MEASURES) return null;
-            const step = value.codePointAt(i) > 0xffff ? 2 : 1;
-            const ch = value.slice(i, i + step);
-            range.setStart(m, i);
-            range.setEnd(m, i + step);
-            i += step;
-            if (/\s/.test(ch)) {
-              if (run) add(' ');
-              continue;
+          // Hidden text sits at the ends of a text the box cuts off: read
+          // inward from each end to a character in view, and what lies
+          // between as one range.
+          const tail = [];
+          let j = value.length;
+          let tailShown = false;
+          while (j > 0) {
+            const k = j >= 2 && /[\udc00-\udfff]/.test(value[j - 1]) ? j - 2 : j - 1;
+            const ch = charAt(m, k, j);
+            if (!ch) return null;
+            j = k;
+            if (ch.shown) {
+              tailShown = true;
+              break;
             }
-            hiddenMeasures += 1;
-            const r = dom.getBoundingClientRect(range);
-            if (!r || !(r.width > 0) || !(r.height > 0)) continue;
-            const o = outside(
-              { left: r.left + ox, top: r.top + oy, right: r.right + ox, bottom: r.bottom + oy },
-              box,
-              c
-            );
-            if (o.dx >= r.width / 2 || o.dy >= r.height / 2) add(ch);
-            else end();
+            tail.unshift(ch);
           }
+          let i = 0;
+          while (i < j) {
+            const ch = charAt(m, i, i + (value.codePointAt(i) > 0xffff ? 2 : 1));
+            if (!ch) return null;
+            i += ch.text.length;
+            take(ch);
+            if (ch.shown) break;
+          }
+          // Between the first and last characters in view: the box cuts one
+          // only where the range crosses it.
+          if (i < j && !shownWhole(m, i, j)) {
+            while (i < j) {
+              const ch = charAt(m, i, i + (value.codePointAt(i) > 0xffff ? 2 : 1));
+              if (!ch) return null;
+              take(ch);
+              i += ch.text.length;
+            }
+          }
+          if (tailShown) end();
+          for (const ch of tail) take(ch);
         }
       } catch {
         return null;
@@ -129119,11 +129179,38 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         /^[\p{L}\p{M}]+$/u.test(text) &&
         shown.length > text.length &&
         shown.endsWith(text) &&
-        /[\p{L}\p{M}]$/u.test(shown.slice(0, -text.length));
+        endsLastWord(shown, text);
       return {
         text: text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text,
         wordEnd
       };
+    }
+    // Whether text ends the last word of shown and is not all of it. Words
+    // are split as the browser splits them where it can (Thai and Japanese
+    // put no space between words); elsewhere at spaces, and text in a script
+    // written without them is not taken for one word.
+    function endsLastWord(shown, text) {
+      const head = shown.slice(0, -text.length);
+      if (!/[\p{L}\p{M}]$/u.test(head)) return false;
+      const Segmenter = typeof Intl === 'object' && Intl ? Intl.Segmenter : null;
+      if (typeof Segmenter !== 'function') {
+        return !/[\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(
+          text
+        );
+      }
+      try {
+        let last = null;
+        for (const seg of new Segmenter(undefined, { granularity: 'word' }).segment(shown)) {
+          if (seg.isWordLike) last = seg;
+        }
+        return (
+          !!last &&
+          last.index + last.segment.length === shown.length &&
+          last.segment.length > text.length
+        );
+      } catch {
+        return false;
+      }
     }
     // What each box that cuts text off hides, read while the spacing is on,
     // by the test the findings below apply: reading it later costs a layout.
@@ -129770,7 +129857,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     for (const f of clipped) {
       const read = hiddenEarly.get(f.el);
       f.hiddenText = read ? read.text : null;
-      f.wordEnd = !!read && read.wordEnd;
+      f.grade = !read ? 'notChecked' : read.wordEnd ? 'wordEnd' : 'contentLost';
     }
   }
 
@@ -130003,19 +130090,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // `params` fill in the summary; `details` are what the rule found, with
   // the measurements behind it.
   // The criterion of meta.severities a finding meets.
-  function severityKeyOf(reasonCode, wordEnd) {
-    if (reasonCode === 'TEXT_CLIPPED') return wordEnd ? 'wordEnd' : 'contentLost';
+  function severityKeyOf(reasonCode, grade) {
+    if (reasonCode === 'TEXT_CLIPPED') return grade || 'contentLost';
     if (reasonCode === 'TEXT_CLIPPED_PARTLY') return 'partlyCut';
     if (reasonCode === 'STYLESHEET_IMPORTANT') return 'spacingBlocked';
     if (reasonCode === 'SPACING_NOT_APPLIED' || reasonCode === 'TEXT_LIMIT_REACHED')
       return 'notChecked';
     return 'contentLost';
   }
-  function report(reasonCode, el, params, details, uncertaintyCode, lean, message, wordEnd) {
+  function report(reasonCode, el, params, details, uncertaintyCode, lean, message, grade) {
     const msg = MESSAGES[message || reasonCode];
     const occ = helpers.reportOccurrence(el, {
       ...(lean ? { lean } : {}),
-      severityBasis: { key: severityKeyOf(reasonCode, wordEnd) },
+      severityBasis: { key: severityKeyOf(reasonCode, grade) },
       summary: msg.summary(params),
       hint: typeof msg.hint === 'function' ? msg.hint(params) : msg.hint,
       i18n: {
@@ -130050,7 +130137,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ['TEXT_CLIPPED_SCRIPT_SIZED', scriptSized, 'runtime-dependent']
   ]) {
     for (const f of list) {
-      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText, wordEnd } = f;
+      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText, grade } = f;
       // The edge the text crosses and the CSS that clips it there, said in
       // the summary of a box that cuts text off (TEXT_CLIPPED,
       // TEXT_CLIPPED_PARTLY).
@@ -130091,7 +130178,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         uncertaintyCode,
         lean,
         reasonCode === 'TEXT_CLIPPED' && clippedBy ? 'TEXT_CLIPPED_CONTENT_VISIBILITY' : null,
-        !!wordEnd
+        grade
       );
     }
   }

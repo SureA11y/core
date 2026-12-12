@@ -1259,6 +1259,40 @@ test(`${RULE_ID} in Chromium: the text a cut-off box hides`, { skip }, async (t)
     for (const o of occurrences) assert.ok(o.severityBasis.why, o.severityBasis.key);
   });
 
+  await t.test(
+    'text written without spaces is split into words as the browser splits it',
+    async () => {
+      const occurrences = await scan(
+        page(
+          '.fit{white-space:nowrap;overflow:hidden}',
+          '<div class="fit gap" id="thai" data-extra="1" lang="th">ภาษาไทยไม่มีช่องว่างระหว่างคำเลยครับ</div>'
+        )
+      );
+      const [o] = occurrences;
+      assert.ok(o.data.details.hiddenText.length > 1, o.data.details.hiddenText);
+      assert.deepEqual([o.severity, o.severityBasis.key], ['serious', 'contentLost']);
+    }
+  );
+
+  await t.test(
+    'boxes left unread once the measures run out are not checked, and serious',
+    async () => {
+      const boxes = Array.from(
+        { length: 1500 },
+        (_, i) =>
+          `<div class="fit" id="b${i}" data-extra="1">Headline number ${i} about something</div>`
+      ).join('');
+      const occurrences = (
+        await scan(page('.fit{white-space:nowrap;overflow:hidden}', boxes))
+      ).filter((o) => o.data.details.reasonCode === 'TEXT_CLIPPED');
+      const keys = new Set(occurrences.map((o) => o.severityBasis.key));
+      assert.deepEqual([...keys].sort(), ['notChecked', 'wordEnd']);
+      for (const o of occurrences) {
+        assert.equal(o.severityBasis.key === 'notChecked', o.data.details.hiddenText === undefined);
+      }
+    }
+  );
+
   await t.test('a page whose text loses only word ends is moderate', async () => {
     const result = await scanResult(
       page(
