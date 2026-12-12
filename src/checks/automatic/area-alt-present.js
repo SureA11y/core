@@ -298,7 +298,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'critical',
     occurrences
   };
 }

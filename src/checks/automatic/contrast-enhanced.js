@@ -187,8 +187,8 @@ const meta = {
     {
       severity: 'minor',
       key: 'meetsMinimum',
-      when: 'The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.',
-      why: 'Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.',
+      when: 'The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.',
+      why: 'Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.',
       i18n: {
         whenKey: 'contrastEnhanced_severity_meetsMinimum_when',
         whyKey: 'contrastEnhanced_severity_meetsMinimum_why'
@@ -197,8 +197,8 @@ const meta = {
     {
       severity: 'moderate',
       key: 'reachesThreeToOne',
-      when: 'The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.',
-      why: 'It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.',
+      when: 'The text reaches 3:1, but not 4.5:1, the minimum ratio for text that is not large.',
+      why: 'It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.',
       i18n: {
         whenKey: 'contrastEnhanced_severity_reachesThreeToOne_when',
         whyKey: 'contrastEnhanced_severity_reachesThreeToOne_why'
@@ -208,7 +208,7 @@ const meta = {
       severity: 'serious',
       key: 'belowThreeToOne',
       when: 'The text is below 3:1.',
-      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
       i18n: {
         whenKey: 'contrastEnhanced_severity_belowThreeToOne_when',
         whyKey: 'contrastEnhanced_severity_belowThreeToOne_why'

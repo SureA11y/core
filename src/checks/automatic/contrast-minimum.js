@@ -265,7 +265,7 @@ const meta = {
       severity: 'moderate',
       key: 'reachesThreeToOne',
       when: 'The text is below the ratio its size needs, but reaches 3:1.',
-      why: 'It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.',
+      why: 'It can still be read, but with effort for people with low vision: it reaches 3:1, the contrast required of large text and of graphics.',
       i18n: {
         whenKey: 'contrastMinimum_severity_reachesThreeToOne_when',
         whyKey: 'contrastMinimum_severity_reachesThreeToOne_why'
@@ -275,7 +275,7 @@ const meta = {
       severity: 'serious',
       key: 'belowThreeToOne',
       when: 'The text is below 3:1.',
-      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast WCAG asks of any text.",
+      why: "Many people with low vision can't read it without zooming in or changing its colors: it is below 3:1, the lowest contrast required of any text.",
       i18n: {
         whenKey: 'contrastMinimum_severity_belowThreeToOne_when',
         whyKey: 'contrastMinimum_severity_belowThreeToOne_why'

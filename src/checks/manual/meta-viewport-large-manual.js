@@ -66,7 +66,7 @@ const meta = {
       severity: 'moderate',
       key: 'zoomCapped',
       when: 'The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.',
-      why: 'People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.',
+      why: 'People with low vision can enlarge the page, but not to 200%, so some text may stay too small for them.',
       i18n: {
         whenKey: 'metaViewportLarge_severity_zoomCapped_when',
         whyKey: 'metaViewportLarge_severity_zoomCapped_why'

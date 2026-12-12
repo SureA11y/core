@@ -162,7 +162,7 @@ test(`${RULE_ID}: a target under 24 is moderate, one of 24 or more minor`, () =>
   assert.strictEqual(rule.severity, 'moderate');
   assert.strictEqual(
     rule.occurrences[1].severityBasis.why,
-    'Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.'
+    'Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.'
   );
 });
 

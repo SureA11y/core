@@ -328,7 +328,7 @@ function runInPage(ctx) {
     ...helpers.resolveTieredOutcome(
       [],
       [...occurrences, ...questions],
-      rule.defaultSeverity || 'minor'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }

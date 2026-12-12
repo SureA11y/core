@@ -580,7 +580,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'serious',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }

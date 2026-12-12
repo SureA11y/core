@@ -291,7 +291,7 @@ function runInPage(ctx) {
   }
   return {
     ruleId: rule.ruleId,
-    ...helpers.resolveTieredOutcome(fails, questions, rule.defaultSeverity || 'serious')
+    ...helpers.resolveTieredOutcome(fails, questions, rule.defaultSeverity || 'moderate')
   };
 }
 

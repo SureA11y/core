@@ -363,14 +363,14 @@ function runInPage(ctx) {
       ...helpers.resolveTieredOutcome(
         occurrences,
         cantTellOccurrences,
-        rule.defaultSeverity || 'minor'
+        rule.defaultSeverity || 'moderate'
       )
     };
   }
   return {
     ruleId: rule.ruleId,
     outcome: occurrences.length ? 'fail' : 'cantTell',
-    severity: rule.defaultSeverity || 'minor',
+    severity: rule.defaultSeverity || 'moderate',
     occurrences: occurrences.concat(cantTellOccurrences)
   };
 }

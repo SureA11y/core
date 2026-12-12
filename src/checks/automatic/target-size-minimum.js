@@ -277,8 +277,8 @@ const meta = {
     {
       severity: 'minor',
       key: 'meetsMinimum',
-      when: 'The target fits a 24 by 24 CSS px square, as WCAG 2.5.8 asks, but not the larger size the rule is set to require.',
-      why: 'Most people, those with limited precision included, can hit a target of the size WCAG asks at level AA; a larger one only makes it easier.',
+      when: 'The target fits a 24 by 24 CSS px square, the minimum target size, but not the larger size the rule is set to require.',
+      why: 'Most people, those with limited precision included, can hit a target of the minimum size; a larger one only makes it easier.',
       i18n: {
         whenKey: 'targetSizeMinimum_severity_meetsMinimum_when',
         whyKey: 'targetSizeMinimum_severity_meetsMinimum_why'

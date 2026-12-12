@@ -122,6 +122,16 @@ const meta = {
         whenKey: 'mouseOnlyEventHandlers_severity_pointerOnly_when',
         whyKey: 'mouseOnlyEventHandlers_severity_pointerOnly_why'
       }
+    },
+    {
+      severity: 'serious',
+      key: 'hoverOnly',
+      when: 'Only hover or pointer-movement handlers (mouseover, mouseout, mouseenter, mouseleave, mousemove) have no keyboard equivalent.',
+      why: "What the element shows on hover doesn't appear for a person using only a keyboard, who misses it.",
+      i18n: {
+        whenKey: 'mouseOnlyEventHandlers_severity_hoverOnly_when',
+        whyKey: 'mouseOnlyEventHandlers_severity_hoverOnly_why'
+      }
     }
   ],
   category: 'operable',
@@ -314,10 +324,18 @@ function runInPage(ctx) {
       ? helpers.getEligibilityInfo(el, ctx, { targetSet: 'acc' })
       : null;
 
+    // A mousedown, mouseup or double-click action blocks a task; hover only hides what it shows.
+    const severityKey = presentMouseAttrs.some(
+      (a) => ACTION_ATTRS.indexOf(a) !== -1 && isActionHandler(el, a)
+    )
+      ? 'pointerOnly'
+      : 'hoverOnly';
+
     if (unreachable) {
       const nothingInside = !focusableInside(el);
       occurrences.push(
         helpers.reportOccurrence(el, {
+          severityBasis: { key: severityKey },
           ...(nothingInside
             ? {
                 lean: {
@@ -371,6 +389,7 @@ function runInPage(ctx) {
       !keyListenerAbove(el);
     occurrences.push(
       helpers.reportOccurrence(el, {
+        severityBasis: { key: severityKey },
         ...(noKeyboardPath
           ? {
               lean: {

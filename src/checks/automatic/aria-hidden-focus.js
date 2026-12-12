@@ -1381,7 +1381,7 @@ function runInPage(ctx) {
   const resolved = helpers.resolveTieredOutcome(
     failOccurrences,
     uncertainOccurrences,
-    rule.defaultSeverity || 'minor'
+    rule.defaultSeverity || 'serious'
   );
   return { ruleId: rule.ruleId, ...resolved };
 }

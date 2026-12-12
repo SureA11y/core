@@ -194,3 +194,30 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/mouse-only-event-handlers-all
     assert.ok(!hasOccurrenceForId(rule, id), `Did not expect occurrence for id="${id}"`);
   }
 });
+
+test(`${RULE_ID}: a press action is critical, a hover handler serious`, () => {
+  const html = `<!doctype html><html><body>
+    <div id="press" onmousedown="submitOrder()">Order</div>
+    <div id="hover" onmouseover="show()" onmouseout="hide()">Details</div>
+    <div id="both" onmouseover="show()" ondblclick="openItem()">Item</div>
+  </body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 3,
+    maxOccurrences: 3
+  });
+  const byId = Object.fromEntries(
+    rule.occurrences.map((o) => [/id="(\w+)"/.exec(o.html)[1], [o.severity, o.severityBasis.key]])
+  );
+  assert.deepStrictEqual(byId, {
+    press: ['critical', 'pointerOnly'],
+    hover: ['serious', 'hoverOnly'],
+    both: ['critical', 'pointerOnly']
+  });
+  assert.equal(rule.severity, 'critical');
+});
+
+test(`${RULE_ID}: a page with only hover handlers is serious`, () => {
+  const html = `<!doctype html><html><body><div onmouseover="show()">Details</div></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell');
+  assert.equal(rule.severity, 'serious');
+});

@@ -97,7 +97,7 @@ const meta = {
     {
       severity: 'moderate',
       key: 'spacingBlocked',
-      when: 'An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.',
+      when: 'An inline style forces a line, letter or word spacing below the values a reader must be able to set, with !important.',
       why: "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       i18n: {
         whenKey: 'avoidInlineSpacing_severity_spacingBlocked_when',
