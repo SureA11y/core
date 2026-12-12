@@ -113,6 +113,10 @@
  *     only for its `content-visibility: auto`, which clips what overflows
  *     it, on screen as well as off it, as `contain: paint` does, though its
  *     computed `contain` doesn't say so. The finding names it.
+ *   - `hiddenText` (`TEXT_CLIPPED`): the characters the box hides with the
+ *     spacing applied, each at least half outside it, in text order, runs
+ *     apart joined by a space; read from at most 2,000 characters. Absent
+ *     where it can't be read.
  *   - `viewport.width`, `viewport.height` (cut-off or overlapping text): the
  *     viewport the page was laid out in, in CSS pixels. Text that fits at
  *     one width can be cut off at another.
@@ -1422,6 +1426,18 @@ function runInPage(ctx) {
         } catch {}
       }
     }
+    // Instantly: a page with `scroll-behavior: smooth` would animate a
+    // plain scrollTo(x, y), and the scan would return with the page still
+    // on its way back.
+    function restoreScroll() {
+      try {
+        dom.call(view, 'scrollTo', { left: scroll[0], top: scroll[1], behavior: 'instant' });
+      } catch {
+        try {
+          dom.call(view, 'scrollTo', scroll[0], scroll[1]);
+        } catch {}
+      }
+    }
     let after;
     // Deferred texts that can reach judged text.
     let reach = null;
@@ -1445,16 +1461,7 @@ function runInPage(ctx) {
       }
     } finally {
       removeSpacing(adopted);
-      // Instantly: a page with `scroll-behavior: smooth` would animate a
-      // plain scrollTo(x, y), and the scan would return with the page
-      // still on its way back.
-      try {
-        dom.call(view, 'scrollTo', { left: scroll[0], top: scroll[1], behavior: 'instant' });
-      } catch {
-        try {
-          dom.call(view, 'scrollTo', scroll[0], scroll[1]);
-        } catch {}
-      }
+      restoreScroll();
     }
     spacingNotApplied = !spacingApplied;
     // Those that can reach judged text are read as they were before, now the
@@ -1641,6 +1648,58 @@ function runInPage(ctx) {
       }
       return nodesByClipper.get(el) || [];
     }
+    // The characters box c hides with the spacing applied: each counts as
+    // hidden when at least half of it is outside, as a line does. Runs of
+    // hidden text are joined by a space; at most HIDDEN_CHARS are read.
+    const HIDDEN_CHARS = 2000;
+    function hiddenTextOf(c) {
+      const box = c.viewport ? viewportBox() : clipBoxOf(c);
+      const ox = sx();
+      const oy = sy();
+      const runs = [];
+      let run = '';
+      let budget = HIDDEN_CHARS;
+      const range = dom.createRange(document);
+      try {
+        for (const m of nodesClippedBy(c.el)) {
+          if (!visibleBefore.has(m) || !judged.has(m) || budget <= 0) continue;
+          const value = dom.nodeValue(m) || '';
+          for (let i = 0; i < value.length && budget > 0;) {
+            const step = value.codePointAt(i) > 0xffff ? 2 : 1;
+            const ch = value.slice(i, i + step);
+            range.setStart(m, i);
+            range.setEnd(m, i + step);
+            i += step;
+            budget -= 1;
+            if (/\s/.test(ch)) {
+              if (run && !run.endsWith(' ')) run += ' ';
+              continue;
+            }
+            const r = dom.getBoundingClientRect(range);
+            if (!r || !(r.width > 0) || !(r.height > 0)) continue;
+            const o = outside(
+              { left: r.left + ox, top: r.top + oy, right: r.right + ox, bottom: r.bottom + oy },
+              box,
+              c
+            );
+            if (o.dx >= r.width / 2 || o.dy >= r.height / 2) {
+              run += ch;
+            } else if (run) {
+              runs.push(run.trim());
+              run = '';
+            }
+          }
+        }
+      } catch {
+        return null;
+      } finally {
+        try {
+          range.detach();
+        } catch {}
+      }
+      if (run.trim()) runs.push(run.trim());
+      return runs.filter(Boolean).join(' ');
+    }
     // Whether a clamp hid any of its text before the spacing.
     const cutBefore = new Map();
     function clampCutBefore(c) {
@@ -1812,6 +1871,7 @@ function runInPage(ctx) {
                   : partly;
           list.push({
             el: c.el,
+            clipper: c,
             ...(sizing ? { sizing } : {}),
             ...(c.contentVisibility ? { clippedBy: 'content-visibility' } : {}),
             // The edge the text crosses, and the CSS that keeps the box from
@@ -2061,6 +2121,24 @@ function runInPage(ctx) {
             }
           });
         }
+      }
+    }
+
+    if (clipped.length && !spacingNotApplied) {
+      let again = null;
+      try {
+        const head = dom.head(document) || dom.documentElement(document);
+        dom.insertBefore(head, sheet, dom.firstChild(head));
+        if (!sheet.sheet) {
+          removeSpacing(null);
+          again = adoptSpacing();
+        }
+        if (sheet.sheet || again) {
+          for (const f of clipped) f.hiddenText = hiddenTextOf(f.clipper);
+        }
+      } finally {
+        removeSpacing(again);
+        restoreScroll();
       }
     }
   }
@@ -2331,7 +2409,7 @@ function runInPage(ctx) {
     ['TEXT_CLIPPED_SCRIPT_SIZED', scriptSized, 'runtime-dependent']
   ]) {
     for (const f of list) {
-      const { text, metrics, container, sizing, clippedBy, edge, clipCss } = f;
+      const { text, metrics, container, sizing, clippedBy, edge, clipCss, hiddenText } = f;
       // The edge the text crosses and the CSS that clips it there, said in
       // the summary of a box that cuts text off (TEXT_CLIPPED,
       // TEXT_CLIPPED_PARTLY).
@@ -2366,7 +2444,8 @@ function runInPage(ctx) {
           ...(sizedBy ? { sizedBy } : {}),
           ...(clippedBy ? { clippedBy } : {}),
           ...(edge ? { edge } : {}),
-          ...(clipCss ? { clipCss } : {})
+          ...(clipCss ? { clipCss } : {}),
+          ...(typeof hiddenText === 'string' ? { hiddenText } : {})
         },
         uncertaintyCode,
         lean,

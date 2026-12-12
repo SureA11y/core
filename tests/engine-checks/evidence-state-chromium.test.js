@@ -129,7 +129,8 @@ test(
         );
       });
       assert.equal(r.applied.applied, true);
-      assert.deepEqual(r.seen, [r.ours]);
+      // Added once to measure, and once more to read what a cut-off box hides.
+      assert.deepEqual(r.seen, [r.ours, r.ours]);
       const codes = r.findings.map(([code]) => code);
       assert.ok(codes.includes('TEXT_CLIPPED'), codes.join());
       assert.ok(codes.includes('STYLESHEET_IMPORTANT'), codes.join());

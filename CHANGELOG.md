@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- **`text-spacing-content-loss` says what text it cut off**: a `TEXT_CLIPPED` finding carries `data.details.hiddenText`, the characters the box hides once the spacing is applied, so a reviewer sees whether one letter or a whole sentence is lost. Only boxes that cut text off are measured again, so a page without such a finding takes no longer.
+
 ### Changed
 
 - **`aria-prohibited-children` asks about, rather than fails, a radiogroup's child that is not a radio**: an image with a text alternative, a heading, a link or any other content beside the radios in a `role="radiogroup"`, as in selectable cards, failed WCAG 1.3.1. WAI-ARIA 1.2 only requires a radiogroup to hold one radio, and WAI-ARIA 1.3 allows it other content, though ACT `bc4a75` still reads 1.2 as allowing only radios. Such a child is now `cantTell`, under a new reason code, `ARIA_PROHIBITED_CHILD_RADIOGROUP`, whose steps check that each radio is still announced with its label and its place in the group. It is split from `ARIA_PROHIBITED_CHILD` and `ARIA_PROHIBITED_CHILD_ROLELESS`, which stay for every other container: a baseline written by 1.19 still matches the moved findings ([BASELINE.md](docs/BASELINE.md#upgrading)). A radiogroup with no radio still fails `aria-required-children`. (#478)
