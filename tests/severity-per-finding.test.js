@@ -182,10 +182,10 @@ test('the catalog lists the severities, translated', () => {
     ]
   );
   assert.match(builtin.severities[0].why, /Le mot se lit/);
-  assert.equal(
-    main.getChecksCatalog().find((r) => r.ruleId === 'img-alt-present').severities,
-    undefined
-  );
+  const ungraded = require('../scripts/data/severities-pending.json').rules[0];
+  if (ungraded) {
+    assert.equal(main.getChecksCatalog().find((r) => r.ruleId === ungraded).severities, undefined);
+  }
 });
 
 test('a malformed severity is left out of the meta', () => {

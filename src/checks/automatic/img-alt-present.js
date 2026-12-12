@@ -47,6 +47,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noTextAlternative',
+      when: 'An image has no alt attribute and no name from aria-label, aria-labelledby or title.',
+      why: 'A screen reader user gets no text for what the image shows, so its content is lost to them unless nearby text says the same.',
+      i18n: {
+        whenKey: 'img_altPresent_severity_noTextAlternative_when',
+        whyKey: 'img_altPresent_severity_noTextAlternative_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -61,7 +61,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'unnamedLink',
+      when: 'A link area of an image map has no alt text and no name from aria-label, aria-labelledby or title.',
+      why: 'The link has no name and no text of its own, so a screen reader user cannot tell where it leads or choose it from the other links.',
+      i18n: {
+        whenKey: 'area_altPresent_severity_unnamedLink_when',
+        whyKey: 'area_altPresent_severity_unnamedLink_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
