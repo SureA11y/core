@@ -215,7 +215,7 @@ test(`${RULE_ID}: quotes the name under review, and the ids aria-labelledby take
   );
 });
 
-test(`${RULE_ID}: an <svg> that names a control is graded above one that only shows`, () => {
+test(`${RULE_ID}: an <svg> is graded serious whether it shows a graphic or names a control`, () => {
   const svg = '<svg role="img"><title>Group 3</title><rect width="10" height="10"/></svg>';
   const graded = (body) => {
     const html = `<!doctype html><html><body>${body}</body></html>`;
@@ -228,9 +228,9 @@ test(`${RULE_ID}: an <svg> that names a control is graded above one that only sh
   };
   assert.deepStrictEqual(graded(svg), [
     'TEXT_ALTERNATIVE_REVIEW',
-    'moderate',
+    'serious',
     'alternativeInadequate',
-    'moderate'
+    'serious'
   ]);
   assert.deepStrictEqual(graded(`<button>${svg}</button>`), [
     'IMAGE_ONLY_CONTROL_CONTENT',

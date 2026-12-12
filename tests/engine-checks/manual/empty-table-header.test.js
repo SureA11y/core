@@ -226,9 +226,9 @@ test(`${RULE_ID}: the severity follows whether the header has a name`, () => {
     return [id, occ.severity, occ.severityBasis && occ.severityBasis.key];
   });
   assert.deepStrictEqual(graded, [
-    ['empty', 'moderate', 'unnamed'],
-    ['aria', 'moderate', 'unnamed'],
+    ['empty', 'serious', 'unnamed'],
+    ['aria', 'serious', 'unnamed'],
     ['content', 'minor', 'namedByContent']
   ]);
-  assert.strictEqual(rule.severity, 'moderate');
+  assert.strictEqual(rule.severity, 'serious');
 });

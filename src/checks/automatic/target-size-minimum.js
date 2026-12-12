@@ -267,7 +267,7 @@ const meta = {
     {
       severity: 'serious',
       key: 'underMinimum',
-      when: 'The part of the target a pointer can hit fits no 24 by 24 CSS px square, the size WCAG 2.5.8 sets.',
+      when: 'The target fits no 24 by 24 CSS px square and is too close to another target for the spacing exception.',
       why: 'People with a tremor or limited precision often miss it or hit the target next to it, and need several tries to use it.',
       i18n: {
         whenKey: 'targetSizeMinimum_severity_underMinimum_when',

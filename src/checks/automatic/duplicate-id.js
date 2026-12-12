@@ -94,13 +94,13 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'minor',
   severities: [
     {
-      severity: 'moderate',
+      severity: 'minor',
       key: 'sharedId',
       when: 'Two or more elements in the same tree have the same id.',
-      why: 'Anything that refers to the id, such as a label, a description or an in-page link, reaches only the first of them, so a person may be pointed at the wrong element.',
+      why: "Most uses of an id don't affect access; an in-page link to it may land on the first element, not the one meant.",
       i18n: {
         whenKey: 'duplicateId_severity_sharedId_when',
         whyKey: 'duplicateId_severity_sharedId_why'
@@ -240,7 +240,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'minor',
       occurrences
     };
   }

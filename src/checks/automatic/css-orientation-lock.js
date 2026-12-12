@@ -171,10 +171,10 @@ const meta = {
       }
     },
     {
-      severity: 'serious',
+      severity: 'critical',
       key: 'notChecked',
       when: 'Some style sheets could not be read.',
-      why: 'A style sheet left unread could turn the page sideways for people whose device is fixed in one orientation.',
+      why: 'A style sheet that could not be read may hide or turn content for people whose device is fixed in one orientation.',
       reasonCodes: ['STYLESHEETS_NOT_READABLE'],
       i18n: {
         whenKey: 'cssOrientationLock_severity_notChecked_when',

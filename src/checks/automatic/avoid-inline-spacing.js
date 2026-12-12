@@ -92,13 +92,13 @@ const meta = {
       conformanceLevel: 'AA'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
   severities: [
     {
-      severity: 'serious',
+      severity: 'moderate',
       key: 'spacingBlocked',
       when: 'An inline style forces a line, letter or word spacing below what WCAG 1.4.12 asks, with !important.',
-      why: 'People who need wider spacing to read, as many with dyslexia or low vision do, cannot apply it to that text.',
+      why: "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       i18n: {
         whenKey: 'avoidInlineSpacing_severity_spacingBlocked_when',
         whyKey: 'avoidInlineSpacing_severity_spacingBlocked_why'
@@ -709,7 +709,7 @@ function runInPage(ctx) {
   const resolved = helpers.resolveTieredOutcome(
     occurrences,
     cantTellOccurrences,
-    rule.defaultSeverity || 'serious'
+    rule.defaultSeverity || 'moderate'
   );
   return {
     ruleId: rule.ruleId,

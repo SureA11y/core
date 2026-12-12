@@ -77,7 +77,7 @@ const meta = {
   defaultSeverity: 'serious',
   severities: [
     {
-      severity: 'moderate',
+      severity: 'serious',
       key: 'alternativeInadequate',
       when: "The <svg>'s text alternative doesn't convey what the graphic shows, as a drawing tool's layer name, a file name or a placeholder doesn't.",
       why: "Users who can't see the graphic know it is there but get little of what it shows, and must work it out from the text around it.",

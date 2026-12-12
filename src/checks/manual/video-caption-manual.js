@@ -77,7 +77,7 @@ const meta = {
       severity: 'serious',
       key: 'captionsMissing',
       when: 'A video whose sound carries information has no captions.',
-      why: 'Deaf and hard-of-hearing users get none of its dialogue or sounds, unless a transcript or another version is offered elsewhere.',
+      why: "Deaf and hard-of-hearing users miss the video's dialogue and sounds unless a transcript or captioned version is offered elsewhere.",
       reasonCodes: ['CAPTIONS_TRACK_NOT_DETECTED'],
       i18n: {
         whenKey: 'videoCaption_severity_captionsMissing_when',
@@ -229,7 +229,7 @@ function runInPage(ctx) {
   return {
     ruleId: rule.ruleId,
     outcome: 'cantTell',
-    severity: rule.defaultSeverity || 'moderate',
+    severity: rule.defaultSeverity || 'serious',
     occurrences
   };
 }

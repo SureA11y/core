@@ -117,7 +117,7 @@ const meta = {
       severity: 'critical',
       key: 'pointerOnly',
       when: "A pointer handler on the element does something a keyboard user can't trigger: there is no key handler, or the element can't take focus to run it.",
-      why: "Keyboard users can't use that function at all, and have no other way to reach it.",
+      why: "A person using only a keyboard can't trigger this action on the element.",
       i18n: {
         whenKey: 'mouseOnlyEventHandlers_severity_pointerOnly_when',
         whyKey: 'mouseOnlyEventHandlers_severity_pointerOnly_why'
@@ -417,7 +417,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'moderate',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }

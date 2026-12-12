@@ -177,7 +177,7 @@ test('the catalog lists the severities, translated', () => {
       ['wordEnd', 'moderate'],
       ['partlyCut', 'moderate'],
       ['contentLost', 'serious'],
-      ['spacingBlocked', 'serious'],
+      ['spacingBlocked', 'moderate'],
       ['notChecked', 'serious']
     ]
   );

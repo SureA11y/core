@@ -138,10 +138,10 @@ const meta = {
       conformanceLevel: 'AAA'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
   severities: [
     {
-      severity: 'moderate',
+      severity: 'serious',
       key: 'purposeUnclear',
       when: "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
       why: "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
@@ -155,7 +155,7 @@ const meta = {
       severity: 'minor',
       key: 'contextOnly',
       when: "The link's name is a generic phrase, and only the text around it says where it leads.",
-      why: 'Users can find where the link leads from the text around it; only those who list the links on their own miss it.',
+      why: "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       reasonCodes: ['GENERIC_LINK_TEXT_IN_CONTEXT'],
       i18n: {
         whenKey: 'linkNameQuality_severity_contextOnly_when',
@@ -903,7 +903,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

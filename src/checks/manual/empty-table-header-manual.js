@@ -78,10 +78,10 @@ const meta = {
   tags: ['best-practice', 'tables', 'structure', 'atomic', 'manual'],
   wcagSc: [],
   normativeMappings: [],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
   severities: [
     {
-      severity: 'moderate',
+      severity: 'serious',
       key: 'unnamed',
       when: 'The header cell has no name, or only an ARIA name, which some screen readers ignore on header cells.',
       why: 'A screen reader user hears the cells under it without the header that says what they are, and has to work it out from the data.',
@@ -376,7 +376,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'serious',
       occurrences
     };
   }

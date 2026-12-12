@@ -71,10 +71,10 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'serious',
   severities: [
     {
-      severity: 'moderate',
+      severity: 'serious',
       key: 'alternativeInadequate',
       when: "The <object>'s text alternative doesn't describe its content, as a file name, a placeholder or a note that a plugin is missing doesn't.",
       why: "Users who can't see the object know it is there but get little of what it shows, and must work it out from the page around it.",

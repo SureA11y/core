@@ -98,13 +98,13 @@ const meta = {
       conformanceLevel: 'AA'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'moderate',
   severities: [
     {
-      severity: 'minor',
+      severity: 'moderate',
       key: 'notDescriptive',
       when: "The heading's text is a placeholder, a file name or a web address, not a description of what follows.",
-      why: "The section can still be found and read; its heading just doesn't say what it holds.",
+      why: "Screen reader users moving by headings can't tell what the section holds from its heading, and must read into it to find out.",
       i18n: {
         whenKey: 'headingQuality_severity_notDescriptive_when',
         whyKey: 'headingQuality_severity_notDescriptive_why'
@@ -590,7 +590,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

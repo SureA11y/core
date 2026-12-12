@@ -127,7 +127,7 @@ test(`${RULE_ID}: a link its context explains is graded below one nothing explai
   ]);
   assert.strictEqual(own.severity, 'minor');
   assert.deepStrictEqual(graded(base.occurrences[0]), [
-    'moderate',
+    'serious',
     'purposeUnclear',
     'linkNameQuality_severity_purposeUnclear_why'
   ]);

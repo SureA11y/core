@@ -79,7 +79,7 @@ const meta = {
       severity: 'moderate',
       key: 'brailleOnly',
       when: 'aria-braillelabel on an element with no other accessible name, or aria-brailleroledescription without aria-roledescription.',
-      why: "The braille text stands in for nothing, so a person using speech, or braille where it is not supported, gets no label or role description from it, though the element's role and content remain.",
+      why: "A screen reader user listening by speech, or using braille where it isn't supported, gets no label or role description from it.",
       i18n: {
         whenKey: 'ariaBrailleEquivalent_severity_brailleOnly_when',
         whyKey: 'ariaBrailleEquivalent_severity_brailleOnly_why'

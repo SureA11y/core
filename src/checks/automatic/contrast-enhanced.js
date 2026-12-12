@@ -185,9 +185,19 @@ const meta = {
   defaultSeverity: 'serious',
   severities: [
     {
+      severity: 'minor',
+      key: 'meetsMinimum',
+      when: 'The text meets the ratio WCAG 1.4.3 asks of text its size at level AA, 4.5:1 or 3:1 for large text, but not the enhanced ratio.',
+      why: 'Most people, those with low vision included, can read text at the contrast WCAG asks at level AA; more contrast only makes it easier.',
+      i18n: {
+        whenKey: 'contrastEnhanced_severity_meetsMinimum_when',
+        whyKey: 'contrastEnhanced_severity_meetsMinimum_why'
+      }
+    },
+    {
       severity: 'moderate',
       key: 'reachesThreeToOne',
-      when: 'The text is below the enhanced ratio its size needs, but reaches 3:1.',
+      when: 'The text reaches 3:1, but not 4.5:1, the ratio WCAG 1.4.3 asks at level AA of text that is not large.',
       why: 'It can still be read, but with effort for people with low vision: it meets 3:1, the contrast WCAG asks of large text and of graphics.',
       i18n: {
         whenKey: 'contrastEnhanced_severity_reachesThreeToOne_when',
@@ -535,11 +545,14 @@ function runInPage(ctx) {
     return null;
   }
 
-  // The criterion of meta.severities a measured ratio meets, whatever the
-  // threshold: 3:1 is the lowest contrast WCAG asks of any text.
-  function severityKeyOf(ratio) {
+  // The criterion of meta.severities a measured ratio meets: below 3:1, or
+  // short of or meeting the AA ratio for its size (1.4.3).
+  function severityKeyOf(ratio, isLargeText) {
     if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return null;
-    return ratio < 3 ? 'belowThreeToOne' : 'reachesThreeToOne';
+    if (ratio < 3) return 'belowThreeToOne';
+    return ratio < helpers.contrast.requiredRatio('AA', !!isLargeText)
+      ? 'reachesThreeToOne'
+      : 'meetsMinimum';
   }
 
   function pushFailOccurrence(el, params, details, placeholder, pseudo, symbol, special) {
@@ -600,7 +613,10 @@ function runInPage(ctx) {
               }
             : null;
 
-      const severityKey = severityKeyOf(det.metrics && det.metrics.ratio);
+      const severityKey = severityKeyOf(
+        det.metrics && det.metrics.ratio,
+        det.typography && det.typography.isLargeText
+      );
       const occBase = {
         selector: '',
         html: '',

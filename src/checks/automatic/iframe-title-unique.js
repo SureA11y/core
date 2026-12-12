@@ -59,16 +59,16 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'moderate',
+  defaultSeverity: 'minor',
   severities: [
     {
-      severity: 'moderate',
-      key: 'titleShared',
-      when: 'Frames share the same title.',
-      why: "Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want.",
+      severity: 'minor',
+      key: 'retired',
+      when: 'Never: the rule is deprecated and reports nothing; identical-iframes-same-purpose asks whether frames that share a name embed the same content.',
+      why: 'A rule that reports nothing has no finding to grade.',
       i18n: {
-        whenKey: 'iframeTitleUnique_severity_titleShared_when',
-        whyKey: 'iframeTitleUnique_severity_titleShared_why'
+        whenKey: 'iframeTitleUnique_severity_retired_when',
+        whyKey: 'iframeTitleUnique_severity_retired_why'
       }
     }
   ],

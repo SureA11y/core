@@ -109,7 +109,7 @@ const meta = {
       severity: 'serious',
       key: 'notEquivalent',
       when: "The alt text does not convey what the image shows or, for an image that is a link's or button's only content, what the control does.",
-      why: 'A screen reader user does not get what the image conveys, or what the control does, and can only learn it from someone who sees it.',
+      why: 'A screen reader user does not get what the image conveys, unless nearby text says the same.',
       i18n: {
         whenKey: 'img_altQuality_severity_notEquivalent_when',
         whyKey: 'img_altQuality_severity_notEquivalent_why'

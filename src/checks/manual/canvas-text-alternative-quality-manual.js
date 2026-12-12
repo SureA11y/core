@@ -67,7 +67,7 @@ const meta = {
       severity: 'serious',
       key: 'notEquivalent',
       when: "The canvas's text alternative does not convey what it shows or does.",
-      why: "A person who can't see the canvas does not get its content, and can only learn it from someone who sees it.",
+      why: 'A screen reader user does not get what the canvas conveys, unless nearby text says the same.',
       i18n: {
         whenKey: 'canvas_textAltQuality_severity_notEquivalent_when',
         whyKey: 'canvas_textAltQuality_severity_notEquivalent_why'

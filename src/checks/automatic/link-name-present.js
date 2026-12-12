@@ -100,13 +100,13 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
   severities: [
     {
-      severity: 'serious',
+      severity: 'critical',
       key: 'nameMissing',
       when: 'The link has no accessible name, or its name could not be read.',
-      why: "Screen reader users can't tell where the link leads without working it out from what is around it, and speech input users can't call it by name.",
+      why: "The link has no name, so a screen reader user can't tell where it leads or choose it from the other links, and speech input users can't call it by name.",
       i18n: {
         whenKey: 'linkNamePresent_severity_nameMissing_when',
         whyKey: 'linkNamePresent_severity_nameMissing_why'
@@ -386,14 +386,14 @@ function runInPage(ctx) {
   if (questions.length) {
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'minor')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'critical')
     };
   }
   if (occurrences.length) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'critical',
       occurrences
     };
   }

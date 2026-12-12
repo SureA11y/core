@@ -149,7 +149,7 @@ const meta = {
       severity: 'moderate',
       key: 'labelProhibited',
       when: 'aria-label, aria-labelledby or aria-roledescription on an element whose role, or lack of one, does not allow it.',
-      why: 'Assistive technology may not announce the attribute, so a screen reader user can miss what it says; the element is not a control that needs a name.',
+      why: "A screen reader user may not hear the label or role description the attribute gives, though the element's content is still read.",
       i18n: {
         whenKey: 'ariaProhibitedAttr_severity_labelProhibited_when',
         whyKey: 'ariaProhibitedAttr_severity_labelProhibited_why'

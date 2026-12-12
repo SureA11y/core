@@ -184,7 +184,7 @@ const meta = {
       severity: 'serious',
       key: 'behindModal',
       when: 'A modal dialog is open, and elements behind it can still take focus.',
-      why: 'Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it.',
+      why: "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       reasonCodes: ['FOCUS_OBSCURED_BEHIND_MODAL'],
       i18n: {
         whenKey: 'focusNotObscuredMinimum_severity_behindModal_when',

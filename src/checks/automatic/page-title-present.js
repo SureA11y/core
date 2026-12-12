@@ -54,13 +54,13 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
   severities: [
     {
-      severity: 'serious',
+      severity: 'moderate',
       key: 'noTitle',
       when: 'The page has no title element, or its title is empty or only white space.',
-      why: 'A screen reader user hears no page name when it opens, and no one can tell it apart among tabs, windows or history, so finding and confirming the page means reading its content.',
+      why: 'Screen reader users hear no page name when it opens, and anyone switching tabs sees only its address, so confirming the page takes reading it.',
       i18n: {
         whenKey: 'pageTitlePresent_severity_noTitle_when',
         whyKey: 'pageTitlePresent_severity_noTitle_why'
@@ -201,7 +201,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'fail',
-      severity: rule.defaultSeverity || 'minor',
+      severity: rule.defaultSeverity || 'moderate',
       occurrences
     };
   }

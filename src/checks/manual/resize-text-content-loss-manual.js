@@ -146,7 +146,7 @@ const meta = {
       severity: 'moderate',
       key: 'partlyCut',
       when: 'A line reaches past the edge of the box that hides it by less than half its size.',
-      why: "If it can't be read, only part of its letters is lost, not whole words.",
+      why: "Only part of the line's letters is cut off, so the text can usually still be read.",
       i18n: {
         whenKey: 'resizeTextContentLoss_severity_partlyCut_when',
         whyKey: 'resizeTextContentLoss_severity_partlyCut_why'

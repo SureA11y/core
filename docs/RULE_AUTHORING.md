@@ -300,7 +300,7 @@ severities: [
 - `key`: the name a finding gives, in camelCase.
 - `when`: the criterion, as a reader checks it against the finding. `why`: why a finding meeting it has that severity.
 
-Ground each criterion in the standard's own thresholds where it sets them (WCAG's 4.5:1, 3:1 and 7:1 for contrast), else in what the user loses: content, a function, a name. Never in how sure the rule is: that is `confidence`, and the `cantTell` tier.
+Ground each criterion in the standard's own thresholds where it sets them (WCAG's 4.5:1, 3:1 and 7:1 for contrast), else in what the user loses: content, a function, a name. Never in how sure the rule is: that is `confidence`, and the `cantTell` tier. A finding the rule could not fully check (a style sheet it could not read, text it did not measure) takes the rule's worst level, as the loss it hides could be as bad as any.
 
 A rule with several criteria gives each finding its own: an entry's `reasonCodes` lists the reason codes whose findings meet it, so the engine names it for them, or, where the criterion depends on a measured value rather than the code, the finding names it, `severityBasis: { key }`, beside its summary. Without `severityBasis` in its source, each failing or undecided reason code must be listed under one criterion. The runner gives it that criterion's severity and its `why`, translated, and the result the highest of its tier; a key the rule doesn't list gives no severity, and is noted in the result's `error`. `npm run validate:rules` checks each entry, that its `i18n` keys hold its English text, and that the rule's source names each key outside the list; a pack's `definePack` and `checkPack` check each entry, and that its `i18n` keys are in the pack's English dictionary.
 

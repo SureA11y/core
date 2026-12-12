@@ -258,7 +258,7 @@ const meta = {
       severity: 'moderate',
       key: 'partlyCut',
       when: 'A line reaches past the edge of its box by less than half its size.',
-      why: "If it can't be read, only part of its letters is lost, not whole words.",
+      why: "Only part of the line's letters is cut off, so the text can usually still be read.",
       i18n: {
         whenKey: 'textSpacingContentLoss_severity_partlyCut_when',
         whyKey: 'textSpacingContentLoss_severity_partlyCut_why'
@@ -275,10 +275,10 @@ const meta = {
       }
     },
     {
-      severity: 'serious',
+      severity: 'moderate',
       key: 'spacingBlocked',
       when: 'A style sheet forces a spacing with !important.',
-      why: "A user's own spacing can't take effect on that text, so it can't be made readable that way.",
+      why: "People who widen text spacing to read, as many with dyslexia do, can't widen it for this text with tools that restyle the page, though it stays readable as it is.",
       i18n: {
         whenKey: 'textSpacingContentLoss_severity_spacingBlocked_when',
         whyKey: 'textSpacingContentLoss_severity_spacingBlocked_why'
@@ -288,7 +288,7 @@ const meta = {
       severity: 'serious',
       key: 'notChecked',
       when: 'The spacing could not be applied, or not all the text was measured.',
-      why: 'Text left unchecked could be cut off anywhere, as badly as any.',
+      why: 'Some text was not checked, so words in it may be cut off for people who widen text spacing.',
       i18n: {
         whenKey: 'textSpacingContentLoss_severity_notChecked_when',
         whyKey: 'textSpacingContentLoss_severity_notChecked_why'

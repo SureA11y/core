@@ -121,13 +121,13 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
   severities: [
     {
-      severity: 'serious',
+      severity: 'moderate',
       key: 'notInList',
       when: 'An li is not in a list: its parent is not a list, or is a ul, ol or menu whose role replaces list.',
-      why: 'A screen reader user is not told the item belongs to a list, or meets an item that a widget such as a tab list or menu does not expect, so the grouping must be worked out by reading.',
+      why: 'A screen reader user is not told the item belongs to a list, or meets it in a widget such as a tab list or menu that does not expect it, though its content can still be read.',
       i18n: {
         whenKey: 'listitemParentValid_severity_notInList_when',
         whyKey: 'listitemParentValid_severity_notInList_why'
@@ -486,7 +486,7 @@ function runInPage(ctx) {
     ...helpers.resolveTieredOutcome(
       failOccurrences,
       cantTellOccurrences,
-      rule.defaultSeverity || 'serious'
+      rule.defaultSeverity || 'moderate'
     )
   };
 }

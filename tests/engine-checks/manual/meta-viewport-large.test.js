@@ -97,3 +97,27 @@ test(`${RULE_ID}: reads the content attribute as browsers do`, () => {
     );
   }
 });
+
+test(`${RULE_ID}: the severity follows how far zoom is limited`, () => {
+  const cases = [
+    ['user-scalable=no maximum-scale=4', 'serious', 'zoomDisabled'],
+    ['maximum-scale=1', 'serious', 'zoomDisabled'],
+    ['maximum-scale=1.1', 'moderate', 'zoomCapped'],
+    ['maximum-scale=1.9', 'moderate', 'zoomCapped'],
+    ['maximum-scale=2', 'minor', 'zoomLimited'],
+    ['maximum-scale=4.9', 'minor', 'zoomLimited']
+  ];
+  for (const [content, severity, key] of cases) {
+    const html = `<!doctype html><html><head><meta name="viewport" content="${content}"></head><body><p>x</p></body></html>`;
+    const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+      minOccurrences: 1,
+      maxOccurrences: 1
+    });
+    const o = rule.occurrences[0];
+    assert.deepStrictEqual(
+      [o.severity, o.severityBasis.key, rule.severity],
+      [severity, key, severity],
+      content
+    );
+  }
+});

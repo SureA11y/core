@@ -206,7 +206,7 @@ const meta = {
       severity: 'critical',
       key: 'notOperable',
       when: "An element with a click action can't take keyboard focus, or Enter and Space reach no handler, so the keyboard can't run the action.",
-      why: "A person using only a keyboard can't run the action at all, so they can't complete the task it serves.",
+      why: "A person using only a keyboard can't trigger this action on the element.",
       i18n: {
         whenKey: 'clickHandlerKeyboardOperable_severity_notOperable_when',
         whyKey: 'clickHandlerKeyboardOperable_severity_notOperable_why'

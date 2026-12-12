@@ -112,7 +112,7 @@ const meta = {
       severity: 'serious',
       key: 'notDecorative',
       when: 'The image hidden from assistive technology conveys information.',
-      why: 'A screen reader user misses what the image conveys, and can only learn it from someone who sees it.',
+      why: 'A screen reader user does not get what the image conveys, unless nearby text says the same.',
       reasonCodes: ['EXCLUDED_ELEMENT_REVIEW'],
       i18n: {
         whenKey: 'img_altDecorative_severity_notDecorative_when',
