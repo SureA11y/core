@@ -620,12 +620,17 @@ const LIVE_REGION_HOOK_SOURCE = [
 ].join('\n');
 
 const EARLY_LINE = "      early = doc.readyState !== 'complete';";
+const START_LINE = "    if (doc.readyState === 'complete') start();";
 const ASSUME_MODAL_LINE = '    var assumeModal = false;';
 // The source with the options given: `early` and `assumeModal` each
 // replace one line of it.
 function liveRegionHookSource(early, assumeModal) {
   let source = LIVE_REGION_HOOK_SOURCE;
-  if (early) source = source.replace(EARLY_LINE, '      early = true;');
+  if (early) {
+    source = source.replace(EARLY_LINE, '      early = true;');
+    // Promised early, a parsed document has nothing to wait for: jsdom 31 fires load after the test's first task.
+    source = source.replace(START_LINE, "    if (doc.readyState !== 'loading') start();");
+  }
   if (assumeModal) source = source.replace(ASSUME_MODAL_LINE, '    var assumeModal = true;');
   return source;
 }

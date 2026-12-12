@@ -158,6 +158,30 @@ test('the page as it loads is its starting state, not a change', async () => {
   assert.deepEqual(findings(d), []);
 });
 
+test('promised early, a parsed document is watched from the start, before its load event', async () => {
+  const d = dom('<div id="s" role="status"></div>');
+  Object.defineProperty(d.window.document, 'readyState', {
+    configurable: true,
+    get: () => 'interactive'
+  });
+  d.window.eval(liveRegionHookScript({ early: true }));
+  d.window.eval("document.getElementById('s').textContent = 'Saved';");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(texts(d), [['Saved', 'polite']]);
+});
+
+test('without the promise, the same change before the load event is the starting state', async () => {
+  const d = dom('<div id="s" role="status"></div>');
+  Object.defineProperty(d.window.document, 'readyState', {
+    configurable: true,
+    get: () => 'interactive'
+  });
+  d.window.eval(liveRegionHookScript());
+  d.window.eval("document.getElementById('s').textContent = 'Saved';");
+  await loaded(d);
+  assert.deepEqual(texts(d), []);
+});
+
 test('a region added with its text is asked about, except an alert, which is announced', async () => {
   const d = await page('<div id="w"></div>', [
     "document.getElementById('w').innerHTML = '<div role=\"status\">Saved</div>';",

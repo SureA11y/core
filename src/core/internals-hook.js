@@ -105,7 +105,7 @@ const INTERNALS_HOOK_SOURCE = [
 
 // The same script, recording itself as early whatever the document's state:
 // for an integrator that runs it before any of the page's or test's code,
-// where the document has already loaded (a jsdom test environment's setup
+// where the document is already parsed (a jsdom test environment's setup
 // file, before any component is defined).
 const EARLY_LINE = "      early = !!global.document && global.document.readyState === 'loading';";
 const INTERNALS_HOOK_SOURCE_EARLY = INTERNALS_HOOK_SOURCE.replace(
