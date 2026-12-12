@@ -67,6 +67,28 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'zoomDisabled',
+      when: 'The tag turns zoom off: user-scalable=no, or a maximum-scale of 1 or less.',
+      why: 'People with low vision cannot enlarge the page at all with pinch-zoom, and must rely on browser settings that may not override it.',
+      i18n: {
+        whenKey: 'metaViewportZoomEnabled_severity_zoomDisabled_when',
+        whyKey: 'metaViewportZoomEnabled_severity_zoomDisabled_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'zoomCapped',
+      when: 'The tag allows zoom but caps it above 100% and below 200%: a maximum-scale over 1 and under 2.',
+      why: 'People with low vision can enlarge the page, but not to the 200% WCAG asks, so some text may stay too small for them.',
+      i18n: {
+        whenKey: 'metaViewportZoomEnabled_severity_zoomCapped_when',
+        whyKey: 'metaViewportZoomEnabled_severity_zoomCapped_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -154,12 +176,20 @@ function runInPage(ctx) {
     }
 
     if (!reasons.length) continue;
+    // Zoom turned off, or only capped short of 200% (meta.severities).
+    const severityBasis = {
+      key:
+        viewport.userScalable === false || viewport.maximumScale <= 1
+          ? 'zoomDisabled'
+          : 'zoomCapped'
+    };
 
     if (el !== inEffect) {
       const lean = overriddenLean(viewport);
       questions.push(
         helpers.reportOccurrence(el, {
           ...(lean ? { lean } : {}),
+          severityBasis,
           summary:
             'This viewport meta tag restricts zoom, but a later viewport meta tag replaces it.',
           hint: 'Remove the earlier viewport meta tag, or user-scalable=no and any maximum-scale below 2 from it: browsers apply the last one, and have not always agreed.',
@@ -184,6 +214,7 @@ function runInPage(ctx) {
     occurrences.push(
       helpers.reportOccurrence(el, {
         occurrenceOutcome: 'fail',
+        severityBasis,
         summary: 'This viewport meta tag restricts the user’s ability to zoom.',
         hint: 'Remove user-scalable=no and any maximum-scale below 2 from the viewport meta content.',
         i18n: {

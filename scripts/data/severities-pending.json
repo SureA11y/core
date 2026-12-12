@@ -6,7 +6,6 @@
     "aria-checked-state-mismatch",
     "aria-expanded-state-mismatch",
     "aria-text",
-    "avoid-inline-spacing",
     "bypass-blocks-present",
     "canvas-text-alternative-quality",
     "contrast-computable",
@@ -15,7 +14,6 @@
     "control-name-title-only",
     "css-focus-indicator-suppressed",
     "css-hidden-focus",
-    "css-orientation-lock",
     "embed-text-alternative-quality",
     "empty-table-header",
     "focus-not-obscured-enhanced",
@@ -51,7 +49,6 @@
     "manual-review",
     "media-alternative-transcript-evidence",
     "meta-viewport-large",
-    "meta-viewport-zoom-enabled",
     "mouse-only-event-handlers",
     "moving-content-pausable",
     "no-autoplay-audio",
@@ -73,8 +70,6 @@
     "tabindex",
     "table-duplicate-name",
     "table-fake-caption",
-    "target-size-enhanced",
-    "target-size-minimum",
     "video-caption",
     "widget-keyboard-focusable"
   ]

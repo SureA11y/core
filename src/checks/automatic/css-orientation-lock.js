@@ -135,7 +135,53 @@ const meta = {
       conformanceLevel: 'AA'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'contentHidden',
+      when: "A style rule for one orientation hides the page's content.",
+      why: 'People whose device is fixed in that orientation, as on a wheelchair mount, cannot reach the content at all.',
+      reasonCodes: ['ORIENTATION_MEDIA_HIDES_CONTENT'],
+      i18n: {
+        whenKey: 'cssOrientationLock_severity_contentHidden_when',
+        whyKey: 'cssOrientationLock_severity_contentHidden_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'pageRotated',
+      when: "A style rule for one orientation turns the element holding the page's content a quarter turn.",
+      why: 'People whose device is fixed in that orientation can only read and use the page sideways, with considerable effort.',
+      reasonCodes: ['ORIENTATION_MEDIA_ROTATE_TRANSFORM'],
+      i18n: {
+        whenKey: 'cssOrientationLock_severity_pageRotated_when',
+        whyKey: 'cssOrientationLock_severity_pageRotated_why'
+      }
+    },
+    {
+      severity: 'moderate',
+      key: 'partRotated',
+      when: "A style rule for one orientation turns a quarter turn an element that does not hold the page's content.",
+      why: 'Only that part shows sideways for people whose device is fixed in that orientation; the rest of the page reads as usual.',
+      reasonCodes: ['ORIENTATION_MEDIA_ROTATES_ELEMENT'],
+      i18n: {
+        whenKey: 'cssOrientationLock_severity_partRotated_when',
+        whyKey: 'cssOrientationLock_severity_partRotated_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'notChecked',
+      when: 'Some style sheets could not be read.',
+      why: 'A style sheet left unread could turn the page sideways for people whose device is fixed in one orientation.',
+      reasonCodes: ['STYLESHEETS_NOT_READABLE'],
+      i18n: {
+        whenKey: 'cssOrientationLock_severity_notChecked_when',
+        whyKey: 'cssOrientationLock_severity_notChecked_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
@@ -917,7 +963,7 @@ function runInPage(ctx) {
     return {
       ruleId: rule.ruleId,
       outcome: 'cantTell',
-      severity: rule.defaultSeverity || 'serious',
+      severity: rule.defaultSeverity || 'critical',
       confidence: 'low',
       occurrences: questions.concat(unreadable)
     };
@@ -928,7 +974,7 @@ function runInPage(ctx) {
       return {
         ruleId: rule.ruleId,
         outcome: 'cantTell',
-        severity: rule.defaultSeverity || 'serious',
+        severity: rule.defaultSeverity || 'critical',
         confidence: 'low',
         occurrences: [unreadableSheetsOccurrence(unreadableSheetCount)]
       };
@@ -968,14 +1014,14 @@ function runInPage(ctx) {
     // are kept beside it.
     return {
       ruleId: rule.ruleId,
-      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'serious')
+      ...helpers.resolveTieredOutcome(occurrences, questions, rule.defaultSeverity || 'critical')
     };
   }
 
   return {
     ruleId: rule.ruleId,
     outcome: 'fail',
-    severity: rule.defaultSeverity || 'serious',
+    severity: rule.defaultSeverity || 'critical',
     occurrences
   };
 }
