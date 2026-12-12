@@ -180,7 +180,8 @@ test('every module entry point loads only published files', () => {
           `require(${JSON.stringify(path.join(ROOT_DIR, target))});` +
             'console.log(JSON.stringify(Object.keys(require.cache)))'
         ],
-        { encoding: 'utf8' }
+        // Without the test run's own preloads (run-tests.js --jsdom=29).
+        { encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } }
       )
     );
     for (const file of loaded) {

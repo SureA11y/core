@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 
 const { runa11yCoreOnDom } = require('../../src/testing.js');
+const { COMPUTES_LIKE_BROWSER } = require('../helpers/jsdom-version.js');
 
 function reads(bodyAttrs) {
   let inner = 'x';
@@ -42,7 +43,9 @@ function reads(bodyAttrs) {
 test('a presentational hint costs no extra reads of the computed style under jsdom', () => {
   const plain = reads('');
   const hinted = reads(' text="#333"');
-  // Each value is read from jsdom once per element with a hint: fewer reads
-  // than without one, where every read goes to jsdom.
-  assert.ok(hinted < plain, `${hinted} reads with the hint, ${plain} without`);
+  // Each value is read from jsdom once per element with a hint. Without one,
+  // jsdom 29 is read every time, so the hint makes fewer reads; jsdom 31
+  // already reads each value once.
+  const fewer = COMPUTES_LIKE_BROWSER ? hinted <= plain : hinted < plain;
+  assert.ok(fewer, `${hinted} reads with the hint, ${plain} without`);
 });

@@ -165,6 +165,7 @@ test('promised early, a parsed document is watched from the start, before its lo
     get: () => 'interactive'
   });
   d.window.eval(liveRegionHookScript({ early: true }));
+  delete d.window.document.readyState;
   d.window.eval("document.getElementById('s').textContent = 'Saved';");
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual(texts(d), [['Saved', 'polite']]);
@@ -177,6 +178,8 @@ test('without the promise, the same change before the load event is the starting
     get: () => 'interactive'
   });
   d.window.eval(liveRegionHookScript());
+  // Only while the hook installs: jsdom 29 sets readyState as it loads.
+  delete d.window.document.readyState;
   d.window.eval("document.getElementById('s').textContent = 'Saved';");
   await loaded(d);
   assert.deepEqual(texts(d), []);
