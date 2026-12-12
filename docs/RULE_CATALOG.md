@@ -986,6 +986,7 @@ Each attribute's value conforms to its WAI-ARIA-declared value type: boolean ("t
 | Severity | Key | When | Why |
 |---|---|---|---|
 | serious | `valueInvalid` | An aria-* attribute whose value is not valid, is out of range, refers to no element, or names a popup or active element that does not match. | Assistive technology gets no value or a wrong one, so a screen reader user may not learn a control's state, value or related content without considerable effort. |
+| moderate | `positionWrong` | An item's aria-posinset is greater than its aria-setsize. | A screen reader user may be told the wrong position or number of items, though the items themselves can still be read. |
 
 ### `autocomplete-valid`
 

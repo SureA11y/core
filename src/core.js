@@ -2430,7 +2430,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       else {
         const byCode = findingCode ? byReasonCode.get(findingCode) : null;
         if (byCode) basisKey = byCode;
-        else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
+        else if (findingCode !== 'FAIL_WITHOUT_OCCURRENCE' && !__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
           __unmatchedSeverityCodes.push(findingCode || '(none)');
         }
       }
@@ -2445,11 +2445,17 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
         ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
       };
     } else {
-      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+      if (basisKey && graded && Array.isArray(def.severities) && !__unknownSeverityKeys.includes(basisKey)) {
         __unknownSeverityKeys.push(basisKey);
       }
-      delete o.severity;
-      delete o.severityBasis;
+      // A rule that declares no levels keeps what it put on its findings, but a variant's
+      // keys are its base's code's, not its own.
+      if (Array.isArray(def.severities)) {
+        delete o.severity;
+        delete o.severityBasis;
+      } else if (def.variant) {
+        delete o.severityBasis;
+      }
     }
 
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
@@ -2496,8 +2502,18 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       const rank = ranks.indexOf(o.severity || def.defaultSeverity);
       if (rank > highest) highest = rank;
     }
+    // Findings a rule counted past its own cap still grade the result: it names their levels.
+    for (const u of Array.isArray(out.unlistedSeverity) ? out.unlistedSeverity : []) {
+      if (!u || typeof u !== 'object' || u.outcome !== out.outcome) continue;
+      const key =
+        typeof u.key === 'string' ? u.key : typeof u.reasonCode === 'string' ? byReasonCode.get(u.reasonCode) : null;
+      const g = key ? def.severities.find((x) => x.key === key) : null;
+      const rank = g ? ranks.indexOf(g.severity) : -1;
+      if (rank > highest) highest = rank;
+    }
     if (highest >= 0) out.severity = ranks[highest];
   }
+  delete out.unlistedSeverity;
 
   if (__unmatchedSeverityCodes.length) {
     out.error =
@@ -28030,7 +28046,13 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
     wcagSc,
     normativeMappings,
     informativeReferences,
-    defaultSeverity,
+    // A rule that grades but names no default takes its highest level.
+    defaultSeverity:
+      m.defaultSeverity === undefined && severities
+        ? ['critical', 'serious', 'moderate', 'minor'].find((l) =>
+            severities.some((s) => s.severity === l)
+          )
+        : defaultSeverity,
     defaultConfidence,
     type,
     coverage,
@@ -35484,6 +35506,16 @@ const RUNTIME_CATALOG = {
         "i18n": {
           "whenKey": "ariaValidAttrValue_severity_valueInvalid_when",
           "whyKey": "ariaValidAttrValue_severity_valueInvalid_why"
+        }
+      },
+      {
+        "severity": "moderate",
+        "key": "positionWrong",
+        "when": "An item's aria-posinset is greater than its aria-setsize.",
+        "why": "A screen reader user may be told the wrong position or number of items, though the items themselves can still be read.",
+        "i18n": {
+          "whenKey": "ariaValidAttrValue_severity_positionWrong_when",
+          "whyKey": "ariaValidAttrValue_severity_positionWrong_why"
         }
       }
     ]
@@ -49276,12 +49308,6 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Lassen Sie das Element die Seite nicht verdecken, solange es nicht gebraucht wird, oder setzen Sie es an den oberen oder unteren Rand und geben Sie der Seite auf dieser Seite ein scroll-padding mindestens so groß wie das Element, damit der Fokus Elemente darunter hervorscrollt.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "Halten Sie den Fokus im Dialog, solange er geöffnet ist: Machen Sie den Rest der Seite inert, oder öffnen Sie einen <dialog> mit showModal().",
       "focusNotObscuredEnhanced_title": "Kein Teil eines fokussierten Elements sollte verdeckt sein",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Elemente können den Fokus ganz verdeckt hinter einem Kasten erhalten, den die Seite an seiner Stelle hält.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "Wer sehend die Tastatur nutzt, sieht das fokussierte Element gar nicht und erkennt weder, wo der Fokus ist, noch, was gleich bedient wird.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Elemente können den Fokus teilweise verdeckt hinter einem solchen Kasten erhalten, keines ganz.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Ein Teil des fokussierten Elements bleibt sichtbar, sodass man beim sehenden Arbeiten mit der Tastatur meist noch, mit Mühe, erkennt, wo der Fokus ist.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "Ein modaler Dialog ist geöffnet, und Elemente dahinter können weiterhin den Fokus erhalten.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Der Fokus wandert zu Elementen unter dem Dialog, sodass wer sehend die Tastatur nutzt, nicht sieht, wo er ist, und die Orientierung verliert.",
       "focusNotObscuredEnhanced_description": "Prüft, dass kein Element in der Tab-Reihenfolge den Fokus mit einem verdeckten Teil hinter Inhalt erhalten kann, den die Seite an Ort und Stelle hält, etwa einer fixierten Kopf- oder Fußzeile oder einem Cookie-Banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus ganz verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus teilweise verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
@@ -49560,6 +49586,8 @@ const RUNTIME_CATALOG = {
       "ariaValidAttrValue_title": "Die Werte von aria-*-Attributen müssen ihrem deklarierten Typ entsprechen",
       "ariaValidAttrValue_severity_valueInvalid_when": "Ein aria-*-Attribut, dessen Wert ungültig ist, außerhalb des Bereichs liegt, auf kein Element verweist oder ein Popup oder aktives Element nennt, das nicht passt.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Assistive Technologien erhalten keinen oder einen falschen Wert, sodass Screenreader-Nutzende Zustand, Wert oder zugehörige Inhalte eines Bedienelements nur mit erheblichem Aufwand erfahren.",
+      "ariaValidAttrValue_severity_positionWrong_when": "Das aria-posinset eines Elements ist größer als sein aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "Eine Person mit Screenreader erfährt womöglich eine falsche Position oder Anzahl der Einträge, auch wenn die Einträge selbst lesbar bleiben.",
       "ariaValidAttrValue_description": "Prüft, ob jedes erkannte aria-*-Attribut einen Wert hat, der seinem WAI-ARIA-deklarierten Werttyp entspricht (boolesch, tristate, Token, Ganzzahl, Zahl oder ID-Referenz).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" ist kein gültiger Wert für dieses Attribut.",
       "ariaValidAttrValue_hint_fail": "Verwenden Sie einen Wert des Typs, den dieses Attribut laut WAI-ARIA-Spezifikation erwartet.",
@@ -50767,10 +50795,6 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_lean_why_repeated": "Andere Links mit demselben Text führen woandershin, und kein Text und keine Überschrift in ihrer Nähe unterscheidet sie.",
       "linkNameQuality_lean_caution_repeated": "Das Layout der Seite, etwa eine Karte mit Bild oder eine Überschrift, nach der der Link nicht steht, kann jeden Link dennoch verständlich machen.",
       "linkNameQualityLinkOnly_title": "Der Text eines Links sollte allein sagen, wohin er führt",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Der Name des Links ist eine generische Wendung oder nur ein Dateiformat, und nichts in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screenreader-Nutzende erkennen nicht, wohin der Link führt, ohne ihm zu folgen, und finden den richtigen Link nur durch Ausprobieren.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "Der Name des Links ist eine generische Wendung, und nur der Text in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screenreader-Nutzende, die eine Liste der Links ohne ihren Kontext durchgehen, erkennen nicht, wohin dieser führt.",
       "linkNameQualityLinkOnly_description": "Markiert Links, deren vollständiger zugänglicher Name eine bekannte allgemeine Formulierung ist (z. B. „hier klicken“, „weiterlesen“), die nur der umgebende Text erklärt, zur manuellen Prüfung, ob der Linktext allein den Zweck klar macht.",
       "linkNameQualityLinkOnly_summary_cantTell": "Der Name dieses Links (\"{{name}}\") ist eine allgemeine Formulierung, die nicht sagt, wohin er führt.",
       "linkNameQualityLinkOnly_hint_cantTell": "Lassen Sie den Linktext sagen, wohin er führt oder was er tut, etwa „Preisliste 2026 herunterladen“ statt „Herunterladen“, oder prüfen Sie, ob der umgebende Text das bereits klar macht.",
@@ -51529,12 +51553,6 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Keep the box from covering the page while it is not in use, or move it to the top or bottom edge and give the page a scroll-padding on that side at least as large as the box, so focus scrolls elements clear of it.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "While the dialog is open, keep focus inside it: make the rest of the page inert, or open a <dialog> with showModal().",
       "focusNotObscuredEnhanced_title": "No part of a focused element should be hidden",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Elements can take focus entirely hidden behind a box the page keeps in place.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Elements can take focus partly hidden behind such a box, none entirely.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "A modal dialog is open, and elements behind it can still take focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       "focusNotObscuredEnhanced_description": "Checks that no element in the tab order can take focus with any part of it hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} focusable elements, such as {{example}}, can take focus entirely hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} focusable elements, such as {{example}}, can take focus partly hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
@@ -51813,6 +51831,8 @@ const RUNTIME_CATALOG = {
       "ariaValidAttrValue_title": "aria-* attribute values must match their declared type",
       "ariaValidAttrValue_severity_valueInvalid_when": "An aria-* attribute whose value is not valid, is out of range, refers to no element, or names a popup or active element that does not match.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Assistive technology gets no value or a wrong one, so a screen reader user may not learn a control's state, value or related content without considerable effort.",
+      "ariaValidAttrValue_severity_positionWrong_when": "An item's aria-posinset is greater than its aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "A screen reader user may be told the wrong position or number of items, though the items themselves can still be read.",
       "ariaValidAttrValue_description": "Checks that every recognized aria-* attribute has a value conforming to its WAI-ARIA-declared value type (boolean, tristate, token, integer, number, or ID reference).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" is not a valid value for this attribute.",
       "ariaValidAttrValue_hint_fail": "Use a value of the type this attribute expects, as the WAI-ARIA specification defines it.",
@@ -53020,10 +53040,6 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_lean_why_repeated": "Other links with the same text go to different places, and no text or heading near them tells them apart.",
       "linkNameQuality_lean_caution_repeated": "The page's layout, such as a card with an image or a heading the link is not placed after, may still make each link clear.",
       "linkNameQualityLinkOnly_title": "A link's text should say where it leads on its own",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       "linkNameQualityLinkOnly_description": "Flags links whose full accessible name is a known generic phrase (e.g. \"click here\", \"read more\") that only the text around them explains, for manual review of whether the link text alone makes the purpose clear.",
       "linkNameQualityLinkOnly_summary_cantTell": "This link's name (\"{{name}}\") is a generic phrase that doesn't say where it leads.",
       "linkNameQualityLinkOnly_hint_cantTell": "Make the link text say where it leads or what it does, such as \"Download the 2026 pricing guide\" rather than \"Download\", or check that the text around it already makes that clear.",
@@ -53782,12 +53798,6 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Evite que la caja cubra la página mientras no se usa, o llévela al borde superior o inferior y dé a la página un scroll-padding en ese lado al menos tan grande como la caja, para que el foco desplace los elementos fuera de debajo.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "Mientras el diálogo esté abierto, mantenga el foco dentro de él: haga inerte el resto de la página, o abra un <dialog> con showModal().",
       "focusNotObscuredEnhanced_title": "Ninguna parte de un elemento con el foco debería quedar oculta",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Hay elementos que pueden recibir el foco totalmente ocultos tras una caja que la página mantiene fija.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "Quien ve la pantalla y usa el teclado no ve en absoluto el elemento con el foco, así que no sabe dónde está el foco ni qué va a usar.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Hay elementos que pueden recibir el foco parcialmente ocultos tras una caja así, ninguno del todo.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Parte del elemento con el foco sigue visible, así que quien ve la pantalla y usa el teclado suele poder saber, con esfuerzo, dónde está el foco.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "Hay un diálogo modal abierto, y los elementos que tiene detrás aún pueden recibir el foco.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "El foco pasa a elementos bajo el diálogo, así que quien ve la pantalla y usa el teclado no ve dónde está y pierde su sitio.",
       "focusNotObscuredEnhanced_description": "Comprueba que ningún elemento del orden de tabulación pueda recibir el foco con alguna parte oculta tras contenido que la página mantiene fijo, como una cabecera o un pie fijos o un aviso de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco totalmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco parcialmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
@@ -54066,6 +54076,8 @@ const RUNTIME_CATALOG = {
       "ariaValidAttrValue_title": "Los valores de los atributos aria-* deben coincidir con su tipo declarado",
       "ariaValidAttrValue_severity_valueInvalid_when": "Un atributo aria-* cuyo valor no es válido, está fuera de rango, no hace referencia a ningún elemento o nombra un elemento emergente o activo que no corresponde.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Las tecnologías de apoyo no reciben ningún valor o reciben uno erróneo, así que quien usa un lector de pantalla puede no conocer el estado, el valor o el contenido relacionado de un control sin un esfuerzo considerable.",
+      "ariaValidAttrValue_severity_positionWrong_when": "El aria-posinset de un elemento es mayor que su aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "A una persona que usa un lector de pantalla se le puede indicar una posición o un número de elementos erróneos, aunque los elementos en sí siguen pudiendo leerse.",
       "ariaValidAttrValue_description": "Comprueba que cada atributo aria-* reconocido tenga un valor conforme a su tipo declarado por WAI-ARIA (booleano, tri-estado, token, entero, número o referencia de ID).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" no es un valor válido para este atributo.",
       "ariaValidAttrValue_hint_fail": "Usar un valor del tipo que espera este atributo, según lo define la especificación WAI-ARIA.",
@@ -55273,10 +55285,6 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_lean_why_repeated": "Otros enlaces con el mismo texto llevan a otros sitios, y ningún texto ni encabezado cercano permite distinguirlos.",
       "linkNameQuality_lean_caution_repeated": "La disposición de la página, como una tarjeta con imagen o un encabezado tras el que no está el enlace, puede aún dejar claro cada enlace.",
       "linkNameQualityLinkOnly_title": "El texto de un enlace debería decir por sí solo adónde lleva",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "El nombre del enlace es una frase genérica o solo un formato de archivo, y nada a su alrededor dice adónde lleva.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Quienes usan un lector de pantalla no saben adónde lleva el enlace sin seguirlo, así que encontrar el enlace correcto exige ir probando.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "El nombre del enlace es una frase genérica, y solo el texto a su alrededor dice adónde lleva.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Quienes usan un lector de pantalla y recorren una lista de enlaces, fuera de contexto, no saben adónde lleva este.",
       "linkNameQualityLinkOnly_description": "Señala los enlaces cuyo nombre accesible completo es una frase genérica conocida (p. ej., \"haz clic aquí\", \"leer más\") que solo explica el texto que los rodea, para revisar manualmente si el texto del enlace por sí solo deja claro su propósito.",
       "linkNameQualityLinkOnly_summary_cantTell": "El nombre de este enlace (\"{{name}}\") es una frase genérica que no dice adónde lleva.",
       "linkNameQualityLinkOnly_hint_cantTell": "Hacer que el texto del enlace diga adónde lleva o qué hace, como \"Descargar la guía de precios 2026\" en vez de \"Descargar\", o comprobar que el texto que lo rodea ya lo deja claro.",
@@ -56035,12 +56043,6 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Évitez que la boîte couvre la page quand elle ne sert pas, ou placez-la au bord haut ou bas et donnez à la page un scroll-padding de ce côté au moins aussi grand que la boîte, pour que le focus fasse défiler les éléments hors de dessous.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "Tant que la boîte de dialogue est ouverte, gardez le focus à l’intérieur : rendez le reste de la page inerte, ou ouvrez un <dialog> avec showModal().",
       "focusNotObscuredEnhanced_title": "Aucune partie d’un élément qui a le focus ne devrait être cachée",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Des éléments peuvent recevoir le focus entièrement cachés derrière une boîte que la page maintient en place.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "Une personne voyante qui utilise le clavier ne voit pas du tout l’élément qui a le focus, et ne sait donc ni où est le focus ni ce qu’elle va utiliser.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Des éléments peuvent recevoir le focus en partie cachés derrière une telle boîte, aucun entièrement.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Une partie de l’élément qui a le focus reste visible : une personne voyante qui utilise le clavier peut en général, avec effort, savoir où est le focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "Une boîte de dialogue modale est ouverte, et les éléments derrière elle peuvent encore recevoir le focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Le focus passe à des éléments sous la boîte de dialogue : une personne voyante qui utilise le clavier ne voit pas où il est et perd le fil.",
       "focusNotObscuredEnhanced_description": "Vérifie qu’aucun élément de l’ordre de tabulation ne peut recevoir le focus avec une partie cachée derrière un contenu que la page garde en place, comme un en-tête ou un pied de page fixe, ou un bandeau de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus entièrement cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus en partie cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
@@ -56319,6 +56321,8 @@ const RUNTIME_CATALOG = {
       "ariaValidAttrValue_title": "Les valeurs des attributs aria-* doivent correspondre à leur type déclaré",
       "ariaValidAttrValue_severity_valueInvalid_when": "Un attribut aria-* dont la valeur n’est pas valide, est hors plage, ne renvoie à aucun élément, ou nomme une fenêtre surgissante ou un élément actif qui ne correspond pas.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Les technologies d’assistance ne reçoivent aucune valeur ou une valeur fausse : une personne utilisant un lecteur d’écran peut ne connaître l’état, la valeur ou le contenu associé d’un contrôle qu’au prix d’un effort considérable.",
+      "ariaValidAttrValue_severity_positionWrong_when": "L’aria-posinset d’un élément est supérieur à son aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "Une personne utilisant un lecteur d’écran peut se voir annoncer une position ou un nombre d’éléments erronés, même si les éléments restent lisibles.",
       "ariaValidAttrValue_description": "Vérifie que chaque attribut aria-* reconnu a une valeur conforme à son type déclaré par WAI-ARIA (booléen, tri-état, jeton, entier, nombre ou référence d’ID).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" n’est pas une valeur valide pour cet attribut.",
       "ariaValidAttrValue_hint_fail": "Utilisez une valeur du type attendu par cet attribut, tel que le définit la spécification WAI-ARIA.",
@@ -57526,10 +57530,6 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_lean_why_repeated": "D’autres liens portant le même texte mènent ailleurs, et aucun texte ni titre proche ne permet de les distinguer.",
       "linkNameQuality_lean_caution_repeated": "La mise en page, comme une carte avec une image ou un titre que le lien ne suit pas, peut encore rendre chaque lien clair.",
       "linkNameQualityLinkOnly_title": "Le texte d’un lien devrait dire à lui seul où il mène",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Le nom du lien est une formule générique ou un simple format de fichier, et rien autour ne dit où il mène.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Les personnes utilisant un lecteur d’écran ne savent pas où mène le lien sans le suivre, et doivent tâtonner pour trouver le bon.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "Le nom du lien est une formule générique, et seul le texte autour dit où il mène.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Les personnes utilisant un lecteur d’écran qui parcourent une liste des liens, hors contexte, ne savent pas où mène celui-ci.",
       "linkNameQualityLinkOnly_description": "Signale les liens dont le nom accessible complet est une formule générique connue (p. ex. « cliquez ici », « lire la suite ») que seul le texte qui les entoure explique, pour vérifier manuellement si le texte du lien suffit à lui seul à en indiquer le but.",
       "linkNameQualityLinkOnly_summary_cantTell": "Le nom de ce lien (\"{{name}}\") est une formule générique qui ne dit pas où il mène.",
       "linkNameQualityLinkOnly_hint_cantTell": "Faites dire au texte du lien où il mène ou ce qu’il fait, comme « Télécharger le guide tarifaire 2026 » plutôt que « Télécharger », ou vérifiez que le texte autour le précise déjà.",
@@ -58288,12 +58288,6 @@ const RUNTIME_CATALOG = {
       "focusNotObscuredMinimum_hint_cantTell_middle": "使っていない間はボックスがページを覆わないようにするか、上端または下端に移し、その側にボックス以上の大きさの scroll-padding をページに指定して、フォーカス時に要素がその下から出るようにスクロールさせてください。",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "ダイアログが開いている間はフォーカスをその中に留めてください。ページの残りを inert にするか、showModal() で <dialog> を開いてください。",
       "focusNotObscuredEnhanced_title": "フォーカスされた要素のどの部分も隠れるべきではありません",
-      "focusNotObscuredEnhanced_severity_entirely_when": "ページが固定表示するボックスの後ろに完全に隠れた状態で、要素がフォーカスを受け取れる。",
-      "focusNotObscuredEnhanced_severity_entirely_why": "画面を見てキーボードを使う人には、フォーカスされた要素がまったく見えず、フォーカスの位置も、何を操作しようとしているのかもわかりません。",
-      "focusNotObscuredEnhanced_severity_partly_when": "そのようなボックスの後ろに一部が隠れた状態で要素がフォーカスを受け取れるが、完全に隠れるものはない。",
-      "focusNotObscuredEnhanced_severity_partly_why": "フォーカスされた要素の一部は見えるので、画面を見てキーボードを使う人も、手間はかかりますが、たいていフォーカスの位置がわかります。",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "モーダルダイアログが開いているのに、その後ろの要素がまだフォーカスを受け取れる。",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "フォーカスがダイアログの下の要素へ移るため、画面を見てキーボードを使う人はフォーカスの位置が見えず、どこにいるかわからなくなります。",
       "focusNotObscuredEnhanced_description": "タブ順序のどの要素も、固定ヘッダーやフッター、Cookie バナーなど、ページが定位置に保つコンテンツの後ろに一部でも隠れたままフォーカスを受けないことを確認します。",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに完全に隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに一部隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
@@ -58572,6 +58566,8 @@ const RUNTIME_CATALOG = {
       "ariaValidAttrValue_title": "aria-* 属性の値は宣言された型に一致すること",
       "ariaValidAttrValue_severity_valueInvalid_when": "値が無効、範囲外、どの要素も参照していない、または一致しないポップアップやアクティブ要素を指している aria-* 属性です。",
       "ariaValidAttrValue_severity_valueInvalid_why": "支援技術には値が伝わらないか誤った値が伝わるため、スクリーンリーダー利用者は、かなりの手間をかけなければコントロールの状態、値、関連する内容を知ることができません。",
+      "ariaValidAttrValue_severity_positionWrong_when": "項目の aria-posinset が aria-setsize より大きくなっています。",
+      "ariaValidAttrValue_severity_positionWrong_why": "スクリーンリーダーの利用者には誤った位置や項目数が伝わることがありますが、項目そのものは読むことができます。",
       "ariaValidAttrValue_description": "認識されるすべての aria-* 属性の値が、WAI-ARIA で宣言された値の型 (boolean、tristate、token、integer、number、ID 参照) に適合しているかを確認します。",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" は、この属性の値として有効ではありません。",
       "ariaValidAttrValue_hint_fail": "WAI-ARIA 仕様の定義どおり、この属性が求める型の値を使ってください。",
@@ -59779,10 +59775,6 @@ const RUNTIME_CATALOG = {
       "linkNameQuality_lean_why_repeated": "同じテキストのほかのリンクが別の場所に移動し、近くにそれらを区別するテキストや見出しがありません。",
       "linkNameQuality_lean_caution_repeated": "画像付きのカードや、リンクの前にはない見出しなど、ページのレイアウトによって各リンクが明確になる場合があります。",
       "linkNameQualityLinkOnly_title": "リンクのテキストは、それだけでリンク先を示すべき",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "リンクの名前が汎用的な語句やファイル形式だけで、周囲にもリンク先を示すものがありません。",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "スクリーンリーダー利用者はリンクをたどらないとリンク先がわからず、目的のリンクを試行錯誤で探すことになります。",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "リンクの名前が汎用的な語句で、周囲のテキストだけがリンク先を示しています。",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "リンクの一覧を文脈から離れて確認するスクリーンリーダー利用者には、このリンクの行き先がわかりません。",
       "linkNameQualityLinkOnly_description": "周囲のテキストだけが説明している既知の一般的な語句 (例: 「こちらをクリック」「続きを読む」) を完全なアクセシブルな名前とするリンクを、リンクテキストだけで目的が明確かどうかの手動確認のために示します。",
       "linkNameQualityLinkOnly_summary_cantTell": "このリンクの名前「{{name}}」は、リンク先を伝えない一般的な語句です。",
       "linkNameQualityLinkOnly_hint_cantTell": "「ダウンロード」ではなく「2026 年版料金ガイドをダウンロード」のように、リンクテキストでリンク先や働きを伝えるか、周りのテキストですでに明らかになっているか確認してください。",
@@ -62556,6 +62548,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         "i18n": {
           "whenKey": "ariaValidAttrValue_severity_valueInvalid_when",
           "whyKey": "ariaValidAttrValue_severity_valueInvalid_why"
+        }
+      },
+      {
+        "severity": "moderate",
+        "key": "positionWrong",
+        "i18n": {
+          "whenKey": "ariaValidAttrValue_severity_positionWrong_when",
+          "whyKey": "ariaValidAttrValue_severity_positionWrong_why"
         }
       }
     ]
@@ -83706,6 +83706,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // See helpers.resolveTieredOutcome's own header comment
   // (src/core/dom-helpers.js): a fail-tier finding never silently discards
   // cantTell-tier findings from the same run.
+  // A wrong position in a set is the list rules' wrong count; every other finding loses a value.
+  for (const o of failOccurrences.concat(cantTellOccurrences)) {
+    const code = o && o.data && o.data.details && o.data.details.reasonCode;
+    o.severityBasis = {
+      key: code === 'ARIA_POSINSET_EXCEEDS_SETSIZE' ? 'positionWrong' : 'valueInvalid'
+    };
+  }
   const resolved = helpers.resolveTieredOutcome(
     failOccurrences,
     cantTellOccurrences,
@@ -88290,7 +88297,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // Elements below the ratio past the occurrence cap: counted, not listed,
   // so the result can say how many there were (data.details.truncated).
   let unlistedCount = 0;
-  function countUnlisted(el, pseudo) {
+  // The level of each kind of finding past the cap, so the result's severity counts them.
+  const unlistedSeverity = new Map();
+  function countUnlisted(el, pseudo, outcome, key, reasonCode) {
+    const entry = key ? { outcome, key } : reasonCode ? { outcome, reasonCode } : null;
+    if (entry) unlistedSeverity.set(outcome + ' ' + (key || reasonCode), entry);
     if (!el) return;
     let seen = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
     if (!seen) {
@@ -88460,7 +88471,20 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const seen = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
       if (!el || seen.has(el)) return;
       if (occurrences.length >= MAX_OCCURRENCES) {
-        countUnlisted(el, pseudo);
+        countUnlisted(
+          el,
+          pseudo,
+          placeholder === 'ask' || symbol ? 'cantTell' : 'fail',
+          severityKeyOf(
+            details && details.metrics && details.metrics.ratio,
+            details && details.typography && details.typography.isLargeText
+          ),
+          placeholder
+            ? 'PLACEHOLDER_BELOW_THRESHOLD'
+            : symbol
+              ? 'SYMBOLIC_CHARACTER_BELOW_THRESHOLD'
+              : details && details.reasonCode
+        );
         return;
       }
 
@@ -89133,7 +89157,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           failCount += textCount;
           if (occurrences.length < MAX_OCCURRENCES)
             pushUnreachableOccurrence(el, analysis.unreachable);
-          else countUnlisted(el, '');
+          else countUnlisted(el, '', 'fail', null, 'CONTRAST_UNREACHABLE_ANY_BACKGROUND');
           continue;
         }
         if (!analysis || analysis.computable !== true) continue;
@@ -89190,7 +89214,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           // 50th failure fell. The element is still counted, once, for the
           // result's truncated count.
           if (occurrences.length >= MAX_OCCURRENCES) {
-            countUnlisted(el, pseudo);
+            countUnlisted(
+              el,
+              pseudo,
+              placeholderMode === 'ask' || symbol ? 'cantTell' : 'fail',
+              severityKeyOf(ratio, font && font.isLargeText),
+              null
+            );
             continue;
           }
 
@@ -89392,6 +89422,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       occurrences,
       marginCandidates,
       measuredCount: measuredElements,
+      unlistedSeverity: [...unlistedSeverity.values()],
       data: {
         details: {
           reportedCount: occurrences.length,
@@ -89602,6 +89633,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // Elements below the ratio past the occurrence cap: counted, not listed,
   // so the result can say how many there were (data.details.truncated).
   let unlistedCount = 0;
+  // The level of each kind of finding past the cap, so the result's severity counts them.
+  const unlistedSeverity = new Map();
+  function noteUnlisted(outcome, key, reasonCode) {
+    const entry = key ? { outcome, key } : reasonCode ? { outcome, reasonCode } : null;
+    if (entry) unlistedSeverity.set(outcome + ' ' + (key || reasonCode), entry);
+  }
   // The color schemes text on the page's canvas was measured in, where the
   // page supports one it wasn't (acrossSchemes), for the pass's evidence.
   let schemesChecked = null;
@@ -89810,6 +89847,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       if (occurrences.length >= MAX_OCCURRENCES) {
         seen.add(el);
         unlistedCount += 1;
+        noteUnlisted(
+          placeholder === 'ask' || symbol ? 'cantTell' : 'fail',
+          severityKeyOf(details && details.metrics && details.metrics.ratio),
+          placeholder
+            ? 'PLACEHOLDER_BELOW_THRESHOLD'
+            : symbol
+              ? 'SYMBOLIC_CHARACTER_BELOW_THRESHOLD'
+              : details && details.reasonCode
+        );
         return;
       }
 
@@ -89976,6 +90022,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       seenFailEls.add(el);
       if (occurrences.length >= MAX_OCCURRENCES) {
         unlistedCount += 1;
+        noteUnlisted(
+          'cantTell',
+          ask.reasonCode === 'PSEUDO_ELEMENT_COLOR'
+            ? severityKeyOf(ask.own.ratio < ask.own.threshold ? ask.own.ratio : ask.pseudo.ratio)
+            : null,
+          ask.reasonCode
+        );
         return;
       }
       const C = helpers.contrast;
@@ -90588,6 +90641,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               else seenGenerated.set(pseudo, new Set([el]));
               unlistedCount += 1;
             }
+            noteUnlisted(
+              placeholderMode === 'ask' ||
+                symbol ||
+                (!placeholderMode && special && special.mode === 'ask')
+                ? 'cantTell'
+                : 'fail',
+              severityKeyOf(ratio),
+              null
+            );
             continue;
           }
 
@@ -90787,6 +90849,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       occurrences,
       marginCandidates,
       measuredCount: measuredElements,
+      unlistedSeverity: [...unlistedSeverity.values()],
       data: { details: listingDetails() }
     };
   }
@@ -97817,11 +97880,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const MAX_CHECKS = MAX_OCCURRENCES * SAMPLES;
   let checks = 0;
   let uncheckedCount = 0;
+  // The codes of boxes left unchecked, from what is already known of them, so they grade the result.
+  const unlistedSeverity = new Map();
   const occurrences = [];
   try {
     for (const entry of byRoot.values()) {
       if (occurrences.length >= MAX_OCCURRENCES || checks >= MAX_CHECKS) {
         uncheckedCount += 1;
+        const reasonCode = entry.behindModal
+          ? 'FOCUS_OBSCURED_BEHIND_MODAL'
+          : [...entry.hits.values()].some((h) => h.kind === 'entirely')
+            ? 'FOCUS_OBSCURED_ENTIRELY'
+            : 'FOCUS_OBSCURED_PARTLY';
+        unlistedSeverity.set(reasonCode, { outcome: 'cantTell', reasonCode });
         continue;
       }
       const hits = [...entry.hits.values()];
@@ -98008,6 +98079,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     outcome: 'cantTell',
     severity: rule.defaultSeverity || 'serious',
     occurrences,
+    unlistedSeverity: [...unlistedSeverity.values()],
     ...listing
   };
 }), applicability: null },
@@ -98868,11 +98940,19 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const MAX_CHECKS = MAX_OCCURRENCES * SAMPLES;
   let checks = 0;
   let uncheckedCount = 0;
+  // The codes of boxes left unchecked, from what is already known of them, so they grade the result.
+  const unlistedSeverity = new Map();
   const occurrences = [];
   try {
     for (const entry of byRoot.values()) {
       if (occurrences.length >= MAX_OCCURRENCES || checks >= MAX_CHECKS) {
         uncheckedCount += 1;
+        const reasonCode = entry.behindModal
+          ? 'FOCUS_OBSCURED_BEHIND_MODAL'
+          : [...entry.hits.values()].some((h) => h.kind === 'entirely')
+            ? 'FOCUS_OBSCURED_ENTIRELY'
+            : 'FOCUS_OBSCURED_PARTLY';
+        unlistedSeverity.set(reasonCode, { outcome: 'cantTell', reasonCode });
         continue;
       }
       const hits = [...entry.hits.values()];
@@ -99059,6 +99139,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     outcome: 'cantTell',
     severity: rule.defaultSeverity || 'serious',
     occurrences,
+    unlistedSeverity: [...unlistedSeverity.values()],
     ...listing
   };
 }), applicability: null },
@@ -138584,12 +138665,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Lassen Sie das Element die Seite nicht verdecken, solange es nicht gebraucht wird, oder setzen Sie es an den oberen oder unteren Rand und geben Sie der Seite auf dieser Seite ein scroll-padding mindestens so groß wie das Element, damit der Fokus Elemente darunter hervorscrollt.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "Halten Sie den Fokus im Dialog, solange er geöffnet ist: Machen Sie den Rest der Seite inert, oder öffnen Sie einen <dialog> mit showModal().",
       "focusNotObscuredEnhanced_title": "Kein Teil eines fokussierten Elements sollte verdeckt sein",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Elemente können den Fokus ganz verdeckt hinter einem Kasten erhalten, den die Seite an seiner Stelle hält.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "Wer sehend die Tastatur nutzt, sieht das fokussierte Element gar nicht und erkennt weder, wo der Fokus ist, noch, was gleich bedient wird.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Elemente können den Fokus teilweise verdeckt hinter einem solchen Kasten erhalten, keines ganz.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Ein Teil des fokussierten Elements bleibt sichtbar, sodass man beim sehenden Arbeiten mit der Tastatur meist noch, mit Mühe, erkennt, wo der Fokus ist.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "Ein modaler Dialog ist geöffnet, und Elemente dahinter können weiterhin den Fokus erhalten.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Der Fokus wandert zu Elementen unter dem Dialog, sodass wer sehend die Tastatur nutzt, nicht sieht, wo er ist, und die Orientierung verliert.",
       "focusNotObscuredEnhanced_description": "Prüft, dass kein Element in der Tab-Reihenfolge den Fokus mit einem verdeckten Teil hinter Inhalt erhalten kann, den die Seite an Ort und Stelle hält, etwa einer fixierten Kopf- oder Fußzeile oder einem Cookie-Banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus ganz verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} fokussierbare Elemente, etwa {{example}}, können den Fokus teilweise verdeckt hinter diesem {{position}} {{container}} erhalten: Es deckt {{coverPx}}px des Fensters ab, die die Seite noch als sichtbar zählt, daher scrollt der Fokus sie nicht darunter hervor.",
@@ -138868,6 +138943,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaValidAttrValue_title": "Die Werte von aria-*-Attributen müssen ihrem deklarierten Typ entsprechen",
       "ariaValidAttrValue_severity_valueInvalid_when": "Ein aria-*-Attribut, dessen Wert ungültig ist, außerhalb des Bereichs liegt, auf kein Element verweist oder ein Popup oder aktives Element nennt, das nicht passt.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Assistive Technologien erhalten keinen oder einen falschen Wert, sodass Screenreader-Nutzende Zustand, Wert oder zugehörige Inhalte eines Bedienelements nur mit erheblichem Aufwand erfahren.",
+      "ariaValidAttrValue_severity_positionWrong_when": "Das aria-posinset eines Elements ist größer als sein aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "Eine Person mit Screenreader erfährt womöglich eine falsche Position oder Anzahl der Einträge, auch wenn die Einträge selbst lesbar bleiben.",
       "ariaValidAttrValue_description": "Prüft, ob jedes erkannte aria-*-Attribut einen Wert hat, der seinem WAI-ARIA-deklarierten Werttyp entspricht (boolesch, tristate, Token, Ganzzahl, Zahl oder ID-Referenz).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" ist kein gültiger Wert für dieses Attribut.",
       "ariaValidAttrValue_hint_fail": "Verwenden Sie einen Wert des Typs, den dieses Attribut laut WAI-ARIA-Spezifikation erwartet.",
@@ -140075,10 +140152,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_lean_why_repeated": "Andere Links mit demselben Text führen woandershin, und kein Text und keine Überschrift in ihrer Nähe unterscheidet sie.",
       "linkNameQuality_lean_caution_repeated": "Das Layout der Seite, etwa eine Karte mit Bild oder eine Überschrift, nach der der Link nicht steht, kann jeden Link dennoch verständlich machen.",
       "linkNameQualityLinkOnly_title": "Der Text eines Links sollte allein sagen, wohin er führt",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Der Name des Links ist eine generische Wendung oder nur ein Dateiformat, und nichts in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screenreader-Nutzende erkennen nicht, wohin der Link führt, ohne ihm zu folgen, und finden den richtigen Link nur durch Ausprobieren.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "Der Name des Links ist eine generische Wendung, und nur der Text in seiner Umgebung sagt, wohin er führt.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screenreader-Nutzende, die eine Liste der Links ohne ihren Kontext durchgehen, erkennen nicht, wohin dieser führt.",
       "linkNameQualityLinkOnly_description": "Markiert Links, deren vollständiger zugänglicher Name eine bekannte allgemeine Formulierung ist (z. B. „hier klicken“, „weiterlesen“), die nur der umgebende Text erklärt, zur manuellen Prüfung, ob der Linktext allein den Zweck klar macht.",
       "linkNameQualityLinkOnly_summary_cantTell": "Der Name dieses Links (\"{{name}}\") ist eine allgemeine Formulierung, die nicht sagt, wohin er führt.",
       "linkNameQualityLinkOnly_hint_cantTell": "Lassen Sie den Linktext sagen, wohin er führt oder was er tut, etwa „Preisliste 2026 herunterladen“ statt „Herunterladen“, oder prüfen Sie, ob der umgebende Text das bereits klar macht.",
@@ -140837,12 +140910,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Keep the box from covering the page while it is not in use, or move it to the top or bottom edge and give the page a scroll-padding on that side at least as large as the box, so focus scrolls elements clear of it.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "While the dialog is open, keep focus inside it: make the rest of the page inert, or open a <dialog> with showModal().",
       "focusNotObscuredEnhanced_title": "No part of a focused element should be hidden",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Elements can take focus entirely hidden behind a box the page keeps in place.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Elements can take focus partly hidden behind such a box, none entirely.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "A modal dialog is open, and elements behind it can still take focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Focus moves to elements under the dialog, so a sighted keyboard user can't see where it is and loses their place.",
       "focusNotObscuredEnhanced_description": "Checks that no element in the tab order can take focus with any part of it hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} focusable elements, such as {{example}}, can take focus entirely hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} focusable elements, such as {{example}}, can take focus partly hidden behind this {{position}} {{container}}: it covers {{coverPx}}px of the window that the page still counts as in view, so focus doesn't scroll them out from under it.",
@@ -141121,6 +141188,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaValidAttrValue_title": "aria-* attribute values must match their declared type",
       "ariaValidAttrValue_severity_valueInvalid_when": "An aria-* attribute whose value is not valid, is out of range, refers to no element, or names a popup or active element that does not match.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Assistive technology gets no value or a wrong one, so a screen reader user may not learn a control's state, value or related content without considerable effort.",
+      "ariaValidAttrValue_severity_positionWrong_when": "An item's aria-posinset is greater than its aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "A screen reader user may be told the wrong position or number of items, though the items themselves can still be read.",
       "ariaValidAttrValue_description": "Checks that every recognized aria-* attribute has a value conforming to its WAI-ARIA-declared value type (boolean, tristate, token, integer, number, or ID reference).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" is not a valid value for this attribute.",
       "ariaValidAttrValue_hint_fail": "Use a value of the type this attribute expects, as the WAI-ARIA specification defines it.",
@@ -142328,10 +142397,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_lean_why_repeated": "Other links with the same text go to different places, and no text or heading near them tells them apart.",
       "linkNameQuality_lean_caution_repeated": "The page's layout, such as a card with an image or a heading the link is not placed after, may still make each link clear.",
       "linkNameQualityLinkOnly_title": "A link's text should say where it leads on its own",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "The link's name is a generic phrase or a bare file format, and nothing around it says where it leads.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Screen reader users can't tell where the link goes without following it, so finding the right link takes trial and error.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "The link's name is a generic phrase, and only the text around it says where it leads.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Screen reader users who browse a list of links, out of context, can't tell where this one leads.",
       "linkNameQualityLinkOnly_description": "Flags links whose full accessible name is a known generic phrase (e.g. \"click here\", \"read more\") that only the text around them explains, for manual review of whether the link text alone makes the purpose clear.",
       "linkNameQualityLinkOnly_summary_cantTell": "This link's name (\"{{name}}\") is a generic phrase that doesn't say where it leads.",
       "linkNameQualityLinkOnly_hint_cantTell": "Make the link text say where it leads or what it does, such as \"Download the 2026 pricing guide\" rather than \"Download\", or check that the text around it already makes that clear.",
@@ -143090,12 +143155,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Evite que la caja cubra la página mientras no se usa, o llévela al borde superior o inferior y dé a la página un scroll-padding en ese lado al menos tan grande como la caja, para que el foco desplace los elementos fuera de debajo.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "Mientras el diálogo esté abierto, mantenga el foco dentro de él: haga inerte el resto de la página, o abra un <dialog> con showModal().",
       "focusNotObscuredEnhanced_title": "Ninguna parte de un elemento con el foco debería quedar oculta",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Hay elementos que pueden recibir el foco totalmente ocultos tras una caja que la página mantiene fija.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "Quien ve la pantalla y usa el teclado no ve en absoluto el elemento con el foco, así que no sabe dónde está el foco ni qué va a usar.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Hay elementos que pueden recibir el foco parcialmente ocultos tras una caja así, ninguno del todo.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Parte del elemento con el foco sigue visible, así que quien ve la pantalla y usa el teclado suele poder saber, con esfuerzo, dónde está el foco.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "Hay un diálogo modal abierto, y los elementos que tiene detrás aún pueden recibir el foco.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "El foco pasa a elementos bajo el diálogo, así que quien ve la pantalla y usa el teclado no ve dónde está y pierde su sitio.",
       "focusNotObscuredEnhanced_description": "Comprueba que ningún elemento del orden de tabulación pueda recibir el foco con alguna parte oculta tras contenido que la página mantiene fijo, como una cabecera o un pie fijos o un aviso de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco totalmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} elementos enfocables, como {{example}}, pueden recibir el foco parcialmente ocultos tras este {{position}} {{container}}: cubre {{coverPx}}px de la ventana que la página aún cuenta como visibles, así que el foco no los desplaza fuera de debajo.",
@@ -143374,6 +143433,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaValidAttrValue_title": "Los valores de los atributos aria-* deben coincidir con su tipo declarado",
       "ariaValidAttrValue_severity_valueInvalid_when": "Un atributo aria-* cuyo valor no es válido, está fuera de rango, no hace referencia a ningún elemento o nombra un elemento emergente o activo que no corresponde.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Las tecnologías de apoyo no reciben ningún valor o reciben uno erróneo, así que quien usa un lector de pantalla puede no conocer el estado, el valor o el contenido relacionado de un control sin un esfuerzo considerable.",
+      "ariaValidAttrValue_severity_positionWrong_when": "El aria-posinset de un elemento es mayor que su aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "A una persona que usa un lector de pantalla se le puede indicar una posición o un número de elementos erróneos, aunque los elementos en sí siguen pudiendo leerse.",
       "ariaValidAttrValue_description": "Comprueba que cada atributo aria-* reconocido tenga un valor conforme a su tipo declarado por WAI-ARIA (booleano, tri-estado, token, entero, número o referencia de ID).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" no es un valor válido para este atributo.",
       "ariaValidAttrValue_hint_fail": "Usar un valor del tipo que espera este atributo, según lo define la especificación WAI-ARIA.",
@@ -144581,10 +144642,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_lean_why_repeated": "Otros enlaces con el mismo texto llevan a otros sitios, y ningún texto ni encabezado cercano permite distinguirlos.",
       "linkNameQuality_lean_caution_repeated": "La disposición de la página, como una tarjeta con imagen o un encabezado tras el que no está el enlace, puede aún dejar claro cada enlace.",
       "linkNameQualityLinkOnly_title": "El texto de un enlace debería decir por sí solo adónde lleva",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "El nombre del enlace es una frase genérica o solo un formato de archivo, y nada a su alrededor dice adónde lleva.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Quienes usan un lector de pantalla no saben adónde lleva el enlace sin seguirlo, así que encontrar el enlace correcto exige ir probando.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "El nombre del enlace es una frase genérica, y solo el texto a su alrededor dice adónde lleva.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Quienes usan un lector de pantalla y recorren una lista de enlaces, fuera de contexto, no saben adónde lleva este.",
       "linkNameQualityLinkOnly_description": "Señala los enlaces cuyo nombre accesible completo es una frase genérica conocida (p. ej., \"haz clic aquí\", \"leer más\") que solo explica el texto que los rodea, para revisar manualmente si el texto del enlace por sí solo deja claro su propósito.",
       "linkNameQualityLinkOnly_summary_cantTell": "El nombre de este enlace (\"{{name}}\") es una frase genérica que no dice adónde lleva.",
       "linkNameQualityLinkOnly_hint_cantTell": "Hacer que el texto del enlace diga adónde lleva o qué hace, como \"Descargar la guía de precios 2026\" en vez de \"Descargar\", o comprobar que el texto que lo rodea ya lo deja claro.",
@@ -145343,12 +145400,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_hint_cantTell_middle": "Évitez que la boîte couvre la page quand elle ne sert pas, ou placez-la au bord haut ou bas et donnez à la page un scroll-padding de ce côté au moins aussi grand que la boîte, pour que le focus fasse défiler les éléments hors de dessous.",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "Tant que la boîte de dialogue est ouverte, gardez le focus à l’intérieur : rendez le reste de la page inerte, ou ouvrez un <dialog> avec showModal().",
       "focusNotObscuredEnhanced_title": "Aucune partie d’un élément qui a le focus ne devrait être cachée",
-      "focusNotObscuredEnhanced_severity_entirely_when": "Des éléments peuvent recevoir le focus entièrement cachés derrière une boîte que la page maintient en place.",
-      "focusNotObscuredEnhanced_severity_entirely_why": "Une personne voyante qui utilise le clavier ne voit pas du tout l’élément qui a le focus, et ne sait donc ni où est le focus ni ce qu’elle va utiliser.",
-      "focusNotObscuredEnhanced_severity_partly_when": "Des éléments peuvent recevoir le focus en partie cachés derrière une telle boîte, aucun entièrement.",
-      "focusNotObscuredEnhanced_severity_partly_why": "Une partie de l’élément qui a le focus reste visible : une personne voyante qui utilise le clavier peut en général, avec effort, savoir où est le focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "Une boîte de dialogue modale est ouverte, et les éléments derrière elle peuvent encore recevoir le focus.",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "Le focus passe à des éléments sous la boîte de dialogue : une personne voyante qui utilise le clavier ne voit pas où il est et perd le fil.",
       "focusNotObscuredEnhanced_description": "Vérifie qu’aucun élément de l’ordre de tabulation ne peut recevoir le focus avec une partie cachée derrière un contenu que la page garde en place, comme un en-tête ou un pied de page fixe, ou un bandeau de cookies.",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus entièrement cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{count}} éléments focalisables, comme {{example}}, peuvent recevoir le focus en partie cachés derrière ce {{position}} {{container}} : il couvre {{coverPx}}px de la fenêtre que la page compte encore comme visibles, donc le focus ne les fait pas défiler hors de dessous.",
@@ -145627,6 +145678,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaValidAttrValue_title": "Les valeurs des attributs aria-* doivent correspondre à leur type déclaré",
       "ariaValidAttrValue_severity_valueInvalid_when": "Un attribut aria-* dont la valeur n’est pas valide, est hors plage, ne renvoie à aucun élément, ou nomme une fenêtre surgissante ou un élément actif qui ne correspond pas.",
       "ariaValidAttrValue_severity_valueInvalid_why": "Les technologies d’assistance ne reçoivent aucune valeur ou une valeur fausse : une personne utilisant un lecteur d’écran peut ne connaître l’état, la valeur ou le contenu associé d’un contrôle qu’au prix d’un effort considérable.",
+      "ariaValidAttrValue_severity_positionWrong_when": "L’aria-posinset d’un élément est supérieur à son aria-setsize.",
+      "ariaValidAttrValue_severity_positionWrong_why": "Une personne utilisant un lecteur d’écran peut se voir annoncer une position ou un nombre d’éléments erronés, même si les éléments restent lisibles.",
       "ariaValidAttrValue_description": "Vérifie que chaque attribut aria-* reconnu a une valeur conforme à son type déclaré par WAI-ARIA (booléen, tri-état, jeton, entier, nombre ou référence d’ID).",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" n’est pas une valeur valide pour cet attribut.",
       "ariaValidAttrValue_hint_fail": "Utilisez une valeur du type attendu par cet attribut, tel que le définit la spécification WAI-ARIA.",
@@ -146834,10 +146887,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_lean_why_repeated": "D’autres liens portant le même texte mènent ailleurs, et aucun texte ni titre proche ne permet de les distinguer.",
       "linkNameQuality_lean_caution_repeated": "La mise en page, comme une carte avec une image ou un titre que le lien ne suit pas, peut encore rendre chaque lien clair.",
       "linkNameQualityLinkOnly_title": "Le texte d’un lien devrait dire à lui seul où il mène",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "Le nom du lien est une formule générique ou un simple format de fichier, et rien autour ne dit où il mène.",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "Les personnes utilisant un lecteur d’écran ne savent pas où mène le lien sans le suivre, et doivent tâtonner pour trouver le bon.",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "Le nom du lien est une formule générique, et seul le texte autour dit où il mène.",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "Les personnes utilisant un lecteur d’écran qui parcourent une liste des liens, hors contexte, ne savent pas où mène celui-ci.",
       "linkNameQualityLinkOnly_description": "Signale les liens dont le nom accessible complet est une formule générique connue (p. ex. « cliquez ici », « lire la suite ») que seul le texte qui les entoure explique, pour vérifier manuellement si le texte du lien suffit à lui seul à en indiquer le but.",
       "linkNameQualityLinkOnly_summary_cantTell": "Le nom de ce lien (\"{{name}}\") est une formule générique qui ne dit pas où il mène.",
       "linkNameQualityLinkOnly_hint_cantTell": "Faites dire au texte du lien où il mène ou ce qu’il fait, comme « Télécharger le guide tarifaire 2026 » plutôt que « Télécharger », ou vérifiez que le texte autour le précise déjà.",
@@ -147596,12 +147645,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "focusNotObscuredMinimum_hint_cantTell_middle": "使っていない間はボックスがページを覆わないようにするか、上端または下端に移し、その側にボックス以上の大きさの scroll-padding をページに指定して、フォーカス時に要素がその下から出るようにスクロールさせてください。",
       "focusNotObscuredMinimum_hint_cantTell_behindModal": "ダイアログが開いている間はフォーカスをその中に留めてください。ページの残りを inert にするか、showModal() で <dialog> を開いてください。",
       "focusNotObscuredEnhanced_title": "フォーカスされた要素のどの部分も隠れるべきではありません",
-      "focusNotObscuredEnhanced_severity_entirely_when": "ページが固定表示するボックスの後ろに完全に隠れた状態で、要素がフォーカスを受け取れる。",
-      "focusNotObscuredEnhanced_severity_entirely_why": "画面を見てキーボードを使う人には、フォーカスされた要素がまったく見えず、フォーカスの位置も、何を操作しようとしているのかもわかりません。",
-      "focusNotObscuredEnhanced_severity_partly_when": "そのようなボックスの後ろに一部が隠れた状態で要素がフォーカスを受け取れるが、完全に隠れるものはない。",
-      "focusNotObscuredEnhanced_severity_partly_why": "フォーカスされた要素の一部は見えるので、画面を見てキーボードを使う人も、手間はかかりますが、たいていフォーカスの位置がわかります。",
-      "focusNotObscuredEnhanced_severity_behindModal_when": "モーダルダイアログが開いているのに、その後ろの要素がまだフォーカスを受け取れる。",
-      "focusNotObscuredEnhanced_severity_behindModal_why": "フォーカスがダイアログの下の要素へ移るため、画面を見てキーボードを使う人はフォーカスの位置が見えず、どこにいるかわからなくなります。",
       "focusNotObscuredEnhanced_description": "タブ順序のどの要素も、固定ヘッダーやフッター、Cookie バナーなど、ページが定位置に保つコンテンツの後ろに一部でも隠れたままフォーカスを受けないことを確認します。",
       "focusNotObscuredEnhanced_summary_cantTell_entirely": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに完全に隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
       "focusNotObscuredEnhanced_summary_cantTell_partly": "{{example}} など {{count}} 個のフォーカス可能な要素が、この {{position}} の {{container}} の後ろに一部隠れたままフォーカスを受ける可能性があります。この要素はページがまだ表示中とみなすウィンドウの {{coverPx}}px を覆っているため、フォーカスしてもその下からスクロールされません。",
@@ -147880,6 +147923,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaValidAttrValue_title": "aria-* 属性の値は宣言された型に一致すること",
       "ariaValidAttrValue_severity_valueInvalid_when": "値が無効、範囲外、どの要素も参照していない、または一致しないポップアップやアクティブ要素を指している aria-* 属性です。",
       "ariaValidAttrValue_severity_valueInvalid_why": "支援技術には値が伝わらないか誤った値が伝わるため、スクリーンリーダー利用者は、かなりの手間をかけなければコントロールの状態、値、関連する内容を知ることができません。",
+      "ariaValidAttrValue_severity_positionWrong_when": "項目の aria-posinset が aria-setsize より大きくなっています。",
+      "ariaValidAttrValue_severity_positionWrong_why": "スクリーンリーダーの利用者には誤った位置や項目数が伝わることがありますが、項目そのものは読むことができます。",
       "ariaValidAttrValue_description": "認識されるすべての aria-* 属性の値が、WAI-ARIA で宣言された値の型 (boolean、tristate、token、integer、number、ID 参照) に適合しているかを確認します。",
       "ariaValidAttrValue_summary_fail": "{{attr}}=\"{{value}}\" は、この属性の値として有効ではありません。",
       "ariaValidAttrValue_hint_fail": "WAI-ARIA 仕様の定義どおり、この属性が求める型の値を使ってください。",
@@ -149087,10 +149132,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkNameQuality_lean_why_repeated": "同じテキストのほかのリンクが別の場所に移動し、近くにそれらを区別するテキストや見出しがありません。",
       "linkNameQuality_lean_caution_repeated": "画像付きのカードや、リンクの前にはない見出しなど、ページのレイアウトによって各リンクが明確になる場合があります。",
       "linkNameQualityLinkOnly_title": "リンクのテキストは、それだけでリンク先を示すべき",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_when": "リンクの名前が汎用的な語句やファイル形式だけで、周囲にもリンク先を示すものがありません。",
-      "linkNameQualityLinkOnly_severity_purposeUnclear_why": "スクリーンリーダー利用者はリンクをたどらないとリンク先がわからず、目的のリンクを試行錯誤で探すことになります。",
-      "linkNameQualityLinkOnly_severity_contextOnly_when": "リンクの名前が汎用的な語句で、周囲のテキストだけがリンク先を示しています。",
-      "linkNameQualityLinkOnly_severity_contextOnly_why": "リンクの一覧を文脈から離れて確認するスクリーンリーダー利用者には、このリンクの行き先がわかりません。",
       "linkNameQualityLinkOnly_description": "周囲のテキストだけが説明している既知の一般的な語句 (例: 「こちらをクリック」「続きを読む」) を完全なアクセシブルな名前とするリンクを、リンクテキストだけで目的が明確かどうかの手動確認のために示します。",
       "linkNameQualityLinkOnly_summary_cantTell": "このリンクの名前「{{name}}」は、リンク先を伝えない一般的な語句です。",
       "linkNameQualityLinkOnly_hint_cantTell": "「ダウンロード」ではなく「2026 年版料金ガイドをダウンロード」のように、リンクテキストでリンク先や働きを伝えるか、周りのテキストですでに明らかになっているか確認してください。",
@@ -151966,7 +152007,7 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       else {
         const byCode = findingCode ? byReasonCode.get(findingCode) : null;
         if (byCode) basisKey = byCode;
-        else if (!__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
+        else if (findingCode !== 'FAIL_WITHOUT_OCCURRENCE' && !__unmatchedSeverityCodes.includes(findingCode || '(none)')) {
           __unmatchedSeverityCodes.push(findingCode || '(none)');
         }
       }
@@ -151981,11 +152022,17 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
         ...(band.i18n && band.i18n.whyKey ? { i18n: { whyKey: band.i18n.whyKey } } : {})
       };
     } else {
-      if (basisKey && graded && !__unknownSeverityKeys.includes(basisKey)) {
+      if (basisKey && graded && Array.isArray(def.severities) && !__unknownSeverityKeys.includes(basisKey)) {
         __unknownSeverityKeys.push(basisKey);
       }
-      delete o.severity;
-      delete o.severityBasis;
+      // A rule that declares no levels keeps what it put on its findings, but a variant's
+      // keys are its base's code's, not its own.
+      if (Array.isArray(def.severities)) {
+        delete o.severity;
+        delete o.severityBasis;
+      } else if (def.variant) {
+        delete o.severityBasis;
+      }
     }
 
     // Existing i18n normalization/resolution (leave as-is, shown shortened here)
@@ -152032,8 +152079,18 @@ function normalizeRuleResult(def, raw, schemaVersion, policy, helpers, excluding
       const rank = ranks.indexOf(o.severity || def.defaultSeverity);
       if (rank > highest) highest = rank;
     }
+    // Findings a rule counted past its own cap still grade the result: it names their levels.
+    for (const u of Array.isArray(out.unlistedSeverity) ? out.unlistedSeverity : []) {
+      if (!u || typeof u !== 'object' || u.outcome !== out.outcome) continue;
+      const key =
+        typeof u.key === 'string' ? u.key : typeof u.reasonCode === 'string' ? byReasonCode.get(u.reasonCode) : null;
+      const g = key ? def.severities.find((x) => x.key === key) : null;
+      const rank = g ? ranks.indexOf(g.severity) : -1;
+      if (rank > highest) highest = rank;
+    }
     if (highest >= 0) out.severity = ranks[highest];
   }
+  delete out.unlistedSeverity;
 
   if (__unmatchedSeverityCodes.length) {
     out.error =
@@ -177566,7 +177623,13 @@ const normalizeRuleMeta = (function normalizeRuleMeta(ruleId, id, meta, engineTa
     wcagSc,
     normativeMappings,
     informativeReferences,
-    defaultSeverity,
+    // A rule that grades but names no default takes its highest level.
+    defaultSeverity:
+      m.defaultSeverity === undefined && severities
+        ? ['critical', 'serious', 'moderate', 'minor'].find((l) =>
+            severities.some((s) => s.severity === l)
+          )
+        : defaultSeverity,
     defaultConfidence,
     type,
     coverage,
