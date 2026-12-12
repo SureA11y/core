@@ -109,32 +109,32 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | Rule ID | Title | WCAG SC | Level | Confidence | Default severity |
 |---|---|---|---|---|---|
 | [`accesskeys`](#accesskeys) | accesskey values must be unique | — | — | medium | minor |
-| [`area-alt-quality`](#area-alt-quality) | &lt;area&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
+| [`area-alt-quality`](#area-alt-quality) | &lt;area&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`aria-checked-state-mismatch`](#aria-checked-state-mismatch) | Native checkbox/radio aria-checked should match its actual state | 4.1.2 | A | medium | moderate |
 | [`aria-expanded-state-mismatch`](#aria-expanded-state-mismatch) | aria-expanded should match whether the controlled content is shown | 4.1.2 | A | medium | moderate |
 | [`aria-text`](#aria-text) | role="text" elements should have no focusable descendants | — | — | medium | minor |
 | [`bypass-blocks-present`](#bypass-blocks-present) | Page must provide a way to bypass repeated blocks | 2.4.1 | A | medium | moderate |
-| [`canvas-text-alternative-quality`](#canvas-text-alternative-quality) | &lt;canvas&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
+| [`canvas-text-alternative-quality`](#canvas-text-alternative-quality) | &lt;canvas&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`control-name-title-only`](#control-name-title-only) | A button or link should not take its name only from its title | — | — | medium | minor |
 | [`css-focus-indicator-suppressed`](#css-focus-indicator-suppressed) | Focus indicator must not be removed without a replacement | 1.4.11, 2.4.13, 2.4.7 | AA, AAA, AA | medium | serious |
 | [`css-hidden-focus`](#css-hidden-focus) | Focusable elements must not be visually hidden | 2.4.7 | AA | low | serious |
-| [`embed-text-alternative-quality`](#embed-text-alternative-quality) | &lt;embed&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`empty-table-header`](#empty-table-header) | Table header cells must not be empty | — | — | medium | minor |
-| [`focus-not-obscured-enhanced`](#focus-not-obscured-enhanced) | No part of a focused element should be hidden | 2.4.12 | AAA | low | moderate |
+| [`embed-text-alternative-quality`](#embed-text-alternative-quality) | &lt;embed&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`empty-table-header`](#empty-table-header) | Table header cells must not be empty | — | — | medium | moderate |
+| [`focus-not-obscured-enhanced`](#focus-not-obscured-enhanced) | No part of a focused element should be hidden | 2.4.12 | AAA | low | serious |
 | [`focus-not-obscured-minimum`](#focus-not-obscured-minimum) | A focused element must not be entirely hidden | 2.4.11 | AA | low | serious |
 | [`focus-order-semantics`](#focus-order-semantics) | Elements added to the tab order should have interactive semantics | — | — | medium | minor |
-| [`form-control-label-quality`](#form-control-label-quality) | Form field labels should be descriptive and distinguishable | 2.4.6 | AA | medium | minor |
+| [`form-control-label-quality`](#form-control-label-quality) | Form field labels should be descriptive and distinguishable | 2.4.6 | AA | medium | serious |
 | [`form-control-programmatic-label-quality`](#form-control-programmatic-label-quality) | Form controls should have a label shown on screen | 3.3.2 | A | medium | moderate |
 | [`form-group-name-present`](#form-group-name-present) | Radio buttons and checkboxes that share a name should be in a named group | 1.3.1 | A | medium | moderate |
-| [`heading-order`](#heading-order) | Heading levels must not skip a level | — | — | medium | minor |
+| [`heading-order`](#heading-order) | Heading levels must not skip a level | — | — | medium | moderate |
 | [`heading-quality`](#heading-quality) | Heading text should be descriptive, not a placeholder | 2.4.6 | AA | medium | minor |
 | [`identical-links-same-purpose`](#identical-links-same-purpose) | Links with the same accessible name should lead to the same destination | 2.4.9 | AAA | low | minor |
 | [`image-of-text`](#image-of-text) | Text should be real text, not an image of text | 1.4.5 | AA | low | moderate |
 | [`image-redundant-alt`](#image-redundant-alt) | Image alt text must not duplicate adjacent visible text | — | — | medium | minor |
-| [`img-alt-decorative`](#img-alt-decorative) | Excluded &lt;img&gt;/&lt;canvas&gt;/&lt;svg&gt; must be decorative (manual review) | 1.1.1 | A | medium | minor |
-| [`img-alt-quality`](#img-alt-quality) | &lt;img&gt; alt text must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`input-image-alt-decorative`](#input-image-alt-decorative) | &lt;input type="image"&gt; with alt="" must be appropriate (manual review) | 1.1.1 | A | medium | minor |
-| [`input-image-alt-quality`](#input-image-alt-quality) | &lt;input type="image"&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | minor |
+| [`img-alt-decorative`](#img-alt-decorative) | Excluded &lt;img&gt;/&lt;canvas&gt;/&lt;svg&gt; must be decorative (manual review) | 1.1.1 | A | medium | critical |
+| [`img-alt-quality`](#img-alt-quality) | &lt;img&gt; alt text must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`input-image-alt-decorative`](#input-image-alt-decorative) | &lt;input type="image"&gt; with alt="" must be appropriate (manual review) | 1.1.1 | A | medium | serious |
+| [`input-image-alt-quality`](#input-image-alt-quality) | &lt;input type="image"&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`label-for-valid`](#label-for-valid) | A label’s for attribute should name a control it can label | — | — | medium | minor |
 | [`label-title-only`](#label-title-only) | Title-only form labels (deprecated) | — | — | medium | minor |
 | [`landmark-banner-is-top-level`](#landmark-banner-is-top-level) | Banner landmark must be top-level | — | — | medium | minor |
@@ -254,6 +254,12 @@ Checks that no two elements on the page share the same accesskey attribute value
 |---|---|---|---|
 | `ACCESSKEY_DUPLICATE` | cantTell | This element's accesskey value is also used by another element on the page, so the shortcut may not reach it. It leans fail: the page states it. | WCAG 2.1.1 (best practice); HTML accesskey attribute (not settled) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `duplicateKey` | Another element on the page has the same accesskey, so the shortcut may reach that one instead. | The element can still be reached and used in other ways; only its keyboard shortcut is unreliable. |
+
 ### `area-alt-present`
 
 **&lt;area&gt; must have an accessible name**
@@ -283,7 +289,7 @@ Checks that &lt;area&gt; elements have a non-empty accessible name via alt, aria
 
 **&lt;area&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;area&gt; elements with a non-empty text alternative (alt, aria-label, aria-labelledby or title) for human review of appropriateness. Says when the name looks like a file name, a web address, a placeholder, an "image of" opening or is very long.
 
@@ -304,6 +310,12 @@ Flags &lt;area&gt; elements with a non-empty text alternative (alt, aria-label, 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;area&gt; link has a text alternative, and a person checks that it says where the link leads. It leans fail when the name is a file name or a placeholder word. | WCAG 1.1.1 (not settled); H24 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The link's text alternative does not say where the link leads. | A screen reader user can't tell where the link goes, or tell it from the map's other links, without following it. |
 
 ### `aria-allowed-attr`
 
@@ -425,6 +437,12 @@ Flags a native &lt;input type="checkbox"&gt;/&lt;input type="radio"&gt; whose ex
 |---|---|---|---|
 | `ARIA_CHECKED_STATE_MISMATCH` | cantTell | A native checkbox or radio button whose aria-checked says a different state from the one the control is in; a script may still set them to agree. It leans pass: browsers expose the native state, not aria-checked. | WCAG 4.1.2 (not settled); ARIA in HTML; HTML-AAM input |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `stateMismatch` | Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in. | A screen reader user may be told the wrong state and has to confirm the choice another way, though the control still works. |
+
 ### `aria-conditional-attr`
 
 **aria-errormessage requires aria-invalid to be set to a non-false value**
@@ -529,6 +547,12 @@ An element counts as hidden when it is out of the accessibility tree: `display: 
 |---|---|---|---|
 | `EXPANDED_FALSE_CONTROLLED_SHOWN` | cantTell | An element says aria-expanded="false" while every element its aria-controls names is shown. It leans fail when the element is not visually hidden and each element it controls is shown in full: not clamped, cut by a max-height, moved by a transform, visually hidden or, in a browser, off screen to the side. | WAI-ARIA 1.2 aria-expanded; WCAG 4.1.2 (not settled) |
 | `EXPANDED_TRUE_CONTROLLED_HIDDEN` | cantTell | An element says aria-expanded="true" while every element its aria-controls names is hidden. It leans fail when each element it controls is not displayed at all (display: none or the hidden attribute), which no animation is midway through. | WAI-ARIA 1.2 aria-expanded; WCAG 4.1.2 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `stateMismatch` | aria-expanded says the opposite of whether the content it controls is shown. | A screen reader user is told the content is open when it is not, or closed when it is, and has to look for it, though it can still be reached. |
 
 ### `aria-hidden-body`
 
@@ -885,6 +909,12 @@ Checks that elements with role="text" contain no focusable descendant (link, but
 |---|---|---|---|
 | `ROLE_TEXT_HAS_FOCUSABLE_DESCENDANT` | cantTell | An element with role="text" contains content that can take keyboard focus. It leans fail: the page states it. | WAI-ARIA Authoring Practices (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `focusableInside` | Content inside a role="text" element can take keyboard focus. | A screen reader that honours role="text" may read the control inside as plain text, though it can still be reached and used. |
+
 ### `aria-valid-attr`
 
 **aria-* attributes must be real, defined ARIA attributes**
@@ -1090,6 +1120,12 @@ Checks that the page has at least one recognized mechanism to bypass blocks of r
 |---|---|---|---|
 | `BYPASS_MECHANISM_ABSENT` | cantTell | No main landmark, working skip link or visible heading was found, so a person checks whether the page needs a way to bypass repeated content and offers one. It leans fail when a navigation block with links comes before the page's own text and no same-page link leads past it, and pass when nothing focusable comes before that text and the page has no header, navigation, sidebar or footer. | WCAG 2.4.1 (not settled); G1; ARIA11; H69; ACT cf77f2 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `noBypass` | The page repeats blocks of content before its main content and offers no way to skip them. | Keyboard and screen reader users must move through the repeated content on every page to reach the main content: usable, but with extra effort. |
+
 ### `canvas-text-alternative-present`
 
 **&lt;canvas&gt; must provide a text alternative**
@@ -1124,7 +1160,7 @@ Each applicable &lt;canvas&gt; provides a text alternative via fallback content 
 
 **&lt;canvas&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;canvas&gt; elements with a detected text alternative for human review of equivalence and appropriateness.
 
@@ -1144,6 +1180,12 @@ Flags &lt;canvas&gt; elements with a detected text alternative for human review 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | A &lt;canvas&gt; has a text alternative, and a person checks that it conveys what the canvas shows. It leans fail when the text that names it is only a note that the browser does not support canvas (English wording), or is a file name or a placeholder word. | WCAG 1.1.1 (not settled); ACT qt1vmo |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notEquivalent` | The canvas's text alternative does not convey what it shows or does. | A person who can't see the canvas does not get its content, and can only learn it from someone who sees it. |
 
 ### `click-handler-keyboard-operable`
 
@@ -1432,6 +1474,12 @@ The name is valid, so 4.1.2 is met, but a title is shown only on mouse hover: no
 |---|---|---|---|
 | `NAME_FROM_TITLE_ONLY` | cantTell | The button or link takes its only name from its title, which is shown only on mouse hover. | accname 1.2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `titleOnlyName` | The button's or link's only name is its title. | Screen readers read the name, but people using a keyboard or a touch screen never see it and go by what the control shows. |
+
 ### `css-focus-indicator-suppressed`
 
 **Focus indicator must not be removed without a replacement**
@@ -1461,6 +1509,12 @@ No element is matched by a rule that removes the outline (`outline: none`, `outl
 |---|---|---|---|
 | `FOCUS_INDICATOR_SUPPRESSED` | cantTell | A style sheet rule removes the element's focus outline and no focus rule draws a replacement; whether the page shows focus another way is for a person to check. It leans fail when every style sheet could be read, no :focus-within or :has(:focus) rule around the element draws a change, no inline focus or blur handler is on it or an ancestor, the removing rule doesn't name focus-visible, and the listener hook, when it ran, saw no focus listener for it. | WCAG 1.4.11 (not settled); WCAG 2.4.7 (not settled); WCAG 2.4.13 (not settled); F78; ACT oj04fd |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `noIndicator` | With its outline removed, the element shows no visible change when it takes focus. | A sighted keyboard user can't see where focus is, and has to guess which element they are about to use. |
+
 ### `css-hidden-focus`
 
 **Focusable elements must not be visually hidden**
@@ -1484,6 +1538,12 @@ Checks that keyboard-focusable elements are not visually hidden by CSS technique
 |---|---|---|---|
 | `cssHiddenTabbable_needsFocusStateVerification` | cantTell | An element in the tab order is hidden by CSS and no focus rule brings it into view, so a keyboard user may not see where focus is. It leans fail when the element is out of view where it lies: `outOfReach` (a container is positioned off screen, or, in a browser, the element's box lies where no scrolling reaches, whether its own position or a container's puts it there), `offscreen` (its own styles position it off screen; a text-indent that moves only its text leaves its box and focus ring in view, and doesn't lean) or `containerClipped` (a container clips it to nothing); no focus rule brings it into view; and no script is known to react to its focus (no `onfocus` or `onfocusin` attribute on it or a container, and no focus listener the listener hook saw). Without the hook, the lean says a script may still show it. Hidden by its own opacity, clip or lack of size alone (`opacityZero`, `clipped`, `zeroSizeOverflowHidden`), it gets no lean: a custom checkbox hides its input that way and draws focus on the box beside it. A checkbox or radio input gets none either way, as such a control may also move its input off screen and show focus on its label. | WCAG 2.4.7 (not settled) |
 | `cssHiddenTabbable_runtimeRedirect_needsReview` | cantTell | An element in the tab order is hidden by CSS, but focusing it moved focus straight to another element, as a focus trap's sentinel does; whether focus can stay on it is for a person to check. | WCAG 2.4.7 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `focusNotShown` | The element takes keyboard focus while hidden, and nothing shows it when it is focused. | A sighted keyboard user loses track of focus: they can't see where it is or what pressing a key will do. |
 
 ### `css-orientation-lock`
 
@@ -1724,7 +1784,7 @@ Note: &lt;embed&gt; does not support fallback content in HTML, so this rule does
 
 **&lt;embed&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;embed&gt; elements with a detected name for human review of appropriateness.
 
@@ -1744,6 +1804,12 @@ Flags &lt;embed&gt; elements with a detected name for human review of appropriat
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;embed&gt; has a text alternative, and a person checks that it describes the embedded content. It leans fail when its name is the embedded file's name (or looks like a file name) or a placeholder word. | WCAG 1.1.1 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The text alternative of the embedded content does not say what it is. | A person who can't see the embedded content is not told what it is, and has to explore it to find out, where it can be explored at all. |
 
 ### `empty-heading`
 
@@ -1776,7 +1842,7 @@ Checks that heading elements (&lt;h1&gt;-&lt;h6&gt; or role="heading") have a no
 
 **Table header cells must not be empty**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity moderate
 
 Checks that table header cells (&lt;th&gt;, or any element with role="columnheader"/"rowheader") have visible text content. A header named only via aria-label/aria-labelledby is also flagged, since real screen-reader/browser support for that is inconsistent.
 
@@ -1795,11 +1861,18 @@ Checks that table header cells (&lt;th&gt;, or any element with role="columnhead
 | `TABLE_HEADER_EMPTY` | cantTell | A header cell has no visible text and no name from aria-label or aria-labelledby. When a control or image inside it still names it from its content (a "Select all rows" checkbox), the message quotes that name rather than call the cell nameless. It leans fail when the cell is a &lt;th&gt; holding nothing that could name it (an svg, an element with an ARIA name or title, a control), is not the top-left corner above a column of row headers, and has a data cell with text below it or after it in a table with no spans; otherwise no lean. | HTML table model th element (best practice); WAI-ARIA 1.2 columnheader role (best practice) |
 | `TABLE_HEADER_NAME_NOT_VISIBLE_TEXT` | cantTell | A header cell has no visible text and is named only by aria-label or aria-labelledby, which some screen readers do not read on header cells. It leans fail: the page states it. | accname 1.2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `unnamed` | The header cell has no name, or only an ARIA name, which some screen readers ignore on header cells. | A screen reader user hears the cells under it without the header that says what they are, and has to work it out from the data. |
+| minor | `namedByContent` | The header cell shows no text, but a control or image in it gives it a name. | Screen readers announce the header by that name; only the visible text is missing, which matters little to access. |
+
 ### `focus-not-obscured-enhanced`
 
 **No part of a focused element should be hidden**
 
-manual · WCAG 2.4.12 (AAA) · confidence low · default severity moderate
+manual · WCAG 2.4.12 (AAA) · confidence low · default severity serious
 
 Checks that no element in the tab order can take focus with any part of it hidden behind content the page keeps in place, such as a sticky header or footer or a cookie banner.
 
@@ -1818,6 +1891,14 @@ Checks that no element in the tab order can take focus with any part of it hidde
 | `FOCUS_OBSCURED_ENTIRELY` | cantTell | Elements in the tab order can take focus entirely hidden behind a box the page keeps in place over part of the window it counts as in view. It leans fail: the box covers them whatever the user does, unless the user opened it and can close it without moving focus. A box a control marks as opened (`openedByUser`) gets no lean, nor does one the rule could not check because the page did not scroll (`notScrolled`). | WCAG 2.4.12; F110; C43 |
 | `FOCUS_OBSCURED_PARTLY` | cantTell | Elements in the tab order can take focus partly hidden behind such a box, none entirely; a box that shows what is under it (translucent, or faded) obscures them in part, never entirely, however much of them it covers. It leans fail, with the same caution, but for a box a control marks as opened. | WCAG 2.4.12; C43 |
 | `FOCUS_OBSCURED_BEHIND_MODAL` | cantTell | A script-made modal dialog is open, but elements outside it still take focus, hidden behind the dialog or its backdrop. It leans fail. | WCAG 2.4.12; WAI-ARIA 1.2 aria-modal (not settled); ARIA APG Dialog (Modal) Pattern (best practice) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `entirely` | Elements can take focus entirely hidden behind a box the page keeps in place. | A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use. |
+| moderate | `partly` | Elements can take focus partly hidden behind such a box, none entirely. | Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort. |
+| serious | `behindModal` | A modal dialog is open, and elements behind it can still take focus. | Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it. |
 
 ### `focus-not-obscured-minimum`
 
@@ -1852,6 +1933,14 @@ Checks that no element in the tab order can take focus entirely hidden behind co
 | `FOCUS_OBSCURED_ENTIRELY` | cantTell | A box the page keeps in place covers part of the window the page still counts as in view, so elements in the tab order that fit under it can take focus entirely hidden behind it. It leans fail: the box covers them whatever the user does, unless the user opened it and can close it without moving focus. A box a control marks as opened (`openedByUser`) gets no lean: whether it closes without moving focus is for a person to try. Nor does a box the rule could not check because the page did not scroll (`notScrolled`). | WCAG 2.4.11; F110; C43 |
 | `FOCUS_OBSCURED_PARTLY` | cantTell | With `obscured: 'partly'` (focus-not-obscured-enhanced), elements in the tab order can take focus partly hidden behind such a box. It leans fail, with the same caution, but for a box a control marks as opened. | WCAG 2.4.12; C43 |
 | `FOCUS_OBSCURED_BEHIND_MODAL` | cantTell | A script-made modal dialog is open, but elements outside it still take focus, hidden behind the dialog or its backdrop. It leans fail: focus leaves the dialog for content no one can see. | WCAG 2.4.11; WAI-ARIA 1.2 aria-modal (not settled); ARIA APG Dialog (Modal) Pattern (best practice) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `entirely` | Elements can take focus entirely hidden behind a box the page keeps in place. | A sighted keyboard user can't see the focused element at all, so can't tell where focus is or what they are about to use. |
+| moderate | `partly` | Elements can take focus partly hidden behind such a box, none entirely. | Part of the focused element stays visible, so a sighted keyboard user can usually still tell where focus is, with effort. |
+| serious | `behindModal` | A modal dialog is open, and elements behind it can still take focus. | Focus leaves the dialog for content no one can see, and a sighted keyboard user loses track of it. |
 
 **Settings a variant can change.** See [`RULE_SETTINGS.md`](./RULE_SETTINGS.md).
 
@@ -1925,11 +2014,17 @@ Flags elements with tabindex &gt;= 0 whose explicit role is a non-interactive st
 |---|---|---|---|
 | `TABBABLE_WITH_NON_INTERACTIVE_ROLE` | cantTell | The element is in the tab order but carries a non-interactive role, so a keyboard user who reaches it is not told what it does. It leans pass when the element scrolls (overflow auto or scroll and content measured larger than its box) or is a document inside an application, with no click or key handler; it leans fail when a click or key handler is on it and neither holds. | WCAG 2.4.3 (best practice); WCAG 4.1.2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `noInteractiveRole` | An element in the tab order has a role that is not interactive. | A keyboard user stops on it and is not told what it is: an extra stop that slows them down a little. |
+
 ### `form-control-label-quality`
 
 **Form field labels should be descriptive and distinguishable**
 
-manual · WCAG 2.4.6 (AA) · confidence medium · default severity minor
+manual · WCAG 2.4.6 (AA) · confidence medium · default severity serious
 
 Flags a visible form-field label that is a placeholder ("Label", "Field"), or that repeats another field's label with no visible context (heading, legend, or row) telling the two apart. English placeholders are always recognized, and German, Spanish, French or Japanese ones when the field is in that language.
 
@@ -1951,6 +2046,13 @@ Flags a visible form-field label that is a placeholder ("Label", "Field"), or th
 | `DUPLICATE_LABEL_TEXT` | cantTell | The field's visible label is the same as another field's, with no visible legend, heading or row text telling them apart, nor, for radio buttons and checkboxes, the question their group answers. A label of punctuation alone ("*", ":") has no words to share, and is never another field's. A combobox and its own popup (a listbox it references through aria-controls or aria-owns, or that references the combobox so) are one field, and never each other's duplicate. It leans pass when each field is in a form of its own with the same name, type and action (copies of one widget), and fail when they are fields of one form with different names (not radio buttons or checkboxes); otherwise no lean. | WCAG 2.4.6 (not settled); G131; ACT cc0f0a |
 | `PARTIALLY_HIDDEN_LABEL` | cantTell | Part of the field's programmatic label is hidden from sight, so the visible part may not identify the field on its own. | WCAG 2.4.6 (not settled); G131; ACT cc0f0a |
 | `PLACEHOLDER_LABEL_TEXT` | cantTell | The field's visible label is generic placeholder text, such as "label" or "enter text", rather than a description of the field. It leans fail when the label is a phrase only a template leaves ("label", "enter text", "untitled"); words that can be a real field's name ("text", "value", "test") have no lean. | WCAG 2.4.6 (not settled); G131; ACT cc0f0a |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `placeholderLabel` | The field's visible label is template text, such as "label" or "enter text", not a description of the field. | No one is told what the field asks for, so a person has to guess what to enter. |
+| moderate | `notDistinct` | The field's visible label repeats another field's, or part of its label is hidden from sight. | The label says what kind of field it is, but not which one, so a person has to tell it from its neighbours. |
 
 ### `form-control-programmatic-label-present`
 
@@ -2021,6 +2123,12 @@ Prefer an associated &lt;label&gt; or aria-labelledby pointing at visible text.
 | `label_from_placeholder_primary` | cantTell | The field's only label is its placeholder, which disappears once someone types. | WCAG 3.3.2 (not settled); H44; HTML-AAM 4.1.1 |
 | `label_from_title_primary` | cantTell | The field's only label is its title, which is shown only on mouse hover. | WCAG 3.3.2 (not settled); H44; HTML-AAM 4.1.1 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `noVisibleLabel` | The field shows no label while it is filled in: its name comes from aria-label, hidden elements, a title or a placeholder. | Screen readers read its name, but people who see the page have to work out what to enter from what is around it. |
+
 ### `form-control-single-label`
 
 **Form controls should not have multiple labels**
@@ -2088,11 +2196,17 @@ Asks about radio buttons, or checkboxes, that share a name but sit in no &lt;fie
 | `CHECKBOX_GROUP_NO_NAME` | cantTell | Checkboxes that share a name sit in no fieldset with a legend and no group with a name; whether they answer one question that needs a name is for a person to judge. | WCAG 1.3.1 (not settled); H71; ARIA17 |
 | `CHECKBOX_GROUP_SPLIT` | cantTell | Checkboxes that share a name are each in a named group, but the groups differ. No lean: they may answer one question that belongs in one group, or separate questions whose fields a script names alike. | WCAG 1.3.1 (not settled); H71; ARIA17 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `groupUnnamed` | Radio buttons or checkboxes that answer one question have no group name saying what it is, or are split over groups with different names. | A screen reader user hears the options without the question they answer, and has to find it in the text around them. |
+
 ### `heading-order`
 
 **Heading levels must not skip a level**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+manual · no formal WCAG SC mapping · confidence medium · default severity moderate
 
 Checks that heading levels increase by at most one at a time in document order.
 
@@ -2111,6 +2225,12 @@ Checks that heading levels increase by at most one at a time in document order.
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `HEADING_ORDER_SKIPPED_LEVEL` | cantTell | A heading is more than one level deeper than the previous heading exposed to assistive technology, skipping a level. It leans fail: the page states it. | G141 (best practice); WAI-ARIA 1.2 heading role |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `skippedLevel` | A heading is more than one level deeper than the heading before it. | A screen reader user moving by headings may think a section is missing or misread how the sections nest, though the content can still be read. |
 
 ### `heading-quality`
 
@@ -2136,6 +2256,12 @@ Flags headings whose accessible name is a placeholder rather than a description 
 | `PLACEHOLDER_HEADING_TEXT` | cantTell | The heading's name is a placeholder such as "heading", "lorem ipsum" or "Section 3" rather than a description of the content it introduces. It leans fail when the name is text only a template leaves ("lorem ipsum", "untitled", "heading"), not a numbered slot or a word that heads real sections. | WCAG 2.4.6 (not settled); G130; ACT b49b2e (not settled) |
 | `FILENAME_LIKE_HEADING` | cantTell | The heading's name is a file name rather than a description of the content it introduces. It leans fail when the file is an image. | WCAG 2.4.6 (not settled); G130; ACT b49b2e (not settled) |
 | `URL_LIKE_HEADING` | cantTell | The heading's name is a web address rather than a description of the content it introduces. | WCAG 2.4.6 (not settled); G130; ACT b49b2e (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `notDescriptive` | The heading's text is a placeholder, a file name or a web address, not a description of what follows. | The section can still be found and read; its heading just doesn't say what it holds. |
 
 ### `html-lang-attr-present`
 
@@ -2252,6 +2378,12 @@ Flags groups of links that share the same accessible name but resolve to more th
 |---|---|---|---|
 | `SAME_NAME_DIFFERENT_DESTINATION` | cantTell | Links that share an accessible name lead to two or more different URLs; a person judges whether they serve the same purpose. It leans pass when the destinations are equal without tracking parameters, an index file, a trailing slash and the scheme, and fail when the name is generic ("read more") and the paths differ. | WCAG 2.4.9 (not settled); ACT b20e66; ACT fd3a94 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `differentPurpose` | Links with the same name lead to destinations that serve different purposes. | Each link still works and its context usually says where it leads; only a list of the links out of context is ambiguous. |
+
 ### `iframe-focusable-content`
 
 **Frames with tabindex="-1" must not contain focusable content**
@@ -2345,6 +2477,12 @@ Other images are not asked about: whether an image holds text is in its pixels, 
 | `IMAGE_BUTTON_TEXT_REVIEW` | cantTell | An &lt;input type="image"&gt; draws its button as an image; a person checks whether the image holds text that could be real text. | WCAG 1.4.5 (not settled); G140; C22; ACT 0va7u6 |
 | `SVG_IMAGE_TEXT_REVIEW` | cantTell | An &lt;img&gt; shows an SVG whose markup holds &lt;text&gt;, drawn as part of the image; a person checks whether that text could be real text. | WCAG 1.4.5 (not settled); G140; C22; ACT 0va7u6 |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `imageOfText` | The image shows text that could be real text. | People who enlarge text or change its colours or spacing can't do so for this text, and it blurs when zoomed, though it can still be read. |
+
 ### `image-redundant-alt`
 
 **Image alt text must not duplicate adjacent visible text**
@@ -2367,11 +2505,17 @@ Checks that an &lt;img&gt; alt text is not identical to other visible text alrea
 |---|---|---|---|
 | `IMAGE_ALT_REDUNDANT` | cantTell | An image's alt text repeats the visible text next to it in the same parent, so the same words may be read twice. It leans fail when the image has no role="none" or "presentation": the page states the repetition, and a best practice never fails. | HTML img alt (best practice); H2 (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `repeated` | The image's alt text repeats the text beside it. | Screen reader users hear the same words twice: tedious, but nothing is lost. |
+
 ### `img-alt-decorative`
 
 **Excluded &lt;img&gt;/&lt;canvas&gt;/&lt;svg&gt; must be decorative (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity critical
 
 Flags &lt;img&gt;, &lt;canvas&gt; and &lt;svg&gt; elements excluded from the accessibility tree (aria-hidden, role="none"/"presentation", empty alt, or an unlabeled svg/canvas) for human review that they are purely decorative.
 
@@ -2393,6 +2537,13 @@ Flags &lt;img&gt;, &lt;canvas&gt; and &lt;svg&gt; elements excluded from the acc
 |---|---|---|---|
 | `EXCLUDED_ELEMENT_REVIEW` | cantTell | A visible image, &lt;svg&gt; or &lt;canvas&gt; is hidden from assistive technology, and a person checks that it is purely decorative. It leans pass when the element is 2 px or less wide or high, or is an &lt;img&gt; whose file is named as a spacer (spacer.gif, blank.png, 1x1.gif). | WCAG 1.1.1 (not settled); H67; ACT e88epe |
 | `IMAGE_ONLY_CONTROL_CONTENT` | cantTell | An image hidden from assistive technology is the only content of a link or button, so the control gets no name from it. It leans fail: the control has no author name either (aria-label, aria-labelledby, title or label), so nothing in it names it. | WCAG 1.1.1 (not settled); F89; ACT e88epe |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDecorative` | The image hidden from assistive technology conveys information. | A screen reader user misses what the image conveys, and can only learn it from someone who sees it. |
+| critical | `controlUnnamed` | The hidden image is the only content of a link or button that has no other name. | A screen reader user is not told what the link or button does, so can't choose to use it. |
 
 ### `img-alt-present`
 
@@ -2422,7 +2573,7 @@ Checks that &lt;img&gt; elements provide an alt attribute to support a text alte
 
 **&lt;img&gt; alt text must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;img&gt; elements with non-empty alt text for human review of appropriateness, and says when the alt looks like a file name, a web address, a placeholder, an "image of" opening or is very long.
 
@@ -2445,11 +2596,17 @@ Flags &lt;img&gt; elements with non-empty alt text for human review of appropria
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An &lt;img&gt; has non-empty alt text, and a person checks that it conveys what the image shows. It leans fail when the alt is a file name, a web address or a placeholder word (`altSignal`). | WCAG 1.1.1 (not settled); H37; ACT qt1vmo |
 | `IMAGE_ONLY_CONTROL_CONTENT` | cantTell | The image is the only content of a link or button, so its alt text is the control's name and should say what the control does. It leans fail when the alt is a file name or a placeholder word. | WCAG 1.1.1 (not settled); H30; ACT qt1vmo |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notEquivalent` | The alt text does not convey what the image shows or, for an image that is a link's or button's only content, what the control does. | A screen reader user does not get what the image conveys, or what the control does, and can only learn it from someone who sees it. |
+
 ### `input-image-alt-decorative`
 
 **&lt;input type="image"&gt; with alt="" must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;input type="image"&gt; elements with empty alt for human review (usually not appropriate for functional controls).
 
@@ -2466,6 +2623,12 @@ Flags &lt;input type="image"&gt; elements with empty alt for human review (usual
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `NAME_FROM_ELSEWHERE_REVIEW` | cantTell | An image button has alt="" but takes a name from aria-label, aria-labelledby or title, and a person checks that the name says what the button does. It leans fail when that name is a file name, a web address or a placeholder word. | WCAG 1.1.1 (not settled); H36; HTML-AAM input type=image |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The image button's name, from aria-label, aria-labelledby or title, does not say what the button does. | A screen reader user can't tell what the button does without trying it. |
 
 ### `input-image-alt-present`
 
@@ -2498,7 +2661,7 @@ Checks that &lt;input type="image"&gt; elements provide an alt attribute to supp
 
 **&lt;input type="image"&gt; text alternative must be appropriate (manual review)**
 
-manual · WCAG 1.1.1 (A) · confidence medium · default severity minor
+manual · WCAG 1.1.1 (A) · confidence medium · default severity serious
 
 Flags &lt;input type="image"&gt; elements with a non-empty text alternative (alt, aria-label, aria-labelledby or title) for human review of appropriateness. Says when the name looks like a file name, a web address, a placeholder, an "image of" opening or is very long.
 
@@ -2519,6 +2682,12 @@ Flags &lt;input type="image"&gt; elements with a non-empty text alternative (alt
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TEXT_ALTERNATIVE_REVIEW` | cantTell | An image button has a text alternative, and a person checks that it says what the button does. It leans fail when the name is a file name, a web address or a placeholder word. | WCAG 1.1.1 (not settled); H36 |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| serious | `notDescriptive` | The image button's text alternative does not say what the button does. | A screen reader user can't tell what the button does without trying it. |
 
 ### `invalid-field-error-message`
 
@@ -2600,6 +2769,12 @@ Either way the label labels nothing. Check which control it was meant for: that 
 | `LABEL_FOR_NOT_LABELABLE` | cantTell | The label's for attribute names an element that cannot be labelled, so the label labels nothing. It leans fail: the page states it. | HTML labeled control (best practice) |
 | `LABEL_FOR_TARGET_MISSING` | cantTell | The label's for attribute names no element in its tree, so the label labels nothing. It leans fail: the page states it. | HTML labeled control (best practice) |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `labelsNothing` | The label's for attribute names no element, or one that can't be labelled. | Clicking the label focuses nothing; whether a field is left without a name is graded by the rules that check names. |
+
 ### `label-in-name`
 
 **Label in Name: accessible name contains visible text**
@@ -2649,6 +2824,12 @@ Deprecated since 1.10.0 and always notApplicable: a form control labelled only b
 
 **Expectation.** None. The case it reported, a form control whose only label is its title attribute, is reported by form-control-programmatic-label-quality (label_from_title_primary), which also covers placeholder-only labels, under SC 3.3.2. Every finding this rule made was a second report of one that rule makes for the same element.
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `retired` | Never: the rule is deprecated and reports nothing; form-control-programmatic-label-quality reports a field labelled only by its title. | A rule that reports nothing has no finding to grade. |
+
 ### `landmark-banner-is-top-level`
 
 **Banner landmark must be top-level**
@@ -2670,6 +2851,12 @@ Checks that the banner landmark (role="banner" or a non-nested &lt;header&gt;) i
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_BANNER_NOT_TOP_LEVEL` | cantTell | A banner landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 banner role (best practice); HTML-AAM header element |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The banner landmark is inside another landmark. | Screen reader users can still reach it by landmark; it is only listed in an unexpected place. |
 
 ### `landmark-complementary-is-top-level`
 
@@ -2693,6 +2880,12 @@ Checks that the complementary landmark (role="complementary" or an &lt;aside&gt;
 |---|---|---|---|
 | `LANDMARK_COMPLEMENTARY_NOT_TOP_LEVEL` | cantTell | A complementary landmark sits inside another landmark instead of at the top level of the page. | WAI-ARIA 1.2 complementary role (best practice); HTML-AAM aside element |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The complementary landmark is inside another landmark. | Screen reader users can still reach it by landmark; it is only listed in an unexpected place. |
+
 ### `landmark-contentinfo-is-top-level`
 
 **Contentinfo landmark must be top-level**
@@ -2714,6 +2907,12 @@ Checks that the contentinfo landmark (role="contentinfo" or a non-nested &lt;foo
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_CONTENTINFO_NOT_TOP_LEVEL` | cantTell | A contentinfo landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 contentinfo role (best practice); HTML-AAM footer element |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The contentinfo landmark is inside another landmark. | Screen reader users can still reach it by landmark; it is only listed in an unexpected place. |
 
 ### `landmark-main-is-top-level`
 
@@ -2737,6 +2936,12 @@ Checks that the main landmark (role="main" or &lt;main&gt;) is not nested inside
 |---|---|---|---|
 | `LANDMARK_MAIN_NOT_TOP_LEVEL` | cantTell | A main landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 main role (best practice); HTML-AAM main element |
 
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `nested` | The main landmark is inside another landmark. | Screen reader users can still jump to the main content; it is only listed in an unexpected place. |
+
 ### `landmark-no-duplicate-banner`
 
 **Page must not have more than one banner landmark**
@@ -2759,6 +2964,12 @@ Checks that at most one banner landmark (role="banner" or a non-nested &lt;heade
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `LANDMARK_DUPLICATE_BANNER` | cantTell | The page exposes more than one banner landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 banner role (SHOULD) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| minor | `duplicate` | The page has more than one banner landmark. | Screen reader users looking for the banner find more than one and have to tell them apart: a small detour. |
 
 ### `landmark-no-duplicate-contentinfo`
 

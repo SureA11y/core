@@ -395,26 +395,14 @@ function validateMarginDeclaration(meta, runFilePath) {
 // is translated through its i18n keys, whose English must be the text the
 // meta gives, so the catalog, the docs and the findings say the same; and
 // each key appears in the source outside the meta, or nothing gives it.
-// Every rule declares how its findings are graded (meta.severities), save
-// those scripts/data/severities-pending.json still lists. A rule with one
+// Every rule declares how its findings are graded (meta.severities). A rule with one
 // criterion gives it to every finding; one with several names a finding's in
 // severityBasis, or lists the reason codes each covers, all its failing and
 // undecided codes covered.
-const SEVERITIES_PENDING = new Set(
-  JSON.parse(fs.readFileSync(path.join(__dirname, 'data/severities-pending.json'), 'utf8')).rules
-);
-function validateSeverities(meta, enDict, runFilePath, ruleId) {
-  const pending = SEVERITIES_PENDING.has(ruleId);
-  if (!meta || meta.severities === undefined) {
-    assert.ok(
-      pending,
-      'meta.severities is required: the criteria for the severity of each finding'
-    );
-    return;
-  }
+function validateSeverities(meta, enDict, runFilePath) {
   assert.ok(
-    !pending,
-    `meta.severities is declared: remove ${ruleId} from scripts/data/severities-pending.json`
+    meta && meta.severities !== undefined,
+    'meta.severities is required: the criteria for the severity of each finding'
   );
   const list = meta.severities;
   assert.ok(Array.isArray(list) && list.length, 'meta.severities must be a non-empty array');
@@ -1027,7 +1015,7 @@ function main() {
   validateUncertaintyCodes(codePath);
   validateDeclaredReasonCodes(mod.meta, codePath);
   validateMarginDeclaration(mod.meta, codePath);
-  validateSeverities(mod.meta, enDict, codePath, mod.id);
+  validateSeverities(mod.meta, enDict, codePath);
 
   // Runtime validation via engine
   const RULE_ID = mod.id;

@@ -3,8 +3,7 @@
 /**
  * Every failing or undecided finding the rules give on their fixtures carries
  * a severity and the criterion it meets, and no result notes a reason code
- * or key its rule's meta.severities leaves out. Rules still listed in
- * scripts/data/severities-pending.json are left out.
+ * or key its rule's meta.severities leaves out.
  */
 
 const test = require('node:test');
@@ -15,11 +14,6 @@ const { chromium } = require('playwright');
 const { addBundle } = require('./helpers/browserBundle');
 
 const FIXTURES = path.join(__dirname, 'fixtures');
-const pending = new Set(
-  JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'scripts/data/severities-pending.json'), 'utf8')
-  ).rules
-);
 
 test('every graded finding on the fixtures names its criterion', { timeout: 600000 }, async () => {
   const browser = await chromium.launch();
@@ -35,7 +29,6 @@ test('every graded finding on the fixtures names its criterion', { timeout: 6000
           window.a11ycore.runa11yCoreInPage(null, null, {}, null)
         );
         for (const check of result.checksResults) {
-          if (pending.has(check.ruleId)) continue;
           if (
             /No criterion of the rule covers|which its meta\.severities does not list/.test(
               check.error || ''

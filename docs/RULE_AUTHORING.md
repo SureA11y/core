@@ -282,7 +282,7 @@ reasonCodes: ['TEXT_CLIPPED', 'TEXT_CLIPPED_MOVING', 'TEXT_CLIPPED_PARTLY', 'TEX
 
 #### `meta.severities`
 
-Required (`npm run validate:rules`; `scripts/data/severities-pending.json` lists the rules not yet done). Says how the rule's findings are graded: the severities a finding can have, when, and why. A rule whose findings are all equally bad declares one criterion, which every finding takes; one whose harm depends on what it found, as how much text a box cuts off does, declares several. Its `defaultSeverity` is the highest it declares.
+Required (`npm run validate:rules`). Says how the rule's findings are graded: the severities a finding can have, when, and why. A rule whose findings are all equally bad declares one criterion, which every finding takes; one whose harm depends on what it found, as how much text a box cuts off does, declares several. Its `defaultSeverity` is the highest it declares.
 
 ```js
 severities: [

@@ -411,6 +411,24 @@ function generateCore(
 
   const defs = toCheckDefs(mods, { helpUrl: helpUrlOf });
 
+  // The page's copy leaves out a criterion's English text where the built-in
+  // English dictionary holds it under its key: t() reads it from there.
+  const enMessages = (i18nAll && i18nAll.en) || {};
+  const inPageDefs = defs.map((d) =>
+    !Array.isArray(d.severities)
+      ? d
+      : {
+          ...d,
+          severities: d.severities.map((g) => {
+            const keys = g.i18n || {};
+            const out = { ...g };
+            if (keys.whenKey && enMessages[keys.whenKey] === g.when) delete out.when;
+            if (keys.whyKey && enMessages[keys.whyKey] === g.why) delete out.why;
+            return out;
+          })
+        }
+  );
+
   const COMPOSITE_RULES = Array.isArray(compositeRulesCatalog) ? compositeRulesCatalog : [];
 
   // The catalog's data besides the rules and rollups: what the shared runtime
@@ -3022,7 +3040,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly${loa
   // The catalog built in: the rules (data only), their code, the rollups, and
   // the rest of the data the shared runtime below reads.
   const BUILT_IN_CATALOG = {
-    checkDefs: ${jsStringify(defs)},
+    checkDefs: ${jsStringify(inPageDefs)},
     composites: ${jsStringify(COMPOSITE_RULES)},
     impls: {
 ${implEntriesInPage.join(',\n')}
