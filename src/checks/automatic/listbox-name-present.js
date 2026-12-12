@@ -58,6 +58,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'nameMissing',
+      when: 'The list box has no accessible name, or its name could not be read.',
+      why: "Screen reader users can't tell what the list box asks them to choose without working it out from what is around it, and speech input users can't call it by name.",
+      i18n: {
+        whenKey: 'listboxNamePresent_severity_nameMissing_when',
+        whyKey: 'listboxNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

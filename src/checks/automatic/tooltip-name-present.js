@@ -75,7 +75,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'nameMissing',
+      when: 'The tooltip has no accessible name, or its name could not be read.',
+      why: 'Screen reader users miss the extra information the tooltip gives, though the control it belongs to stays usable.',
+      i18n: {
+        whenKey: 'tooltipNamePresent_severity_nameMissing_when',
+        whyKey: 'tooltipNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

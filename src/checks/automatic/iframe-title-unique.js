@@ -60,6 +60,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'titleShared',
+      when: 'Frames share the same title.',
+      why: "Screen reader users can't tell the frames apart by name, and must enter each and read its content to find the one they want.",
+      i18n: {
+        whenKey: 'iframeTitleUnique_severity_titleShared_when',
+        whyKey: 'iframeTitleUnique_severity_titleShared_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

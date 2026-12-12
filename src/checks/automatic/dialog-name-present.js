@@ -65,7 +65,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'nameMissing',
+      when: 'The dialog or alert dialog has no accessible name, or its name could not be read.',
+      why: 'Screen reader users hear that a dialog opened but not what it is about, and must read its content to find out.',
+      i18n: {
+        whenKey: 'dialogNamePresent_severity_nameMissing_when',
+        whyKey: 'dialogNamePresent_severity_nameMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
