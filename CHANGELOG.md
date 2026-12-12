@@ -4,6 +4,13 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- **Under jsdom 31, results match a browser's**: jsdom 31 computes `var()`, `em`, `calc()`, font-size keywords and flex items as a browser does, and applies `@layer`, `@supports` and `@media` itself. The engine now leaves those rules to it (Tailwind's `hidden md:block` was taken as hidden), reads jsdom 31's own default styles (link color, underlines, form-control backgrounds and borders, `box-shadow`, inline `svg` overflow) as its models expect, warms inherited values on very deep pages, and follows an `@import` in `engineOptions.styleSheetTexts` that jsdom 31 drops. Under jsdom 29 nothing changes. A scan under jsdom 31 also takes far less time: the core-perf composite page went from 56 s to 6.7 s.
+- **`liveRegionHookScript({ early: true })` watches a parsed document from the start**: jsdom 31 fires `load` a task later than jsdom 29, and the hook took the changes before it as the page's starting state.
+- **`contrast.rootCanvasFallback` is not refused in a window that computes no style** (a closed one): a named color there can't be checked, and is taken as given.
+- **`engine.incomplete.timeBudgetMs` is the scan's budget** when the rules run out of time after `runa11yCoreInPageAsync` fetched the page's style sheets, not what was left of it.
+
 ## [1.20.0] - 2026-12-12
 
 ### Added
