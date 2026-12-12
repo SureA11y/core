@@ -1,4 +1,0 @@
-{
-  "$comment": "Rules that do not yet declare meta.severities. scripts/validate-rule.js fails for a rule listed here that declares them, and for one missing from here that does not. Empty before a release.",
-  "rules": []
-}
