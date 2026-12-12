@@ -179,6 +179,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'childNotAllowed',
+      when: 'A container role owns a child that is not one of the roles it may own, with or without a role of its own.',
+      why: "A screen reader user may get a wrong count or lose the group's structure, though each item's content stays reachable.",
+      i18n: {
+        whenKey: 'ariaProhibitedChildren_severity_childNotAllowed_when',
+        whyKey: 'ariaProhibitedChildren_severity_childNotAllowed_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'medium',

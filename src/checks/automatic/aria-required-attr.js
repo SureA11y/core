@@ -123,6 +123,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'stateMissing',
+      when: "An element's role requires a state or property that the element does not have, or that could not be read.",
+      why: 'A screen reader user is given no state, or a default that may be wrong, so cannot tell, for example, whether a checkbox is checked without considerable effort.',
+      i18n: {
+        whenKey: 'ariaRequiredAttr_severity_stateMissing_when',
+        whyKey: 'ariaRequiredAttr_severity_stateMissing_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

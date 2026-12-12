@@ -779,3 +779,31 @@ test(`${RULE_ID}: aria-colindextext and aria-rowindextext are allowed on cells a
   );
   assert.strictEqual(rule.occurrences.length, 1);
 });
+
+test(`${RULE_ID}: an unsupported attribute is moderate, a deprecated one minor`, () => {
+  const html = `<!doctype html><html><body>
+    <div role="radio" aria-checked="true" aria-valuenow="1" aria-invalid="false"></div>
+    <input type="color" aria-label="c" aria-checked="true">
+  </body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 3, maxOccurrences: 3 });
+  const graded = rule.occurrences
+    .map((o) => [o.data.details.reasonCode, o.severity, o.severityBasis.key])
+    .sort();
+  assert.deepEqual(graded, [
+    ['ARIA_ATTR_DEPRECATED', 'minor', 'deprecated'],
+    ['ARIA_ATTR_NOT_ALLOWED', 'moderate', 'notSupported'],
+    ['ARIA_ATTR_NOT_ALLOWED_ROLELESS', 'moderate', 'notSupported']
+  ]);
+  assert.equal(rule.severity, 'moderate');
+});
+
+test(`${RULE_ID}: a page with only deprecated attributes is minor`, () => {
+  const html = `<!doctype html><html><body><div role="heading" aria-level="2" aria-invalid="true">h</div></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 1,
+    maxOccurrences: 1
+  });
+  assert.equal(rule.occurrences[0].severity, 'minor');
+  assert.equal(rule.severity, 'minor');
+});

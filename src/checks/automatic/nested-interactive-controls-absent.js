@@ -123,6 +123,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'nestedControl',
+      when: 'An interactive control contains another control that can take focus, such as a button inside a link.',
+      why: 'The inner control may be announced with no role, or only as part of the outer one, so a screen reader user may not know it is there or what it does.',
+      i18n: {
+        whenKey: 'nestedInteractiveControlsAbsent_severity_nestedControl_when',
+        whyKey: 'nestedInteractiveControlsAbsent_severity_nestedControl_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

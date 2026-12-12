@@ -177,6 +177,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'valueInvalid',
+      when: 'An aria-* attribute whose value is not valid, is out of range, refers to no element, or names a popup or active element that does not match.',
+      why: "Assistive technology gets no value or a wrong one, so a screen reader user may not learn a control's state, value or related content without considerable effort.",
+      i18n: {
+        whenKey: 'ariaValidAttrValue_severity_valueInvalid_when',
+        whyKey: 'ariaValidAttrValue_severity_valueInvalid_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

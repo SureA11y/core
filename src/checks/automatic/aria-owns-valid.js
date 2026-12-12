@@ -76,7 +76,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'serious',
+  defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'ownershipLost',
+      when: 'An element is named in two or more aria-owns, or an aria-owns names its own element or an ancestor of it.',
+      why: 'The browser drops the stated ownership, so a screen reader user meets the element under another parent than the one meant, though its content stays reachable.',
+      i18n: {
+        whenKey: 'ariaOwnsValid_severity_ownershipLost_when',
+        whyKey: 'ariaOwnsValid_severity_ownershipLost_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',

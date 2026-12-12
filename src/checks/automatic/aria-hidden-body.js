@@ -63,6 +63,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'critical',
+  severities: [
+    {
+      severity: 'critical',
+      key: 'pageHidden',
+      when: 'The <body> or <html> element has aria-hidden="true".',
+      why: 'The whole page is hidden from assistive technology, so a screen reader user cannot perceive any of its content.',
+      i18n: {
+        whenKey: 'ariaHiddenBody_severity_pageHidden_when',
+        whyKey: 'ariaHiddenBody_severity_pageHidden_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',
