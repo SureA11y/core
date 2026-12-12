@@ -24,8 +24,11 @@ function page(html) {
 }
 
 // What a named control or image does to `obj.name`, as an own property.
+// Where the document already exposes its named element under the name
+// (jsdom 31 does), that is the override.
 function override(obj, name, value) {
-  Object.defineProperty(obj, name, { value, configurable: true });
+  if (Reflect.defineProperty(obj, name, { value, configurable: true })) return;
+  assert.equal(obj[name], value);
 }
 
 test('a getter reads the prototype, not a property the object has itself', () => {

@@ -3524,7 +3524,8 @@ function refuseCatalogOptions(eo, runOnly) {
         dom.appendChild(probe, span);
         const computed = dom.defaultView(document).getComputedStyle(span).color;
         dom.removeChild(probe, span);
-        return computed;
+        // A page that computes nothing (a closed window) can't tell.
+        return computed || null;
       }
     : null;
   const view = probe ? dom.defaultView(document) : null;

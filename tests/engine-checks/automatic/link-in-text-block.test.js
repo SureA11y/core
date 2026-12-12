@@ -1091,12 +1091,15 @@ test(`${RULE_ID}: an underline on the link's content sets it apart under jsdom t
 // under jsdom where that differs (link-in-text-block-chromium.test.js runs
 // them there).
 const ROUND_11_UNDERLINE_CASES = require('./link-in-text-block-round-11-cases.js');
+const { COMPUTES_LIKE_BROWSER } = require('../../helpers/jsdom-version.js');
 
+// jsdom 31 substitutes var() as Chromium does, so it gives Chromium's outcome.
 for (const [label, head, body, chromium, jsdom = chromium] of ROUND_11_UNDERLINE_CASES) {
   test(`${RULE_ID}: ${label}, under jsdom (round 11)`, () => {
     const html = `<!doctype html><html lang="en"><head><title>t</title>${head}</head><body><main>${body}</main></body></html>`;
     const r = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-    assert.equal(r.checksResults.find((c) => c.ruleId === RULE_ID).outcome, jsdom);
+    const want = COMPUTES_LIKE_BROWSER ? chromium : jsdom;
+    assert.equal(r.checksResults.find((c) => c.ruleId === RULE_ID).outcome, want);
   });
 }
 

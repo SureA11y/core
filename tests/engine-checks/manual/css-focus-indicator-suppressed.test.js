@@ -11,6 +11,7 @@ const {
   createDom,
   runa11yCoreOnDom
 } = require('../../helpers/runDomRulesOnHtml.js');
+const { COMPUTES_LIKE_BROWSER } = require('../../helpers/jsdom-version.js');
 
 const RULE_ID = 'css-focus-indicator-suppressed';
 
@@ -227,7 +228,8 @@ test(`${RULE_ID}: a focus pseudo inside :is() or :where() is a focus rule (round
     'a:is(:focus){outline:none}',
     'a:where(:focus){outline:none}',
     'a:is(:focus,:hover){outline:none}',
-    'a:matches(:focus){outline:none}',
+    // jsdom 31 drops :matches() as an invalid selector, as Chromium does.
+    ...(COMPUTES_LIKE_BROWSER ? [] : ['a:matches(:focus){outline:none}']),
     ':is(a, button):is(:focus){outline:none}',
     'nav :is(.menu :focus){outline:none}'
   ]) {

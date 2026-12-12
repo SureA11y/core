@@ -64,6 +64,7 @@ function patchComputedStyleDefaults(dom) {
     return new Proxy(cs, {
       get(target, prop) {
         const v = target[prop];
+        if (typeof v === 'function') return v.bind(target);
 
         if (v == null || v === '') {
           // Visibility eligibility defaults

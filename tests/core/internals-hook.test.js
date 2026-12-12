@@ -19,8 +19,8 @@ const { createDom, runa11yCoreOnDom } = require('../helpers/runDomRulesOnHtml');
 const KEY = Symbol.for('surea11y.internals');
 
 // Runs the script with `global` as its global object.
-function install(global) {
-  new Function('globalThis', internalsHookScript())(global);
+function install(global, options) {
+  new Function('globalThis', internalsHookScript(options))(global);
 }
 
 // A realm with an HTMLElement whose attachInternals returns a fresh object,
@@ -185,7 +185,8 @@ function privateCheckbox(registry) {
     '<!doctype html><html lang="en"><head><title>t</title></head><body><main><x-check role="checkbox"></x-check></main></body></html>'
   );
   const w = dom.window;
-  if (registry === 'hook') install(w);
+  // Installed once the document is parsed and before the element is defined.
+  if (registry === 'hook') install(w, { early: true });
   else if (registry) Object.defineProperty(w, KEY, { value: registry(w) });
   w.customElements.define(
     'x-check',

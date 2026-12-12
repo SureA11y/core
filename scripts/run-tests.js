@@ -30,7 +30,8 @@ const profilesDir = path.join(rootDir, 'profiles');
 // An argument that names a file or folder narrows the run to the tests in it
 // (`node scripts/run-tests.js tests/core tests/sarif.test.js`).
 // `--test-shard=i/n` runs the i-th of n shards of about equal time, and
-// `--record-timings` writes each file's time to tests/timings.json. Any other
+// `--record-timings` writes each file's time to tests/timings.json, and
+// `--jsdom=29` runs them on jsdom 29 (tests/helpers/use-jsdom-29.js). Any other
 // argument (e.g. from `npm run test:coverage`) is forwarded as a Node flag
 // ahead of `--test`.
 const TIMINGS_PATH = path.join(__dirname, '../tests/timings.json');
@@ -38,7 +39,12 @@ const nodeFlags = [];
 const paths = [];
 let shard = null;
 let recordTimings = false;
+let jsdomPreload = null;
 for (const arg of process.argv.slice(2)) {
+  if (arg === '--jsdom=29') {
+    jsdomPreload = path.join(__dirname, '../tests/helpers/use-jsdom-29.js');
+    continue;
+  }
   const shardMatch = /^--test-shard=(\d+)\/(\d+)$/.exec(arg);
   if (shardMatch) {
     shard = { index: Number(shardMatch[1]), total: Number(shardMatch[2]) };
@@ -140,7 +146,13 @@ const sampleEngine = buildSampleEngine();
 
 const result = spawnSync(process.execPath, [...nodeFlags, ...reporterFlags, '--test', ...ordered], {
   stdio: 'inherit',
-  env: { ...process.env, SUREA11Y_SAMPLE_ENGINE: sampleEngine }
+  env: {
+    ...process.env,
+    SUREA11Y_SAMPLE_ENGINE: sampleEngine,
+    ...(jsdomPreload
+      ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${jsdomPreload}`.trim() }
+      : {})
+  }
 });
 rmSync(sampleEngine, { recursive: true, force: true });
 

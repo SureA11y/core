@@ -567,7 +567,31 @@ function createDomHelpers(opts) {
   const __WARM_UP_DEPTH = 100;
   const __warmedByProp = new Map();
   const __styleKeyIsProperty = new Map();
+  // An engine with the current CSS object model (a browser, jsdom 31):
+  // it applies @layer, @supports and @media, and has a browser's own style
+  // sheet. jsdom 29 has neither.
+  const __currentCssomByDoc = new WeakMap();
+  function __currentCssom(node) {
+    let doc = null;
+    try {
+      doc = dom.nodeType(node) === 9 ? node : dom.ownerDocument(node);
+    } catch {}
+    if (!doc) return false;
+    let has = __currentCssomByDoc.get(doc);
+    if (has === undefined) {
+      const view = window || dom.defaultView(doc);
+      has = !!view && typeof view.CSSStartingStyleRule === 'function';
+      __currentCssomByDoc.set(doc, has);
+    }
+    return has;
+  }
+  // Inherited properties others are computed from (system colors from
+  // color-scheme, em from font-size, logical sides from the writing mode),
+  // warmed first: jsdom 31 resolves them on each element read.
+  const __WARM_UP_BASE = ['writing-mode', 'direction', 'color-scheme', 'font-size', 'color'];
   function warmInheritedUp(el, prop) {
+    if (!__WARM_UP_BASE.includes(prop) && __currentCssom(el))
+      for (const base of __WARM_UP_BASE) warmInheritedUp(el, base);
     let warmed = __warmedByProp.get(prop);
     if (!warmed) __warmedByProp.set(prop, (warmed = new WeakSet()));
     if (warmed.has(el)) return;
@@ -860,7 +884,9 @@ function createDomHelpers(opts) {
   const __revertedColorEls = new WeakSet();
   function __revertedColor(el, cs, raw, tag, html) {
     const keyword = raw === 'revert' || raw === 'revert-layer';
-    if (!keyword && raw !== 'rgba(0, 0, 0, 0)') return null;
+    // jsdom 31 resolves the keyword itself, without the page's hints.
+    if (!keyword && raw !== 'rgba(0, 0, 0, 0)' && !(__currentCssom(el) && __treeHasHints(el)))
+      return null;
     const own = __authorDecl(el, 'color');
     const parent = __flatParentElement(el);
     let value = null;
@@ -909,6 +935,123 @@ function createDomHelpers(opts) {
     const fallback = one(m[4].trim());
     return fallback ? `${ref} ${fallback}` : null;
   }
+  // Values jsdom 31's own style sheet gives that differ from Chromium's and
+  // from jsdom 29's, which the emulation models are built on: each applies
+  // only where no author declaration sets the property.
+  const __JSDOM_LINK_TEXT = 'rgb(0, 0, 255)';
+  const __CHROMIUM_LINK_TEXT = 'rgb(0, 0, 238)';
+  const __LINK_COLOR_PROPS = [
+    ['-webkit-text-fill-color', 'webkitTextFillColor'],
+    ['-webkit-text-stroke-color', 'webkitTextStrokeColor'],
+    ['text-decoration-color', 'textDecorationColor'],
+    ['text-emphasis-color', 'textEmphasisColor'],
+    ['outline-color', 'outlineColor'],
+    ['caret-color', 'caretColor'],
+    ['column-rule-color', 'columnRuleColor'],
+    ['border-top-color', 'borderTopColor'],
+    ['border-right-color', 'borderRightColor'],
+    ['border-bottom-color', 'borderBottomColor'],
+    ['border-left-color', 'borderLeftColor']
+  ];
+  const __CONTROL_TAGS = new Set(['button', 'input', 'select', 'textarea']);
+  const __UA_LINE_TAGS = new Set(['a', 'area', 'u', 'ins', 'del', 's', 'strike']);
+  const __UA_COLOR_KEYWORDS = new Set([null, 'revert', 'revert-layer']);
+  const __UA_COLORED_TAGS = new Set(['mark', 'button', 'input', 'select', 'textarea']);
+  // Whether el's color is the browser's link color: in a link, with no
+  // author color between it and the link but one that takes it back.
+  function __uaLinkColored(el, html) {
+    if (!html) return false;
+    for (let cur = el, i = 0; cur && i < 10000; cur = __flatParentElement(cur), i++) {
+      const t = String(dom.localName(cur) || '').toLowerCase();
+      const decl = __authorDecl(cur, 'color');
+      const isLink = (t === 'a' || t === 'area') && dom.hasAttribute(cur, 'href');
+      if (isLink) return __UA_COLOR_KEYWORDS.has(decl);
+      if (decl === undefined) return false;
+      // revert on an element the browser's sheet doesn't color inherits.
+      const reverts = (decl === 'revert' || decl === 'revert-layer') && !__UA_COLORED_TAGS.has(t);
+      if (decl !== null && !__INHERIT_KEYWORDS.has(decl) && !reverts) return false;
+    }
+    return false;
+  }
+  function __noAuthor(el, ...props) {
+    for (const prop of props) if (__authorDecl(el, prop) !== null) return false;
+    return __authorDecl(el, 'all') === null;
+  }
+  function __jsdomUaFixes(el, cs, tag, html, rawColor, revertedColor, set) {
+    if (!revertedColor && rawColor === __JSDOM_LINK_TEXT && __uaLinkColored(el, html)) {
+      const doc = dom.ownerDocument(el);
+      const body = doc ? dom.body(doc) : null;
+      if (!(body && dom.hasAttribute(body, 'link'))) {
+        set('color', __CHROMIUM_LINK_TEXT);
+        for (const [prop, camel] of __LINK_COLOR_PROPS) {
+          if (String(cs[camel] || cs.getPropertyValue?.(prop) || '').trim() !== __JSDOM_LINK_TEXT)
+            continue;
+          set(prop, __CHROMIUM_LINK_TEXT);
+          set(camel, __CHROMIUM_LINK_TEXT);
+        }
+      }
+    }
+    // An empty shadow list, which jsdom 31 computes as its color and none.
+    const shadow = String(cs.boxShadow || '').trim();
+    if (shadow !== 'none' && /(^|\s)none(\s|$)/i.test(shadow) && !shadow.includes(',')) {
+      set('box-shadow', 'none');
+      set('boxShadow', 'none');
+    }
+    // Lines from the browser's sheet (links, <u>, <del>…), which the
+    // emulation reads from the element itself.
+    const line = String(cs.textDecorationLine || '')
+      .trim()
+      .toLowerCase();
+    if (
+      html &&
+      line &&
+      line !== 'none' &&
+      __UA_LINE_TAGS.has(tag) &&
+      __noAuthor(el, 'text-decoration-line', 'text-decoration')
+    ) {
+      set('text-decoration-line', 'none');
+      set('textDecorationLine', 'none');
+    }
+    // A form control's own background and border, which the emulation
+    // paints from its model of the browser.
+    if (html && __CONTROL_TAGS.has(tag)) {
+      const bg = String(cs.backgroundColor || '').trim();
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && __noAuthor(el, 'background-color', 'background')) {
+        set('background-color', 'rgba(0, 0, 0, 0)');
+        set('backgroundColor', 'rgba(0, 0, 0, 0)');
+      }
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+        const camel = 'border' + side + 'Color';
+        const prop = 'border-' + side.toLowerCase() + '-color';
+        const value = String(cs[camel] || '').trim();
+        if (
+          value &&
+          value !== String(cs.color || '').trim() &&
+          __noAuthor(el, prop, 'border-color', 'border', 'border-' + side.toLowerCase())
+        ) {
+          set(prop, String(cs.color || ''));
+          set(camel, String(cs.color || ''));
+        }
+      }
+    }
+    // An inline <svg>, which jsdom 31 clips as the browser's sheet says
+    // and the emulation lets overflow.
+    if (
+      tag === 'svg' &&
+      dom.namespaceURI(el) === 'http://www.w3.org/2000/svg' &&
+      String(cs.overflowX || '').trim() === 'hidden' &&
+      __noAuthor(el, 'overflow', 'overflow-x', 'overflow-y')
+    ) {
+      for (const [prop, camel] of [
+        ['overflow', 'overflow'],
+        ['overflow-x', 'overflowX'],
+        ['overflow-y', 'overflowY']
+      ]) {
+        set(prop, 'visible');
+        set(camel, 'visible');
+      }
+    }
+  }
   function __jsdomStyleFixesOf(el, cs) {
     let out = null;
     const set = (prop, value) => {
@@ -930,6 +1073,7 @@ function createDomHelpers(opts) {
       set('-webkit-text-fill-color', revertedColor);
       set('webkitTextFillColor', revertedColor);
     }
+    if (__currentCssom(el)) __jsdomUaFixes(el, cs, tag, html, rawColor, revertedColor, set);
 
     // overflow
     const lx = norm(cs.overflowX);
@@ -8882,6 +9026,14 @@ function createDomHelpers(opts) {
   // where a browser computed the value, or nothing declares one.
   // A style sheet's text parsed apart from the page, as cssRulesOf parses a
   // supplied one; null where it can't be.
+  function __hasImportRule(list) {
+    for (let i = 0; i < ((list && list.length) || 0); i++) {
+      const r = list[i];
+      if (r && (r.type === 3 || (r.constructor && r.constructor.name) === 'CSSImportRule'))
+        return true;
+    }
+    return false;
+  }
   function __parsedRulesOf(text) {
     try {
       const view = window || (document && dom.defaultView(document));
@@ -9090,7 +9242,12 @@ function createDomHelpers(opts) {
     // @import rules of the sheet, which have the imported sheets.
     const walkText = (text, base, imports, layer, depth, ctx) => {
       const renamed = String(text).replace(__DECLARED_NAME_RE, '$1' + __DECLARED_PREFIX + '$2$3');
-      walk(__parsedRulesOf(renamed), layer, true, imports, base, depth, ctx);
+      const parsed = __parsedRulesOf(renamed);
+      // A parser that drops @import (jsdom 31, as a constructed sheet does
+      // in a browser): the page's own import rules, which come first.
+      if (imports && imports.length && !__hasImportRule(parsed))
+        walk(imports, layer, false, null, base, depth, ctx);
+      walk(parsed, layer, true, imports, base, depth, ctx);
     };
     const walkSheet = (sheet, layer, depth, ctx) => {
       if (!sheet || depth > 10 || !cssConditionApplies(sheet)) return;
@@ -9260,6 +9417,11 @@ function createDomHelpers(opts) {
     if (__layeredIndexByDoc.has(doc)) return __layeredIndexByDoc.get(doc);
     let out = null;
     try {
+      // Applied by the engine itself.
+      if (__currentCssom(doc)) {
+        __layeredIndexByDoc.set(doc, null);
+        return null;
+      }
       const records = declaredRules(doc).filter((r) => r.media && r.prop !== 'clip');
       if (records.some((r) => !r.jsdom)) {
         const bySelector = new Map();

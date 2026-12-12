@@ -33,6 +33,7 @@ function asJsdom26(dom) {
     return new Proxy(cs, {
       get(target, prop) {
         const value = Reflect.get(target, prop, target);
+        if (typeof value === 'function') return value.bind(target);
         if (prop === 'opacity' && value === '1') return '';
         if (prop === 'webkitTextFillColor' || prop === '-webkit-text-fill-color') return '';
         if (prop === 'color' && name === 'a' && el.hasAttribute('href') && el.parentElement)
@@ -42,7 +43,12 @@ function asJsdom26(dom) {
           if (name === 'input' || name === 'textarea') return 'initial';
           return 'canvastext';
         }
-        if (prop === 'backgroundColor' && name === 'button' && value === 'rgba(0, 0, 0, 0)')
+        // Transparent from jsdom 29, ButtonFace's value from jsdom 31.
+        if (
+          prop === 'backgroundColor' &&
+          name === 'button' &&
+          (value === 'rgba(0, 0, 0, 0)' || value === 'rgb(204, 204, 204)')
+        )
           return 'buttonface';
         return typeof value === 'function' ? value.bind(target) : value;
       }

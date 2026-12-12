@@ -74,6 +74,7 @@ function patchComputedStyleDefaults(dom) {
     return new Proxy(cs, {
       get(target, prop) {
         const v = target[prop];
+        if (typeof v === 'function') return v.bind(target);
 
         // JSDOM often returns "" for many properties; normalize key ones.
         if (v == null || v === '') {
@@ -900,9 +901,10 @@ test(`${RULE_ID}: a background image on an ancestor says which ancestor carries 
   const hero = rule.occurrences.find((o) => o.html.includes('id="title"'));
   assert.strictEqual(hero.i18n.summaryKey, 'contrastComputable_cantTell_bgImage');
   assert.strictEqual(hero.i18n.params.blockerAncestor, '<div class="hero">');
+  // jsdom 31 resolves the URL against the page's, as a browser does.
   assert.match(
     hero.summary,
-    /\(background-image=url\("hero\.jpg"\), set on its ancestor <div class="hero">\)\./
+    /\(background-image=url\("(https:\/\/example\.test\/)?hero\.jpg"\), set on its ancestor <div class="hero">\)\./
   );
   const own = rule.occurrences.find((o) => o.html.includes('id="own"'));
   assert.strictEqual(own.i18n.params.blockerAncestor, '');
@@ -936,6 +938,7 @@ test(`${RULE_ID}: a background or text color the scan can't read is quoted`, () 
         )
           return 'nonsense(2)';
         const v = target[prop];
+        if (typeof v === 'function') return v.bind(target);
         return typeof v === 'function' ? v.bind(target) : v;
       }
     });

@@ -84,7 +84,7 @@ const PAGE_BODY = `<main>
 <img src="a.png" alt="${ASTRAL.repeat(80)}">
 <button role="buton">Buy</button>
 <button aria-label="Send ${ASTRAL}">${ASTRAL}</button>
-<p style="color:#767676;background:#fff url(bg.png)">Text over an image</p>
+<p style="color:#767676;background:#fff url(https://example.test/bg.png)">Text over an image</p>
 <span class="tag">item</span>
 <ul><li>One</li><li>Two</li></ul>
 <a href="/x">Go</a>

@@ -18,6 +18,7 @@ const assert = require('node:assert/strict');
 const { runa11yCoreOnHtml } = require('../helpers/runDomRulesOnHtml.js');
 const { chromium, executablePath, skip } = require('../helpers/chromium');
 const { addBundle } = require('../helpers/browserBundle');
+const { COMPUTES_LIKE_BROWSER } = require('../helpers/jsdom-version.js');
 
 // Tailwind v4's layers, its preflight's rule for [hidden], and its utilities.
 const CSS = `@layer theme, base, components, utilities;
@@ -34,13 +35,15 @@ const CSS = `@layer theme, base, components, utilities;
 @supports not (display: grid) { .supports-not-hide { display: none } }
 @supports selector(:has(a)) { .selector-hide { display: none } }
 @container (min-width: 1px) { .container-hide { display: none } }
+@layer utilities { @media (width >= 48rem) { .md\\:block { display: block } } }
 .unlayered { display: block }
 @layer utilities { .unlayered { display: none } }`;
 
 const SEARCH = (cls) =>
   `<label class="${cls}" for="a">Search</label><input id="a"><label for="b">Search</label><input id="b">`;
 
-// [body, expected outcome of each rule that applies], as Chromium gives them.
+// [body, expected outcome of each rule that applies, as Chromium gives them,
+// and as jsdom 29 does where it differs].
 const CASES = {
   hidden: ['<button class="hidden"></button>', {}],
   invisible: ['<button class="invisible"></button>', {}],
@@ -71,6 +74,12 @@ const CASES = {
   '@container without a container': [
     '<button class="container-hide"></button>',
     { 'button-name-present': 'fail' }
+  ],
+  // jsdom 29 takes no width query as holding; jsdom 31 measures its window.
+  'a width query in a layer': [
+    '<button class="hidden md:block"></button>',
+    { 'button-name-present': 'fail' },
+    {}
   ]
 };
 const RULES = ['button-name-present', 'form-control-label-quality'];
@@ -84,10 +93,10 @@ const outcomes = (checks) =>
     checks.filter((c) => c.outcome !== 'notApplicable').map((c) => [c.ruleId, c.outcome])
   );
 
-for (const [name, [body, expected]] of Object.entries(CASES)) {
+for (const [name, [body, expected, jsdom29 = expected]] of Object.entries(CASES)) {
   test(`layered and conditional CSS under jsdom: ${name}`, () => {
     const result = runa11yCoreOnHtml(page(body), { runOnly: RULES });
-    assert.deepEqual(outcomes(result.checksResults), expected);
+    assert.deepEqual(outcomes(result.checksResults), COMPUTES_LIKE_BROWSER ? expected : jsdom29);
   });
 }
 
