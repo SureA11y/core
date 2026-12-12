@@ -75,6 +75,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'stateMismatch',
+      when: 'Assistive technology reports the state aria-checked gives, not the one the checkbox or radio button is in.',
+      why: 'A screen reader user may be told the wrong state and has to confirm the choice another way, though the control still works.',
+      i18n: {
+        whenKey: 'ariaCheckedStateMismatch_severity_stateMismatch_when',
+        whyKey: 'ariaCheckedStateMismatch_severity_stateMismatch_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'manual',
   defaultConfidence: 'medium',

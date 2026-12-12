@@ -99,6 +99,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'notDescriptive',
+      when: "The heading's text is a placeholder, a file name or a web address, not a description of what follows.",
+      why: "The section can still be found and read; its heading just doesn't say what it holds.",
+      i18n: {
+        whenKey: 'headingQuality_severity_notDescriptive_when',
+        whyKey: 'headingQuality_severity_notDescriptive_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

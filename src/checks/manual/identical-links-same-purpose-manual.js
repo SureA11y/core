@@ -89,6 +89,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'differentPurpose',
+      when: 'Links with the same name lead to destinations that serve different purposes.',
+      why: 'Each link still works and its context usually says where it leads; only a list of the links out of context is ambiguous.',
+      i18n: {
+        whenKey: 'identicalLinksSamePurpose_severity_differentPurpose_when',
+        whyKey: 'identicalLinksSamePurpose_severity_differentPurpose_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'low',

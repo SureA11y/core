@@ -62,6 +62,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'titleOnlyName',
+      when: "The button's or link's only name is its title.",
+      why: 'Screen readers read the name, but people using a keyboard or a touch screen never see it and go by what the control shows.',
+      i18n: {
+        whenKey: 'controlNameTitleOnly_severity_titleOnlyName_when',
+        whyKey: 'controlNameTitleOnly_severity_titleOnlyName_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

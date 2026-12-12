@@ -214,3 +214,21 @@ test(`${RULE_ID}: a header holding a named checkbox is not called nameless (roun
   assert.strictEqual(occ.i18n.params.name, 'Select all rows');
   assert.doesNotMatch(occ.summary, /no accessible name/);
 });
+
+test(`${RULE_ID}: the severity follows whether the header has a name`, () => {
+  const html = `<!doctype html><html><body><table><tr><th id="empty"></th><th id="aria" aria-label="Chrome"></th><th id="content"><input type="checkbox" aria-label="Select all rows"></th></tr><tr><td>1</td><td>2</td><td>3</td></tr></table></body></html>`;
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+    minOccurrences: 3,
+    maxOccurrences: 3
+  });
+  const graded = ['empty', 'aria', 'content'].map((id) => {
+    const occ = rule.occurrences.find((o) => o.html.includes(`id="${id}"`));
+    return [id, occ.severity, occ.severityBasis && occ.severityBasis.key];
+  });
+  assert.deepStrictEqual(graded, [
+    ['empty', 'moderate', 'unnamed'],
+    ['aria', 'moderate', 'unnamed'],
+    ['content', 'minor', 'namedByContent']
+  ]);
+  assert.strictEqual(rule.severity, 'moderate');
+});

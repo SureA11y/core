@@ -55,6 +55,18 @@ const meta = {
   wcagSc: [],
   normativeMappings: [],
   defaultSeverity: 'minor',
+  severities: [
+    {
+      severity: 'minor',
+      key: 'nested',
+      when: 'The main landmark is inside another landmark.',
+      why: 'Screen reader users can still jump to the main content; it is only listed in an unexpected place.',
+      i18n: {
+        whenKey: 'landmarkMainIsTopLevel_severity_nested_when',
+        whyKey: 'landmarkMainIsTopLevel_severity_nested_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'manual',
   defaultConfidence: 'medium',

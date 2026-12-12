@@ -58,7 +58,19 @@ const meta = {
       conformanceLevel: 'A'
     }
   ],
-  defaultSeverity: 'minor',
+  defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notDescriptive',
+      when: 'The text alternative of the embedded content does not say what it is.',
+      why: "A person who can't see the embedded content is not told what it is, and has to explore it to find out, where it can be explored at all.",
+      i18n: {
+        whenKey: 'embed_textAltQuality_severity_notDescriptive_when',
+        whyKey: 'embed_textAltQuality_severity_notDescriptive_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'manual',
   defaultConfidence: 'medium',

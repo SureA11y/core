@@ -93,6 +93,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'noVisibleLabel',
+      when: 'The field shows no label while it is filled in: its name comes from aria-label, hidden elements, a title or a placeholder.',
+      why: 'Screen readers read its name, but people who see the page have to work out what to enter from what is around it.',
+      i18n: {
+        whenKey: 'formControl_programmaticLabelQuality_severity_noVisibleLabel_when',
+        whyKey: 'formControl_programmaticLabelQuality_severity_noVisibleLabel_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'manual',
   defaultConfidence: 'medium',

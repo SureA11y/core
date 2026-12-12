@@ -606,3 +606,27 @@ test(`${RULE_ID}: labels of punctuation alone are not duplicates (round 9, N9-14
   );
   assertRule(real, RULE_ID, 'cantTell', { minOccurrences: 2, maxOccurrences: 2 });
 });
+
+test(`${RULE_ID}: the severity follows what the label fails to say`, () => {
+  const result = runa11yCoreOnHtml(
+    page(
+      '<label>Label <input id="placeholder" type="text"></label>' +
+        '<label>Search <input id="dup1" type="text"></label><label>Search <input id="dup2" type="text"></label>' +
+        '<span id="s" style="display:none">Find</span><input id="partly" type="text" aria-labelledby="b s">' +
+        '<button id="b" type="button">Go</button>'
+    ),
+    { runOnly: [RULE_ID] }
+  );
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 4, maxOccurrences: 4 });
+  const graded = ['placeholder', 'dup1', 'dup2', 'partly'].map((id) => {
+    const occ = rule.occurrences.find((o) => o.html.includes(`id="${id}"`));
+    return [id, occ.severity, occ.severityBasis && occ.severityBasis.key];
+  });
+  assert.deepStrictEqual(graded, [
+    ['placeholder', 'serious', 'placeholderLabel'],
+    ['dup1', 'moderate', 'notDistinct'],
+    ['dup2', 'moderate', 'notDistinct'],
+    ['partly', 'moderate', 'notDistinct']
+  ]);
+  assert.strictEqual(rule.severity, 'serious');
+});
