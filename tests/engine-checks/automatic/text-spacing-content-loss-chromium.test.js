@@ -1274,6 +1274,18 @@ test(`${RULE_ID} in Chromium: the text a cut-off box hides`, { skip }, async (t)
     }
   );
 
+  await t.test('Latin text cut off right after Chinese is a word of its own', async () => {
+    const occurrences = await scan(
+      page(
+        '.fit{white-space:nowrap;overflow:hidden}',
+        '<div class="fit gap" id="mixed" data-extra="1">東京東京東京ll</div>'
+      )
+    );
+    const [o] = occurrences;
+    assert.equal(o.data.details.hiddenText, 'll');
+    assert.deepEqual([o.severity, o.severityBasis.key], ['serious', 'contentLost']);
+  });
+
   await t.test(
     'boxes left unread once the measures run out are not checked, and serious',
     async () => {
