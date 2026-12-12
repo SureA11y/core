@@ -11,6 +11,8 @@ const { pathToFileURL } = require('node:url');
 const { JSDOM } = require('jsdom');
 
 const { runa11yCoreOnHtml } = require('./helpers/runDomRulesOnHtml.js');
+const { createDom } = require('../src/testing.js');
+const main = require('../src/index.js');
 const { checkEngineOptions } = require('../src/core/engine-options.js');
 const { consoleHelpers } = require('../src/core/console-helpers.js');
 const { renderSarifReport } = require('../src/sarif.js');
@@ -118,6 +120,16 @@ test('a scan past its budget starts no more rules, lists them and says it is inc
     const contributors = rollup.data.details.contributors;
     assert.ok(contributors.some((c) => c.outcome === 'missing' && c.notRun === 'timeBudget'));
   }
+});
+
+test('a rule phase that runs out reports the scan’s budget, not what was left of it', () => {
+  createDom(PAGE);
+  const options = { timeBudgetMs: NONE_LEFT };
+  Object.defineProperty(options, '__scanTimeBudgetMs', { value: 100 });
+  const result = quietly(() =>
+    main.runa11yCoreInPage('https://example.test/', null, options, RUN_ONLY)
+  ).value;
+  assert.equal(result.engine.incomplete.timeBudgetMs, 100);
 });
 
 test('in a scan of several profiles the budget is the whole scan’s', () => {
@@ -461,7 +473,12 @@ test('runa11yCoreInPageAsync gives fetching style sheets half the time budget, t
     const started = Date.now();
     let result;
     try {
-      result = await w.a11ycore.runa11yCoreInPageAsync(null, null, { timeBudgetMs: 100 }, RUN_ONLY);
+      result = await w.a11ycore.runa11yCoreInPageAsync(
+        null,
+        null,
+        { timeBudgetMs: 1000 },
+        RUN_ONLY
+      );
     } finally {
       w.console.warn = warn;
     }
@@ -469,7 +486,7 @@ test('runa11yCoreInPageAsync gives fetching style sheets half the time budget, t
     assert.ok(Date.now() - started < 3000);
     // The sheet it gave up on is named, and the scan is incomplete for it.
     assert.equal(result.engine.incomplete.reason, 'timeBudget');
-    assert.equal(result.engine.incomplete.timeBudgetMs, 100);
+    assert.equal(result.engine.incomplete.timeBudgetMs, 1000);
     assert.deepEqual([...result.engine.incomplete.styleSheetsNotRead], [sheet.href]);
     assert.ok(
       warned.some((m) => m.includes(`not read: ${sheet.href}`)),
