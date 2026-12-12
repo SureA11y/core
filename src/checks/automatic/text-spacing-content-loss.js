@@ -115,8 +115,9 @@
  *     computed `contain` doesn't say so. The finding names it.
  *   - `hiddenText` (`TEXT_CLIPPED`): the characters the box hides with the
  *     spacing applied, each at least half outside it, in text order, runs
- *     apart joined by a space; read from at most 2,000 characters. Absent
- *     where it can't be read.
+ *     apart joined by a space, cut at 200 characters with an ellipsis.
+ *     Absent where it can't be read, or once a page has measured 10,000
+ *     characters of text crossing a box's edge.
  *   - `viewport.width`, `viewport.height` (cut-off or overlapping text): the
  *     viewport the page was laid out in, in CSS pixels. Text that fits at
  *     one width can be cut off at another.
@@ -1649,32 +1650,61 @@ function runInPage(ctx) {
       return nodesByClipper.get(el) || [];
     }
     // The characters box c hides with the spacing applied: each counts as
-    // hidden when at least half of it is outside, as a line does. Runs of
-    // hidden text are joined by a space; at most HIDDEN_CHARS are read.
-    const HIDDEN_CHARS = 2000;
+    // hidden when at least half of it is outside, as a line does. A text
+    // whose lines are all inside or all outside is read whole; only one
+    // crossing the edge is measured a character at a time, at most
+    // HIDDEN_MEASURES per page. Runs of hidden text are joined by a space,
+    // and the result is cut at HIDDEN_LENGTH characters.
+    const HIDDEN_MEASURES = 10000;
+    const HIDDEN_LENGTH = 200;
+    let hiddenMeasures = 0;
     function hiddenTextOf(c) {
       const box = c.viewport ? viewportBox() : clipBoxOf(c);
       const ox = sx();
       const oy = sy();
       const runs = [];
       let run = '';
-      let budget = HIDDEN_CHARS;
+      const add = (text) => {
+        run += text;
+      };
+      const end = () => {
+        if (run.trim()) runs.push(run.replace(/\s+/g, ' ').trim());
+        run = '';
+      };
+      const inside = (l) => {
+        const o = outside(l, box, c);
+        return o.dx <= 0.5 && o.dy <= 0.5;
+      };
+      const beyond = (l) =>
+        (c.x && (l.left >= box.right || l.right <= box.left)) ||
+        (c.y && (l.top >= box.bottom || l.bottom <= box.top));
       const range = dom.createRange(document);
       try {
         for (const m of nodesClippedBy(c.el)) {
-          if (!visibleBefore.has(m) || !judged.has(m) || budget <= 0) continue;
+          if (!visibleBefore.has(m) || !judged.has(m)) continue;
           const value = dom.nodeValue(m) || '';
-          for (let i = 0; i < value.length && budget > 0;) {
+          const lines = linesOf(m);
+          if (!lines.length) continue;
+          if (lines.every(inside)) {
+            end();
+            continue;
+          }
+          if (lines.every(beyond)) {
+            add(value);
+            continue;
+          }
+          for (let i = 0; i < value.length;) {
+            if (hiddenMeasures >= HIDDEN_MEASURES) return null;
             const step = value.codePointAt(i) > 0xffff ? 2 : 1;
             const ch = value.slice(i, i + step);
             range.setStart(m, i);
             range.setEnd(m, i + step);
             i += step;
-            budget -= 1;
             if (/\s/.test(ch)) {
-              if (run && !run.endsWith(' ')) run += ' ';
+              if (run) add(' ');
               continue;
             }
+            hiddenMeasures += 1;
             const r = dom.getBoundingClientRect(range);
             if (!r || !(r.width > 0) || !(r.height > 0)) continue;
             const o = outside(
@@ -1682,12 +1712,8 @@ function runInPage(ctx) {
               box,
               c
             );
-            if (o.dx >= r.width / 2 || o.dy >= r.height / 2) {
-              run += ch;
-            } else if (run) {
-              runs.push(run.trim());
-              run = '';
-            }
+            if (o.dx >= r.width / 2 || o.dy >= r.height / 2) add(ch);
+            else end();
           }
         }
       } catch {
@@ -1697,8 +1723,9 @@ function runInPage(ctx) {
           range.detach();
         } catch {}
       }
-      if (run.trim()) runs.push(run.trim());
-      return runs.filter(Boolean).join(' ');
+      end();
+      const text = runs.join(' ');
+      return text.length > HIDDEN_LENGTH ? text.slice(0, HIDDEN_LENGTH - 1) + '\u2026' : text;
     }
     // Whether a clamp hid any of its text before the spacing.
     const cutBefore = new Map();

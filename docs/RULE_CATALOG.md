@@ -4048,7 +4048,7 @@ Without a layout and with no such rule, the rule is notApplicable, with `data.re
 - `edge` (cut-off text): the edge of the box the line went furthest past: `top`, `right`, `bottom` or `left`.
 - `clipCss` (cut-off text, where it can be read): the CSS that cuts it off there, as declarations: what fixes the box's size on that axis (`white-space: nowrap`, `width`, `max-height`...) and its overflow, as `height: 48px; overflow: hidden`; for a clamped box that grew with the spacing, its clamp (`-webkit-line-clamp: 2; overflow: hidden`). Not for the viewport.
 - `clippedBy` (cut-off text): `content-visibility` when the box clips only for its `content-visibility: auto`, which clips what overflows it, on screen as well as off it, as `contain: paint` does, though its computed `contain` doesn't say so. The finding names it.
-- `hiddenText` (`TEXT_CLIPPED`): the characters the box hides with the spacing applied, each at least half outside it, in text order, runs apart joined by a space; read from at most 2,000 characters. Absent where it can't be read.
+- `hiddenText` (`TEXT_CLIPPED`): the characters the box hides with the spacing applied, each at least half outside it, in text order, runs apart joined by a space, cut at 200 characters with an ellipsis. Absent where it can't be read, or once a page has measured 10,000 characters of text crossing a box's edge.
 - `viewport.width`, `viewport.height` (cut-off or overlapping text): the viewport the page was laid out in, in CSS pixels. Text that fits at one width can be cut off at another.
 - `other` (overlapping text): the text it comes to overlap.
 - `selector`, `property`, `value` (a style sheet rule): the rule's selector and the declaration that forces the spacing.

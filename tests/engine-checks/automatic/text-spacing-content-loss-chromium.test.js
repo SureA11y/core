@@ -1195,6 +1195,20 @@ test(`${RULE_ID} in Chromium: the text a cut-off box hides`, { skip }, async (t)
     assert.ok(hiddenText && / increased\.$/.test(hiddenText), hiddenText);
   });
 
+  await t.test('a long text hidden whole is cut at 200 characters', async () => {
+    const words = Array.from({ length: 300 }, (_, i) => `word${i}`).join(' ');
+    const [occ] = await scan(
+      page(
+        '#b{white-space:nowrap;overflow:hidden}',
+        `<div class="fit" id="b" data-extra="1">${words}</div>`
+      )
+    );
+    const { reasonCode, hiddenText } = occ.data.details;
+    assert.equal(reasonCode, 'TEXT_CLIPPED');
+    assert.equal(hiddenText.length, 200);
+    assert.ok(hiddenText.endsWith('\u2026'), hiddenText);
+  });
+
   await t.test('only on text cut off for certain', async () => {
     const occurrences = await scan(
       page(
