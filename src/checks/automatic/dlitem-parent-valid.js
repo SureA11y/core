@@ -62,6 +62,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'notInList',
+      when: 'A dt or dd is not inside a dl, directly or through one div.',
+      why: 'A screen reader user is not told that the term and its description belong together, so the pairing must be worked out from the text alone.',
+      i18n: {
+        whenKey: 'dlitemParentValid_severity_notInList_when',
+        whyKey: 'dlitemParentValid_severity_notInList_why'
+      }
+    }
+  ],
   category: 'perceivable',
   type: 'automatic',
   defaultConfidence: 'high',

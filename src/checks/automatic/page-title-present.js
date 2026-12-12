@@ -55,6 +55,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'noTitle',
+      when: 'The page has no title element, or its title is empty or only white space.',
+      why: 'A screen reader user hears no page name when it opens, and no one can tell it apart among tabs, windows or history, so finding and confirming the page means reading its content.',
+      i18n: {
+        whenKey: 'pageTitlePresent_severity_noTitle_when',
+        whyKey: 'pageTitlePresent_severity_noTitle_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',

@@ -77,6 +77,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'cannotStop',
+      when: 'A marquee scrolls its content with no way to pause, stop or hide it, or stops only while the pointer is over it.',
+      why: 'Text that keeps moving is hard to read and pulls attention from the rest of the page, which people with attention or reading difficulties can then use only with considerable effort.',
+      i18n: {
+        whenKey: 'deprecatedElements_severity_cannotStop_when',
+        whyKey: 'deprecatedElements_severity_cannotStop_why'
+      }
+    }
+  ],
   category: 'operable',
   type: 'automatic',
   defaultConfidence: 'high',

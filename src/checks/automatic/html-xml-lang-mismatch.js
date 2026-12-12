@@ -61,6 +61,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'serious',
+  severities: [
+    {
+      severity: 'serious',
+      key: 'conflict',
+      when: 'The lang and xml:lang attributes of the html element name different primary languages.',
+      why: 'One of the two declarations is wrong, and where it is the one a browser or screen reader uses, the page is read in the wrong language and mispronounced throughout.',
+      i18n: {
+        whenKey: 'htmlXmlLangMismatch_severity_conflict_when',
+        whyKey: 'htmlXmlLangMismatch_severity_conflict_why'
+      }
+    }
+  ],
   category: 'understandable',
   type: 'automatic',
   defaultConfidence: 'high',

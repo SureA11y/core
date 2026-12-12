@@ -95,6 +95,18 @@ const meta = {
     }
   ],
   defaultSeverity: 'moderate',
+  severities: [
+    {
+      severity: 'moderate',
+      key: 'sharedId',
+      when: 'Two or more elements in the same tree have the same id.',
+      why: 'Anything that refers to the id, such as a label, a description or an in-page link, reaches only the first of them, so a person may be pointed at the wrong element.',
+      i18n: {
+        whenKey: 'duplicateId_severity_sharedId_when',
+        whyKey: 'duplicateId_severity_sharedId_why'
+      }
+    }
+  ],
   category: 'robust',
   type: 'automatic',
   defaultConfidence: 'high',
