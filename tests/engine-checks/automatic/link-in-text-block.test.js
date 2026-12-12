@@ -1099,3 +1099,39 @@ for (const [label, head, body, chromium, jsdom = chromium] of ROUND_11_UNDERLINE
     assert.equal(r.checksResults.find((c) => c.ruleId === RULE_ID).outcome, jsdom);
   });
 }
+
+test(`${RULE_ID}: the severity follows how the link is told apart`, () => {
+  const html = `<!doctype html><html><head><style>
+    body { background: #ffffff; }
+    p { color: #222222; }
+    .nodeco { text-decoration: none; }
+    .bgimg { background-image: linear-gradient(90deg, #fff, #000); }
+    .faded { opacity: 0.8; }
+  </style></head><body>
+    <p>Read <a id="weak" href="#" class="nodeco" style="color:#2a2a2a">this guide</a> first.</p>
+    <p>Read <a id="strong" href="#" class="nodeco" style="color:#969696">this guide</a> first.</p>
+    <p class="bgimg">Read <a id="blocked" href="#" class="nodeco" style="color:rgba(42,42,42,0.6)">this guide</a> first.</p>
+    <div class="bgimg"><div class="faded"><p style="color:#000000">Read <a id="faded" href="#" class="nodeco" style="color:#cc0000">this guide</a> first.</p></div></div>
+  </body></html>`;
+  const rule = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }).checksResults.find(
+    (r) => r.ruleId === RULE_ID
+  );
+  const gradeOf = (id) => {
+    const o = occFor(rule, id);
+    assert.ok(o.severityBasis.why, id);
+    return [o.data.details.reasonCode, o.severity, o.severityBasis.key];
+  };
+  assert.deepStrictEqual(gradeOf('weak'), ['COLOR_ONLY_DIFFERENTIATION', 'serious', 'colorOnly']);
+  assert.deepStrictEqual(gradeOf('strong'), [
+    'LINK_COLOR_CONTRAST_ONLY',
+    'moderate',
+    'contrastOnly'
+  ]);
+  assert.deepStrictEqual(gradeOf('blocked'), [
+    'BACKGROUND_IMAGE_OR_GRADIENT',
+    'serious',
+    'notMeasured'
+  ]);
+  // At 3:1 or more only before an ancestor's opacity: the ratio drawn is unknown.
+  assert.deepStrictEqual(gradeOf('faded'), ['LINK_COLOR_CONTRAST_ONLY', 'serious', 'notMeasured']);
+});
