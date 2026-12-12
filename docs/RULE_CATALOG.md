@@ -784,7 +784,7 @@ Checks that container roles with a documented "required owned elements" entry (l
 
 | Severity | Key | When | Why |
 |---|---|---|---|
-| moderate | `requiredChildMissing` | A container role owns none of the roles it requires, such as a list without list items. | A screen reader user may get no count or structure for the group, though its content stays reachable. |
+| moderate | `requiredChildMissing` | A container role owns none of the roles it requires, such as a list without list items. | A screen reader user may get no count or structure for the group. |
 
 ### `aria-required-parent`
 
