@@ -3973,6 +3973,7 @@ function runCoreSettled(
   // profile, frame or rule phase started (__scanTimeBudgetMs, set by the
   // engine only) (round 12, A12-5).
   const __flagOf = (key) =>
+    engineOptions != null &&
     Object.prototype.hasOwnProperty.call(engineOptions, key) &&
     !Object.prototype.propertyIsEnumerable.call(engineOptions, key)
       ? engineOptions[key]
