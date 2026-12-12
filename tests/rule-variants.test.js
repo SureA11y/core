@@ -164,3 +164,40 @@ test('a setting with listed values takes only one of them', () => {
     'setting mode must be a string, not 1'
   ]);
 });
+
+test('a variant grades its findings as its base does, under its own message keys', () => {
+  const graded = {
+    file: 'base.js',
+    mod: {
+      ...BASE.mod,
+      meta: {
+        ...BASE.mod.meta,
+        severities: [
+          {
+            severity: 'moderate',
+            key: 'near',
+            when: 'Near.',
+            why: 'Close.',
+            i18n: { whenKey: 'base_severity_near_when', whyKey: 'base_severity_near_why' }
+          },
+          { severity: 'serious', key: 'far', when: 'Far.', why: 'Off.' }
+        ]
+      }
+    }
+  };
+  const { modules, problems } = resolveVariants([graded, variant()]);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(
+    modules[1].mod.meta.severities.map((g) => [g.key, g.severity, g.i18n && g.i18n.whyKey]),
+    [
+      ['near', 'moderate', 'variant_severity_near_why'],
+      ['far', 'serious', undefined]
+    ]
+  );
+  const own = [{ severity: 'minor', key: 'near', when: 'Near.', why: 'Close.' }];
+  const declared = resolveVariants([
+    graded,
+    variant({ meta: { i18n: { titleKey: 'variant_title' }, severities: own } })
+  ]);
+  assert.match(declared.problems[0], /meta\.severities leaves out far, which the base rule gives/);
+});

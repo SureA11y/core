@@ -127,11 +127,13 @@ function resolveVariants(entries) {
           : `${where}: a variant needs meta.i18n.titleKey, ending in _title: its messages' prefix`
       );
     }
+    const severities = variantSeverities(base.mod.meta, mod.meta, from, to);
+    for (const p of severities.problems) problems.push(`${where}: ${p}`);
     return {
       file: e.file,
       mod: {
         id: mod.id,
-        meta: mod.meta,
+        meta: severities.list ? { ...mod.meta, severities: severities.list } : mod.meta,
         runInPage: base.mod.runInPage,
         ...(typeof base.mod.applicability === 'function'
           ? { applicability: base.mod.applicability }
@@ -141,6 +143,34 @@ function resolveVariants(entries) {
     };
   });
   return { modules, problems };
+}
+
+// A variant grades its findings as its base does: by the base's severities,
+// their message keys read from the variant's prefix, unless it declares its
+// own, which must name every key the base's code gives.
+function variantSeverities(baseMeta, meta, from, to) {
+  const base = baseMeta && Array.isArray(baseMeta.severities) ? baseMeta.severities : null;
+  if (!base) return { list: null, problems: [] };
+  const own = meta && Array.isArray(meta.severities) ? meta.severities : null;
+  if (own) {
+    const keys = new Set(own.map((g) => g && g.key));
+    const missing = base.map((g) => g.key).filter((k) => !keys.has(k));
+    return {
+      list: null,
+      problems: missing.length
+        ? [`meta.severities leaves out ${missing.join(', ')}, which the base rule gives`]
+        : []
+    };
+  }
+  const moved = (key) =>
+    typeof key === 'string' && from && to && key.indexOf(from + '_') === 0
+      ? to + key.slice(from.length)
+      : key;
+  const list = base.map((g) => ({
+    ...g,
+    ...(g.i18n ? { i18n: { whenKey: moved(g.i18n.whenKey), whyKey: moved(g.i18n.whyKey) } } : {})
+  }));
+  return { list, problems: [] };
 }
 
 // The settings a rule offers its variants, as the catalog lists them

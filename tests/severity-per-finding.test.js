@@ -261,3 +261,100 @@ test('occurrenceSeverity and leaningFailures read a finding its own severity', (
   });
   assert.equal(failure.severity, 'moderate');
 });
+
+test('definePack refuses a malformed severity, naming it', () => {
+  const pack = (severities, dictionaries) => ({
+    name: '@acme/graded',
+    version: '1.0.0',
+    namespace: 'acme',
+    core: '*',
+    rules: [{ ...rule(), meta: { ...rule().meta, severities }, runInPage() {} }],
+    ...(dictionaries ? { dictionaries } : {})
+  });
+  const { checkPack } = require('../src/pack.js');
+  assert.deepEqual(checkPack(pack(SEVERITIES)), []);
+  const problems = checkPack(
+    pack([
+      { severity: 'huge', key: 'a', when: 'w', why: 'y' },
+      { severity: 'minor', key: 'Bad-key', when: 'w', why: 'y' },
+      { severity: 'minor', key: 'b', when: '', why: 'y' },
+      { severity: 'minor', key: 'b', when: 'w', why: 'y', i18n: { whyKey: 'acme_missing' } }
+    ])
+  ).join('\n');
+  assert.match(problems, /severities\[0\]: severity must be one of/);
+  assert.match(problems, /severities\[1\]: key must be camelCase/);
+  assert.match(problems, /severities\[2\]: when must be a sentence/);
+  assert.match(problems, /severities\[3\]: key b is given twice/);
+  assert.match(problems, /severities\[3\]: i18n\.whyKey acme_missing is not in dictionaries\.en/);
+  assert.match(checkPack(pack('moderate')).join(), /meta\.severities must be a list/);
+});
+
+test("a pack's variant of a graded rule grades its findings, in its base's words", () => {
+  const base = rule().meta;
+  const keyed = SEVERITIES.map((g) => ({
+    ...g,
+    i18n: {
+      whenKey: `acmeGraded_severity_${g.key}_when`,
+      whyKey: `acmeGraded_severity_${g.key}_why`
+    }
+  }));
+  const en = { acmeGraded_title: 'Graded', acmeStrict_title: 'Graded, strict' };
+  for (const g of SEVERITIES) {
+    en[`acmeGraded_severity_${g.key}_when`] = g.when;
+    en[`acmeGraded_severity_${g.key}_why`] = g.why;
+  }
+  const pack = definePack({
+    name: '@acme/graded',
+    version: '1.0.0',
+    namespace: 'acme',
+    core: '*',
+    rules: [
+      {
+        id: 'acme-graded',
+        meta: {
+          ...base,
+          tags: ['acme'],
+          severities: keyed,
+          i18n: { titleKey: 'acmeGraded_title' }
+        },
+        settings: { level: 1 },
+        runInPage: new Function(`return ${RUN}`)()
+      },
+      {
+        id: 'acme-strict',
+        from: 'acme-graded',
+        config: { level: 2 },
+        meta: { title: 'Graded, strict', tags: ['acme'], i18n: { titleKey: 'acmeStrict_title' } }
+      }
+    ],
+    dictionaries: { en }
+  });
+  const dom = new JSDOM(page('<p data-sev="big" data-tier="fail">a</p>'), {
+    url: 'https://example.test/',
+    pretendToBeVisual: true
+  });
+  global.window = dom.window;
+  global.document = dom.window.document;
+  try {
+    const result = main.runDomRulesInPage('https://example.test/', null, {
+      packs: [pack],
+      runOnly: ['acme-strict']
+    });
+    const check = checkOf(result, 'acme-strict');
+    assert.equal(check.severity, 'critical');
+    assert.deepEqual(check.occurrences[0].severityBasis, {
+      key: 'big',
+      why: 'It blocks use.',
+      i18n: { whyKey: 'acmeStrict_severity_big_why' }
+    });
+  } finally {
+    dom.window.close();
+  }
+  const listed = main
+    .getChecksCatalog({ packs: [pack] })
+    .find((r) => r.ruleId === 'acme-strict').severities;
+  assert.deepEqual(
+    listed.map((g) => [g.key, g.why]),
+    SEVERITIES.map((g) => [g.key, g.why])
+  );
+});

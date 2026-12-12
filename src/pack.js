@@ -775,6 +775,49 @@ function requirementClaimProblems(pack, rule, where) {
   return problems;
 }
 
+// A rule's meta.severities (docs/RULE_AUTHORING.md): each entry a level, a
+// camelCase key of its own, and when and why; a message key it names is in
+// the pack's English dictionary. A scan would drop a malformed entry, and the
+// findings that name it would lose their severity without a word.
+const SEVERITY_LEVELS = ['minor', 'moderate', 'serious', 'critical'];
+function severitiesProblems(pack, rule, where) {
+  const list = isObject(rule.meta) ? rule.meta.severities : undefined;
+  if (list === undefined) return [];
+  if (!Array.isArray(list) || !list.length) {
+    return [
+      `${where}: ${rule.id}'s meta.severities must be a list of { severity, key, when, why }`
+    ];
+  }
+  const problems = [];
+  const english =
+    isObject(pack.dictionaries) && isObject(pack.dictionaries.en) ? pack.dictionaries.en : {};
+  const seen = new Set();
+  list.forEach((g, i) => {
+    const at = `${where}: ${rule.id}'s meta.severities[${i}]`;
+    if (!isObject(g)) return problems.push(`${at} must be { severity, key, when, why }`);
+    if (!SEVERITY_LEVELS.includes(g.severity))
+      problems.push(`${at}: severity must be one of ${SEVERITY_LEVELS.join(', ')}`);
+    if (typeof g.key !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(g.key))
+      problems.push(`${at}: key must be camelCase letters and digits`);
+    else if (seen.has(g.key)) problems.push(`${at}: key ${g.key} is given twice`);
+    else seen.add(g.key);
+    for (const f of ['when', 'why']) {
+      if (typeof g[f] !== 'string' || !g[f].trim()) problems.push(`${at}: ${f} must be a sentence`);
+    }
+    if (g.i18n !== undefined) {
+      if (!isObject(g.i18n)) return problems.push(`${at}: i18n must be { whenKey, whyKey }`);
+      for (const f of ['whenKey', 'whyKey']) {
+        const key = g.i18n[f];
+        if (key === undefined) continue;
+        if (typeof key !== 'string') problems.push(`${at}: i18n.${f} must be a message key`);
+        else if (!hasOwn(english, key))
+          problems.push(`${at}: i18n.${f} ${key} is not in dictionaries.en`);
+      }
+    }
+  });
+  return problems;
+}
+
 // A pack's dictionary may translate its rules' steps under the keys their
 // English has (`<prefix>_review_<CODE>_step<n>`, `_pass`, `_fail`): a code
 // of the rule's meta.review, and no step its English lacks. The English is
@@ -1374,6 +1417,7 @@ function readPackProblems(pack, withCoreVersion, withReported) {
       }
       if (typeof rule.from === 'string') problems.push(...variantProblems(pack, rule, where));
       problems.push(...reviewProblems(rule, where));
+      problems.push(...severitiesProblems(pack, rule, where));
       problems.push(...requirementClaimProblems(pack, rule, where));
       problems.push(...pageCodeProblems(rule, where));
     });
