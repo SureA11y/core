@@ -317,6 +317,9 @@ install it alongside if you don't already have it:
 npm install jsdom
 ```
 
+jsdom 31 needs Node 22 or later. On Node 20, install jsdom 29
+(`npm install jsdom@29`).
+
 ```js
 const { JSDOM } = require("jsdom");
 const { runDomRulesInPage } = require("@surea11y/core");
