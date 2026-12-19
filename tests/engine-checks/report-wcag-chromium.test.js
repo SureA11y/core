@@ -5,8 +5,8 @@
  * rule, in a real browser, in light and dark mode. It began as a contrast
  * check (#137): the report's pass and fail chips were below 4.5:1, and in
  * dark mode its headings and scorecard digits kept colors meant for a light
- * page. Every <details> is opened first, so the collapsed technical data is
- * checked too.
+ * page. Each page is checked as it loads, then with every <details> open, so
+ * the collapsed technical data is checked too.
  *
  * Skipped when Playwright or its Chromium build is not installed. Set
  * CHROMIUM_EXECUTABLE_PATH to use another Chromium build.
@@ -46,35 +46,43 @@ const { renderHtmlReport } = require('../../src/report.js');
 const { runa11yCoreOnHtml } = require('../helpers/runa11yCoreOnHtml');
 
 // The WCAG 2.2 A and AA rules that fail on a report, in light and dark
-// mode, after `prepare` has run in the page with every <details> open. With
-// a `width`, the page is shown that wide and must not scroll sideways.
+// mode, after `prepare` has run in the page: as it loads, then with every
+// <details> open. With a `width`, the page is shown that wide and must not
+// scroll sideways.
 async function failuresOn(t, browser, html, prepare = () => {}, width = 1280) {
   for (const colorScheme of ['light', 'dark']) {
     await t.test(colorScheme, async () => {
       const page = await browser.newPage({ colorScheme, viewport: { width, height: 900 } });
       try {
         await page.setContent(html);
-        await page.evaluate(() =>
-          document.querySelectorAll('details').forEach((d) => (d.open = true))
-        );
         await page.evaluate(prepare);
-        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-        assert.ok(scrollWidth <= width, `the page is ${scrollWidth} px wide in ${width} px`);
         await addBundle(page);
-        const checks = await page.evaluate(
-          () =>
-            window.a11ycore.runa11yCoreInPage(
-              null,
-              null,
-              {},
-              { wcag: { version: '2.2', level: 'AA' } }
-            ).checksResults
-        );
-        assert.ok(checks.some((c) => c.ruleId === 'contrast-minimum'));
-        const failed = checks
-          .filter((c) => c.outcome === 'fail')
-          .map((c) => c.ruleId + ': ' + c.occurrences.map((o) => o.selector).join(', '));
-        assert.deepEqual(failed, []);
+        for (const state of ['closed', 'open']) {
+          if (state === 'open') {
+            await page.evaluate(() =>
+              document.querySelectorAll('details').forEach((d) => (d.open = true))
+            );
+          }
+          const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+          assert.ok(
+            scrollWidth <= width,
+            `${state}: the page is ${scrollWidth} px wide in ${width} px`
+          );
+          const checks = await page.evaluate(
+            () =>
+              window.a11ycore.runa11yCoreInPage(
+                null,
+                null,
+                {},
+                { wcag: { version: '2.2', level: 'AA' } }
+              ).checksResults
+          );
+          assert.ok(checks.some((c) => c.ruleId === 'contrast-minimum'));
+          const failed = checks
+            .filter((c) => c.outcome === 'fail')
+            .map((c) => c.ruleId + ': ' + c.occurrences.map((o) => o.selector).join(', '));
+          assert.deepEqual(failed, [], `with every <details> ${state}`);
+        }
       } finally {
         await page.close();
       }
@@ -150,5 +158,27 @@ test(
     const html = renderHtmlReport(result);
     assert.match(html, /<div class="table-scroll" role="region" tabindex="0" aria-labelledby="/);
     await failuresOn(t, browser, html, () => {}, 320);
+  }
+);
+
+// A closed "How to check" toggle kept the browser's 15 px summary, right
+// above the card's help link: under 24 px and too close to it (2.5.8).
+test(
+  'the HTML report\'s "How to check" toggle meets 2.5.8 at 375 and 320 CSS px, in Chromium',
+  { skip },
+  async (t) => {
+    const result = runa11yCoreOnHtml(
+      '<!doctype html><html lang="en"><head><title>t</title></head><body><main><h1>Hi</h1><p>Read the <a href="/terms">terms</a> first, then <a href="/a">click here</a>.</p></main></body></html>'
+    );
+    const html = renderHtmlReport(result);
+    assert.match(
+      html,
+      /<\/summary>(?:(?!<\/details>)[\s\S])*<\/details>\s*<p class="card-help"><a /
+    );
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+    for (const width of [375, 320]) {
+      await t.test(`${width} px`, (t) => failuresOn(t, browser, html, () => {}, width));
+    }
   }
 );
