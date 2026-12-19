@@ -4,14 +4,14 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-19
+
 ### Fixed
 
-- **Under jsdom 31, results match a browser's**: jsdom 31 computes `var()`, `em`, `calc()`, font-size keywords and flex items as a browser does, and applies `@layer`, `@supports` and `@media` itself. The engine now leaves those rules to it (Tailwind's `hidden md:block` was taken as hidden), reads jsdom 31's own default styles (link color, underlines, form-control backgrounds and borders, `box-shadow`, inline `svg` overflow) as its models expect, warms inherited values on very deep pages, and follows an `@import` in `engineOptions.styleSheetTexts` that jsdom 31 drops. Under jsdom 29 nothing changes. A scan under jsdom 31 also takes far less time: the core-perf composite page went from 56 s to 6.7 s.
-- **`liveRegionHookScript({ early: true })` watches a parsed document from the start**: jsdom 31 fires `load` a task later than jsdom 29, and the hook took the changes before it as the page's starting state.
+- **Under jsdom 31, results match a browser's**: jsdom 31 computes `var()`, `em`, `calc()`, font-size keywords and flex items as a browser does, and applies `@layer`, `@supports` and `@media` itself. The engine now leaves those rules to it (Tailwind's `hidden md:block` was taken as hidden), reads jsdom 31's own default styles (link color, underlines, form-control backgrounds and borders, `box-shadow`, inline `svg` overflow) as its models expect, warms inherited values on very deep pages, and follows an `@import` in `engineOptions.styleSheetTexts` that jsdom 31 drops. `liveRegionHookScript({ early: true })` watches a parsed document from the start: jsdom 31 fires `load` a task later than jsdom 29, and the hook took the changes before it as the page's starting state. Under jsdom 29 nothing changes. A scan under jsdom 31 also takes far less time: the core-perf composite page went from 56 s to 6.7 s.
 - **`contrast.rootCanvasFallback` is not refused in a window that computes no style** (a closed one): a named color there can't be checked, and is taken as given.
-- **The HTML report's "How to check" toggle is 24 CSS px tall** (WCAG 2.5.8): closed, it was 15 px and too close to the card's help link on a narrow screen (at 375 and 320 px). It now has the ▶ marker of the report's other toggles. The toggles on the procedures page and worksheet are 24 px tall too; they passed, but only for the space around them.
-- **The procedures page reflows at 320 CSS px with its variants open** (WCAG 1.4.10): a long rule reason code in a variant did not wrap, and the page scrolled sideways.
 - **`engine.incomplete.timeBudgetMs` is the scan's budget** when the rules run out of time after `runa11yCoreInPageAsync` fetched the page's style sheets, not what was left of it.
+- **The HTML report and the procedures page work on a narrow screen**: the report's "How to check" toggle, closed, was 15 CSS px tall and too close to the card's help link at 375 and 320 px (WCAG 2.5.8); it is now 24 px tall, with the ▶ marker of the report's other toggles. The procedures page's toggles are 24 px tall too, and with its variants open it no longer scrolls sideways at 320 px (WCAG 1.4.10).
 
 ## [1.20.0] - 2026-12-12
 
