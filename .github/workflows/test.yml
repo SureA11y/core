@@ -113,7 +113,8 @@ jobs:
       # the Chromium tests skip.
       - run: npx playwright install chromium
         timeout-minutes: 5
-      - run: node scripts/run-tests.js --test-shard=${{ matrix.shard }}
+      # jsdom 31 needs Node 22, so on Node 20 the suite runs on jsdom 29.
+      - run: node scripts/run-tests.js ${{ matrix.node-version == '20.x' && '--jsdom=29' || '' }} --test-shard=${{ matrix.shard }}
 
   # The suite again on jsdom 29, which leaves var(), em, calc() and flex
   # blockification to the engine's emulation: jsdom users who haven't moved
