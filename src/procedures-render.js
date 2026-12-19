@@ -334,11 +334,11 @@ const STYLE = `
   .req-note { margin: 6px 0 0; }
   .rules code, .covers code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--soft); padding: 1px 5px; border-radius: 4px; color: var(--fg); }
   details.variants { margin-top: 10px; font-size: 14px; }
-  details.variants summary { cursor: pointer; color: var(--accent); }
+  details.variants summary { min-height: 24px; cursor: pointer; color: var(--accent); }
   details.variants .variant { margin: 8px 0 0 4px; padding-left: 12px; border-left: 3px solid var(--line); }
   .results { margin: 24px 0; padding: 14px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
   details.technical { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
-  details.technical summary { cursor: pointer; color: var(--accent); }
+  details.technical summary { min-height: 24px; cursor: pointer; color: var(--accent); }
   .results h2 { margin: 0 0 4px; font-size: 16px; }
   .results p { margin: 2px 0; }
   .before { margin: 24px 0; padding: 14px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }

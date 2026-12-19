@@ -154,6 +154,10 @@
   .cards-group { font-size: 14px; margin: 16px 0 8px; }
   .row-lean { display: block; font-size: 11px; margin-top: 4px; }
   .card-how { font-size: 12px; margin: 6px 0 0; }
+  .card-how > summary { min-height: 24px; cursor: pointer; display: flex; align-items: center; gap: 6px; list-style: none; }
+  .card-how > summary::-webkit-details-marker { display: none; }
+  .card-how > summary::before { content: '\u25B6'; font-size: 9px; transition: transform 0.15s; }
+  .card-how[open] > summary::before { transform: rotate(90deg); }
   .card-how ol { margin: 4px 0 4px 18px; padding: 0; }
   .card-how p { margin: 2px 0; }
   .card-help { font-size: 12.5px; margin: 6px 0 0; }
