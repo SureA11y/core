@@ -10,6 +10,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`liveRegionHookScript({ early: true })` watches a parsed document from the start**: jsdom 31 fires `load` a task later than jsdom 29, and the hook took the changes before it as the page's starting state.
 - **`contrast.rootCanvasFallback` is not refused in a window that computes no style** (a closed one): a named color there can't be checked, and is taken as given.
 - **The HTML report's "How to check" toggle is 24 CSS px tall** (WCAG 2.5.8): closed, it was 15 px and too close to the card's help link on a narrow screen (at 375 and 320 px). It now has the ▶ marker of the report's other toggles. The toggles on the procedures page and worksheet are 24 px tall too; they passed, but only for the space around them.
+- **The procedures page reflows at 320 CSS px with its variants open** (WCAG 1.4.10): a long rule reason code in a variant did not wrap, and the page scrolled sideways.
 - **`engine.incomplete.timeBudgetMs` is the scan's budget** when the rules run out of time after `runa11yCoreInPageAsync` fetched the page's style sheets, not what was left of it.
 
 ## [1.20.0] - 2026-12-12

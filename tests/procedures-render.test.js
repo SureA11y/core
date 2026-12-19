@@ -481,31 +481,42 @@ const skip = !chromium
     : false;
 
 test(
-  'core’s rules find nothing failing on its pages, in Chromium, light and dark',
+  'core’s rules find nothing failing on its pages, in Chromium, light and dark, down to 320 px',
   { skip },
   async (t) => {
     const { addBundle } = require('./helpers/browserBundle');
     const browser = await chromium.launch({ executablePath });
     t.after(() => browser.close());
     const pages = {
-      list: renderProcedures(listProcedures({ levels: 'A' }), { variants: true }),
+      list: renderProcedures(listProcedures(AA), { variants: true }),
       checklist: renderProcedures(procedureChecklist({ levels: 'A', locale: 'ja' }))
     };
     for (const [name, html] of Object.entries(pages)) {
-      for (const colorScheme of ['light', 'dark']) {
-        await t.test(`${name}, ${colorScheme}`, async () => {
-          const page = await browser.newPage({ colorScheme });
-          try {
-            await page.setContent(html);
-            await addBundle(page);
-            const result = await page.evaluate(() =>
-              window.a11ycore.runa11yCoreInPage(null, null, { profile: 'wcag22-aa' }, null)
-            );
-            assert.deepEqual(failuresOf(result), []);
-          } finally {
-            await page.close();
-          }
-        });
+      for (const width of [1280, 375, 320]) {
+        for (const colorScheme of ['light', 'dark']) {
+          await t.test(`${name}, ${width} px, ${colorScheme}`, async () => {
+            const page = await browser.newPage({ colorScheme, viewport: { width, height: 900 } });
+            try {
+              await page.setContent(html);
+              await addBundle(page);
+              for (const state of ['closed', 'open']) {
+                if (state === 'open') {
+                  await page.evaluate(() =>
+                    document.querySelectorAll('details').forEach((d) => (d.open = true))
+                  );
+                }
+                const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+                assert.ok(scrollWidth <= width, `${state}: ${scrollWidth} px wide in ${width} px`);
+                const result = await page.evaluate(() =>
+                  window.a11ycore.runa11yCoreInPage(null, null, { profile: 'wcag22-aa' }, null)
+                );
+                assert.deepEqual(failuresOf(result), [], `with every <details> ${state}`);
+              }
+            } finally {
+              await page.close();
+            }
+          });
+        }
       }
     }
   }

@@ -332,6 +332,7 @@ const STYLE = `
   dl.verdict dd { margin: 0; }
   .rules, .covers, .note { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
   .req-note { margin: 6px 0 0; }
+  main code { overflow-wrap: anywhere; }
   .rules code, .covers code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--soft); padding: 1px 5px; border-radius: 4px; color: var(--fg); }
   details.variants { margin-top: 10px; font-size: 14px; }
   details.variants summary { min-height: 24px; cursor: pointer; color: var(--accent); }
