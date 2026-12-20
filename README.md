@@ -28,6 +28,9 @@ it reports findings, non-findings, and (unusually) explicit uncertainty, so
 results are auditable rather than reassuring.
 
 *Sure* means certainty about what is known, and honesty about what isn't.
+The name reads "sure ally": "a11y" is shorthand for accessibility, and its
+11 doubles as the "ll" of "ally".
+[More about the name](https://surea11y.dev/#about-the-name).
 
 154 accessibility rules · 60 W3C ACT rules compared against W3C's test
 corpus (957 reference cases) · zero runtime dependencies
