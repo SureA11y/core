@@ -5354,9 +5354,11 @@ function createContrastHelpers(opts, shared) {
   function __schemeTextColor(el, scheme) {
     const info = __pageSchemes();
     if (!info || !info.supported.includes(scheme)) return null;
+    // The colors a browser computes are the scheme on screen's, whatever
+    // sheet can't be read.
+    if (info.laidOut && scheme === info.current) return { color: null };
     const dep = __schemeDependence(el);
     if (dep.unknown) return null;
-    if (info.laidOut && scheme === info.current) return { color: null };
     if (!info.laidOut && scheme === 'light') {
       return dep.pcs.has('light') || dep.pcs.has('unknown') ? null : { color: null };
     }
