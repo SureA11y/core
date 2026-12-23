@@ -131,6 +131,26 @@ test(
   }
 );
 
+test('an early hook settles whether a custom element may be labelled', { skip }, async () => {
+  const browser = await chromium.launch({ executablePath });
+  try {
+    const define = (body) =>
+      `customElements.define('x-card', class extends HTMLElement { #i; constructor() { super(); ${body} } });`;
+    for (const [body, expected] of [
+      ["this.#i = this.attachInternals(); this.#i.role = 'region';", 'notApplicable'],
+      ['', 'fail']
+    ]) {
+      const pages = { '/': page('<x-card aria-label="News"></x-card>', define(body)) };
+      const { outcomes } = await scan(await open(browser, pages, { hook: true }), [
+        'aria-prohibited-attr'
+      ]);
+      assert.equal(outcomes['aria-prohibited-attr'], expected);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test(
   'a hook injected after load is late: elements from before it stay questions',
   { skip },

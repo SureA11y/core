@@ -4,6 +4,17 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- **`aria-prohibited-attr` asks about a custom element whose role can't be known**: one with a label, no `role` attribute and no text of its own fails only where its script gives it no role. Where its `ElementInternals` are private, or it is not defined yet, it is now `cantTell`, with the new reason code `role_internals`. The internals hook settles it.
+
+### Fixed
+
+- **`label-in-name` no longer takes a control's value for its label**: a `<button role="combobox" aria-label="Country">` showing "Spain" failed. The same goes for the text inside a listbox, searchbox, slider, spinbutton or textbox. Their `<label>` is still checked.
+- **`label-in-name` leaves out the `<title>`, `<desc>` and `<metadata>` of an SVG**, which are never drawn. SVG `<text>` still counts.
+- **An empty `aria-labelledby` is treated as absent by `label-in-name`**: `<button aria-labelledby="">Save</button>` failed, though its text names it.
+- **`link-in-text-block` counts an underline or a border over a picture that is not the link's ancestor**: it was compared with the ancestors' background, and an underline in that color was taken as invisible.
+
 ## [1.20.1] - 2026-12-19
 
 ### Fixed

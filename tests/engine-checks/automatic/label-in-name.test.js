@@ -850,3 +850,70 @@ test(`${RULE_ID}: a ruby annotation is no part of the visible label (round 9, N9
     assert.strictEqual(rule.outcome, 'pass', body);
   }
 });
+
+const labelInNameOutcome = async (body) => {
+  const result = await runa11yCoreOnHtml(
+    `<!doctype html><html lang="en"><head><title>t</title></head><body><main>${body}</main></body></html>`,
+    { runOnly: [RULE_ID] }
+  );
+  return result.checksResults.find((r) => r.ruleId === RULE_ID).outcome;
+};
+
+for (const [label, body, expected] of [
+  [
+    'a button combobox named by aria-label shows its value',
+    '<button role="combobox" aria-expanded="false" aria-label="Country">Spain</button>',
+    'notApplicable'
+  ],
+  [
+    'a button combobox named by aria-labelledby is judged on that label',
+    '<span id="l">Country</span><button role="combobox" aria-expanded="false" aria-labelledby="l">Spain</button>',
+    'pass'
+  ],
+  [
+    'a button combobox whose <label> is not in its name fails',
+    '<label for="c">Country</label><button id="c" role="combobox" aria-expanded="false" aria-label="Nation">Spain</button>',
+    'fail'
+  ],
+  [
+    'an editable searchbox shows what was typed',
+    '<div role="searchbox" contenteditable="true" aria-label="Search">shoes</div>',
+    'notApplicable'
+  ],
+  [
+    'a button that opens a listbox is still judged on its text',
+    '<button aria-haspopup="listbox" aria-label="Country">Spain</button>',
+    'fail'
+  ],
+  [
+    'an SVG title is no visible text',
+    '<button aria-label="Choose language"><svg><title>Globe</title><path d="M0 0h9v9z"/></svg></button>',
+    'notApplicable'
+  ],
+  [
+    'an SVG title and description beside visible text',
+    '<button aria-label="Save file">Save file<svg><title>Disk</title><desc>A floppy disk</desc></svg></button>',
+    'pass'
+  ],
+  [
+    'text drawn in an SVG is visible text',
+    '<a href="/" aria-label="Home"><svg><title>Home</title><text y="15">Start</text></svg></a>',
+    'fail'
+  ],
+  ['an empty aria-labelledby', '<button aria-labelledby="">Save</button>', 'notApplicable'],
+  ['a blank aria-labelledby', '<button aria-labelledby=" ">Save</button>', 'notApplicable'],
+  [
+    'an empty aria-labelledby with a title',
+    '<button aria-labelledby="" title="Store it">Save</button>',
+    'notApplicable'
+  ],
+  [
+    'an empty aria-labelledby leaves aria-label as the name',
+    '<button aria-labelledby="" aria-label="Store">Save</button>',
+    'fail'
+  ]
+]) {
+  test(`${RULE_ID}: ${label}: ${expected}`, async () => {
+    assert.strictEqual(await labelInNameOutcome(body), expected);
+  });
+}

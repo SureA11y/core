@@ -2209,6 +2209,8 @@
   "engine_review_ancestorWalkLimit_fail": "The element is exposed: the finding stands as the rule reported it.",
   "internals_summary_cantTell_name": "This <{{element}}> is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told.",
   "internals_hint_cantTell_name": "Check its name in the browser's accessibility tree or with a screen reader; if it has none, give it an aria-label or visible text.",
+  "internals_summary_cantTell_role": "This <{{element}}> is a custom element with no role in its markup. Its script may give it one that can't be read, so whether its {{attr}} is allowed could not be told.",
+  "internals_hint_cantTell_role": "Check its role in the browser's accessibility tree; if it has none, give it a role that can be named, or remove {{attr}}.",
   "nameHiddenText_hint_displayNone": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with display: none, which hides it from screen readers as well as from view, so it gives no name. Let screen readers read it (a visually-hidden class keeps it off screen but read), or name the element with aria-label.",
   "nameHiddenText_hint_visibilityHidden": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with visibility: hidden, which hides it from screen readers as well as from view, so it gives no name. Let screen readers read it (a visually-hidden class keeps it off screen but read), or name the element with aria-label.",
   "nameHiddenText_hint_ariaHidden": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with aria-hidden=\"true\", which hides it from screen readers, so it gives no name. Remove aria-hidden from it, or name the element with aria-label.",

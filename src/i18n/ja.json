@@ -2209,6 +2209,8 @@
   "engine_review_ancestorWalkLimit_fail": "この要素は公開されています：この指摘はルールが報告したとおりに有効です。",
   "internals_summary_cantTell_name": "この <{{element}}> はカスタム要素で、スクリプトから読めない ElementInternals で名前を設定している可能性があるため、名前があるかどうかを判断できませんでした。",
   "internals_hint_cantTell_name": "ブラウザーのアクセシビリティツリーやスクリーンリーダーで名前を確認してください。名前がなければ、aria-label か表示テキストを付けてください。",
+  "internals_summary_cantTell_role": "この <{{element}}> はマークアップにロールのないカスタム要素です。スクリプトが読み取れないロールを与えている可能性があるため、{{attr}} が許可されるかどうかを判断できませんでした。",
+  "internals_hint_cantTell_role": "ブラウザーのアクセシビリティツリーでロールを確認してください。ロールがなければ、名前を付けられるロールを与えるか、{{attr}} を削除してください。",
   "nameHiddenText_hint_displayNone": "テキスト「{{text}}」は display: none の <{{hiddenElement}}> の中にあり、表示だけでなくスクリーンリーダーからも隠されるため、名前になりません。スクリーンリーダーが読めるようにする (visually-hidden クラスなら画面外に置いたまま読ませられます) か、aria-label で要素に名前を付けてください。",
   "nameHiddenText_hint_visibilityHidden": "テキスト「{{text}}」は visibility: hidden の <{{hiddenElement}}> の中にあり、表示だけでなくスクリーンリーダーからも隠されるため、名前になりません。スクリーンリーダーが読めるようにする (visually-hidden クラスなら画面外に置いたまま読ませられます) か、aria-label で要素に名前を付けてください。",
   "nameHiddenText_hint_ariaHidden": "テキスト「{{text}}」は aria-hidden=\"true\" の <{{hiddenElement}}> の中にあり、スクリーンリーダーから隠されるため、名前になりません。そこから aria-hidden を外すか、aria-label で要素に名前を付けてください。",

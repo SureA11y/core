@@ -18535,7 +18535,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // every element's internals as attachInternals hands them out. Installed
   // before the page's scripts (early), it also tells an element that never
   // attached any.
-  // { status: 'none' | 'readable' | 'unreadable', internals }
+  // { status: 'none' | 'readable' | 'unreadable', internals }, with
+  // undefinedElement: true when no class is defined for the element yet.
   const INTERNALS_PROPERTIES = ['_internals', 'internals', 'internals_', '__internals'];
   const isInternals = (v) =>
     !!v && Object.prototype.toString.call(v) === '[object ElementInternals]';
@@ -18682,7 +18683,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     try {
       const win = dom.defaultView(dom.ownerDocument(el));
       const ctor = __customElementDefinition(win, name);
-      if (!ctor) return none;
+      if (!ctor) return { ...none, undefinedElement: true };
       const disabled = ctor.disabledFeatures;
       if (disabled && typeof disabled.length === 'number') {
         for (let i = 0; i < disabled.length; i++) {
@@ -19925,11 +19926,35 @@ const createDomHelpers = (function createDomHelpers(opts) {
     return text ? out + ' "' + cut(text) + '"' : out;
   }
 
-  // What a name rule asks when a custom element may name itself through
-  // internals no script can read: the fields of a cantTell occurrence, for
-  // helpers.reportOccurrence. kind is 'name', or an attribute for a state.
-  function internalsQuestion(el, kind) {
+  // Whether a custom element may have a role no script can read: its
+  // internals are private, or its class is not defined yet.
+  function mayHaveUnreadRole(el) {
+    const ei = getCustomElementInternals(el);
+    return ei.status === 'unreadable' || ei.undefinedElement === true;
+  }
+
+  // What a rule asks when a custom element may set a name, role or state
+  // through internals no script can read: the fields of a cantTell
+  // occurrence, for helpers.reportOccurrence. kind is 'name', 'role' (attr
+  // is then the attribute the role would allow), or an attribute for a state.
+  function internalsQuestion(el, kind, attr) {
     const element = lower(dom.tagName(el) || '');
+    if (kind === 'role') {
+      return {
+        summary: `This <${element}> is a custom element with no role in its markup. Its script may give it one that can't be read, so whether its ${attr} is allowed could not be told.`,
+        hint: `Check its role in the browser's accessibility tree; if it has none, give it a role that can be named, or remove ${attr}.`,
+        i18n: {
+          summaryKey: 'internals_summary_cantTell_role',
+          hintKey: 'internals_hint_cantTell_role',
+          params: { element, attr }
+        },
+        uncertainty: {
+          code: 'not-computable',
+          needed: 'Whether the component has a role once its script has run.'
+        },
+        data: { details: { reasonCode: 'role_internals', attr } }
+      };
+    }
     if (kind && kind !== 'name') {
       return {
         summary: `This <${element}> is a custom element that may set ${kind} through ElementInternals, which no script can read, so whether it is set could not be told.`,
@@ -20034,7 +20059,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
       };
 
     // If aria-labelledby existed but was empty/unresolvable, preserve that info in flags.
-    if (trim(getAttr(el, 'aria-labelledby'))) flags.push('aria-labelledby-empty-or-unresolvable');
+    if (getAttr(el, 'aria-labelledby') != null) flags.push('aria-labelledby-empty-or-unresolvable');
     if (getAttr(el, 'aria-label') != null && !trim(getAttr(el, 'aria-label')))
       flags.push('aria-label-empty');
 
@@ -27500,6 +27525,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     getInternalsNameInfo,
     getInternalsStateInfo,
     internalsQuestion,
+    mayHaveUnreadRole,
     hiddenNameText,
     hiddenNameTextHint,
     nameCause,
@@ -51155,6 +51181,8 @@ const RUNTIME_CATALOG = {
       "engine_review_ancestorWalkLimit_fail": "Das Element wird bereitgestellt: Der Befund gilt so, wie die Regel ihn gemeldet hat.",
       "internals_summary_cantTell_name": "Dieses <{{element}}> ist ein benutzerdefiniertes Element, das sich vielleicht über ElementInternals einen Namen gibt, den kein Skript lesen kann; ob es einen hat, ließ sich daher nicht feststellen.",
       "internals_hint_cantTell_name": "Prüfen Sie seinen Namen im Barrierefreiheitsbaum des Browsers oder mit einem Screenreader; hat es keinen, geben Sie ihm ein aria-label oder sichtbaren Text.",
+      "internals_summary_cantTell_role": "Dieses <{{element}}> ist ein benutzerdefiniertes Element ohne Rolle im Markup. Sein Skript gibt ihm vielleicht eine, die sich nicht lesen lässt; ob sein {{attr}} erlaubt ist, ließ sich daher nicht feststellen.",
+      "internals_hint_cantTell_role": "Prüfen Sie seine Rolle im Barrierefreiheitsbaum des Browsers; hat es keine, geben Sie ihm eine Rolle, die einen Namen haben kann, oder entfernen Sie {{attr}}.",
       "nameHiddenText_hint_displayNone": "Sein Text „{{text}}“ steht in einem <{{hiddenElement}}> mit display: none, das ihn vor Screenreadern ebenso wie vor der Anzeige verbirgt, sodass er keinen Namen liefert. Machen Sie ihn für Screenreader lesbar (eine visually-hidden-Klasse hält ihn vom Bildschirm fern, aber lesbar), oder benennen Sie das Element mit aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Sein Text „{{text}}“ steht in einem <{{hiddenElement}}> mit visibility: hidden, das ihn vor Screenreadern ebenso wie vor der Anzeige verbirgt, sodass er keinen Namen liefert. Machen Sie ihn für Screenreader lesbar (eine visually-hidden-Klasse hält ihn vom Bildschirm fern, aber lesbar), oder benennen Sie das Element mit aria-label.",
       "nameHiddenText_hint_ariaHidden": "Sein Text „{{text}}“ steht in einem <{{hiddenElement}}> mit aria-hidden=\"true\", das ihn vor Screenreadern verbirgt, sodass er keinen Namen liefert. Entfernen Sie aria-hidden davon, oder benennen Sie das Element mit aria-label.",
@@ -53400,6 +53428,8 @@ const RUNTIME_CATALOG = {
       "engine_review_ancestorWalkLimit_fail": "The element is exposed: the finding stands as the rule reported it.",
       "internals_summary_cantTell_name": "This <{{element}}> is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told.",
       "internals_hint_cantTell_name": "Check its name in the browser's accessibility tree or with a screen reader; if it has none, give it an aria-label or visible text.",
+      "internals_summary_cantTell_role": "This <{{element}}> is a custom element with no role in its markup. Its script may give it one that can't be read, so whether its {{attr}} is allowed could not be told.",
+      "internals_hint_cantTell_role": "Check its role in the browser's accessibility tree; if it has none, give it a role that can be named, or remove {{attr}}.",
       "nameHiddenText_hint_displayNone": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with display: none, which hides it from screen readers as well as from view, so it gives no name. Let screen readers read it (a visually-hidden class keeps it off screen but read), or name the element with aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with visibility: hidden, which hides it from screen readers as well as from view, so it gives no name. Let screen readers read it (a visually-hidden class keeps it off screen but read), or name the element with aria-label.",
       "nameHiddenText_hint_ariaHidden": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with aria-hidden=\"true\", which hides it from screen readers, so it gives no name. Remove aria-hidden from it, or name the element with aria-label.",
@@ -55645,6 +55675,8 @@ const RUNTIME_CATALOG = {
       "engine_review_ancestorWalkLimit_fail": "El elemento está expuesto: el hallazgo se mantiene tal como lo informó la regla.",
       "internals_summary_cantTell_name": "Este <{{element}}> es un elemento personalizado que puede darse un nombre mediante ElementInternals, que ningún script puede leer, así que no se pudo saber si tiene uno.",
       "internals_hint_cantTell_name": "Comprobar su nombre en el árbol de accesibilidad del navegador o con un lector de pantalla; si no tiene, darle un aria-label o un texto visible.",
+      "internals_summary_cantTell_role": "Este <{{element}}> es un elemento personalizado sin rol en su marcado. Su script puede darle uno que no se puede leer, así que no se pudo saber si se permite su {{attr}}.",
+      "internals_hint_cantTell_role": "Comprobar su rol en el árbol de accesibilidad del navegador; si no tiene, darle un rol que admita nombre o quitar {{attr}}.",
       "nameHiddenText_hint_displayNone": "Su texto «{{text}}» está en un <{{hiddenElement}}> con display: none, que lo oculta a los lectores de pantalla además de a la vista, así que no da nombre. Permitir que los lectores de pantalla lo lean (una clase visually-hidden lo mantiene fuera de la pantalla pero legible), o nombrar el elemento con aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Su texto «{{text}}» está en un <{{hiddenElement}}> con visibility: hidden, que lo oculta a los lectores de pantalla además de a la vista, así que no da nombre. Permitir que los lectores de pantalla lo lean (una clase visually-hidden lo mantiene fuera de la pantalla pero legible), o nombrar el elemento con aria-label.",
       "nameHiddenText_hint_ariaHidden": "Su texto «{{text}}» está en un <{{hiddenElement}}> con aria-hidden=\"true\", que lo oculta a los lectores de pantalla, así que no da nombre. Quitar aria-hidden de él, o nombrar el elemento con aria-label.",
@@ -57890,6 +57922,8 @@ const RUNTIME_CATALOG = {
       "engine_review_ancestorWalkLimit_fail": "L'élément est exposé : le constat vaut tel que la règle l'a rapporté.",
       "internals_summary_cantTell_name": "Ce <{{element}}> est un élément personnalisé qui se donne peut-être un nom par ElementInternals, qu’aucun script ne peut lire : on n’a pas pu savoir s’il en a un.",
       "internals_hint_cantTell_name": "Vérifiez son nom dans l’arbre d’accessibilité du navigateur ou avec un lecteur d’écran ; s’il n’en a pas, donnez-lui un aria-label ou un texte visible.",
+      "internals_summary_cantTell_role": "Ce <{{element}}> est un élément personnalisé sans rôle dans son balisage. Son script lui en donne peut-être un qui ne peut pas être lu : on n’a pas pu savoir si son {{attr}} est autorisé.",
+      "internals_hint_cantTell_role": "Vérifiez son rôle dans l’arbre d’accessibilité du navigateur ; s’il n’en a pas, donnez-lui un rôle qui accepte un nom, ou retirez {{attr}}.",
       "nameHiddenText_hint_displayNone": "Son texte « {{text}} » est dans un <{{hiddenElement}}> avec display: none, qui le masque aux lecteurs d’écran comme à la vue, il ne donne donc aucun nom. Laissez les lecteurs d’écran le lire (une classe visually-hidden le garde hors de l’écran mais lisible), ou nommez l’élément avec aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Son texte « {{text}} » est dans un <{{hiddenElement}}> avec visibility: hidden, qui le masque aux lecteurs d’écran comme à la vue, il ne donne donc aucun nom. Laissez les lecteurs d’écran le lire (une classe visually-hidden le garde hors de l’écran mais lisible), ou nommez l’élément avec aria-label.",
       "nameHiddenText_hint_ariaHidden": "Son texte « {{text}} » est dans un <{{hiddenElement}}> avec aria-hidden=\"true\", qui le masque aux lecteurs d’écran, il ne donne donc aucun nom. Retirez-en aria-hidden, ou nommez l’élément avec aria-label.",
@@ -60135,6 +60169,8 @@ const RUNTIME_CATALOG = {
       "engine_review_ancestorWalkLimit_fail": "この要素は公開されています：この指摘はルールが報告したとおりに有効です。",
       "internals_summary_cantTell_name": "この <{{element}}> はカスタム要素で、スクリプトから読めない ElementInternals で名前を設定している可能性があるため、名前があるかどうかを判断できませんでした。",
       "internals_hint_cantTell_name": "ブラウザーのアクセシビリティツリーやスクリーンリーダーで名前を確認してください。名前がなければ、aria-label か表示テキストを付けてください。",
+      "internals_summary_cantTell_role": "この <{{element}}> はマークアップにロールのないカスタム要素です。スクリプトが読み取れないロールを与えている可能性があるため、{{attr}} が許可されるかどうかを判断できませんでした。",
+      "internals_hint_cantTell_role": "ブラウザーのアクセシビリティツリーでロールを確認してください。ロールがなければ、名前を付けられるロールを与えるか、{{attr}} を削除してください。",
       "nameHiddenText_hint_displayNone": "テキスト「{{text}}」は display: none の <{{hiddenElement}}> の中にあり、表示だけでなくスクリーンリーダーからも隠されるため、名前になりません。スクリーンリーダーが読めるようにする (visually-hidden クラスなら画面外に置いたまま読ませられます) か、aria-label で要素に名前を付けてください。",
       "nameHiddenText_hint_visibilityHidden": "テキスト「{{text}}」は visibility: hidden の <{{hiddenElement}}> の中にあり、表示だけでなくスクリーンリーダーからも隠されるため、名前になりません。スクリーンリーダーが読めるようにする (visually-hidden クラスなら画面外に置いたまま読ませられます) か、aria-label で要素に名前を付けてください。",
       "nameHiddenText_hint_ariaHidden": "テキスト「{{text}}」は aria-hidden=\"true\" の <{{hiddenElement}}> の中にあり、スクリーンリーダーから隠されるため、名前になりません。そこから aria-hidden を外すか、aria-label で要素に名前を付けてください。",
@@ -80505,6 +80541,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
                 ...typoDetails
               }
             }
+          })
+        );
+      } else if (!typo && helpers.mayHaveUnreadRole(el)) {
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(el, {
+            occurrenceOutcome: 'cantTell',
+            ...helpers.internalsQuestion(el, 'role', attr)
           })
         );
       } else {
@@ -107630,6 +107673,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         childTag === 'rp'
       )
         return;
+      // Text about an SVG drawing, which is never drawn.
+      if (
+        (childTag === 'title' || childTag === 'desc' || childTag === 'metadata') &&
+        dom.namespaceURI(n) === SVG_NS
+      )
+        return;
       const apart = boundaryOf(n) === 'block';
       if (apart) parts.push(BOX_BREAK);
       walk(n);
@@ -107673,6 +107722,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
 
   const BOX_BREAK = {};
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Widget roles that show a value inside the control and take no name from
+  // it (WAI-ARIA: name from author only).
+  const VALUE_ROLES = ['combobox', 'listbox', 'searchbox', 'slider', 'spinbutton', 'textbox'];
 
   // The text a closed drop-down <select> shows: its selected option's label
   // or text. null for anything else, a list box (multiple, or a size above
@@ -107787,7 +107841,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
     // 1) Label association (native form controls)
     const isFormControl = tn === 'input' || tn === 'select' || tn === 'textarea';
-    if (isFormControl) {
+    const showsValue = VALUE_ROLES.includes(getExplicitRole(el));
+    if (isFormControl || showsValue) {
       const labels = getAssociatedLabelElements(el);
       const labelParts = [];
       const contributing = [];
@@ -107803,11 +107858,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         return { ...joinTexts(labelParts), source: 'label', sourceElements: contributing };
     }
 
-    // 2) Text inside the control itself. Not for <select> or <textarea>:
-    //    what shows inside them is a value (the chosen option, what the
-    //    user typed), not a label, and neither takes its name from content.
+    // 2) Text inside the control itself. Not for <select>, <textarea> or a
+    //    role that shows a value: what shows inside them is a value (the
+    //    chosen option, what the user typed), not a label, and none takes
+    //    its name from content.
     const own =
-      tn === 'select' || tn === 'textarea'
+      tn === 'select' || tn === 'textarea' || showsValue
         ? { text: '', asShown: '' }
         : collectVisibleTextUnder(el);
     if (own.text) return { ...own, source: 'self', sourceElements: [el] };
@@ -110182,7 +110238,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
     return false;
   }
+  // Whether something other than el's ancestors is painted behind it, so the
+  // ancestors' background is not the color a mark on el is seen against.
+  function paintedOver(el) {
+    try {
+      const blocker = c.getComputabilityBlocker(el);
+      return !!blocker && blocker.ok === false && blocker.reasonCode === 'BACKGROUND_OVERLAP';
+    } catch {
+      return false;
+    }
+  }
   // Whether a color is the one behind the link, so a mark in it is unseen.
+  // Never so over a background that can't be told (paintedOver).
   const linkBackgrounds = new Map();
   function sameAsBackground(el, color) {
     if (!c || !c.parseCssColorToRgba || !c.rgbToHex) return false;
@@ -110195,7 +110262,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           contrast: { mode, rootCanvasFallback },
           collectStack: false
         });
-        if (bg && bg.ok && bg.rgba) hex = c.rgbToHex(bg.rgba);
+        if (bg && bg.ok && bg.rgba && !paintedOver(el)) hex = c.rgbToHex(bg.rgba);
       } catch {}
       linkBackgrounds.set(el, hex);
     }
@@ -110216,7 +110283,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           contrast: { mode, rootCanvasFallback },
           collectStack: false
         });
-        if (bg && bg.ok && bg.rgba) rgba = { ...bg.rgba, a: 1 };
+        if (bg && bg.ok && bg.rgba && !paintedOver(el)) rgba = { ...bg.rgba, a: 1 };
       } catch {}
       linkBackdrops.set(el, rgba);
     }
@@ -140540,6 +140607,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "engine_review_ancestorWalkLimit_fail": "Das Element wird bereitgestellt: Der Befund gilt so, wie die Regel ihn gemeldet hat.",
       "internals_summary_cantTell_name": "Dieses <{{element}}> ist ein benutzerdefiniertes Element, das sich vielleicht über ElementInternals einen Namen gibt, den kein Skript lesen kann; ob es einen hat, ließ sich daher nicht feststellen.",
       "internals_hint_cantTell_name": "Prüfen Sie seinen Namen im Barrierefreiheitsbaum des Browsers oder mit einem Screenreader; hat es keinen, geben Sie ihm ein aria-label oder sichtbaren Text.",
+      "internals_summary_cantTell_role": "Dieses <{{element}}> ist ein benutzerdefiniertes Element ohne Rolle im Markup. Sein Skript gibt ihm vielleicht eine, die sich nicht lesen lässt; ob sein {{attr}} erlaubt ist, ließ sich daher nicht feststellen.",
+      "internals_hint_cantTell_role": "Prüfen Sie seine Rolle im Barrierefreiheitsbaum des Browsers; hat es keine, geben Sie ihm eine Rolle, die einen Namen haben kann, oder entfernen Sie {{attr}}.",
       "nameHiddenText_hint_displayNone": "Sein Text „{{text}}“ steht in einem <{{hiddenElement}}> mit display: none, das ihn vor Screenreadern ebenso wie vor der Anzeige verbirgt, sodass er keinen Namen liefert. Machen Sie ihn für Screenreader lesbar (eine visually-hidden-Klasse hält ihn vom Bildschirm fern, aber lesbar), oder benennen Sie das Element mit aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Sein Text „{{text}}“ steht in einem <{{hiddenElement}}> mit visibility: hidden, das ihn vor Screenreadern ebenso wie vor der Anzeige verbirgt, sodass er keinen Namen liefert. Machen Sie ihn für Screenreader lesbar (eine visually-hidden-Klasse hält ihn vom Bildschirm fern, aber lesbar), oder benennen Sie das Element mit aria-label.",
       "nameHiddenText_hint_ariaHidden": "Sein Text „{{text}}“ steht in einem <{{hiddenElement}}> mit aria-hidden=\"true\", das ihn vor Screenreadern verbirgt, sodass er keinen Namen liefert. Entfernen Sie aria-hidden davon, oder benennen Sie das Element mit aria-label.",
@@ -142785,6 +142854,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "engine_review_ancestorWalkLimit_fail": "The element is exposed: the finding stands as the rule reported it.",
       "internals_summary_cantTell_name": "This <{{element}}> is a custom element that may give itself a name through ElementInternals, which no script can read, so whether it has one could not be told.",
       "internals_hint_cantTell_name": "Check its name in the browser's accessibility tree or with a screen reader; if it has none, give it an aria-label or visible text.",
+      "internals_summary_cantTell_role": "This <{{element}}> is a custom element with no role in its markup. Its script may give it one that can't be read, so whether its {{attr}} is allowed could not be told.",
+      "internals_hint_cantTell_role": "Check its role in the browser's accessibility tree; if it has none, give it a role that can be named, or remove {{attr}}.",
       "nameHiddenText_hint_displayNone": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with display: none, which hides it from screen readers as well as from view, so it gives no name. Let screen readers read it (a visually-hidden class keeps it off screen but read), or name the element with aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with visibility: hidden, which hides it from screen readers as well as from view, so it gives no name. Let screen readers read it (a visually-hidden class keeps it off screen but read), or name the element with aria-label.",
       "nameHiddenText_hint_ariaHidden": "Its text \"{{text}}\" is in a <{{hiddenElement}}> with aria-hidden=\"true\", which hides it from screen readers, so it gives no name. Remove aria-hidden from it, or name the element with aria-label.",
@@ -145030,6 +145101,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "engine_review_ancestorWalkLimit_fail": "El elemento está expuesto: el hallazgo se mantiene tal como lo informó la regla.",
       "internals_summary_cantTell_name": "Este <{{element}}> es un elemento personalizado que puede darse un nombre mediante ElementInternals, que ningún script puede leer, así que no se pudo saber si tiene uno.",
       "internals_hint_cantTell_name": "Comprobar su nombre en el árbol de accesibilidad del navegador o con un lector de pantalla; si no tiene, darle un aria-label o un texto visible.",
+      "internals_summary_cantTell_role": "Este <{{element}}> es un elemento personalizado sin rol en su marcado. Su script puede darle uno que no se puede leer, así que no se pudo saber si se permite su {{attr}}.",
+      "internals_hint_cantTell_role": "Comprobar su rol en el árbol de accesibilidad del navegador; si no tiene, darle un rol que admita nombre o quitar {{attr}}.",
       "nameHiddenText_hint_displayNone": "Su texto «{{text}}» está en un <{{hiddenElement}}> con display: none, que lo oculta a los lectores de pantalla además de a la vista, así que no da nombre. Permitir que los lectores de pantalla lo lean (una clase visually-hidden lo mantiene fuera de la pantalla pero legible), o nombrar el elemento con aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Su texto «{{text}}» está en un <{{hiddenElement}}> con visibility: hidden, que lo oculta a los lectores de pantalla además de a la vista, así que no da nombre. Permitir que los lectores de pantalla lo lean (una clase visually-hidden lo mantiene fuera de la pantalla pero legible), o nombrar el elemento con aria-label.",
       "nameHiddenText_hint_ariaHidden": "Su texto «{{text}}» está en un <{{hiddenElement}}> con aria-hidden=\"true\", que lo oculta a los lectores de pantalla, así que no da nombre. Quitar aria-hidden de él, o nombrar el elemento con aria-label.",
@@ -147275,6 +147348,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "engine_review_ancestorWalkLimit_fail": "L'élément est exposé : le constat vaut tel que la règle l'a rapporté.",
       "internals_summary_cantTell_name": "Ce <{{element}}> est un élément personnalisé qui se donne peut-être un nom par ElementInternals, qu’aucun script ne peut lire : on n’a pas pu savoir s’il en a un.",
       "internals_hint_cantTell_name": "Vérifiez son nom dans l’arbre d’accessibilité du navigateur ou avec un lecteur d’écran ; s’il n’en a pas, donnez-lui un aria-label ou un texte visible.",
+      "internals_summary_cantTell_role": "Ce <{{element}}> est un élément personnalisé sans rôle dans son balisage. Son script lui en donne peut-être un qui ne peut pas être lu : on n’a pas pu savoir si son {{attr}} est autorisé.",
+      "internals_hint_cantTell_role": "Vérifiez son rôle dans l’arbre d’accessibilité du navigateur ; s’il n’en a pas, donnez-lui un rôle qui accepte un nom, ou retirez {{attr}}.",
       "nameHiddenText_hint_displayNone": "Son texte « {{text}} » est dans un <{{hiddenElement}}> avec display: none, qui le masque aux lecteurs d’écran comme à la vue, il ne donne donc aucun nom. Laissez les lecteurs d’écran le lire (une classe visually-hidden le garde hors de l’écran mais lisible), ou nommez l’élément avec aria-label.",
       "nameHiddenText_hint_visibilityHidden": "Son texte « {{text}} » est dans un <{{hiddenElement}}> avec visibility: hidden, qui le masque aux lecteurs d’écran comme à la vue, il ne donne donc aucun nom. Laissez les lecteurs d’écran le lire (une classe visually-hidden le garde hors de l’écran mais lisible), ou nommez l’élément avec aria-label.",
       "nameHiddenText_hint_ariaHidden": "Son texte « {{text}} » est dans un <{{hiddenElement}}> avec aria-hidden=\"true\", qui le masque aux lecteurs d’écran, il ne donne donc aucun nom. Retirez-en aria-hidden, ou nommez l’élément avec aria-label.",
@@ -149520,6 +149595,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "engine_review_ancestorWalkLimit_fail": "この要素は公開されています：この指摘はルールが報告したとおりに有効です。",
       "internals_summary_cantTell_name": "この <{{element}}> はカスタム要素で、スクリプトから読めない ElementInternals で名前を設定している可能性があるため、名前があるかどうかを判断できませんでした。",
       "internals_hint_cantTell_name": "ブラウザーのアクセシビリティツリーやスクリーンリーダーで名前を確認してください。名前がなければ、aria-label か表示テキストを付けてください。",
+      "internals_summary_cantTell_role": "この <{{element}}> はマークアップにロールのないカスタム要素です。スクリプトが読み取れないロールを与えている可能性があるため、{{attr}} が許可されるかどうかを判断できませんでした。",
+      "internals_hint_cantTell_role": "ブラウザーのアクセシビリティツリーでロールを確認してください。ロールがなければ、名前を付けられるロールを与えるか、{{attr}} を削除してください。",
       "nameHiddenText_hint_displayNone": "テキスト「{{text}}」は display: none の <{{hiddenElement}}> の中にあり、表示だけでなくスクリーンリーダーからも隠されるため、名前になりません。スクリーンリーダーが読めるようにする (visually-hidden クラスなら画面外に置いたまま読ませられます) か、aria-label で要素に名前を付けてください。",
       "nameHiddenText_hint_visibilityHidden": "テキスト「{{text}}」は visibility: hidden の <{{hiddenElement}}> の中にあり、表示だけでなくスクリーンリーダーからも隠されるため、名前になりません。スクリーンリーダーが読めるようにする (visually-hidden クラスなら画面外に置いたまま読ませられます) か、aria-label で要素に名前を付けてください。",
       "nameHiddenText_hint_ariaHidden": "テキスト「{{text}}」は aria-hidden=\"true\" の <{{hiddenElement}}> の中にあり、スクリーンリーダーから隠されるため、名前になりません。そこから aria-hidden を外すか、aria-label で要素に名前を付けてください。",
@@ -168309,7 +168386,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // every element's internals as attachInternals hands them out. Installed
   // before the page's scripts (early), it also tells an element that never
   // attached any.
-  // { status: 'none' | 'readable' | 'unreadable', internals }
+  // { status: 'none' | 'readable' | 'unreadable', internals }, with
+  // undefinedElement: true when no class is defined for the element yet.
   const INTERNALS_PROPERTIES = ['_internals', 'internals', 'internals_', '__internals'];
   const isInternals = (v) =>
     !!v && Object.prototype.toString.call(v) === '[object ElementInternals]';
@@ -168456,7 +168534,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     try {
       const win = dom.defaultView(dom.ownerDocument(el));
       const ctor = __customElementDefinition(win, name);
-      if (!ctor) return none;
+      if (!ctor) return { ...none, undefinedElement: true };
       const disabled = ctor.disabledFeatures;
       if (disabled && typeof disabled.length === 'number') {
         for (let i = 0; i < disabled.length; i++) {
@@ -169699,11 +169777,35 @@ const createDomHelpers = (function createDomHelpers(opts) {
     return text ? out + ' "' + cut(text) + '"' : out;
   }
 
-  // What a name rule asks when a custom element may name itself through
-  // internals no script can read: the fields of a cantTell occurrence, for
-  // helpers.reportOccurrence. kind is 'name', or an attribute for a state.
-  function internalsQuestion(el, kind) {
+  // Whether a custom element may have a role no script can read: its
+  // internals are private, or its class is not defined yet.
+  function mayHaveUnreadRole(el) {
+    const ei = getCustomElementInternals(el);
+    return ei.status === 'unreadable' || ei.undefinedElement === true;
+  }
+
+  // What a rule asks when a custom element may set a name, role or state
+  // through internals no script can read: the fields of a cantTell
+  // occurrence, for helpers.reportOccurrence. kind is 'name', 'role' (attr
+  // is then the attribute the role would allow), or an attribute for a state.
+  function internalsQuestion(el, kind, attr) {
     const element = lower(dom.tagName(el) || '');
+    if (kind === 'role') {
+      return {
+        summary: `This <${element}> is a custom element with no role in its markup. Its script may give it one that can't be read, so whether its ${attr} is allowed could not be told.`,
+        hint: `Check its role in the browser's accessibility tree; if it has none, give it a role that can be named, or remove ${attr}.`,
+        i18n: {
+          summaryKey: 'internals_summary_cantTell_role',
+          hintKey: 'internals_hint_cantTell_role',
+          params: { element, attr }
+        },
+        uncertainty: {
+          code: 'not-computable',
+          needed: 'Whether the component has a role once its script has run.'
+        },
+        data: { details: { reasonCode: 'role_internals', attr } }
+      };
+    }
     if (kind && kind !== 'name') {
       return {
         summary: `This <${element}> is a custom element that may set ${kind} through ElementInternals, which no script can read, so whether it is set could not be told.`,
@@ -169808,7 +169910,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
       };
 
     // If aria-labelledby existed but was empty/unresolvable, preserve that info in flags.
-    if (trim(getAttr(el, 'aria-labelledby'))) flags.push('aria-labelledby-empty-or-unresolvable');
+    if (getAttr(el, 'aria-labelledby') != null) flags.push('aria-labelledby-empty-or-unresolvable');
     if (getAttr(el, 'aria-label') != null && !trim(getAttr(el, 'aria-label')))
       flags.push('aria-label-empty');
 
@@ -177274,6 +177376,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     getInternalsNameInfo,
     getInternalsStateInfo,
     internalsQuestion,
+    mayHaveUnreadRole,
     hiddenNameText,
     hiddenNameTextHint,
     nameCause,

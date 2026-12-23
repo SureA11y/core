@@ -165,13 +165,19 @@ test(`${RULE_ID}: notApplicable when aria-label is on a roleless tag not in the 
   assertRule(result, RULE_ID, 'notApplicable', { minOccurrences: 0, maxOccurrences: 0 });
 });
 
-test(`${RULE_ID}: fail when aria-label is on a roleless autonomous custom element with no content fallback`, () => {
+test(`${RULE_ID}: cantTell when aria-label is on a custom element that is not defined and has no content`, () => {
   const html = `<!doctype html><html><body><play-button id="a" aria-label="Play The Odyssey trailer"></play-button></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
   assert.ok(hasOccurrenceForId(rule, 'a'));
   assert.equal(rule.occurrences[0].data.details.attr, 'aria-label');
-  assert.equal(rule.occurrences[0].data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_ROLELESS');
+  assert.equal(rule.occurrences[0].data.details.reasonCode, 'role_internals');
+});
+
+test(`${RULE_ID}: fail when an undefined custom element has a misspelled role`, () => {
+  const html = `<!doctype html><html><body><play-button role="buton" aria-label="Play"></play-button></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
 });
 
 test(`${RULE_ID}: cantTell when aria-labelledby is on a roleless autonomous custom element that already has content-derived text`, () => {

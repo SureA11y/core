@@ -28,13 +28,16 @@
  *   A custom element whose ElementInternals give it a role
  *   (this.attachInternals().role) is judged by that role, its default role:
  *   one of the roles above puts it in (a), any other keeps it out of (b).
+ *   Where that role can't be known (the internals are private, or the
+ *   element is not defined yet), it stays in (b) and is asked about.
  * @expectation
  *   Prohibited attributes must not be present on (a); for (b), the naming
  *   attribute is at best unreliable (nothing accessible-name-aware to hang
  *   it off) and at worst silently ignored by assistive technology. A
  *   roleless element whose own content already gives it a name is
  *   reported as CANTTELL, since the attribute may be a deliberate override;
- *   one with no other source for a name FAILs. The same holds for (a): an
+ *   one with no other source for a name FAILs, unless it is a custom element
+ *   whose role can't be known (CANTTELL). The same holds for (a): an
  *   element whose own text already names it loses nothing WCAG requires for
  *   certain when the prohibited label is ignored, so the WAI-ARIA violation
  *   is reported at CANTTELL (ACT kb1m8s maps it to WAI-ARIA, with SC 1.3.1
@@ -64,6 +67,10 @@
  *     It leans pass when the label's words already appear, in order, in the
  *     element's text, and fail when the label has words the text lacks.
  *     Basis: WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic.
+ *   - `role_internals` (cantTell): a label on a custom element with no role
+ *     attribute and no text of its own, which may get a role from its script:
+ *     its ElementInternals can't be read, or it is not defined yet.
+ *     Basis: WCAG 4.1.2 (not settled); HTML ElementInternals (not settled).
  * @implementation-notes
  * - Scoped to the single, well-established prohibition class
  *   (naming attributes on pure text-semantics roles) rather than an
@@ -667,6 +674,13 @@ function runInPage(ctx) {
                 ...typoDetails
               }
             }
+          })
+        );
+      } else if (!typo && helpers.mayHaveUnreadRole(el)) {
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(el, {
+            occurrenceOutcome: 'cantTell',
+            ...helpers.internalsQuestion(el, 'role', attr)
           })
         );
       } else {

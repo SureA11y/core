@@ -48,9 +48,10 @@ const NAME_RULES = [
 
 const HOOK_REASON_CODES = Object.freeze({
   // internalsHookScript(): an early hook reads every element's internals, so
-  // the name or state is read, or the element has none.
+  // the name, role or state is read, or the element has none.
   internals: Object.freeze([
     ...NAME_RULES.map((id) => entry(id, 'name_internals', 'decides')),
+    entry('aria-prohibited-attr', 'role_internals', 'decides'),
     entry('aria-required-attr', 'state_internals', 'decides')
   ]),
   // listenerHookScript(): the listeners a page adds from script.
