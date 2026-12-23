@@ -257,7 +257,7 @@
  *     text is to be measured by hand.
  *     Basis: WCAG 1.4.3 (not settled); WCAG 1.4.6 (not settled).
  * @implementation-notes
- * - A page lists at most 50 elements whose contrast can't be computed, in
+ * - A page lists at most 500 elements whose contrast can't be computed, in
  *   document order; the rest are counted, not listed. The rule's own
  *   `data.details` on a cantTell says how many there were (`elementCount`),
  *   how many are listed (`reportedCount`, at most `maxOccurrences`) and
@@ -364,7 +364,7 @@ function runInPage(ctx) {
       ? contrast.rootCanvasFallback.trim()
       : '#ffffff';
 
-  const MAX_OCCURRENCES = 50;
+  const MAX_OCCURRENCES = 500;
 
   const occurrences = [];
   let eligibleTextCount = 0;

@@ -153,7 +153,7 @@
  *   `CONTRAST_UNREACHABLE_ANY_BACKGROUND`; otherwise contrast-computable asks
  *   about it (`BACKGROUND_NOT_COMPUTABLE` and its other blockers), so this
  *   rule has no code of its own for it.
- * - A page lists at most 50 elements below the ratio (or asked about), in
+ * - A page lists at most 500 elements below the ratio (or asked about), in
  *   document order; the rest are counted, not listed. The rule's own
  *   `data.details` on a fail or cantTell says how many there were
  *   (`elementCount`), how many are listed (`reportedCount`, at most
@@ -374,7 +374,7 @@ function runInPage(ctx) {
       ? contrast.rootCanvasFallback.trim()
       : '#ffffff';
 
-  const MAX_OCCURRENCES = 50;
+  const MAX_OCCURRENCES = 500;
 
   const occurrences = [];
   let eligibleTextCount = 0;
@@ -1305,7 +1305,7 @@ function runInPage(ctx) {
           // Past the occurrence cap a failure is only counted. The loop goes
           // on, so text further down the page still counts toward the margin
           // and measuredCount: stopping here made both depend on where the
-          // 50th failure fell. The element is still counted, once, for the
+          // last listed failure fell. The element is still counted, once, for the
           // result's truncated count.
           if (occurrences.length >= MAX_OCCURRENCES) {
             countUnlisted(

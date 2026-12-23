@@ -1,8 +1,8 @@
 {
   "summary": {
-    "total": 154,
+    "total": 155,
     "withFixture": 149,
-    "withoutFixture": 5
+    "withoutFixture": 6
   },
   "rows": [
     {
@@ -1670,6 +1670,20 @@
         "CANTTELL": 2,
         "OTHER": 3
       }
+    },
+    {
+      "ruleId": "link-line-contrast",
+      "title": "The line that sets a link apart should have a contrast of at least 3:1",
+      "type": "manual",
+      "wcagSc": [
+        "1.4.11"
+      ],
+      "ruleFile": "src/checks/manual/link-line-contrast-manual.js",
+      "testFile": "tests/engine-checks/manual/link-line-contrast.test.js",
+      "hasFixture": false,
+      "fixtureFile": null,
+      "totalCases": 0,
+      "caseCounts": null
     },
     {
       "ruleId": "link-name-present",

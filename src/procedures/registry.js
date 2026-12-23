@@ -458,6 +458,12 @@ const PROCEDURES = {
       'graphics-contrast': {
         tools: ['devtools']
       },
+      'link-line-contrast-evidence': {
+        coveredBy: 'ui-component-contrast',
+        variants: {
+          'link-line-contrast': ['LINK_LINE_BELOW_THRESHOLD']
+        }
+      },
       'symbol-graphic-contrast-evidence': {
         coveredBy: 'graphics-contrast',
         variants: {
@@ -1090,6 +1096,7 @@ const PROCEDURES = {
             'ARIA_ATTR_PROHIBITED_NO_HREF',
             'ARIA_ATTR_PROHIBITED_ROLELESS',
             'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN',
+            'ARIA_ATTR_PROHIBITED_IN_CONTROL',
             'ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW',
             'role_internals'
           ]

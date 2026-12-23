@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>link-line-contrast — scenario fixture</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; line-height: 1.4; margin: 24px; color: #111; background: #fff; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    h2 { font-size: 16px; margin: 22px 0 10px; }
+    .case { border: 1px solid #767676; border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .case-title { font-weight: 700; margin: 0 0 8px; }
+    .case a { color: #111; }
+    .border a { text-decoration: none; border-bottom: 1px solid #111; }
+  </style>
+</head>
+<body>
+  <h1>Scenario fixture: <code>link-line-contrast</code></h1>
+
+  <h2>A. CANTTELL — the line is under 3:1</h2>
+
+  <div class="case" id="case_01">
+    <div class="case-title">01 — CANTTELL: a light grey underline, 1.6:1</div>
+    <p>Read <a id="llc_case_01" href="#t" style="text-decoration-color:#ccc">the terms</a> before you order.</p>
+  </div>
+
+  <div class="case border" id="case_02">
+    <div class="case-title">02 — CANTTELL: a pale blue border, 2.69:1</div>
+    <p>Read <a id="llc_case_02" href="#t" style="border-bottom-color:#99c">the terms</a> before you order.</p>
+  </div>
+
+  <div class="case" id="case_03">
+    <div class="case-title">03 — CANTTELL: a dull red underline on almost black</div>
+    <p style="background:#0d0f13;color:#fff">Read <a id="llc_case_03" href="#t" style="color:#fff;text-decoration-color:#b1262b">the terms</a> before you order.</p>
+  </div>
+
+  <h2>B. PASS — the line reaches 3:1</h2>
+
+  <div class="case" id="case_04">
+    <div class="case-title">04 — PASS: a mid grey underline, 4.54:1</div>
+    <p>Read <a id="llc_case_04" href="#t" style="text-decoration-color:#767676">the terms</a> before you order.</p>
+  </div>
+
+  <h2>C. NEUTRAL — not this rule's</h2>
+
+  <div class="case" id="case_05">
+    <div class="case-title">05 — NEUTRAL: an underline in the color of the link’s text</div>
+    <p>Read <a id="llc_case_05" href="#t">the terms</a> before you order.</p>
+  </div>
+
+  <div class="case" id="case_06">
+    <div class="case-title">06 — NEUTRAL: a bold link</div>
+    <p>Read <a id="llc_case_06" href="#t" style="font-weight:700;text-decoration-color:#ccc">the terms</a> before you order.</p>
+  </div>
+
+  <div class="case" id="case_07">
+    <div class="case-title">07 — NEUTRAL: a link color at 3:1 or more from the text</div>
+    <p>Read <a id="llc_case_07" href="#t" style="color:#4d7fff;text-decoration-color:#ccc">the terms</a> before you order.</p>
+  </div>
+
+  <div class="case" id="case_08">
+    <div class="case-title">08 — NEUTRAL: no text around the link</div>
+    <p><a id="llc_case_08" href="#t" style="text-decoration-color:#ccc">The terms</a></p>
+  </div>
+
+  <div class="case border" id="case_09">
+    <div class="case-title">09 — NEUTRAL: a line in the color behind it</div>
+    <p>Read <a id="llc_case_09" href="#t" style="border-bottom-color:#fff">the terms</a> before you order.</p>
+  </div>
+</body>
+</html>

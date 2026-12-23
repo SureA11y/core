@@ -1563,6 +1563,20 @@ The only difference from surrounding text is a color shift with about 1.1:1 cont
 ```
 The link's color contrasts with the text by more than 3:1, but color is its only cue. Technique G183 also needs a non-color cue on hover and focus, which a person checks.
 
+## link-line-contrast
+
+**Passed**
+```html
+<p style="color:#111">Read <a href="/terms" style="color:#111;text-decoration-color:#767676">the terms</a> before you order.</p>
+```
+The underline is the only mark of the link, and reaches 4.54:1 against the white page.
+
+**Flagged (cantTell)**
+```html
+<p style="color:#111">Read <a href="/terms" style="color:#111;text-decoration-color:#ccc">the terms</a> before you order.</p>
+```
+The underline is at 1.6:1, under the 3:1 WCAG 1.4.11 asks of what identifies a control. A person checks whether anything else shows that the text is a link; it leans fail.
+
 ## link-name-present
 
 **Passed**

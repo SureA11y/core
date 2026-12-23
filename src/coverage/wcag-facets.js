@@ -643,6 +643,11 @@ const FACETS = {
                 "automation": "manual"
             },
             {
+                "id": "link-line-contrast-evidence",
+                "label": "A line that alone sets a link apart from the text around it, under 3:1 (evidence only)",
+                "automation": "manual"
+            },
+            {
                 "id": "symbol-graphic-contrast-evidence",
                 "label": "Symbols drawn as text with no letter or digit, used as a graphic, under 3:1 (evidence only)",
                 "automation": "manual"

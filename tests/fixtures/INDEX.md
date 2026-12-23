@@ -4,15 +4,16 @@ Every implemented rule should have a `tests/fixtures/<slug>-all-scenarios.html` 
 
 ## Summary
 
-Total rules: **154**. With fixture: **149**. Without fixture: **5**.
+Total rules: **155**. With fixture: **149**. Without fixture: **6**.
 
-## Rules WITHOUT a fixture (5)
+## Rules WITHOUT a fixture (6)
 
 | Rule ID | Type | Title | Rule file | Test file |
 |---|---|---|---|---|
 | focus-not-obscured-enhanced | manual | No part of a focused element should be hidden | src/checks/manual/focus-not-obscured-enhanced-manual.js | tests/engine-checks/manual/focus-not-obscured-enhanced.test.js |
 | iframe-title-unique | automatic | Frame title uniqueness (deprecated) | src/checks/automatic/iframe-title-unique.js | tests/engine-checks/automatic/iframe-title-unique.test.js |
 | label-title-only | manual | Title-only form labels (deprecated) | src/checks/manual/label-title-only-manual.js | tests/engine-checks/manual/label-title-only.test.js |
+| link-line-contrast | manual | The line that sets a link apart should have a contrast of at least 3:1 | src/checks/manual/link-line-contrast-manual.js | tests/engine-checks/manual/link-line-contrast.test.js |
 | moving-content-pausable | manual | Content that moves by itself should be possible to pause, stop or hide | src/checks/manual/moving-content-pausable-manual.js | tests/engine-checks/manual/moving-content-pausable-chromium.test.js |
 | target-size-enhanced | automatic | Pointer targets must be at least 44x44px large | src/checks/automatic/target-size-enhanced.js | tests/engine-checks/automatic/target-size-enhanced.test.js |
 

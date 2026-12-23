@@ -632,3 +632,13 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 **Decision (2026-12-23):** kept. ACT `2ee8b8` compares words, and fails "1" against "1a". Two readings were added: an apostrophe may split a word, as that rule's algorithm does, and the name's parenthesised text counts where the label shows it. A shortcut or a lone letter is asked about, since Understanding 2.5.3 leaves symbolic characters out of the label.
 
 **Status:** decided 2026-12-23.
+
+### `aria-prohibited-attr` was silent about a label inside a link or a button
+
+**Decision as it stood:** an element with no role inside a control was never reported, as a helper of that control.
+
+**Why it was questioned:** WAI-ARIA prohibits the label there too, and the control's name may depend on it. On 379 real pages, 202 such labels were not reported.
+
+**Decision (2026-12-23):** asked about, never failed, and with no lean: name computation usually takes the label into the control's name, so WCAG 4.1.2 is not clearly failed. Only inside a control named from its content, with no `aria-label` or `aria-labelledby` of its own, and only where its text lacks a word of the label. Otherwise nothing is lost if the label is ignored.
+
+**Status:** decided 2026-12-23.

@@ -91,6 +91,7 @@
     "landmark-role-name-present",
     "landmark-unique",
     "link-in-text-block",
+    "link-line-contrast",
     "link-name-present",
     "link-name-quality",
     "link-name-quality-link-only",
@@ -210,6 +211,7 @@
     ],
     "aria-prohibited-attr": [
       "ARIA_ATTR_PROHIBITED",
+      "ARIA_ATTR_PROHIBITED_IN_CONTROL",
       "ARIA_ATTR_PROHIBITED_NO_HREF",
       "ARIA_ATTR_PROHIBITED_ROLELESS",
       "ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN",
@@ -566,6 +568,9 @@
       "TEXT_DECORATION_NOT_RESOLVABLE",
       "TEXT_SHADOW",
       "TEXT_STROKE"
+    ],
+    "link-line-contrast": [
+      "LINK_LINE_BELOW_THRESHOLD"
     ],
     "link-name-present": [
       "name_closedContent",

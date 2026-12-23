@@ -50,6 +50,10 @@
  *   only as a secondary requirement); without such text it FAILs. A role
  *   description on generic or on an element with no role refines no control,
  *   so it is a WAI-ARIA violation reported at CANTTELL whatever the content.
+ *   Inside a control named from its content (a link, a button, a tab...), the
+ *   label may be part of that control's name: it is CANTTELL where the control
+ *   has no aria-label or aria-labelledby and its text lacks a word of the
+ *   label, and not reported otherwise.
  * @reports
  *   - `attr`: the naming attribute found, `aria-label` or
  *     `aria-labelledby`.
@@ -84,6 +88,10 @@
  *     href and with no text of its own, where nothing shows whether it is a
  *     control.
  *     Basis: WCAG 4.1.2 (not settled); F59 (not settled); HTML-AAM.
+ *   - `ARIA_ATTR_PROHIBITED_IN_CONTROL` (cantTell): a label on an element that
+ *     can't be named, inside a link, button or other control named from its
+ *     content, with a word the control's text lacks.
+ *     Basis: WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic.
  *   - `role_internals` (cantTell): a label on a custom element with no role
  *     attribute and no text of its own, which may get a role from its script:
  *     its ElementInternals can't be read, or it is not defined yet.
@@ -138,7 +146,7 @@
  *   used as internal decoration inside a custom composite widget.
  * - The Tier-2 "already has a role, not this branch's concern" guard
  *   validates the explicit role via `isValidConcreteRole` before treating
- *   it as real (matching `getNearestAncestorRole`'s own pattern): an
+ *   it as real (matching `getNearestAncestorWithRole`'s own pattern): an
  *   unrecognized role token (e.g. `role="totally-bogus"`) is ignored by
  *   the accessibility tree, not honored, so the element is still
  *   effectively roleless and must still be checked by this branch.
@@ -406,6 +414,22 @@ function runInPage(ctx) {
     'treeitem'
   ]);
 
+  // Of those, the controls whose name comes from their content.
+  const NAMED_FROM_CONTENT_CONTROLS = new Set([
+    'button',
+    'checkbox',
+    'gridcell',
+    'link',
+    'menuitem',
+    'menuitemcheckbox',
+    'menuitemradio',
+    'option',
+    'radio',
+    'switch',
+    'tab',
+    'treeitem'
+  ]);
+
   // Whether el is an <a> of HTML without href: no link, and no role.
   function isAnchorWithoutHref(el, tag) {
     return (
@@ -446,12 +470,12 @@ function runInPage(ctx) {
           return n && dom.parentElement(n) ? dom.parentElement(n) : null;
         };
 
-  // Nearest ancestor's real role (explicit-if-valid, else native/implicit),
-  // skipping roleless/presentation/none ancestors. Used only to check
+  // Nearest ancestor with a real role (explicit-if-valid, else native/implicit)
+  // and that role, skipping roleless/presentation/none ancestors. Used only to check
   // whether that role is a "widget"-type one (the roleless-branch
   // exemption). Not the same helper as aria-required-parent's containment
   // walk: this one also accepts non-required-context roles.
-  function getNearestAncestorRole(el) {
+  function getNearestAncestorWithRole(el) {
     let cur = getComposedParent(el);
     let guard = 0;
     while (cur && guard++ < 200) {
@@ -468,9 +492,75 @@ function runInPage(ctx) {
         cur = getComposedParent(cur);
         continue;
       }
-      return role;
+      return { host: cur, role };
+    }
+    return { host: null, role: '' };
+  }
+
+  const wordsOf = (v) =>
+    String(v || '')
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) || [];
+
+  function labelText(el, attr) {
+    try {
+      if (attr === 'aria-label') return dom.getAttribute(el, 'aria-label');
+      if (attr === 'aria-labelledby')
+        return helpers.getTextFromIdRefs(dom.getAttribute(el, attr), ctx, {}, el).text;
+    } catch {
+      return '';
     }
     return '';
+  }
+
+  // Asks about a label of el that adds a word to the control el is in.
+  function reportInControl(el, tag, present, { host, role: control }) {
+    if (!NAMED_FROM_CONTENT_CONTROLS.has(control)) return;
+    const authorName = ['aria-label', 'aria-labelledby'].some((attr) =>
+      String(dom.getAttribute(host, attr) || '').trim()
+    );
+    if (authorName) return;
+    let said = null;
+    for (const attr of present) {
+      const label = wordsOf(labelText(el, attr));
+      if (!label.length) continue;
+      if (!said) {
+        said = new Set(wordsOf(dom.textContent(host)));
+        for (const img of dom.querySelectorAll(host, 'img,[role~="img" i],[role~="image" i]')) {
+          const role = ariaHelpers.getExplicitRole(img);
+          if (role && role !== 'img' && role !== 'image') continue;
+          for (const a of ['alt', 'aria-label'])
+            for (const w of wordsOf(dom.getAttribute(img, a))) said.add(w);
+        }
+      }
+      if (label.every((w) => said.has(w))) continue;
+      cantTellOccurrences.push(
+        helpers.reportOccurrence(el, {
+          occurrenceOutcome: 'cantTell',
+          summary: `ARIA doesn't allow ${attr} on this <${tag}>, so assistive technology may leave it out of the name of the ${control} it is in.`,
+          hint: `Put the label on the ${control} itself, or write it as text inside it, visually hidden if need be.`,
+          i18n: {
+            summaryKey: 'ariaProhibitedAttr_summary_cantTell_inControl',
+            hintKey: 'ariaProhibitedAttr_hint_inControl',
+            params: { attr, element: tag, control }
+          },
+          uncertainty: {
+            code: 'judgement-required',
+            needed: 'Whether the control’s name is still right where the label is ignored.',
+            evidence: { attribute: attr, element: tag, controlRole: control }
+          },
+          data: {
+            details: {
+              reasonCode: 'ARIA_ATTR_PROHIBITED_IN_CONTROL',
+              attr,
+              role: null,
+              element: tag,
+              controlRole: control
+            }
+          }
+        })
+      );
+    }
   }
 
   // A small, spec-reserved set of hyphenated tag names that are NOT
@@ -538,8 +628,11 @@ function runInPage(ctx) {
       });
       if (!named.length) continue;
       applicableCount += 1;
-      const ancestor = getNearestAncestorRole(el);
-      if (ancestor && WIDGET_TYPE_ROLES.has(ancestor)) continue;
+      const within = getNearestAncestorWithRole(el);
+      if (WIDGET_TYPE_ROLES.has(within.role)) {
+        reportInControl(el, tag, named, within);
+        continue;
+      }
       const own = helpers.getContentNameInfo ? helpers.getContentNameInfo(el, ctx) : null;
       const hasOwn = !!(own && own.present && String(own.value || '').trim() !== '');
       reportProhibited(el, implicitRole, named, hasOwn, tag);
@@ -556,8 +649,11 @@ function runInPage(ctx) {
 
     applicableCount += 1;
 
-    const ancestorRole = getNearestAncestorRole(el);
-    if (ancestorRole && WIDGET_TYPE_ROLES.has(ancestorRole)) continue; // roleless helper node inside a real widget, not flagged
+    const within = getNearestAncestorWithRole(el);
+    if (WIDGET_TYPE_ROLES.has(within.role)) {
+      reportInControl(el, tag, present, within);
+      continue;
+    }
 
     // A hidden="until-found" panel's content is not rendered until it is
     // found, but it is the panel's own text, shown as soon as the page
@@ -578,21 +674,9 @@ function runInPage(ctx) {
     // Which way a naming attribute's finding points: a label the element's
     // own text already says loses nothing if it is ignored; one with words
     // the text lacks loses them.
-    const words = (v) =>
-      String(v || '')
-        .toLowerCase()
-        .match(/[\p{L}\p{N}]+/gu) || [];
-    const contentWords = hasContentFallback ? words(nameInfo.value) : [];
+    const contentWords = hasContentFallback ? wordsOf(nameInfo.value) : [];
     function leanFor(attr) {
-      let label = '';
-      try {
-        if (attr === 'aria-label') label = dom.getAttribute(el, 'aria-label');
-        else if (attr === 'aria-labelledby')
-          label = helpers.getTextFromIdRefs(dom.getAttribute(el, attr), ctx, {}, el).text;
-      } catch {
-        label = '';
-      }
-      const labelWords = words(label);
+      const labelWords = wordsOf(labelText(el, attr));
       if (!labelWords.length || !contentWords.length) return null;
       const inContent = (' ' + contentWords.join(' ') + ' ').includes(
         ' ' + labelWords.join(' ') + ' '

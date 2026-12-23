@@ -2834,6 +2834,24 @@
       "ja": "d2546f81dad23a74",
       "fr-CA": "116b142b32a7cd6d",
       "pt": "b5a690b396b912c3"
+    },
+    "aria-prohibited-attr ARIA_ATTR_PROHIBITED_IN_CONTROL": {
+      "en": "54e0817bbcc703d0",
+      "de": "c527970fadfeaa30",
+      "es": "4aeaa953025a003a",
+      "fr": "57490c4174920b45",
+      "ja": "5a93eb48119406f6",
+      "fr-CA": "57490c4174920b45",
+      "pt": "54e0817bbcc703d0"
+    },
+    "link-line-contrast LINK_LINE_BELOW_THRESHOLD": {
+      "en": "70cd5dde302bb1c5",
+      "de": "cf4ce683b3b31ba3",
+      "es": "35c50aee42e3f881",
+      "fr": "57a2984ca9140b9c",
+      "ja": "39fe0380981a6f55",
+      "fr-CA": "57a2984ca9140b9c",
+      "pt": "70cd5dde302bb1c5"
     }
   },
   "reviews": {
@@ -2846,7 +2864,7 @@
     "aria-hidden-body": null,
     "aria-hidden-focus": "eaaafac6c289ff20",
     "aria-owns-valid": "f4293213ba42486a",
-    "aria-prohibited-attr": "4173cd26ba83ec6a",
+    "aria-prohibited-attr": "d2958088fd8c9d45",
     "aria-prohibited-children": "4815ab0df07db4e5",
     "aria-required-attr": "968fffa0170e8ada",
     "aria-required-children": "b92654b1be4d9b6c",
@@ -2990,13 +3008,14 @@
     "video-caption": "61b92a403c21d4a5",
     "widget-keyboard-focusable": "c8cefbbd4fadee80",
     "resize-text-content-loss": "fda9b9100ba545a0",
-    "symbol-graphic-contrast": "cc944d054342fe60"
+    "symbol-graphic-contrast": "cc944d054342fe60",
+    "link-line-contrast": "7afac39ae91e37dc"
   },
   "dictionaries": {
-    "de": "7fba602a9c936485a71e4e22a5e6cf544b6cde6e42088d22502bb4fc79f4e914",
-    "en": "b0094e3d497f387f26fd0c8e005ee7d5c14db74f051fbedef33618e7e7ca0662",
-    "es": "48d95817a3f712135dcce7e1f63c474c89371101c4cefb80698fff57ac969c63",
-    "fr": "d62416226acba8f98e10a74ac100abe42ac3377f506a52152b004d9ecf341ea8",
-    "ja": "d21f7a09844176ea4d072d17f6fce33931105fb3db4af2bd396a2285756f33cb"
+    "de": "2236f03dfb43d073d30cbd4d11874e746dea8781656f174a62bfca0f250decc7",
+    "en": "431dedc214c716174a35606425a6a10f00725e2fe2590cc210f48679ce7d70b5",
+    "es": "4d92ae1106d2ed9a6ff041c49ba260b0f105ac4a0df1cdc0c1a995fa068394a8",
+    "fr": "7403ed37b5196dd94a00455df6d575f2ec2659991a337fb07ce4e33d359cad33",
+    "ja": "b686f5957c8ea12b1bf51df949361e0025c434d01e4c696a99532262ef937159"
   }
 }

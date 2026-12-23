@@ -28,7 +28,9 @@ const SHARED = {
   'link-in-text-block': (d) =>
     d.colors && d.colors.linkForegroundHex && d.colors.surroundingTextForegroundHex
       ? [d.colors.linkForegroundHex, d.colors.surroundingTextForegroundHex]
-      : null
+      : null,
+  'link-line-contrast': (d) =>
+    d.line && d.lineColor && d.background ? [d.line, d.lineColor, d.background] : null
 };
 
 // A text the rule did not cut: two long names can share their first

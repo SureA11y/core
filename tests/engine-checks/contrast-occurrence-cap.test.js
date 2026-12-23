@@ -1,8 +1,7 @@
 'use strict';
 
-// The contrast rules list at most 50 elements. Past that they are counted, not
-// listed, and the rule's own data.details says how many there were: a page
-// with 120 grey paragraphs reported 50 and gave no sign of the other 70.
+// The contrast rules list at most 500 elements. Past that they are counted, not
+// listed, and the rule's own data.details says how many there were.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,14 +22,14 @@ function page(count) {
 const RULES = ['contrast-minimum', 'contrast-enhanced', 'contrast-computable'];
 
 for (const ruleId of RULES) {
-  test(`${ruleId}: past 50 elements, the rest are counted and the result says so`, () => {
-    const result = runa11yCoreOnHtml(page(120), { runOnly: [ruleId] });
+  test(`${ruleId}: past 500 elements, the rest are counted and the result says so`, () => {
+    const result = runa11yCoreOnHtml(page(520), { runOnly: [ruleId] });
     const rule = result.checksResults.find((r) => r.ruleId === ruleId);
-    assert.equal(rule.occurrences.length, 50);
+    assert.equal(rule.occurrences.length, 500);
     assert.deepEqual(rule.data.details, {
-      reportedCount: 50,
-      elementCount: 120,
-      maxOccurrences: 50,
+      reportedCount: 500,
+      elementCount: 520,
+      maxOccurrences: 500,
       truncated: true
     });
   });
@@ -42,7 +41,7 @@ for (const ruleId of RULES) {
     assert.deepEqual(rule.data.details, {
       reportedCount: 3,
       elementCount: 3,
-      maxOccurrences: 50,
+      maxOccurrences: 500,
       truncated: false
     });
   });

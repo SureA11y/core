@@ -549,3 +549,60 @@ test(`${RULE_ID}: a label on an element hidden from assistive technology is not 
   );
   assert.deepEqual(roleless('<p aria-hidden="true" aria-label="Intro"></p>'), none);
 });
+
+for (const [name, body, control] of [
+  [
+    'an empty icon in a link',
+    '<a href="/x"><span id="a" aria-label="Get in touch"><svg></svg></span></a>',
+    'link'
+  ],
+  [
+    'a label with a word its text lacks',
+    '<a href="/x"><span id="a" aria-label="Portal - deprecated">Portal</span></a>',
+    'link'
+  ],
+  [
+    'a <p> in a button',
+    '<button><p id="a" aria-label="Show more items">Show more</p></button>',
+    'button'
+  ],
+  [
+    'an <a> without href in a tab',
+    '<div role="tab" tabindex="0"><a id="a" aria-label="Explorer"></a></div>',
+    'tab'
+  ]
+]) {
+  test(`${RULE_ID}: cantTell on ${name}, whose label the control's text doesn't say`, () => {
+    const result = runa11yCoreOnHtml(`<!doctype html><html><body>${body}</body></html>`, {
+      runOnly: [RULE_ID]
+    });
+    const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+    assert.ok(hasOccurrenceForId(rule, 'a'));
+    assert.equal(rule.occurrences[0].data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_IN_CONTROL');
+    assert.equal(rule.occurrences[0].data.details.controlRole, control);
+    assert.equal(rule.occurrences[0].lean, undefined);
+  });
+}
+
+for (const [name, body] of [
+  [
+    'the control has its own label',
+    '<button aria-label="Scroll right"><span aria-label="Scroll right"></span></button>'
+  ],
+  ['the control already shows the words', '<button><span aria-label="Help"></span> Help</button>'],
+  [
+    'an image in the control says the words',
+    '<a href="/x"><span aria-label="BTC icon"><img alt="BTC icon" src="x.png"></span></a>'
+  ],
+  [
+    'the control is not named from its content',
+    '<div role="dialog" aria-label="Offer"><span aria-label="Ad"></span></div>'
+  ]
+]) {
+  test(`${RULE_ID}: pass on a label inside a control when ${name}`, () => {
+    const result = runa11yCoreOnHtml(`<!doctype html><html><body>${body}</body></html>`, {
+      runOnly: [RULE_ID]
+    });
+    assertRule(result, RULE_ID, 'pass', { minOccurrences: 0, maxOccurrences: 0 });
+  });
+}

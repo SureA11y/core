@@ -813,7 +813,7 @@ test(`${RULE_ID}: the severity follows the ratio, 3:1 and the AA ratio parting t
 });
 
 test(`${RULE_ID}: text past the listing cap still grades the result`, () => {
-  const aa = Array.from({ length: 50 }, (_, i) => `<p style="color:#767676">AA ${i}</p>`).join('');
+  const aa = Array.from({ length: 500 }, (_, i) => `<p style="color:#767676">AA ${i}</p>`).join('');
   const html = `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:#fff">${aa}<p style="color:#ccc">Faint</p></body></html>`;
   const check = require('../../../src/testing.js')
     .runa11yCoreOnHtml(html, { runOnly: [RULE_ID] })

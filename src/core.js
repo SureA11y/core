@@ -41576,6 +41576,95 @@ const RUNTIME_CATALOG = {
     ]
   },
   {
+    "ruleId": "link-line-contrast",
+    "title": "The line that sets a link apart should have a contrast of at least 3:1",
+    "description": "Asks about links in text that only a faint underline or border sets apart from the text around them: a line under the 3:1 that what identifies a control must reach.",
+    "i18n": {
+      "titleKey": "linkLineContrast_title",
+      "descriptionKey": "linkLineContrast_description"
+    },
+    "helpUrl": "",
+    "tags": [
+      "wcag21aa",
+      "wcag1411",
+      "nontext",
+      "contrast",
+      "links",
+      "atomic",
+      "manual",
+      "a11ycore"
+    ],
+    "wcagSc": [
+      "1.4.11"
+    ],
+    "normativeMappings": [
+      {
+        "standard": "WCAG",
+        "version": "2.2",
+        "requirement": "1.4.11",
+        "title": "Non-text Contrast",
+        "conformanceLevel": "AA",
+        "url": "https://www.w3.org/TR/WCAG22/#non-text-contrast",
+        "understandingUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+      },
+      {
+        "standard": "EN 301 549",
+        "version": "V3.2.1",
+        "requirement": "9.1.4.11",
+        "title": "Non-text contrast",
+        "wcagSc": [
+          "1.4.11"
+        ]
+      },
+      {
+        "standard": "EN 301 549",
+        "version": "V4.1.1",
+        "requirement": "9.1.4.11",
+        "title": "Non-text contrast",
+        "wcagSc": [
+          "1.4.11"
+        ]
+      }
+    ],
+    "defaultSeverity": "moderate",
+    "defaultConfidence": "medium",
+    "type": "manual",
+    "coverage": {
+      "facetsBySc": {
+        "1.4.11": [
+          "link-line-contrast-evidence"
+        ]
+      }
+    },
+    "data": null,
+    "ruleInterfaceVersion": "1.0.0",
+    "ruleVersion": "0.0.0",
+    "normative": true,
+    "atomic": true,
+    "deprecated": false,
+    "deprecation": null,
+    "category": "perceivable",
+    "standard": null,
+    "applicability": "",
+    "expectation": "",
+    "references": [],
+    "requirements": null,
+    "mappings": null,
+    "margin": null,
+    "severities": [
+      {
+        "severity": "moderate",
+        "key": "faintLine",
+        "when": "A link is set apart from the text around it only by a line under 3:1.",
+        "why": "Users with low vision may not notice that the text is a link; they can still find it by pointing at it or tabbing to it.",
+        "i18n": {
+          "whenKey": "linkLineContrast_severity_faintLine_when",
+          "whyKey": "linkLineContrast_severity_faintLine_why"
+        }
+      }
+    ]
+  },
+  {
     "ruleId": "link-name-present",
     "title": "Links have an accessible name",
     "description": "Checks that links expose a non-empty accessible name.",
@@ -48354,6 +48443,7 @@ const RUNTIME_CATALOG = {
     "id": "wcag-1.4.11-non-text-contrast",
     "checksIds": [
       "css-focus-indicator-suppressed",
+      "link-line-contrast",
       "symbol-graphic-contrast"
     ],
     "meta": {
@@ -48933,6 +49023,7 @@ const RUNTIME_CATALOG = {
   "landmark-role-name-present": { run: require("./checks/automatic/landmark-role-name-present.js").runInPage, applicability: require("./checks/automatic/landmark-role-name-present.js").applicability || null },
   "landmark-unique": { run: require("./checks/manual/landmark-unique-manual.js").runInPage, applicability: require("./checks/manual/landmark-unique-manual.js").applicability || null },
   "link-in-text-block": { run: require("./checks/automatic/link-in-text-block.js").runInPage, applicability: require("./checks/automatic/link-in-text-block.js").applicability || null },
+  "link-line-contrast": { run: require("./checks/manual/link-line-contrast-manual.js").runInPage, applicability: require("./checks/manual/link-line-contrast-manual.js").applicability || null },
   "link-name-present": { run: require("./checks/automatic/link-name-present.js").runInPage, applicability: require("./checks/automatic/link-name-present.js").applicability || null },
   "link-name-quality": { run: require("./checks/manual/link-name-quality-manual.js").runInPage, applicability: require("./checks/manual/link-name-quality-manual.js").applicability || null },
   "link-name-quality-link-only": { run: require("./checks/manual/link-name-quality-manual.js").runInPage, applicability: require("./checks/manual/link-name-quality-manual.js").applicability || null },
@@ -49898,6 +49989,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
       "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "Zeigt es etwas, das Nutzende brauchen, etwa ein Symbol, geben Sie ihm role=\"img\"; gruppiert es Inhalte, role=\"group\"; ist es bedienbar, die Rolle dieses Bedienelements. Andernfalls entfernen Sie {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA erlaubt {{attr}} auf diesem <{{element}}> nicht; assistive Technologien lassen es im Namen des umgebenden Elements mit der Rolle {{control}} möglicherweise weg.",
+      "ariaProhibitedAttr_hint_inControl": "Setzen Sie die Beschriftung auf das Element mit der Rolle {{control}} selbst oder schreiben Sie sie als Text hinein, bei Bedarf visuell verborgen.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
       "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",
@@ -50862,6 +50955,15 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Prüfen Sie, ob sie eine einzige Frage beantworten. Wenn ja, setzen Sie sie in eine Gruppe, deren Name die Frage nennt; beantworten sie getrennte Fragen, können die Gruppen bleiben.",
       "formGroupNamePresent_lean_why_radio": "Optionsfelder mit gleichem Namen sind eine einzige Auswahl, und nichts gibt dieser Auswahl einen Namen.",
       "formGroupNamePresent_lean_caution_radio": "Die Beschriftung jeder Option kann die ganze Frage schon selbst sagen.",
+      "linkLineContrast_title": "Die Linie, die einen Link kenntlich macht, sollte einen Kontrast von mindestens 3:1 haben",
+      "linkLineContrast_description": "Fragt nach Links im Text, die nur eine schwache Unterstreichung oder Rahmenlinie vom umgebenden Text abhebt: eine Linie unter den 3:1, die erreichen muss, was ein Bedienelement kenntlich macht.",
+      "linkLineContrast_severity_faintLine_when": "Ein Link hebt sich nur durch eine Linie unter 3:1 vom umgebenden Text ab.",
+      "linkLineContrast_severity_faintLine_why": "Menschen mit Sehbehinderung bemerken womöglich nicht, dass der Text ein Link ist; beim Zeigen oder mit der Tabulatortaste finden sie ihn noch.",
+      "linkLineContrast_summary_cantTell_underline": "Nur eine Unterstreichung hebt diesen Link vom umgebenden Text ab, und ihr Kontrast zum Hintergrund beträgt {{ratio}}:1, also unter 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Nur eine Rahmenlinie hebt diesen Link vom umgebenden Text ab, und ihr Kontrast zum Hintergrund beträgt {{ratio}}:1, also unter 3:1.",
+      "linkLineContrast_hint_cantTell": "Geben Sie der Linie eine Farbe, die 3:1 zum Hintergrund erreicht, etwa die Farbe des Linktexts.",
+      "linkLineContrast_lean_why": "Die Linie ist das einzige Merkmal, das den Link abhebt, und liegt unter 3:1 zum Hintergrund.",
+      "linkLineContrast_lean_caution": "Die Farbe des Links oder etwas anderes auf der Seite zeigt womöglich, dass es ein Link ist.",
       "symbolGraphicContrast_title": "Als Grafik verwendete Symbole sollten einen Kontrast von mindestens 3:1 haben",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbole, die Informationen tragen, liegen unter 3:1 gegenüber ihrem Hintergrund.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Menschen mit Sehbehinderung können die Symbole womöglich nicht erkennen, die 3:1 verfehlen, den niedrigsten Kontrast, der für Text oder Grafik verlangt wird.",
@@ -52136,6 +52238,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
       "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "If it shows something users need, such as an icon, give it role=\"img\"; if it groups content, role=\"group\"; if users can operate it, that control’s role. Otherwise remove {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA doesn’t allow {{attr}} on this <{{element}}>, so assistive technology may leave it out of the name of the {{control}} it is in.",
+      "ariaProhibitedAttr_hint_inControl": "Put the label on the {{control}} itself, or write it as text inside it, visually hidden if need be.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
@@ -53100,6 +53204,15 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Check whether they answer one question. If they do, put them in one group whose name says the question; if they answer separate questions, the groups they are in can stay.",
       "formGroupNamePresent_lean_why_radio": "Radio buttons that share a name are one choice a person makes, and nothing gives that choice a name.",
       "formGroupNamePresent_lean_caution_radio": "Each option’s own label may say the whole question.",
+      "linkLineContrast_title": "The line that sets a link apart should have a contrast of at least 3:1",
+      "linkLineContrast_description": "Asks about links in text that only a faint underline or border sets apart from the text around them: a line under the 3:1 that what identifies a control must reach.",
+      "linkLineContrast_severity_faintLine_when": "A link is set apart from the text around it only by a line under 3:1.",
+      "linkLineContrast_severity_faintLine_why": "Users with low vision may not notice that the text is a link; they can still find it by pointing at it or tabbing to it.",
+      "linkLineContrast_summary_cantTell_underline": "Only an underline sets this link apart from the text around it, and its contrast is {{ratio}}:1 against the background, under 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Only a border sets this link apart from the text around it, and its contrast is {{ratio}}:1 against the background, under 3:1.",
+      "linkLineContrast_hint_cantTell": "Give the line a color that reaches 3:1 against the background, such as the color of the link’s text.",
+      "linkLineContrast_lean_why": "The line is the only mark that sets the link apart, and it is under 3:1 against the background.",
+      "linkLineContrast_lean_caution": "The link’s color, or something else on the page, may show that it is a link.",
       "symbolGraphicContrast_title": "Symbols used as a graphic should have a contrast of at least 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbols that carry information are under 3:1 against their background.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic.",
@@ -54374,6 +54487,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
       "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "Si muestra algo que los usuarios necesitan, como un icono, darle role=\"img\"; si agrupa contenido, role=\"group\"; si se puede accionar, el rol de ese control. Si no, quitar {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA no permite {{attr}} en este <{{element}}>, así que las tecnologías de apoyo pueden dejarlo fuera del nombre del elemento con rol {{control}} que lo contiene.",
+      "ariaProhibitedAttr_hint_inControl": "Poner la etiqueta en el propio elemento con rol {{control}}, o escribirla como texto dentro de él, oculto visualmente si hace falta.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
       "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",
@@ -55338,6 +55453,15 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Comprobar si responden a una sola pregunta. Si es así, ponerlas en un solo grupo cuyo nombre diga la pregunta; si responden a preguntas distintas, pueden quedarse en sus grupos.",
       "formGroupNamePresent_lean_why_radio": "Los botones de opción que comparten nombre son una sola elección, y nada le da nombre a esa elección.",
       "formGroupNamePresent_lean_caution_radio": "La etiqueta de cada opción puede decir por sí sola la pregunta entera.",
+      "linkLineContrast_title": "La línea que distingue un enlace debe tener un contraste de al menos 3:1",
+      "linkLineContrast_description": "Pregunta por los enlaces que solo un subrayado o un borde tenue distingue del texto que los rodea: una línea por debajo del 3:1 que debe alcanzar lo que identifica un control.",
+      "linkLineContrast_severity_faintLine_when": "Un enlace solo se distingue del texto que lo rodea por una línea por debajo de 3:1.",
+      "linkLineContrast_severity_faintLine_why": "Las personas con baja visión pueden no darse cuenta de que el texto es un enlace; aún pueden encontrarlo al señalarlo o con el tabulador.",
+      "linkLineContrast_summary_cantTell_underline": "Solo un subrayado distingue este enlace del texto que lo rodea, y su contraste con el fondo es de {{ratio}}:1, por debajo de 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Solo un borde distingue este enlace del texto que lo rodea, y su contraste con el fondo es de {{ratio}}:1, por debajo de 3:1.",
+      "linkLineContrast_hint_cantTell": "Dar a la línea un color que llegue a 3:1 con el fondo, como el del texto del enlace.",
+      "linkLineContrast_lean_why": "La línea es la única marca que distingue el enlace, y está por debajo de 3:1 con el fondo.",
+      "linkLineContrast_lean_caution": "El color del enlace, u otra cosa de la página, puede mostrar que es un enlace.",
       "symbolGraphicContrast_title": "Los símbolos usados como gráfico deberían tener un contraste de al menos 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Unos símbolos que transmiten información tienen menos de 3:1 respecto a su fondo.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Las personas con baja visión pueden no distinguir los símbolos, que no alcanzan 3:1, el contraste más bajo que se pide a cualquier texto o gráfico.",
@@ -56612,6 +56736,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
       "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "Si l’élément montre quelque chose d’utile, comme une icône, donnez-lui role=\"img\" ; s’il regroupe du contenu, role=\"group\" ; s’il est utilisable, le rôle de ce contrôle. Sinon, retirez {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA n’autorise pas {{attr}} sur ce <{{element}}> : les technologies d’assistance peuvent l’omettre du nom de l’élément de rôle {{control}} qui le contient.",
+      "ariaProhibitedAttr_hint_inControl": "Placez l’étiquette sur l’élément de rôle {{control}} lui-même, ou écrivez-la en texte à l’intérieur, masquée visuellement si besoin.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
       "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
@@ -57576,6 +57702,15 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Vérifiez si elles répondent à une seule question. Si oui, placez-les dans un seul groupe dont le nom dit la question ; si elles répondent à des questions distinctes, leurs groupes peuvent rester.",
       "formGroupNamePresent_lean_why_radio": "Des boutons radio qui partagent un nom sont un seul choix, et rien ne donne de nom à ce choix.",
       "formGroupNamePresent_lean_caution_radio": "L’étiquette de chaque option peut formuler à elle seule toute la question.",
+      "linkLineContrast_title": "Le trait qui distingue un lien doit avoir un contraste d’au moins 3:1",
+      "linkLineContrast_description": "Interroge sur les liens que seul un soulignement ou une bordure peu visible distingue du texte voisin : un trait sous les 3:1 que doit atteindre ce qui identifie un composant.",
+      "linkLineContrast_severity_faintLine_when": "Un lien n’est distingué du texte voisin que par un trait sous 3:1.",
+      "linkLineContrast_severity_faintLine_why": "Les personnes malvoyantes peuvent ne pas remarquer que le texte est un lien ; elles peuvent encore le trouver en le survolant ou au clavier.",
+      "linkLineContrast_summary_cantTell_underline": "Seul un soulignement distingue ce lien du texte voisin, et son contraste avec l’arrière-plan est de {{ratio}}:1, sous 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Seule une bordure distingue ce lien du texte voisin, et son contraste avec l’arrière-plan est de {{ratio}}:1, sous 3:1.",
+      "linkLineContrast_hint_cantTell": "Donnez au trait une couleur qui atteint 3:1 avec l’arrière-plan, par exemple celle du texte du lien.",
+      "linkLineContrast_lean_why": "Le trait est la seule marque qui distingue le lien, et il est sous 3:1 avec l’arrière-plan.",
+      "linkLineContrast_lean_caution": "La couleur du lien, ou autre chose dans la page, peut montrer qu’il s’agit d’un lien.",
       "symbolGraphicContrast_title": "Les symboles utilisés comme graphique devraient avoir un contraste d’au moins 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Des symboles porteurs d’information sont sous 3:1 par rapport à leur arrière-plan.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Les personnes malvoyantes peuvent ne pas distinguer les symboles, qui n’atteignent pas 3:1, le contraste le plus bas demandé à un texte ou à un graphique.",
@@ -58850,6 +58985,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
       "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
       "ariaProhibitedAttr_hint_controlUnknown": "アイコンなど利用者に必要なものを表示しているなら role=\"img\" を、内容をまとめているなら role=\"group\" を、操作できるならそのコントロールのロールを指定してください。いずれでもなければ {{attr}} を削除してください。",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "この <{{element}}> に {{attr}} を使うことは ARIA で認められていないため、支援技術はこれを含む {{control}} の名前に反映しないことがあります。",
+      "ariaProhibitedAttr_hint_inControl": "ラベルを {{control}} 自体に付けるか、その中にテキストとして書いてください (必要なら視覚的に隠します)。",
       "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
       "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",
@@ -59814,6 +59951,15 @@ const RUNTIME_CATALOG = {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "一つの質問に答えるものかどうかを確認してください。そうであれば、その質問を名前で伝える一つのグループに入れてください。別々の質問に答えるものであれば、今のグループのままで構いません。",
       "formGroupNamePresent_lean_why_radio": "同じ name を持つラジオボタンは一つの選択であり、その選択に名前を付けているものがありません。",
       "formGroupNamePresent_lean_caution_radio": "各選択肢のラベルだけで質問全体を伝えている場合もあります。",
+      "linkLineContrast_title": "リンクを見分ける線には 3:1 以上のコントラストが必要です",
+      "linkLineContrast_description": "薄い下線や境界線だけで周囲のテキストと区別されているリンクについて確認を求めます。コントロールの識別に必要な 3:1 を下回る線が対象です。",
+      "linkLineContrast_severity_faintLine_when": "リンクが 3:1 未満の線だけで周囲のテキストと区別されています。",
+      "linkLineContrast_severity_faintLine_why": "ロービジョンのユーザーはテキストがリンクだと気づかないおそれがあります。ポインターを重ねるか Tab キーで移動すれば見つけられます。",
+      "linkLineContrast_summary_cantTell_underline": "このリンクを周囲のテキストと区別しているのは下線だけで、背景とのコントラストは {{ratio}}:1 と 3:1 を下回ります。",
+      "linkLineContrast_summary_cantTell_border": "このリンクを周囲のテキストと区別しているのは境界線だけで、背景とのコントラストは {{ratio}}:1 と 3:1 を下回ります。",
+      "linkLineContrast_hint_cantTell": "線の色を、リンクのテキストの色など、背景に対して 3:1 以上になる色にしてください。",
+      "linkLineContrast_lean_why": "リンクを区別する手がかりは線だけで、背景に対して 3:1 を下回ります。",
+      "linkLineContrast_lean_caution": "リンクの色やページ上の別の手がかりで、リンクだとわかる場合があります。",
       "symbolGraphicContrast_title": "グラフィックとして使われる記号は、少なくとも 3:1 のコントラストを持つべきです",
       "symbolGraphicContrast_severity_belowThreshold_when": "情報を伝える記号の、背景に対するコントラストが 3:1 未満です。",
       "symbolGraphicContrast_severity_belowThreshold_why": "ロービジョンの利用者は記号を識別できないおそれがあります。テキストやグラフィックに求められる最も低いコントラストである 3:1 にも届いていません。",
@@ -60415,6 +60561,7 @@ const RULE_MODULES = [
   "./checks/automatic/landmark-role-name-present.js",
   "./checks/manual/landmark-unique-manual.js",
   "./checks/automatic/link-in-text-block.js",
+  "./checks/manual/link-line-contrast-manual.js",
   "./checks/automatic/link-name-present.js",
   "./checks/manual/link-name-quality-manual.js",
   "./checks/manual/link-name-quality-link-only-manual.js",
@@ -68407,6 +68554,93 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     ]
   },
   {
+    "ruleId": "link-line-contrast",
+    "title": "The line that sets a link apart should have a contrast of at least 3:1",
+    "description": "Asks about links in text that only a faint underline or border sets apart from the text around them: a line under the 3:1 that what identifies a control must reach.",
+    "i18n": {
+      "titleKey": "linkLineContrast_title",
+      "descriptionKey": "linkLineContrast_description"
+    },
+    "helpUrl": "",
+    "tags": [
+      "wcag21aa",
+      "wcag1411",
+      "nontext",
+      "contrast",
+      "links",
+      "atomic",
+      "manual",
+      "a11ycore"
+    ],
+    "wcagSc": [
+      "1.4.11"
+    ],
+    "normativeMappings": [
+      {
+        "standard": "WCAG",
+        "version": "2.2",
+        "requirement": "1.4.11",
+        "title": "Non-text Contrast",
+        "conformanceLevel": "AA",
+        "url": "https://www.w3.org/TR/WCAG22/#non-text-contrast",
+        "understandingUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+      },
+      {
+        "standard": "EN 301 549",
+        "version": "V3.2.1",
+        "requirement": "9.1.4.11",
+        "title": "Non-text contrast",
+        "wcagSc": [
+          "1.4.11"
+        ]
+      },
+      {
+        "standard": "EN 301 549",
+        "version": "V4.1.1",
+        "requirement": "9.1.4.11",
+        "title": "Non-text contrast",
+        "wcagSc": [
+          "1.4.11"
+        ]
+      }
+    ],
+    "defaultSeverity": "moderate",
+    "defaultConfidence": "medium",
+    "type": "manual",
+    "coverage": {
+      "facetsBySc": {
+        "1.4.11": [
+          "link-line-contrast-evidence"
+        ]
+      }
+    },
+    "data": null,
+    "ruleInterfaceVersion": "1.0.0",
+    "ruleVersion": "0.0.0",
+    "normative": true,
+    "atomic": true,
+    "deprecated": false,
+    "deprecation": null,
+    "category": "perceivable",
+    "standard": null,
+    "applicability": "",
+    "expectation": "",
+    "references": [],
+    "requirements": null,
+    "mappings": null,
+    "margin": null,
+    "severities": [
+      {
+        "severity": "moderate",
+        "key": "faintLine",
+        "i18n": {
+          "whenKey": "linkLineContrast_severity_faintLine_when",
+          "whyKey": "linkLineContrast_severity_faintLine_why"
+        }
+      }
+    ]
+  },
+  {
     "ruleId": "link-name-present",
     "title": "Links have an accessible name",
     "description": "Checks that links expose a non-empty accessible name.",
@@ -75021,6 +75255,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     "id": "wcag-1.4.11-non-text-contrast",
     "checksIds": [
       "css-focus-indicator-suppressed",
+      "link-line-contrast",
       "symbol-graphic-contrast"
     ],
     "meta": {
@@ -80240,6 +80475,22 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     'treeitem'
   ]);
 
+  // Of those, the controls whose name comes from their content.
+  const NAMED_FROM_CONTENT_CONTROLS = new Set([
+    'button',
+    'checkbox',
+    'gridcell',
+    'link',
+    'menuitem',
+    'menuitemcheckbox',
+    'menuitemradio',
+    'option',
+    'radio',
+    'switch',
+    'tab',
+    'treeitem'
+  ]);
+
   // Whether el is an <a> of HTML without href: no link, and no role.
   function isAnchorWithoutHref(el, tag) {
     return (
@@ -80280,12 +80531,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           return n && dom.parentElement(n) ? dom.parentElement(n) : null;
         };
 
-  // Nearest ancestor's real role (explicit-if-valid, else native/implicit),
-  // skipping roleless/presentation/none ancestors. Used only to check
+  // Nearest ancestor with a real role (explicit-if-valid, else native/implicit)
+  // and that role, skipping roleless/presentation/none ancestors. Used only to check
   // whether that role is a "widget"-type one (the roleless-branch
   // exemption). Not the same helper as aria-required-parent's containment
   // walk: this one also accepts non-required-context roles.
-  function getNearestAncestorRole(el) {
+  function getNearestAncestorWithRole(el) {
     let cur = getComposedParent(el);
     let guard = 0;
     while (cur && guard++ < 200) {
@@ -80302,9 +80553,75 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         cur = getComposedParent(cur);
         continue;
       }
-      return role;
+      return { host: cur, role };
+    }
+    return { host: null, role: '' };
+  }
+
+  const wordsOf = (v) =>
+    String(v || '')
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) || [];
+
+  function labelText(el, attr) {
+    try {
+      if (attr === 'aria-label') return dom.getAttribute(el, 'aria-label');
+      if (attr === 'aria-labelledby')
+        return helpers.getTextFromIdRefs(dom.getAttribute(el, attr), ctx, {}, el).text;
+    } catch {
+      return '';
     }
     return '';
+  }
+
+  // Asks about a label of el that adds a word to the control el is in.
+  function reportInControl(el, tag, present, { host, role: control }) {
+    if (!NAMED_FROM_CONTENT_CONTROLS.has(control)) return;
+    const authorName = ['aria-label', 'aria-labelledby'].some((attr) =>
+      String(dom.getAttribute(host, attr) || '').trim()
+    );
+    if (authorName) return;
+    let said = null;
+    for (const attr of present) {
+      const label = wordsOf(labelText(el, attr));
+      if (!label.length) continue;
+      if (!said) {
+        said = new Set(wordsOf(dom.textContent(host)));
+        for (const img of dom.querySelectorAll(host, 'img,[role~="img" i],[role~="image" i]')) {
+          const role = ariaHelpers.getExplicitRole(img);
+          if (role && role !== 'img' && role !== 'image') continue;
+          for (const a of ['alt', 'aria-label'])
+            for (const w of wordsOf(dom.getAttribute(img, a))) said.add(w);
+        }
+      }
+      if (label.every((w) => said.has(w))) continue;
+      cantTellOccurrences.push(
+        helpers.reportOccurrence(el, {
+          occurrenceOutcome: 'cantTell',
+          summary: `ARIA doesn't allow ${attr} on this <${tag}>, so assistive technology may leave it out of the name of the ${control} it is in.`,
+          hint: `Put the label on the ${control} itself, or write it as text inside it, visually hidden if need be.`,
+          i18n: {
+            summaryKey: 'ariaProhibitedAttr_summary_cantTell_inControl',
+            hintKey: 'ariaProhibitedAttr_hint_inControl',
+            params: { attr, element: tag, control }
+          },
+          uncertainty: {
+            code: 'judgement-required',
+            needed: 'Whether the control’s name is still right where the label is ignored.',
+            evidence: { attribute: attr, element: tag, controlRole: control }
+          },
+          data: {
+            details: {
+              reasonCode: 'ARIA_ATTR_PROHIBITED_IN_CONTROL',
+              attr,
+              role: null,
+              element: tag,
+              controlRole: control
+            }
+          }
+        })
+      );
+    }
   }
 
   // A small, spec-reserved set of hyphenated tag names that are NOT
@@ -80372,8 +80689,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       });
       if (!named.length) continue;
       applicableCount += 1;
-      const ancestor = getNearestAncestorRole(el);
-      if (ancestor && WIDGET_TYPE_ROLES.has(ancestor)) continue;
+      const within = getNearestAncestorWithRole(el);
+      if (WIDGET_TYPE_ROLES.has(within.role)) {
+        reportInControl(el, tag, named, within);
+        continue;
+      }
       const own = helpers.getContentNameInfo ? helpers.getContentNameInfo(el, ctx) : null;
       const hasOwn = !!(own && own.present && String(own.value || '').trim() !== '');
       reportProhibited(el, implicitRole, named, hasOwn, tag);
@@ -80390,8 +80710,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
     applicableCount += 1;
 
-    const ancestorRole = getNearestAncestorRole(el);
-    if (ancestorRole && WIDGET_TYPE_ROLES.has(ancestorRole)) continue; // roleless helper node inside a real widget, not flagged
+    const within = getNearestAncestorWithRole(el);
+    if (WIDGET_TYPE_ROLES.has(within.role)) {
+      reportInControl(el, tag, present, within);
+      continue;
+    }
 
     // A hidden="until-found" panel's content is not rendered until it is
     // found, but it is the panel's own text, shown as soon as the page
@@ -80412,21 +80735,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // Which way a naming attribute's finding points: a label the element's
     // own text already says loses nothing if it is ignored; one with words
     // the text lacks loses them.
-    const words = (v) =>
-      String(v || '')
-        .toLowerCase()
-        .match(/[\p{L}\p{N}]+/gu) || [];
-    const contentWords = hasContentFallback ? words(nameInfo.value) : [];
+    const contentWords = hasContentFallback ? wordsOf(nameInfo.value) : [];
     function leanFor(attr) {
-      let label = '';
-      try {
-        if (attr === 'aria-label') label = dom.getAttribute(el, 'aria-label');
-        else if (attr === 'aria-labelledby')
-          label = helpers.getTextFromIdRefs(dom.getAttribute(el, attr), ctx, {}, el).text;
-      } catch {
-        label = '';
-      }
-      const labelWords = words(label);
+      const labelWords = wordsOf(labelText(el, attr));
       if (!labelWords.length || !contentWords.length) return null;
       const inContent = (' ' + contentWords.join(' ') + ' ').includes(
         ' ' + labelWords.join(' ') + ' '
@@ -87557,7 +87868,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       ? contrast.rootCanvasFallback.trim()
       : '#ffffff';
 
-  const MAX_OCCURRENCES = 50;
+  const MAX_OCCURRENCES = 500;
 
   const occurrences = [];
   let eligibleTextCount = 0;
@@ -88571,7 +88882,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       ? contrast.rootCanvasFallback.trim()
       : '#ffffff';
 
-  const MAX_OCCURRENCES = 50;
+  const MAX_OCCURRENCES = 500;
 
   const occurrences = [];
   let eligibleTextCount = 0;
@@ -89502,7 +89813,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           // Past the occurrence cap a failure is only counted. The loop goes
           // on, so text further down the page still counts toward the margin
           // and measuredCount: stopping here made both depend on where the
-          // 50th failure fell. The element is still counted, once, for the
+          // last listed failure fell. The element is still counted, once, for the
           // result's truncated count.
           if (occurrences.length >= MAX_OCCURRENCES) {
             countUnlisted(
@@ -89907,7 +90218,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       ? contrast.rootCanvasFallback.trim()
       : '#ffffff';
 
-  const MAX_OCCURRENCES = 50;
+  const MAX_OCCURRENCES = 500;
 
   const occurrences = [];
   let eligibleTextCount = 0;
@@ -90923,7 +91234,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           // Past the occurrence cap a failure is only counted. The loop goes
           // on, so text further down the page still counts toward the margin
           // and measuredCount: stopping here made both depend on where the
-          // 50th failure fell. The element is still counted, once, for the
+          // last listed failure fell. The element is still counted, once, for the
           // result's truncated count.
           if (occurrences.length >= MAX_OCCURRENCES) {
             const seenHere = pseudo ? seenGenerated.get(pseudo) : seenFailEls;
@@ -112129,6 +112440,232 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return { ruleId: rule.ruleId, outcome: 'pass', severity: 'minor', occurrences: [] };
   }
   return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
+}), applicability: null },
+    "link-line-contrast": { run: (function runInPage(ctx) {
+  const { helpers, rule } = ctx;
+  const dom = helpers.dom;
+  const c = helpers.contrast;
+  const notApplicable = {
+    ruleId: rule.ruleId,
+    outcome: 'notApplicable',
+    severity: 'minor',
+    occurrences: []
+  };
+  if (!c || typeof c.computeEffectiveBackground !== 'function') return notApplicable;
+
+  const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+  const LINKS = 'a[href],[role~="link" i]';
+  const MAX_TEXT_NODES = 400;
+
+  function isLink(el) {
+    const role = helpers.aria.getExplicitRole(el);
+    return role ? role === 'link' : dom.localName(el) === 'a' && dom.hasAttribute(el, 'href');
+  }
+
+  function shown(el) {
+    const vis = helpers.isDomVisibleEligible(el, null, { visibilityMode: 'styleOnly' });
+    return !(vis && vis.eligible === false) && !helpers.isVisuallyHidden(el);
+  }
+
+  const sameColor = (a, b) => ['r', 'g', 'b', 'a'].every((k) => a[k] === b[k]);
+
+  // The visible lines under a link in a color other than its text's; null
+  // where one is in the text's color, which needs no measuring.
+  function linesOf(cs) {
+    const text = c.parseCssColorToRgba(String(cs.color || ''));
+    if (!text) return null;
+    const found = [];
+    if (/underline/.test(String(cs.textDecorationLine || cs.textDecoration || ''))) {
+      found.push(['underline', cs.textDecorationColor]);
+    }
+    if (
+      Number.parseFloat(cs.borderBottomWidth) > 0 &&
+      !/^(none|hidden|)$/.test(String(cs.borderBottomStyle || ''))
+    ) {
+      found.push(['border', cs.borderBottomColor]);
+    }
+    const lines = [];
+    for (const [line, value] of found) {
+      const color = /^(currentcolor|)$/i.test(String(value || ''))
+        ? text
+        : c.parseCssColorToRgba(String(value));
+      if (!color || sameColor(color, text)) return null;
+      if (color.a > 0) lines.push({ line, color });
+    }
+    return lines.length ? lines : null;
+  }
+
+  // The box whose lines hold el: its nearest ancestor that is not inline.
+  function blockOf(el) {
+    let n = dom.parentElement(el);
+    while (n) {
+      const cs = helpers.computedStyle(n);
+      if (!cs || !/^(inline|contents)$/.test(String(cs.display || ''))) return n;
+      n = dom.parentElement(n);
+    }
+    return null;
+  }
+
+  // Whether block has text of its own lines outside any link.
+  const blocksWithText = new Map();
+  function hasTextOutsideLinks(block) {
+    if (blocksWithText.has(block)) return blocksWithText.get(block);
+    let budget = MAX_TEXT_NODES;
+    const walk = (node) => {
+      for (let n = dom.firstChild(node); n && budget > 0; n = dom.nextSibling(n)) {
+        budget -= 1;
+        const type = dom.nodeType(n);
+        if (type === 3) {
+          if (LETTER_OR_DIGIT.test(String(dom.nodeValue(n) || ''))) return true;
+        } else if (type === 1 && !isLink(n)) {
+          const cs = helpers.computedStyle(n);
+          if (cs && /^(inline|contents)$/.test(String(cs.display || '')) && shown(n) && walk(n)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    };
+    const has = walk(block);
+    blocksWithText.set(block, has);
+    return has;
+  }
+
+  const isBold = (cs) => c.normalizeFontWeight(cs.fontWeight) >= 600;
+
+  // Whether something besides color and the line sets the link apart.
+  function hasOtherCue(el, cs, blockCs) {
+    if (isBold(cs) !== isBold(blockCs)) return true;
+    if (String(cs.fontStyle || 'normal') !== String(blockCs.fontStyle || 'normal')) return true;
+    if (!/^(none|)$/.test(String(cs.boxShadow || ''))) return true;
+    if (!/^(none|)$/.test(String(cs.backgroundImage || ''))) return true;
+    const own = c.parseCssColorToRgba(String(cs.backgroundColor || ''));
+    if (own && own.a > 0) return true;
+    if (dom.querySelector(el, 'img,svg,picture,canvas,video')) return true;
+    const inner = dom.querySelector(el, 'b,strong,em,i,code,kbd,mark');
+    return !!inner || drawsGeneratedContent(el);
+  }
+
+  // Whether ::before or ::after draws something, read where the page is laid
+  // out: jsdom computes no style for them.
+  let laidOut = null;
+  function drawsGeneratedContent(el) {
+    if (laidOut === null) laidOut = !!dom.getClientRects(dom.documentElement(ctx.document)).length;
+    if (!laidOut) return false;
+    const view = dom.defaultView(dom.ownerDocument(el));
+    return ['::before', '::after'].some((which) => {
+      const content = String(view.getComputedStyle(el, which).content || '').trim();
+      return !/^(none|normal|""|'')?$/.test(content);
+    });
+  }
+
+  function opaque(color, under) {
+    return color.a < 1 ? { ...c.compositeRgba(color, under), a: 1 } : color;
+  }
+
+  // The link's line with the most contrast, or null where the link is out of
+  // scope.
+  function measure(el) {
+    const cs = helpers.computedStyle(el);
+    const lines = cs && linesOf(cs);
+    if (!lines || !shown(el)) return null;
+    if (!LETTER_OR_DIGIT.test(String(dom.textContent(el) || ''))) return null;
+    if (!/^(inline|contents)$/.test(String(cs.display || ''))) return null;
+    const block = blockOf(el);
+    const blockCs = block && helpers.computedStyle(block);
+    if (!blockCs || !hasTextOutsideLinks(block)) return null;
+    const blocker = c.getComputabilityBlocker(el);
+    if (blocker && blocker.ok === false) return null;
+    const bg = c.computeEffectiveBackground(el, {
+      contrast: { mode: 'strictConformance' },
+      collectStack: false
+    });
+    const link = c.computeEffectiveForeground(el);
+    const text = c.computeEffectiveForeground(block);
+    if (!bg || !bg.ok || !bg.rgba || !link || !link.rgba || !text || !text.rgba) return null;
+    const back = { ...bg.rgba, a: 1 };
+    const textRatio = c.contrastRatio(opaque(link.rgba, back), opaque(text.rgba, back));
+    if (!(textRatio < 3) || hasOtherCue(el, cs, blockCs)) return null;
+    let best = null;
+    for (const { line, color } of lines) {
+      const drawn = opaque(color, back);
+      if (c.rgbToHex(drawn) === c.rgbToHex(back)) continue;
+      const ratio = c.contrastRatio(drawn, back);
+      if (!best || ratio > best.ratio) best = { line, ratio, drawn, back, textRatio };
+    }
+    return best;
+  }
+
+  const round2 = (n) => Math.floor(n * 100) / 100;
+  const occurrences = [];
+  let applicableCount = 0;
+
+  for (const el of helpers.queryAllSmart(LINKS)) {
+    if (!isLink(el)) continue;
+    let found;
+    try {
+      found = measure(el);
+    } catch {
+      found = null;
+    }
+    if (!found) continue;
+    applicableCount += 1;
+    if (found.ratio >= 3) continue;
+    const ratio = round2(found.ratio);
+    const lineColor = c.rgbToHex(found.drawn);
+    const background = c.rgbToHex(found.back);
+    const border = found.line === 'border';
+    occurrences.push(
+      helpers.reportOccurrence(el, {
+        summary: border
+          ? `Only a border sets this link apart from the text around it, and its contrast is ${ratio}:1 against the background, under 3:1.`
+          : `Only an underline sets this link apart from the text around it, and its contrast is ${ratio}:1 against the background, under 3:1.`,
+        hint: 'Give the line a color that reaches 3:1 against the background, such as the color of the link’s text.',
+        i18n: {
+          summaryKey: border
+            ? 'linkLineContrast_summary_cantTell_border'
+            : 'linkLineContrast_summary_cantTell_underline',
+          hintKey: 'linkLineContrast_hint_cantTell',
+          params: { ratio, lineColor, background }
+        },
+        lean: {
+          toward: 'fail',
+          why: 'The line is the only mark that sets the link apart, and it is under 3:1 against the background.',
+          signals: [
+            { signal: 'contrast-ratio', value: ratio },
+            { signal: 'link-to-text-ratio', value: round2(found.textRatio) }
+          ],
+          caution: 'The link’s color, or something else on the page, may show that it is a link.',
+          i18n: {
+            whyKey: 'linkLineContrast_lean_why',
+            cautionKey: 'linkLineContrast_lean_caution'
+          }
+        },
+        data: {
+          details: {
+            reasonCode: 'LINK_LINE_BELOW_THRESHOLD',
+            line: found.line,
+            ratio,
+            lineColor,
+            background,
+            textRatio: round2(found.textRatio),
+            threshold: 3
+          }
+        }
+      })
+    );
+  }
+
+  if (!applicableCount) return notApplicable;
+  if (occurrences.length) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'cantTell',
+      severity: rule.defaultSeverity || 'moderate',
+      occurrences
+    };
+  }
+  return { ruleId: rule.ruleId, outcome: 'pass', severity: 'minor', occurrences: [] };
 }), applicability: null },
     "link-name-present": { run: (function runInPage(ctx) {
   const dom = ctx.helpers.dom;
@@ -139360,6 +139897,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
       "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "Zeigt es etwas, das Nutzende brauchen, etwa ein Symbol, geben Sie ihm role=\"img\"; gruppiert es Inhalte, role=\"group\"; ist es bedienbar, die Rolle dieses Bedienelements. Andernfalls entfernen Sie {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA erlaubt {{attr}} auf diesem <{{element}}> nicht; assistive Technologien lassen es im Namen des umgebenden Elements mit der Rolle {{control}} möglicherweise weg.",
+      "ariaProhibitedAttr_hint_inControl": "Setzen Sie die Beschriftung auf das Element mit der Rolle {{control}} selbst oder schreiben Sie sie als Text hinein, bei Bedarf visuell verborgen.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
       "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",
@@ -140324,6 +140863,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Prüfen Sie, ob sie eine einzige Frage beantworten. Wenn ja, setzen Sie sie in eine Gruppe, deren Name die Frage nennt; beantworten sie getrennte Fragen, können die Gruppen bleiben.",
       "formGroupNamePresent_lean_why_radio": "Optionsfelder mit gleichem Namen sind eine einzige Auswahl, und nichts gibt dieser Auswahl einen Namen.",
       "formGroupNamePresent_lean_caution_radio": "Die Beschriftung jeder Option kann die ganze Frage schon selbst sagen.",
+      "linkLineContrast_title": "Die Linie, die einen Link kenntlich macht, sollte einen Kontrast von mindestens 3:1 haben",
+      "linkLineContrast_description": "Fragt nach Links im Text, die nur eine schwache Unterstreichung oder Rahmenlinie vom umgebenden Text abhebt: eine Linie unter den 3:1, die erreichen muss, was ein Bedienelement kenntlich macht.",
+      "linkLineContrast_severity_faintLine_when": "Ein Link hebt sich nur durch eine Linie unter 3:1 vom umgebenden Text ab.",
+      "linkLineContrast_severity_faintLine_why": "Menschen mit Sehbehinderung bemerken womöglich nicht, dass der Text ein Link ist; beim Zeigen oder mit der Tabulatortaste finden sie ihn noch.",
+      "linkLineContrast_summary_cantTell_underline": "Nur eine Unterstreichung hebt diesen Link vom umgebenden Text ab, und ihr Kontrast zum Hintergrund beträgt {{ratio}}:1, also unter 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Nur eine Rahmenlinie hebt diesen Link vom umgebenden Text ab, und ihr Kontrast zum Hintergrund beträgt {{ratio}}:1, also unter 3:1.",
+      "linkLineContrast_hint_cantTell": "Geben Sie der Linie eine Farbe, die 3:1 zum Hintergrund erreicht, etwa die Farbe des Linktexts.",
+      "linkLineContrast_lean_why": "Die Linie ist das einzige Merkmal, das den Link abhebt, und liegt unter 3:1 zum Hintergrund.",
+      "linkLineContrast_lean_caution": "Die Farbe des Links oder etwas anderes auf der Seite zeigt womöglich, dass es ein Link ist.",
       "symbolGraphicContrast_title": "Als Grafik verwendete Symbole sollten einen Kontrast von mindestens 3:1 haben",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbole, die Informationen tragen, liegen unter 3:1 gegenüber ihrem Hintergrund.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Menschen mit Sehbehinderung können die Symbole womöglich nicht erkennen, die 3:1 verfehlen, den niedrigsten Kontrast, der für Text oder Grafik verlangt wird.",
@@ -141598,6 +142146,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
       "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "If it shows something users need, such as an icon, give it role=\"img\"; if it groups content, role=\"group\"; if users can operate it, that control’s role. Otherwise remove {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA doesn’t allow {{attr}} on this <{{element}}>, so assistive technology may leave it out of the name of the {{control}} it is in.",
+      "ariaProhibitedAttr_hint_inControl": "Put the label on the {{control}} itself, or write it as text inside it, visually hidden if need be.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
@@ -142562,6 +143112,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Check whether they answer one question. If they do, put them in one group whose name says the question; if they answer separate questions, the groups they are in can stay.",
       "formGroupNamePresent_lean_why_radio": "Radio buttons that share a name are one choice a person makes, and nothing gives that choice a name.",
       "formGroupNamePresent_lean_caution_radio": "Each option’s own label may say the whole question.",
+      "linkLineContrast_title": "The line that sets a link apart should have a contrast of at least 3:1",
+      "linkLineContrast_description": "Asks about links in text that only a faint underline or border sets apart from the text around them: a line under the 3:1 that what identifies a control must reach.",
+      "linkLineContrast_severity_faintLine_when": "A link is set apart from the text around it only by a line under 3:1.",
+      "linkLineContrast_severity_faintLine_why": "Users with low vision may not notice that the text is a link; they can still find it by pointing at it or tabbing to it.",
+      "linkLineContrast_summary_cantTell_underline": "Only an underline sets this link apart from the text around it, and its contrast is {{ratio}}:1 against the background, under 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Only a border sets this link apart from the text around it, and its contrast is {{ratio}}:1 against the background, under 3:1.",
+      "linkLineContrast_hint_cantTell": "Give the line a color that reaches 3:1 against the background, such as the color of the link’s text.",
+      "linkLineContrast_lean_why": "The line is the only mark that sets the link apart, and it is under 3:1 against the background.",
+      "linkLineContrast_lean_caution": "The link’s color, or something else on the page, may show that it is a link.",
       "symbolGraphicContrast_title": "Symbols used as a graphic should have a contrast of at least 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Symbols that carry information are under 3:1 against their background.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Users with low vision may not make out the symbols, which miss 3:1, the lowest contrast required of any text or graphic.",
@@ -143836,6 +144395,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
       "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "Si muestra algo que los usuarios necesitan, como un icono, darle role=\"img\"; si agrupa contenido, role=\"group\"; si se puede accionar, el rol de ese control. Si no, quitar {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA no permite {{attr}} en este <{{element}}>, así que las tecnologías de apoyo pueden dejarlo fuera del nombre del elemento con rol {{control}} que lo contiene.",
+      "ariaProhibitedAttr_hint_inControl": "Poner la etiqueta en el propio elemento con rol {{control}}, o escribirla como texto dentro de él, oculto visualmente si hace falta.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
       "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",
@@ -144800,6 +145361,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Comprobar si responden a una sola pregunta. Si es así, ponerlas en un solo grupo cuyo nombre diga la pregunta; si responden a preguntas distintas, pueden quedarse en sus grupos.",
       "formGroupNamePresent_lean_why_radio": "Los botones de opción que comparten nombre son una sola elección, y nada le da nombre a esa elección.",
       "formGroupNamePresent_lean_caution_radio": "La etiqueta de cada opción puede decir por sí sola la pregunta entera.",
+      "linkLineContrast_title": "La línea que distingue un enlace debe tener un contraste de al menos 3:1",
+      "linkLineContrast_description": "Pregunta por los enlaces que solo un subrayado o un borde tenue distingue del texto que los rodea: una línea por debajo del 3:1 que debe alcanzar lo que identifica un control.",
+      "linkLineContrast_severity_faintLine_when": "Un enlace solo se distingue del texto que lo rodea por una línea por debajo de 3:1.",
+      "linkLineContrast_severity_faintLine_why": "Las personas con baja visión pueden no darse cuenta de que el texto es un enlace; aún pueden encontrarlo al señalarlo o con el tabulador.",
+      "linkLineContrast_summary_cantTell_underline": "Solo un subrayado distingue este enlace del texto que lo rodea, y su contraste con el fondo es de {{ratio}}:1, por debajo de 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Solo un borde distingue este enlace del texto que lo rodea, y su contraste con el fondo es de {{ratio}}:1, por debajo de 3:1.",
+      "linkLineContrast_hint_cantTell": "Dar a la línea un color que llegue a 3:1 con el fondo, como el del texto del enlace.",
+      "linkLineContrast_lean_why": "La línea es la única marca que distingue el enlace, y está por debajo de 3:1 con el fondo.",
+      "linkLineContrast_lean_caution": "El color del enlace, u otra cosa de la página, puede mostrar que es un enlace.",
       "symbolGraphicContrast_title": "Los símbolos usados como gráfico deberían tener un contraste de al menos 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Unos símbolos que transmiten información tienen menos de 3:1 respecto a su fondo.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Las personas con baja visión pueden no distinguir los símbolos, que no alcanzan 3:1, el contraste más bajo que se pide a cualquier texto o gráfico.",
@@ -146074,6 +146644,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
       "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
       "ariaProhibitedAttr_hint_controlUnknown": "Si l’élément montre quelque chose d’utile, comme une icône, donnez-lui role=\"img\" ; s’il regroupe du contenu, role=\"group\" ; s’il est utilisable, le rôle de ce contrôle. Sinon, retirez {{attr}}.",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "ARIA n’autorise pas {{attr}} sur ce <{{element}}> : les technologies d’assistance peuvent l’omettre du nom de l’élément de rôle {{control}} qui le contient.",
+      "ariaProhibitedAttr_hint_inControl": "Placez l’étiquette sur l’élément de rôle {{control}} lui-même, ou écrivez-la en texte à l’intérieur, masquée visuellement si besoin.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
       "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
@@ -147038,6 +147610,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "Vérifiez si elles répondent à une seule question. Si oui, placez-les dans un seul groupe dont le nom dit la question ; si elles répondent à des questions distinctes, leurs groupes peuvent rester.",
       "formGroupNamePresent_lean_why_radio": "Des boutons radio qui partagent un nom sont un seul choix, et rien ne donne de nom à ce choix.",
       "formGroupNamePresent_lean_caution_radio": "L’étiquette de chaque option peut formuler à elle seule toute la question.",
+      "linkLineContrast_title": "Le trait qui distingue un lien doit avoir un contraste d’au moins 3:1",
+      "linkLineContrast_description": "Interroge sur les liens que seul un soulignement ou une bordure peu visible distingue du texte voisin : un trait sous les 3:1 que doit atteindre ce qui identifie un composant.",
+      "linkLineContrast_severity_faintLine_when": "Un lien n’est distingué du texte voisin que par un trait sous 3:1.",
+      "linkLineContrast_severity_faintLine_why": "Les personnes malvoyantes peuvent ne pas remarquer que le texte est un lien ; elles peuvent encore le trouver en le survolant ou au clavier.",
+      "linkLineContrast_summary_cantTell_underline": "Seul un soulignement distingue ce lien du texte voisin, et son contraste avec l’arrière-plan est de {{ratio}}:1, sous 3:1.",
+      "linkLineContrast_summary_cantTell_border": "Seule une bordure distingue ce lien du texte voisin, et son contraste avec l’arrière-plan est de {{ratio}}:1, sous 3:1.",
+      "linkLineContrast_hint_cantTell": "Donnez au trait une couleur qui atteint 3:1 avec l’arrière-plan, par exemple celle du texte du lien.",
+      "linkLineContrast_lean_why": "Le trait est la seule marque qui distingue le lien, et il est sous 3:1 avec l’arrière-plan.",
+      "linkLineContrast_lean_caution": "La couleur du lien, ou autre chose dans la page, peut montrer qu’il s’agit d’un lien.",
       "symbolGraphicContrast_title": "Les symboles utilisés comme graphique devraient avoir un contraste d’au moins 3:1",
       "symbolGraphicContrast_severity_belowThreshold_when": "Des symboles porteurs d’information sont sous 3:1 par rapport à leur arrière-plan.",
       "symbolGraphicContrast_severity_belowThreshold_why": "Les personnes malvoyantes peuvent ne pas distinguer les symboles, qui n’atteignent pas 3:1, le contraste le plus bas demandé à un texte ou à un graphique.",
@@ -148312,6 +148893,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
       "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
       "ariaProhibitedAttr_hint_controlUnknown": "アイコンなど利用者に必要なものを表示しているなら role=\"img\" を、内容をまとめているなら role=\"group\" を、操作できるならそのコントロールのロールを指定してください。いずれでもなければ {{attr}} を削除してください。",
+      "ariaProhibitedAttr_summary_cantTell_inControl": "この <{{element}}> に {{attr}} を使うことは ARIA で認められていないため、支援技術はこれを含む {{control}} の名前に反映しないことがあります。",
+      "ariaProhibitedAttr_hint_inControl": "ラベルを {{control}} 自体に付けるか、その中にテキストとして書いてください (必要なら視覚的に隠します)。",
       "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
       "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",
@@ -149276,6 +149859,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "formGroupNamePresent_hint_cantTell_checkbox_split": "一つの質問に答えるものかどうかを確認してください。そうであれば、その質問を名前で伝える一つのグループに入れてください。別々の質問に答えるものであれば、今のグループのままで構いません。",
       "formGroupNamePresent_lean_why_radio": "同じ name を持つラジオボタンは一つの選択であり、その選択に名前を付けているものがありません。",
       "formGroupNamePresent_lean_caution_radio": "各選択肢のラベルだけで質問全体を伝えている場合もあります。",
+      "linkLineContrast_title": "リンクを見分ける線には 3:1 以上のコントラストが必要です",
+      "linkLineContrast_description": "薄い下線や境界線だけで周囲のテキストと区別されているリンクについて確認を求めます。コントロールの識別に必要な 3:1 を下回る線が対象です。",
+      "linkLineContrast_severity_faintLine_when": "リンクが 3:1 未満の線だけで周囲のテキストと区別されています。",
+      "linkLineContrast_severity_faintLine_why": "ロービジョンのユーザーはテキストがリンクだと気づかないおそれがあります。ポインターを重ねるか Tab キーで移動すれば見つけられます。",
+      "linkLineContrast_summary_cantTell_underline": "このリンクを周囲のテキストと区別しているのは下線だけで、背景とのコントラストは {{ratio}}:1 と 3:1 を下回ります。",
+      "linkLineContrast_summary_cantTell_border": "このリンクを周囲のテキストと区別しているのは境界線だけで、背景とのコントラストは {{ratio}}:1 と 3:1 を下回ります。",
+      "linkLineContrast_hint_cantTell": "線の色を、リンクのテキストの色など、背景に対して 3:1 以上になる色にしてください。",
+      "linkLineContrast_lean_why": "リンクを区別する手がかりは線だけで、背景に対して 3:1 を下回ります。",
+      "linkLineContrast_lean_caution": "リンクの色やページ上の別の手がかりで、リンクだとわかる場合があります。",
       "symbolGraphicContrast_title": "グラフィックとして使われる記号は、少なくとも 3:1 のコントラストを持つべきです",
       "symbolGraphicContrast_severity_belowThreshold_when": "情報を伝える記号の、背景に対するコントラストが 3:1 未満です。",
       "symbolGraphicContrast_severity_belowThreshold_why": "ロービジョンの利用者は記号を識別できないおそれがあります。テキストやグラフィックに求められる最も低いコントラストである 3:1 にも届いていません。",

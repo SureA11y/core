@@ -295,6 +295,9 @@
       "fail",
       "cantTell"
     ],
+    "link-line-contrast": [
+      "cantTell"
+    ],
     "link-name-present": [
       "fail",
       "cantTell"
