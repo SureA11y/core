@@ -29,13 +29,18 @@
  *   1x1 px or fully transparent, as screen-reader-only text is) is left
  *   out, as are the options of a <select> and the text of a <textarea>,
  *   which are a field's value, not label text, and a ruby annotation
- *   (<rt>, <rp>), which the name from content leaves out too. A drop-down <select> that is
+ *   (<rt>, <rp>), which the name from content leaves out too, and the
+ *   <title>, <desc> and <metadata> of an SVG, which are never drawn. The
+ *   text inside a control whose role shows a value there and is not named
+ *   by it (combobox, listbox, searchbox, slider, spinbutton, textbox) is
+ *   that value, not a label: only a <label> or the elements aria-labelledby
+ *   points at give such a control one. A drop-down <select> that is
  *   itself an aria-labelledby target shows only its selected option, which
  *   is the text read from it. aria-hidden is not
  *   excluded: it changes nothing about what is rendered on screen, which is
  *   what this SC is about. An aria-label that is empty once trimmed, or an
- *   aria-labelledby whose ids point at nothing or only at elements with no
- *   text, names nothing: the accessible name then comes from the next
+ *   aria-labelledby that is empty or whose ids point at nothing or only at
+ *   elements with no text, names nothing: the accessible name then comes from the next
  *   source (the content, a <label>, title...), as for a control without
  *   them, so the control is out of scope.
  *   A custom element whose ElementInternals give it one of those roles
@@ -681,6 +686,12 @@ function runInPage(ctx) {
         childTag === 'rp'
       )
         return;
+      // Text about an SVG drawing, which is never drawn.
+      if (
+        (childTag === 'title' || childTag === 'desc' || childTag === 'metadata') &&
+        dom.namespaceURI(n) === SVG_NS
+      )
+        return;
       const apart = boundaryOf(n) === 'block';
       if (apart) parts.push(BOX_BREAK);
       walk(n);
@@ -724,6 +735,11 @@ function runInPage(ctx) {
   }
 
   const BOX_BREAK = {};
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Widget roles that show a value inside the control and take no name from
+  // it (WAI-ARIA: name from author only).
+  const VALUE_ROLES = ['combobox', 'listbox', 'searchbox', 'slider', 'spinbutton', 'textbox'];
 
   // The text a closed drop-down <select> shows: its selected option's label
   // or text. null for anything else, a list box (multiple, or a size above
@@ -838,7 +854,8 @@ function runInPage(ctx) {
 
     // 1) Label association (native form controls)
     const isFormControl = tn === 'input' || tn === 'select' || tn === 'textarea';
-    if (isFormControl) {
+    const showsValue = VALUE_ROLES.includes(getExplicitRole(el));
+    if (isFormControl || showsValue) {
       const labels = getAssociatedLabelElements(el);
       const labelParts = [];
       const contributing = [];
@@ -854,11 +871,12 @@ function runInPage(ctx) {
         return { ...joinTexts(labelParts), source: 'label', sourceElements: contributing };
     }
 
-    // 2) Text inside the control itself. Not for <select> or <textarea>:
-    //    what shows inside them is a value (the chosen option, what the
-    //    user typed), not a label, and neither takes its name from content.
+    // 2) Text inside the control itself. Not for <select>, <textarea> or a
+    //    role that shows a value: what shows inside them is a value (the
+    //    chosen option, what the user typed), not a label, and none takes
+    //    its name from content.
     const own =
-      tn === 'select' || tn === 'textarea'
+      tn === 'select' || tn === 'textarea' || showsValue
         ? { text: '', asShown: '' }
         : collectVisibleTextUnder(el);
     if (own.text) return { ...own, source: 'self', sourceElements: [el] };

@@ -52,7 +52,9 @@
  *   the link's own (or of an element holding all its content) against the
  *   background around it. Below that (a border in the background's color,
  *   a background of rgba(0, 0, 0, .01)) the link is judged as without it.
- *   Where the background can't be computed, the mark counts as before.
+ *   Where the background can't be computed, or something other than the
+ *   link's ancestors is painted behind it, a mark in any color but
+ *   transparent counts, an underline too.
  *   Shape cues are not weighed by color: an underline where the
  *   surrounding text has none (only one drawn in a transparent color or the
  *   one behind the link shows nothing), a weight across 600, a style, an
@@ -1125,7 +1127,18 @@ function runInPage(ctx) {
     }
     return false;
   }
+  // Whether something other than el's ancestors is painted behind it, so the
+  // ancestors' background is not the color a mark on el is seen against.
+  function paintedOver(el) {
+    try {
+      const blocker = c.getComputabilityBlocker(el);
+      return !!blocker && blocker.ok === false && blocker.reasonCode === 'BACKGROUND_OVERLAP';
+    } catch {
+      return false;
+    }
+  }
   // Whether a color is the one behind the link, so a mark in it is unseen.
+  // Never so over a background that can't be told (paintedOver).
   const linkBackgrounds = new Map();
   function sameAsBackground(el, color) {
     if (!c || !c.parseCssColorToRgba || !c.rgbToHex) return false;
@@ -1138,7 +1151,7 @@ function runInPage(ctx) {
           contrast: { mode, rootCanvasFallback },
           collectStack: false
         });
-        if (bg && bg.ok && bg.rgba) hex = c.rgbToHex(bg.rgba);
+        if (bg && bg.ok && bg.rgba && !paintedOver(el)) hex = c.rgbToHex(bg.rgba);
       } catch {}
       linkBackgrounds.set(el, hex);
     }
@@ -1159,7 +1172,7 @@ function runInPage(ctx) {
           contrast: { mode, rootCanvasFallback },
           collectStack: false
         });
-        if (bg && bg.ok && bg.rgba) rgba = { ...bg.rgba, a: 1 };
+        if (bg && bg.ok && bg.rgba && !paintedOver(el)) rgba = { ...bg.rgba, a: 1 };
       } catch {}
       linkBackdrops.set(el, rgba);
     }

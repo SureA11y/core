@@ -2448,7 +2448,8 @@ function createDomHelpers(opts) {
   // every element's internals as attachInternals hands them out. Installed
   // before the page's scripts (early), it also tells an element that never
   // attached any.
-  // { status: 'none' | 'readable' | 'unreadable', internals }
+  // { status: 'none' | 'readable' | 'unreadable', internals }, with
+  // undefinedElement: true when no class is defined for the element yet.
   const INTERNALS_PROPERTIES = ['_internals', 'internals', 'internals_', '__internals'];
   const isInternals = (v) =>
     !!v && Object.prototype.toString.call(v) === '[object ElementInternals]';
@@ -2595,7 +2596,7 @@ function createDomHelpers(opts) {
     try {
       const win = dom.defaultView(dom.ownerDocument(el));
       const ctor = __customElementDefinition(win, name);
-      if (!ctor) return none;
+      if (!ctor) return { ...none, undefinedElement: true };
       const disabled = ctor.disabledFeatures;
       if (disabled && typeof disabled.length === 'number') {
         for (let i = 0; i < disabled.length; i++) {
@@ -3838,11 +3839,35 @@ function createDomHelpers(opts) {
     return text ? out + ' "' + cut(text) + '"' : out;
   }
 
-  // What a name rule asks when a custom element may name itself through
-  // internals no script can read: the fields of a cantTell occurrence, for
-  // helpers.reportOccurrence. kind is 'name', or an attribute for a state.
-  function internalsQuestion(el, kind) {
+  // Whether a custom element may have a role no script can read: its
+  // internals are private, or its class is not defined yet.
+  function mayHaveUnreadRole(el) {
+    const ei = getCustomElementInternals(el);
+    return ei.status === 'unreadable' || ei.undefinedElement === true;
+  }
+
+  // What a rule asks when a custom element may set a name, role or state
+  // through internals no script can read: the fields of a cantTell
+  // occurrence, for helpers.reportOccurrence. kind is 'name', 'role' (attr
+  // is then the attribute the role would allow), or an attribute for a state.
+  function internalsQuestion(el, kind, attr) {
     const element = lower(dom.tagName(el) || '');
+    if (kind === 'role') {
+      return {
+        summary: `This <${element}> is a custom element with no role in its markup. Its script may give it one that can't be read, so whether its ${attr} is allowed could not be told.`,
+        hint: `Check its role in the browser's accessibility tree; if it has none, give it a role that can be named, or remove ${attr}.`,
+        i18n: {
+          summaryKey: 'internals_summary_cantTell_role',
+          hintKey: 'internals_hint_cantTell_role',
+          params: { element, attr }
+        },
+        uncertainty: {
+          code: 'not-computable',
+          needed: 'Whether the component has a role once its script has run.'
+        },
+        data: { details: { reasonCode: 'role_internals', attr } }
+      };
+    }
     if (kind && kind !== 'name') {
       return {
         summary: `This <${element}> is a custom element that may set ${kind} through ElementInternals, which no script can read, so whether it is set could not be told.`,
@@ -3947,7 +3972,7 @@ function createDomHelpers(opts) {
       };
 
     // If aria-labelledby existed but was empty/unresolvable, preserve that info in flags.
-    if (trim(getAttr(el, 'aria-labelledby'))) flags.push('aria-labelledby-empty-or-unresolvable');
+    if (getAttr(el, 'aria-labelledby') != null) flags.push('aria-labelledby-empty-or-unresolvable');
     if (getAttr(el, 'aria-label') != null && !trim(getAttr(el, 'aria-label')))
       flags.push('aria-label-empty');
 
@@ -11413,6 +11438,7 @@ function createDomHelpers(opts) {
     getInternalsNameInfo,
     getInternalsStateInfo,
     internalsQuestion,
+    mayHaveUnreadRole,
     hiddenNameText,
     hiddenNameTextHint,
     nameCause,

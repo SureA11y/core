@@ -427,3 +427,50 @@ test(`${RULE_ID} in Chromium: round 11's underline cases`, { skip }, async (t) =
     }
   }
 });
+
+test(
+  `${RULE_ID} in Chromium: a mark on a link over a picture that is not its ancestor`,
+  { skip },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+    const picture =
+      "<img alt='' style='position:absolute;inset:0;width:100%;height:100%' src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Crect width='9' height='9' fill='%230e396a'/%3E%3C/svg%3E\">";
+    const block = (link, under) =>
+      `<section style="background:#fcfbf8"><div style="position:relative;padding:20px">${under}<p style="position:relative;color:#fcfbf8">${link} No credit card required</p></div></section>`;
+    const link = (style, inner = 'Sign up with email') =>
+      `<a href="/x" style="color:inherit;${style}">${inner}</a>`;
+    const NONE = 'text-decoration:none';
+    for (const [label, body, expected] of [
+      ['an underline', block(link(''), picture), 'pass'],
+      [
+        'an underline on its content',
+        block(link(NONE, '<span style="text-decoration:underline">Sign up</span>'), picture),
+        'pass'
+      ],
+      ['a border', block(link(`${NONE};border-bottom:1px solid #fcfbf8`), picture), 'pass'],
+      [
+        'a transparent underline',
+        block(link('text-decoration:underline transparent'), picture),
+        'fail'
+      ],
+      ['no mark', block(link(NONE), picture), 'fail'],
+      ['an underline in the background color, no picture', block(link(''), ''), 'fail']
+    ]) {
+      const p = await browser.newPage();
+      try {
+        await p.setContent(
+          `<!doctype html><html lang="en"><head><title>t</title></head><body><main>${body}</main></body></html>`
+        );
+        await addBundle(p);
+        const outcome = await p.evaluate(
+          (id) => window.a11ycore.runa11yCoreInPage(null, null, {}, [id]).checksResults[0].outcome,
+          RULE_ID
+        );
+        assert.equal(outcome, expected, label);
+      } finally {
+        await p.close();
+      }
+    }
+  }
+);

@@ -104,10 +104,10 @@ function codesFromSource(file) {
 // Shared helpers that build an occurrence, reason code included, for the
 // rule that calls them: the code is in the helper's source, not the rule's.
 const HELPER_CODES = [
-  // internalsQuestion(el, 'name') asks about a name; any other kind, a state.
+  // internalsQuestion(el, 'name') asks about a name, 'role' about a role; any other kind, a state.
   [
-    /\binternalsQuestion\(\s*[^,()]+,\s*('name'|"name")?/g,
-    (m) => (m[1] ? 'name_internals' : 'state_internals')
+    /\binternalsQuestion\(\s*[^,()]+,\s*(?:'(name|role)'|"(name|role)")?/g,
+    (m) => `${m[1] || m[2] || 'state'}_internals`
   ]
 ];
 

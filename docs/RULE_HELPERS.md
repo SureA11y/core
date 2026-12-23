@@ -834,7 +834,7 @@ role inside a container or beside one, where no CSS selector can name it:
 
 What a rule reports, through `helpers.reportOccurrence(el, fields)`, for an element whose name
 (`kind` `'name'`) or state (`kind` an attribute) may come from internals no script can read: a
-`cantTell` with reason code `name_internals` or `state_internals`, in every locale.
+`cantTell` with reason code `name_internals`, `role_internals` or `state_internals`, in every locale.
 
 ### `getTextFromIdRefsIdrefEligible(idrefString, ctx, opts, from)` → `{ text, refsCount, missing[], excluded[], flags[] }`
 

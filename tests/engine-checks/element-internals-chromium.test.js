@@ -166,6 +166,25 @@ for (const [role, attr, set] of [
   });
 }
 
+for (const [label, storage, body, expect] of [
+  ['a role via _internals', 'public', "i.role = 'region';", 'notApplicable'],
+  ['no role, _internals', 'public', '', 'fail'],
+  ['a role via #private', 'private', "i.role = 'region';", 'cantTell']
+]) {
+  cases.push({
+    label: `aria-label on a custom element: ${label}`,
+    rule: 'aria-prohibited-attr',
+    expect,
+    html: page('<x-card aria-label="News"></x-card>', define('x-card', storage, body))
+  });
+}
+cases.push({
+  label: 'aria-label on a custom element: not defined',
+  rule: 'aria-prohibited-attr',
+  expect: 'cantTell',
+  html: page('<x-card aria-label="News"></x-card>')
+});
+
 for (const c of cases) {
   test(`ElementInternals, in Chromium: ${c.label}`, { skip }, async () => {
     const browser = await chromium.launch({ executablePath });
