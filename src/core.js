@@ -109999,8 +109999,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return /^transparent$/i.test(raw);
   }
 
-  // A border is a cue by its color alone: drawn in a color less than 3:1
-  // from the one behind el (faintOn), it is no cue.
+  // A border is a cue by its shape, as an underline is: only one that can't
+  // be seen (unseenLineOn) is no cue.
   function hasBorder(cs, el) {
     for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
       const style = String(cs['border' + side + 'Style'] || '')
@@ -110009,7 +110009,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       if (!style || style === 'none' || style === 'hidden') continue;
       if (isTransparentColor(cs['border' + side + 'Color'])) continue;
       if (isZeroWidth(cs['border' + side + 'Width'])) continue;
-      if (el && faintOn(el, cs['border' + side + 'Color'])) continue;
+      if (el && unseenLineOn(el, cs, cs['border' + side + 'Color'])) continue;
       return true;
     }
     return false;
@@ -110342,11 +110342,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const hex = linkBackgrounds.get(el);
     return !!hex && hex === c.rgbToHex(parsed);
   }
-  // Whether a mark that is a cue by its color alone (a border, an outline,
-  // a solid background layer) is too faint to count: drawn over the
-  // background behind el, it contrasts with it by less than 3:1, the
-  // contrast WCAG 1.4.1 asks of a color cue (G183). A color that draws
-  // nothing is faint; where the background can't be computed it is not.
+  // The background behind el, or null where it can't be computed.
   const linkBackdrops = new Map();
   function backdropOf(el) {
     if (!linkBackdrops.has(el)) {
@@ -110362,15 +110358,33 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
     return linkBackdrops.get(el);
   }
-  function faintOn(el, color) {
-    if (!c || !c.parseCssColorToRgba || !c.contrastRatio || !c.compositeRgba) return false;
+  // How a color looks drawn over the background behind el: { drawn, back },
+  // or null where either can't be told.
+  function drawnOn(el, color) {
+    if (!c || !c.parseCssColorToRgba || !c.compositeRgba) return null;
     const parsed = c.parseCssColorToRgba(String(color || ''));
-    if (!parsed) return false;
-    if (parsed.a === 0) return true;
-    const back = backdropOf(el);
-    if (!back) return false;
-    const drawn = parsed.a < 1 ? { ...c.compositeRgba(parsed, back), a: 1 } : parsed;
-    return !(c.contrastRatio(drawn, back) >= 3);
+    const back = parsed && backdropOf(el);
+    if (!back) return null;
+    return { drawn: parsed.a < 1 ? { ...c.compositeRgba(parsed, back), a: 1 } : parsed, back };
+  }
+  // Whether a solid background layer, a cue by its color alone, is under
+  // the 3:1 WCAG 1.4.1 asks of a color cue (G183).
+  function faintOn(el, color) {
+    const on = c && c.contrastRatio ? drawnOn(el, color) : null;
+    return !!on && !(c.contrastRatio(on.drawn, on.back) >= 3);
+  }
+  // Whether a border or an outline of el (cs its style) in this color is no
+  // line: it looks the same as what is behind el, or it is in el's own
+  // background color, so it only widens that highlight and is judged as one.
+  function unseenLineOn(el, cs, color) {
+    const parse = c && c.parseCssColorToRgba;
+    const fill = parse && parse(String(cs.backgroundColor || ''));
+    const line = parse && parse(String(color || ''));
+    if (fill && line && fill.a > 0 && ['r', 'g', 'b', 'a'].every((k) => fill[k] === line[k])) {
+      return faintOn(el, color);
+    }
+    const on = c && c.rgbToHex ? drawnOn(el, color) : null;
+    return !!on && c.rgbToHex(on.drawn) === c.rgbToHex(on.back);
   }
   // Whether a background of the link's own sets it apart from the one
   // around it: by 3:1 or more, as any cue by color alone must.
@@ -110486,7 +110500,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         (hasOutline(cs) &&
           !(focusedNow(el) && !hasRestingOutline(el)) &&
           !isTransparentColor(outlineColorOf(cs)) &&
-          !faintOn(el, outlineColorOf(cs))) ||
+          !unseenLineOn(el, cs, outlineColorOf(cs))) ||
         hasBoxShadow(cs) ||
         hasBackgroundImage(cs, el))
     ) {

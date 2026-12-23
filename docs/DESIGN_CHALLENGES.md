@@ -598,3 +598,15 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 **Decision (2026-10-22):** no change. HTML-AAM 4.1.11 names a table from "the subtree of the first such [`caption`] element", not from the caption's own name, and WAI-ARIA's `caption` role prohibits naming, so an `aria-label` on a caption is an author error that is reported as one. No rule's outcome depends on the table's name string. If HTML-AAM comes to say otherwise, or a rule starts to read table names, this is the place to revisit.
 
 **Status:** decided 2026-10-22.
+
+### A link's border under 3:1 was no cue, now a border or an outline counts as an underline does
+
+**Decision as it stood (1.20.1):** `link-in-text-block` counted a link's border or outline only at 3:1 or more against the background behind it, as a cue by its color alone (G183). An underline counted in any color that shows.
+
+**Why it was questioned:** on W3C's own WCAG 2.2 page, 394 links with a 1px `#9999cc` bottom border (2.70:1) failed as told apart by color alone. The 3:1 in G183 is between the link's text and the text around it, not between a mark and its background, and F73 accepts "some other means (e.g., underlined, bolded, italicized...)" with no contrast for it.
+
+**Decision (2026-12-23):** a border or an outline is a shape, and counts unless it is transparent or in the color behind it. A background highlight is a cue by its color and keeps the 3:1, as does a line in the highlight's own color, which only widens it.
+
+**What it leaves open:** a line under 3:1 that is the only way to tell a link may fail WCAG 1.4.11, whose Understanding page fails a 2.91:1 underline (Figure 41). No rule reports that, for an underline or a border; it needs a check of its own.
+
+**Status:** decided 2026-12-23.
