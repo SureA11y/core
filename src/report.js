@@ -72,6 +72,7 @@ function getTranslator() {
 // runa11yCoreInPage) gains them here, in Node: surea11y.report.js, the
 // report in a browser, shows the steps a result already carries.
 const { withHowToCheck } = require('./how-to-check-lazy.js');
+const { questionsOf } = require('./question-groups.js');
 
 // What the scan leaves to a person: the standard's procedures for what no
 // rule decides in full, read in Node only, as the steps are.
@@ -905,6 +906,32 @@ const REVIEW_GROUPS = [
   { group: 'open', key: null, headingKey: 'report_cards_group_open' }
 ];
 
+// The questions a review card asks, largest first, when some of its elements
+// share one: '' where each element is a question of its own.
+const MAX_CARD_QUESTIONS = 10;
+function renderQuestions(r, occs, ui) {
+  const groups = questionsOf(r, occs);
+  if (groups.length === occs.length) return '';
+  const count = ui.num(occs.length);
+  if (groups.length === 1) {
+    return `<p class="card-note">${esc(ui.tr('report_card_questions_one', { count }))}</p>`;
+  }
+  groups.sort((a, b) => b.occurrences.length - a.occurrences.length);
+  const items = groups.slice(0, MAX_CARD_QUESTIONS).map(({ occurrences }) => {
+    const [first] = occurrences;
+    const example = [first.html, first.selector ? locationText(first) : '']
+      .filter(Boolean)
+      .map((text) => `<code>${esc(truncateForCard(text))}</code>`)
+      .join(' ');
+    return `<li>${example || esc(truncateForCard(first.summary))} <span class="card-count">× ${ui.num(occurrences.length)}</span></li>`;
+  });
+  const more = groups.length - items.length;
+  const moreLine = more
+    ? `<p>${esc(ui.tr(more === 1 ? 'report_card_moreQuestions_one' : 'report_card_moreQuestions', { count: ui.num(more) }))}</p>`
+    : '';
+  return `<details class="card-how"><summary>${esc(ui.tr('report_card_questions', { questions: ui.num(groups.length), count }))}</summary><ul>${items.join('')}</ul>${moreLine}</details>`;
+}
+
 function renderCards(checksResults, ui) {
   const OUTCOME_INFO = ui.outcomeInfo;
   // A rule that did not complete has no occurrence to show, but is worth a
@@ -1032,6 +1059,7 @@ function renderCards(checksResults, ui) {
         ${leanLine}
         ${howBlock}
         ${occs.length > 1 ? `<p class="card-note">${esc(ui.tr('report_card_representative', { count: ui.num(occs.length) }))}</p>` : ''}
+        ${cardOutcome === 'cantTell' && !ruleError ? renderQuestions(r, occs, ui) : ''}
         ${omittedLine}
         ${helpLink(r, ui)}
       </div>
@@ -1304,7 +1332,8 @@ function renderHtmlReport(input, given) {
   .card-how > summary::-webkit-details-marker { display: none; }
   .card-how > summary::before { content: '▶'; font-size: 9px; transition: transform 0.15s; }
   .card-how[open] > summary::before { transform: rotate(90deg); }
-  .card-how ol { margin: 4px 0 4px 18px; padding: 0; }
+  .card-how ol, .card-how ul { margin: 4px 0 4px 18px; padding: 0; }
+  .card-how code { overflow-wrap: anywhere; }
   .card-how p { margin: 2px 0; }
   .card-help { font-size: 12.5px; margin: 6px 0 0; }
 

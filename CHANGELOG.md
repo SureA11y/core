@@ -9,7 +9,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`aria-prohibited-attr` checks the label of an `<a>` without `href`**, which has no role. With no text of its own it fails where it is a control (a click handler that does something, or a `tabindex` of 0 or more), and is asked about otherwise, with the new reason code `ARIA_ATTR_PROHIBITED_NO_HREF`.
 - **`aria-allowed-attr` asks about a state on an `<a>` without `href`** (`aria-expanded`, `aria-pressed`), as it does on a `<div>`.
 - **`scrollable-region-focusable` checks every element that can scroll**, not twelve tags: a scrolling `<code>`, `<figure>`, `<form>` or custom element is asked about too.
-- **`questionGroups(result)` groups the undecided findings that ask one question**: links that share a name, copies of one image, links in one color, elements whose outline one style rule removes, a repeated id and landmarks of one name. The result is not changed. `img-alt-decorative` findings of a repeated image carry a new detail, `sameImageGroup`.
+- **`questionGroups(result)` groups the undecided findings that ask one question**: links that share a name, copies of one image, links in one color, elements whose outline one style rule removes, a repeated id and landmarks of one name. The result is not changed. `img-alt-decorative` findings of a repeated image carry a new detail, `sameImageGroup`. The HTML report's review cards say how many questions their elements ask and list them.
 
 ### Changed
 
