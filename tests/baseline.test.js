@@ -206,7 +206,7 @@ test('computeBaselineKey: same ruleId/reasonCode/html always produces the same k
 test('buildBaselineEntries: aria-prohibited-attr mixed-tier page contributes only its fail-tier occurrence', () => {
   const html = `<!doctype html><html><body>
     <span id="roleless_canttell" aria-label="Custom label">Visible text</span>
-    <span id="roleless_fail" aria-label="icon-only"></span>
+    <span id="roleless_fail" tabindex="0" aria-label="icon-only"></span>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: ['aria-prohibited-attr'] });
   const entries = buildBaselineEntries(result).filter((e) => e.ruleId === 'aria-prohibited-attr');

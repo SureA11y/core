@@ -48,7 +48,9 @@
  *   counts as a native element with that role does.
  * @expectation
  *   The accessible name contains the visible label's words, adjacent and in
- *   order. In a browser, the label is also read as it shows: two boxes
+ *   order. An apostrophe inside a word may also split it, and the name's
+ *   parenthesised text may also count, so "Discourse" is in "Discourse's
+ *   profile" and "Inbox 4" in "Inbox (4)". In a browser, the label is also read as it shows: two boxes
  *   drawn side by side on one line with no space between them join their
  *   words (flex items "sure" and "a11y" read "surea11y"), and a name that
  *   holds either reading contains the label. The comparison is over words
@@ -62,16 +64,17 @@
  *   Thai, Lao, Khmer, Myanmar) is compared by characters instead: each of
  *   its characters is a word, so "検索" is contained in "商品を検索", as a
  *   substring is. Accents are not folded: "Déposer" stays one word,
- *   and a name that drops an accent ("Deposer") does not contain it. Four
+ *   and a name that drops an accent ("Deposer") does not contain it. Five
  *   shapes markup cannot
  *   settle are reported as cantTell instead of fail: a word hyphenated
  *   differently in the two places; a visible word the author may have
  *   abbreviated, marked by its trailing period; visible text rendered
  *   through a known icon font (the DOM text is real words, but nothing
- *   readable actually renders); and a whole visible label of exactly one
- *   character that doesn't even appear inside the accessible name, which
- *   per ACT 2ee8b8 may be "non-text content" (e.g. "X" meaning "close")
- *   rather than literal text. Text a font draws as one ligature glyph
+ *   readable actually renders); a keyboard shortcut shown after the label
+ *   ("Search ⌘K") or as all of it; and a whole visible label of exactly one
+ *   character the accessible name doesn't hold, or of one letter it holds
+ *   only inside a word, which per ACT 2ee8b8 may be "non-text content"
+ *   (e.g. "X" meaning "close", "B" meaning "Bold") rather than literal text. Text a font draws as one ligature glyph
  *   (helpers.ligatureIconText) shows no word and is no part of the visible
  *   label.
  * @reports
@@ -110,11 +113,17 @@
  *     It leans pass when the text is a ligature name or Private Use Area
  *     characters and the page has loaded that font; otherwise no lean.
  *     Basis: WCAG 2.5.3 (not settled); ACT 2ee8b8.
+ *   - `POSSIBLE_KEYBOARD_SHORTCUT` (cantTell): the accessible name holds the
+ *     visible label except for a keyboard shortcut ("⌘K", "Ctrl K"), which
+ *     may be a hint about the keys rather than part of the label.
+ *     It leans pass.
+ *     Basis: WCAG 2.5.3 (not settled); ACT 2ee8b8.
  *   - `POSSIBLE_SYMBOLIC_CHARACTER` (cantTell): the visible label is a single
  *     character, or symbols only ("×", "+", "»"), missing from the accessible
  *     name, which may be a symbol rather than text.
- *     It leans pass when the character is the letter x (a close icon), and
- *     fail when it is a digit; other letters have no lean.
+ *     It leans pass when the character is the letter x (a close icon) or
+ *     starts a word of the name ("B" for "Bold"), and fail when it is a
+ *     digit; other letters have no lean.
  *     Basis: WCAG 2.5.3 (not settled); ACT 2ee8b8.
  *   - `VISIBLE_LABEL_NOT_IN_ACCESSIBLE_NAME` (fail): the accessible name from
  *     aria-label or aria-labelledby does not contain the visible label's
@@ -166,6 +175,7 @@ const meta = {
   reasonCodes: [
     'HYPHENATION_DIFFERS',
     'POSSIBLE_ABBREVIATION',
+    'POSSIBLE_KEYBOARD_SHORTCUT',
     'POSSIBLE_ICON_FONT_GLYPH',
     'POSSIBLE_SYMBOLIC_CHARACTER'
   ]
@@ -302,8 +312,12 @@ function runInPage(ctx) {
   // accent into "de" and "poser". `hyphensJoin` deletes hyphens instead of
   // splitting on them, which distinguishes a real mismatch from one that is
   // only a hyphenation difference.
-  function tokenize(s, hyphensJoin) {
-    let v = (s == null ? '' : String(s)).replace(/\([^)]*\)/g, ' ').toLowerCase();
+  // `reading.keepParens` keeps parenthesised text and `reading.splitApostrophes`
+  // makes an apostrophe a separator, as ACT 2ee8b8 does.
+  function tokenize(s, hyphensJoin, reading) {
+    let v = s == null ? '' : String(s);
+    if (!reading || !reading.keepParens) v = v.replace(/\([^)]*\)/g, ' ');
+    v = v.toLowerCase();
     try {
       v = v.normalize('NFKC');
     } catch {
@@ -314,7 +328,9 @@ function runInPage(ctx) {
     // render as nothing inside a word, and an apostrophe inside a word
     // ("Don’t") is part of its spelling: remove them rather than split on
     // them, so "Down\u00adload" is "download" and "Don’t" is "dont".
-    v = v.replace(/\p{Cf}/gu, '').replace(/([\p{L}\p{N}])['’ʼ](?=[\p{L}\p{N}])/gu, '$1');
+    v = v.replace(/\p{Cf}/gu, '');
+    if (!reading || !reading.splitApostrophes)
+      v = v.replace(/([\p{L}\p{N}])['’ʼ](?=[\p{L}\p{N}])/gu, '$1');
     // Han, Hiragana, Katakana, Thai, Lao, Khmer and Myanmar are written
     // without spaces between words, so a run of them is one "word" however
     // many words it holds: "検索" inside "商品を検索" is no word of it. Each of
@@ -369,6 +385,50 @@ function runInPage(ctx) {
       if (ok) return true;
     }
     return false;
+  }
+
+  // Whether the name holds the label under any of the readings a person may
+  // give the two: an apostrophe inside a word joins or splits it, and the
+  // name's parenthesised text counts or not.
+  function nameHolds(label, name) {
+    if (containsWordRun(tokenize(label, false), tokenize(name, false), null)) return true;
+    const parens = name.indexOf('(') !== -1;
+    const apostrophes = /['’ʼ]/.test(label + name);
+    if (parens && containsWordRun(tokenize(label), tokenize(name, false, { keepParens: true })))
+      return true;
+    if (!apostrophes) return false;
+    const splitLabel = tokenize(label, false, { splitApostrophes: true });
+    return [false, true].some(
+      (keepParens) =>
+        (parens || !keepParens) &&
+        containsWordRun(splitLabel, tokenize(name, false, { splitApostrophes: true, keepParens }))
+    );
+  }
+
+  // The label without the keyboard shortcuts it ends with ("Search ⌘K",
+  // "Search Ctrl+K"), or null when it ends with none. A modifier spelled as
+  // a common word needs a plus sign, so "Choose option A" has none.
+  let shortcutAtEnd = null;
+  function withoutShortcut(label) {
+    if (!shortcutAtEnd) {
+      const modifier =
+        '(?:[⌘⌥⇧⌃]\\s*\\+?\\s*|(?:ctrl|cmd)(?:\\s*[+-]\\s*|\\s+)|(?:alt|shift|option|command|control|meta)\\s*\\+\\s*)';
+      const key =
+        '(?:[\\p{L}\\p{N}]|f\\d{1,2}|enter|return|esc|escape|tab|space|del|delete|backspace)';
+      shortcutAtEnd = new RegExp(`(?:${modifier})+${key}\\s*$`, 'iu');
+    }
+    let rest = String(label || '').trimEnd();
+    let found = false;
+    for (let guard = 0; guard < 4; guard++) {
+      const from = Math.max(0, rest.length - 60);
+      const m = shortcutAtEnd.exec(rest.slice(from));
+      if (!m) break;
+      const at = from + m.index;
+      if (/^\p{L}/u.test(m[0]) && /[\p{L}\p{N}]$/u.test(rest.slice(0, at))) break;
+      rest = rest.slice(0, at).trimEnd();
+      found = true;
+    }
+    return found ? rest : null;
   }
 
   // A trailing period marks a word the author may have shortened ("Ave." for
@@ -1089,13 +1149,14 @@ function runInPage(ctx) {
   // algorithmic test for it. Scoped narrowly to a whole visible label of
   // exactly one character that doesn't even appear inside the accessible
   // name: "x" has no relation at all to "close", which is the icon-glyph
-  // shape. A single character that DOES appear in the name (e.g. visible
-  // "1" against aria-label "1a") is a real word-boundary mismatch, not a
-  // symbol standing in for something else, and still fails outright.
+  // shape. A digit that DOES appear in the name (visible "1" against
+  // aria-label "1a") is a real word-boundary mismatch and still fails
+  // outright; a letter that does may stand for the function, as "B" does
+  // for "Bold" in a text editor (Understanding 2.5.3).
   function isSingleSymbolicCharacter(text, accessibleNameNorm) {
     const t = norm(text);
     if (!t || [...t].length !== 1) return false;
-    return accessibleNameNorm.indexOf(t) === -1;
+    return accessibleNameNorm.indexOf(t) === -1 || /^\p{L}$/u.test(t);
   }
 
   for (const el of nodes) {
@@ -1152,8 +1213,7 @@ function runInPage(ctx) {
     const asShown = labelInfo.asShown ? String(labelInfo.asShown) : '';
     const contains =
       !symbolsOnly &&
-      (containsWordRun(labelTokens, nameTokens, null) ||
-        (!!asShown && containsWordRun(tokenize(asShown, false), nameTokens, null)));
+      (nameHolds(visibleLabel, accName) || (!!asShown && nameHolds(asShown, accName)));
 
     // An abbreviation, a word hyphenated differently, or visible text that
     // may not be literal text at all (an icon-font glyph, a single symbolic
@@ -1168,7 +1228,10 @@ function runInPage(ctx) {
         uncertainReason = 'HYPHENATION_DIFFERS';
       } else {
         const abbreviated = abbreviatedWords(visibleLabel);
-        if (abbreviated.size && containsWordRun(labelTokens, nameTokens, abbreviated)) {
+        const unshortened = withoutShortcut(visibleLabel);
+        if (unshortened !== null && nameHolds(unshortened, accName)) {
+          uncertainReason = 'POSSIBLE_KEYBOARD_SHORTCUT';
+        } else if (abbreviated.size && containsWordRun(labelTokens, nameTokens, abbreviated)) {
           uncertainReason = 'POSSIBLE_ABBREVIATION';
         } else if ((labelInfo.sourceElements || []).some(isIconFontElement)) {
           uncertainReason = 'POSSIBLE_ICON_FONT_GLYPH';
@@ -1190,6 +1253,17 @@ function runInPage(ctx) {
         i18n: {
           whyKey: 'labelInName_lean_why_hyphenation',
           cautionKey: 'labelInName_lean_caution_hyphenation'
+        }
+      };
+    } else if (uncertainReason === 'POSSIBLE_KEYBOARD_SHORTCUT') {
+      lean = {
+        toward: 'pass',
+        why: 'The name holds everything the control shows except its keyboard shortcut, which says which keys to press rather than what the control is called.',
+        signals: [{ signal: 'label-without-shortcut-in-name', value: true }],
+        caution: 'A user may still say the keys as part of what they see.',
+        i18n: {
+          whyKey: 'labelInName_lean_why_shortcut',
+          cautionKey: 'labelInName_lean_caution_shortcut'
         }
       };
     } else if (uncertainReason === 'POSSIBLE_ABBREVIATION') {
@@ -1251,6 +1325,17 @@ function runInPage(ctx) {
             cautionKey: 'labelInName_lean_caution_symbol'
           }
         };
+      } else if (nameTokens.some((w) => w.indexOf(norm(visibleLabel)) === 0)) {
+        lean = {
+          toward: 'pass',
+          why: 'The letter starts a word of the name, so it likely stands for it as a symbol or a key to press, as "B" does for "Bold".',
+          signals: [{ signal: 'letter-starts-name-word', value: true }],
+          caution: 'A user may still say the character ("X") to reach the control.',
+          i18n: {
+            whyKey: 'labelInName_lean_why_initial',
+            cautionKey: 'labelInName_lean_caution_symbol'
+          }
+        };
       } else if (kind === 'digit') {
         lean = {
           toward: 'fail',
@@ -1273,7 +1358,12 @@ function runInPage(ctx) {
     // control that shows the first of them (a badge, a counter); none
     // lacking, the words are all there but not together and in order.
     const failWords =
-      !contains && !uncertainReason ? missingWordsOf(labelTokens, nameTokens) : null;
+      !contains && !uncertainReason
+        ? missingWordsOf(labelTokens, [
+            ...nameTokens,
+            ...tokenize(accName, false, { keepParens: true })
+          ])
+        : null;
     const failHint = failWords ? failHintOf(el, labelInfo, failWords, visibleLabel) : null;
 
     if (!contains) {
@@ -1289,7 +1379,9 @@ function runInPage(ctx) {
               : 'Ensure the accessible name includes the visible text label (e.g., update aria-label/aria-labelledby to include the visible wording).'
             : isSymbolicUncertainty
               ? 'Check by hand: the visible text may render as an icon or symbol rather than literal words, which markup cannot settle.'
-              : 'Check by hand: the two differ only by an abbreviation or by hyphenation, which markup cannot settle.',
+              : uncertainReason === 'POSSIBLE_KEYBOARD_SHORTCUT'
+                ? 'Check by hand whether the keyboard shortcut is part of the label. If it is only a hint, nothing needs to change; aria-keyshortcuts can tell assistive technology about it.'
+                : 'Check by hand: the two differ only by an abbreviation or by hyphenation, which markup cannot settle.',
           i18n: {
             summaryKey: !uncertainReason
               ? 'labelInName_summary_fail'
@@ -1302,7 +1394,9 @@ function runInPage(ctx) {
                 : 'labelInName_hint_fail'
               : isSymbolicUncertainty
                 ? 'labelInName_hint_cantTell_symbolic'
-                : 'labelInName_hint_cantTell',
+                : uncertainReason === 'POSSIBLE_KEYBOARD_SHORTCUT'
+                  ? 'labelInName_hint_cantTell_shortcut'
+                  : 'labelInName_hint_cantTell',
             params: {
               element: getElementDescriptor(el),
               visibleLabel: clipForSummary(visibleLabel),

@@ -140,7 +140,9 @@ test('an early hook settles whether a custom element may be labelled', { skip },
       ["this.#i = this.attachInternals(); this.#i.role = 'region';", 'notApplicable'],
       ['', 'fail']
     ]) {
-      const pages = { '/': page('<x-card aria-label="News"></x-card>', define(body)) };
+      const pages = {
+        '/': page('<x-card tabindex="0" aria-label="News"></x-card>', define(body))
+      };
       const { outcomes } = await scan(await open(browser, pages, { hook: true }), [
         'aria-prohibited-attr'
       ]);

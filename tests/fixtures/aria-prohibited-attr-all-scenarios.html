@@ -83,12 +83,12 @@
   <h2>D. Roleless elements (no explicit or implicit role at all)</h2>
 
   <div class="case" id="case_10">
-    <div class="case-title">10 — FAIL: aria-label on a roleless span with no content fallback (the emoji-mart case)</div>
+    <div class="case-title">10 — CANTTELL: aria-label on a roleless span with no content fallback (the emoji-mart case)</div>
     <span id="apa_case_10" aria-label="party_parrot" class="emoji-mart-emoji-custom"></span>
   </div>
 
   <div class="case" id="case_11">
-    <div class="case-title">11 — FAIL: aria-labelledby on a roleless div with no content fallback</div>
+    <div class="case-title">11 — CANTTELL: aria-labelledby on a roleless div with no content fallback</div>
     <span id="apa_case_11_lbl">Label</span>
     <div id="apa_case_11" aria-labelledby="apa_case_11_lbl"></div>
   </div>
@@ -111,7 +111,7 @@
   </div>
 
   <div class="case" id="case_16">
-    <div class="case-title">16 — FAIL: aria-label on a span carrying an INVALID role="" token (not a recognized ARIA role), no content fallback — must fall through to this branch instead of being skipped as "has a real role" (identical markup with the role attribute removed entirely already correctly failed as case 10 does)</div>
+    <div class="case-title">16 — CANTTELL: aria-label on a span carrying an INVALID role="" token (not a recognized ARIA role), no content fallback — must fall through to this branch instead of being skipped as "has a real role" (identical markup with the role attribute removed entirely already correctly failed as case 10 does)</div>
     <span id="apa_case_16" role="totally-bogus-not-a-real-role" aria-label="icon-only" class="icon-x"></span>
   </div>
 

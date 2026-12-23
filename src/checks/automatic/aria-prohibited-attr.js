@@ -25,7 +25,8 @@
  *   custom element (a hyphenated, author-defined tag per the Custom
  *   Elements spec), or an <a> without href, which HTML-AAM maps to generic.
  *   In both cases, only elements that
- *   also carry aria-label or aria-labelledby.
+ *   also carry aria-label or aria-labelledby, and that are in the
+ *   accessibility tree: aria-hidden content has no name to lose.
  *   A custom element whose ElementInternals give it a role
  *   (this.attachInternals().role) is judged by that role, its default role:
  *   one of the roles above puts it in (a), any other keeps it out of (b).
@@ -37,12 +38,12 @@
  *   it off) and at worst silently ignored by assistive technology. A
  *   roleless element whose own content already gives it a name is
  *   reported as CANTTELL, since the attribute may be a deliberate override;
- *   one with no other source for a name FAILs, unless it is a custom element
- *   whose role can't be known (CANTTELL), or an <a> without href that nothing
- *   shows to be a control (CANTTELL): WCAG 4.1.2 asks a role of a control,
- *   and HTML lets such an <a> stand where a link might have been. A click
- *   handler that does something, or a tabindex of 0 or more, shows it is
- *   one. The same holds for (a): an
+ *   one with no other source for a name FAILs where something shows it is a
+ *   control, and is CANTTELL otherwise, or where it is a custom element whose
+ *   role can't be known: WCAG 4.1.2 asks a role of a control, and what else
+ *   the element is for, such as an icon (WCAG 1.1.1), a person has to see. A
+ *   click handler that does something, a tabindex of 0 or more, or a
+ *   misspelled role of a control shows it is one. The same holds for (a): an
  *   element whose own text already names it loses nothing WCAG requires for
  *   certain when the prohibited label is ignored, so the WAI-ARIA violation
  *   is reported at CANTTELL (ACT kb1m8s maps it to WAI-ARIA, with SC 1.3.1
@@ -62,7 +63,7 @@
  *     Basis: WAI-ARIA 1.2 prohibited states and properties (MUST); ACT
  *     kb1m8s; WCAG 4.1.2.
  *   - `ARIA_ATTR_PROHIBITED_ROLELESS` (fail, cantTell): a naming attribute on
- *     an element with no role and no other source for a name (fail), or a role
+ *     a control with no role and no other source for a name (fail), or a role
  *     description on an element with no role (cantTell: it refines no
  *     control).
  *     Basis: WAI-ARIA 1.2 generic (MUST); HTML-AAM; ACT kb1m8s; WCAG 4.1.2.
@@ -72,6 +73,13 @@
  *     It leans pass when the label's words already appear, in order, in the
  *     element's text, and fail when the label has words the text lacks.
  *     Basis: WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic.
+ *   - `ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN` (cantTell): a naming
+ *     attribute on an element with no role and no text of its own, where
+ *     nothing shows whether it is a control.
+ *     It leans fail when the element draws an image: what the label says of
+ *     it may reach nobody who can't see it.
+ *     Basis: WCAG 4.1.2 (not settled); WCAG 1.1.1 (not settled); ACT kb1m8s;
+ *     WAI-ARIA 1.2 generic.
  *   - `ARIA_ATTR_PROHIBITED_NO_HREF` (cantTell): a label on an <a> without
  *     href and with no text of its own, where nothing shows whether it is a
  *     control.
@@ -100,9 +108,8 @@
  *   (`nameFrom: ['author']` for definition, `['author', 'contents']` for
  *   term), and the W3C spec's §5.2.8.4 "Roles Supporting Name From Author"
  *   index lists both by name.
- * - Not rule-gated on isAccTreeEligible: this remains a static-markup
- *   property, while engine-level hidden-subtree filtering still applies
- *   unless engineOptions.includeHiddenElements is true.
+ * - Gated on isIncludedInAccessibilityTree, as ACT kb1m8s is: a label no
+ *   assistive technology can reach is not lost.
  * - Second, independent branch: naming attributes on ROLELESS elements (no
  *   explicit role="", no implicit/native role either), e.g. icon-only
  *   `<span aria-label="...">` tiles with no other accessible-name source.
@@ -124,7 +131,7 @@
  *   `helpers.getContentNameInfo`, same as
  *   link-name-present/button-name-present), the naming attribute might
  *   just be a redundant/intentional override, so it's reported as `cantTell`, not
- *   a hard fail. Only a roleless element with no other accessible-name
+ *   a hard fail. Only a roleless control with no other accessible-name
  *   source at all is a confident, deterministic `fail`. The
  *   widget-ancestor exemption (skip when the closest real ancestor role is
  *   a "widget"-type role) avoids over-flagging roleless helper spans/divs
@@ -421,6 +428,17 @@ function runInPage(ctx) {
     return clickListeners.has(el);
   }
 
+  // Whether el draws a picture: one inside it, or a background or mask image.
+  function drawsImage(el) {
+    try {
+      if (dom.querySelector(el, 'svg,img,canvas')) return true;
+      const cs = helpers.computedStyle(el);
+      return !!cs && /url\(/.test(`${cs.backgroundImage || ''} ${cs.maskImage || ''}`);
+    } catch {
+      return false;
+    }
+  }
+
   const getComposedParent =
     helpers && typeof helpers.composedParent === 'function'
       ? helpers.composedParent
@@ -495,6 +513,7 @@ function runInPage(ctx) {
 
   for (const el of namingNodes) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
+    if (!helpers.isIncludedInAccessibilityTree(el)) continue;
 
     const tag = String(dom.tagName(el) || '').toLowerCase();
     const implicitRole = Object.prototype.hasOwnProperty.call(IMPLICIT_NAME_PROHIBITED_ROLES, tag)
@@ -630,6 +649,8 @@ function runInPage(ctx) {
               `ARIA has no role "${typo.word}"; use role="${typo.meant}", the ARIA role for it, or remove ${attr}.`
           : null;
     const typoDetails = typo ? { roleTypo: typo } : {};
+    const meantRole = typo ? typo.suggestion || typo.meant : '';
+    const operable = (!!meantRole && WIDGET_TYPE_ROLES.has(meantRole)) || looksOperable(el);
 
     for (const attr of present) {
       // A role description has nothing to describe without a role, whatever
@@ -713,7 +734,7 @@ function runInPage(ctx) {
             }
           })
         );
-      } else if (bareAnchor && !typo && !looksOperable(el)) {
+      } else if (bareAnchor && !typo && !operable) {
         cantTellOccurrences.push(
           helpers.reportOccurrence(el, {
             occurrenceOutcome: 'cantTell',
@@ -744,6 +765,59 @@ function runInPage(ctx) {
           helpers.reportOccurrence(el, {
             occurrenceOutcome: 'cantTell',
             ...helpers.internalsQuestion(el, 'role', attr)
+          })
+        );
+      } else if (!operable) {
+        const drawn = drawsImage(el);
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(el, {
+            occurrenceOutcome: 'cantTell',
+            summary: typo
+              ? `This <${tag}>’s role "${typo.written}" is not an ARIA role, so it has none, and with no other source of a name, assistive technology may not announce its ${attr}.`
+              : `This <${tag}> has no role and no other source of a name, so assistive technology may not announce its ${attr}.`,
+            hint: typoHint
+              ? typoHint(attr)
+              : `If it shows something users need, such as an icon, give it role="img"; if it groups content, role="group"; if users can operate it, that control’s role. Otherwise remove ${attr}.`,
+            i18n: {
+              summaryKey: typo
+                ? 'ariaProhibitedAttr_summary_fail_roleless_typo'
+                : 'ariaProhibitedAttr_summary_fail_roleless',
+              hintKey: typoHint
+                ? typo.suggestion
+                  ? 'ariaProhibitedAttr_hint_typoNear'
+                  : 'ariaProhibitedAttr_hint_typoMeant'
+                : 'ariaProhibitedAttr_hint_controlUnknown',
+              params: { attr, element: tag, ...typoParams }
+            },
+            uncertainty: {
+              code: 'judgement-required',
+              needed: 'What the element shows or does, and whether its label is needed for it.',
+              evidence: { attribute: attr, element: tag, role: null, drawsImage: drawn }
+            },
+            ...(drawn
+              ? {
+                  lean: {
+                    toward: 'fail',
+                    why: 'The element draws an image and has no text, so what its label says may not reach someone who can’t see it.',
+                    signals: [{ signal: 'draws-image', value: true }],
+                    caution:
+                      'Some browser and screen reader pairs still announce a label on an element with no role.',
+                    i18n: {
+                      whyKey: 'ariaProhibitedAttr_lean_why_drawsImage',
+                      cautionKey: 'ariaProhibitedAttr_lean_caution_extraWords'
+                    }
+                  }
+                }
+              : {}),
+            data: {
+              details: {
+                reasonCode: 'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN',
+                attr,
+                role: null,
+                element: tag,
+                ...typoDetails
+              }
+            }
           })
         );
       } else {

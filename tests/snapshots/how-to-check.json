@@ -1,13 +1,13 @@
 {
-  "locales": [
-    "en",
-    "de",
-    "es",
-    "fr",
-    "ja",
-    "fr-CA",
-    "pt"
-  ],
+  "locales": {
+    "0": "en",
+    "1": "de",
+    "2": "es",
+    "3": "fr",
+    "4": "ja",
+    "5": "fr-CA",
+    "6": "pt"
+  },
   "steps": {
     "aria-allowed-attr ARIA_ATTR_DEPRECATED": {
       "en": "75a7f9a5d018acff",
@@ -2816,6 +2816,24 @@
       "ja": "db7e7fbc892c40b4",
       "fr-CA": "9abe23064a5a2e44",
       "pt": "83802d9eeb13d6c1"
+    },
+    "aria-prohibited-attr ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN": {
+      "en": "cff260ea59135723",
+      "de": "79afe2bf43a27282",
+      "es": "6e19c85594fcaa52",
+      "fr": "6a8e99b187c1cf6b",
+      "ja": "cf4e833a040cffe5",
+      "fr-CA": "6a8e99b187c1cf6b",
+      "pt": "cff260ea59135723"
+    },
+    "label-in-name POSSIBLE_KEYBOARD_SHORTCUT": {
+      "en": "b5a690b396b912c3",
+      "de": "c65b442406a7d319",
+      "es": "2122ec6d6d8327e3",
+      "fr": "116b142b32a7cd6d",
+      "ja": "d2546f81dad23a74",
+      "fr-CA": "116b142b32a7cd6d",
+      "pt": "b5a690b396b912c3"
     }
   },
   "reviews": {
@@ -2828,7 +2846,7 @@
     "aria-hidden-body": null,
     "aria-hidden-focus": "eaaafac6c289ff20",
     "aria-owns-valid": "f4293213ba42486a",
-    "aria-prohibited-attr": "beb61d63e3fc2595",
+    "aria-prohibited-attr": "4173cd26ba83ec6a",
     "aria-prohibited-children": "4815ab0df07db4e5",
     "aria-required-attr": "968fffa0170e8ada",
     "aria-required-children": "b92654b1be4d9b6c",
@@ -2867,7 +2885,7 @@
     "img-alt-present": null,
     "input-image-alt-present": "063400f057825f66",
     "invalid-field-error-message": "1dff40e1072a7140",
-    "label-in-name": "0529fbdcf975bb9f",
+    "label-in-name": "a09b692eb34af7e1",
     "landmark-role-name-present": "0da415a9412faa64",
     "html-lang-attr-present": null,
     "link-in-text-block": "9955dc4a32100634",
@@ -2975,10 +2993,10 @@
     "symbol-graphic-contrast": "cc944d054342fe60"
   },
   "dictionaries": {
-    "de": "a46906223860fd65979a6f7dc868e893f0f99270fab2481297aa8aa6ff911a7e",
-    "en": "980f5734d52796a8d649dd8a93307f87d529b34e9e98543728747be5dc1c8bea",
-    "es": "e200f91f2244d249aba281b1afaa6e8b9111fc59719e3e12a926ec24c405fa35",
-    "fr": "89aa0ba49700645aff510d1bc8142ca7f769b77055c335c60f46ee4eb16f17a8",
-    "ja": "85c10689df391b133b8f2ca31c577e2ccb35603fadd5795cd3fae2810505ac66"
+    "de": "7fba602a9c936485a71e4e22a5e6cf544b6cde6e42088d22502bb4fc79f4e914",
+    "en": "b0094e3d497f387f26fd0c8e005ee7d5c14db74f051fbedef33618e7e7ca0662",
+    "es": "48d95817a3f712135dcce7e1f63c474c89371101c4cefb80698fff57ac969c63",
+    "fr": "d62416226acba8f98e10a74ac100abe42ac3377f506a52152b004d9ecf341ea8",
+    "ja": "d21f7a09844176ea4d072d17f6fce33931105fb3db4af2bd396a2285756f33cb"
   }
 }
