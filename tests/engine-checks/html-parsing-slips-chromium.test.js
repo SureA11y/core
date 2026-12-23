@@ -115,7 +115,7 @@ test(
     // [header cell, the role Chromium gives it, the rule's outcome]
     for (const [cell, role, outcome] of [
       ['<th scope="col">H</th>', 'columnheader', 'pass'],
-      ['<th scope=" col ">H</th>', 'rowheader', 'cantTell'],
+      ['<th scope=" col ">H</th>', 'rowheader', 'fail'],
       ['<td scope="foo">H</td>', 'cell', 'notApplicable']
     ]) {
       await t.test(cell, async () => {

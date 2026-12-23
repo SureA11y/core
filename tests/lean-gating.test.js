@@ -62,9 +62,10 @@ function mixedResult() {
   return result;
 }
 
-const HEADINGS =
+const REPEATED_ALT =
   '<!doctype html><html lang="en"><head><title>T</title></head><body><main>' +
-  '<h1>A</h1><h3>Details</h3></main></body></html>';
+  '<h1>A</h1><a href="/x"><img src="a.png" alt="Home"> Home</a></main></body></html>';
+const BEST = { runOnly: { tags: ['a11ycore'] } };
 
 test('occurrenceOutcome: the occurrence tier, else the check outcome when it is fail, cantTell or pass', () => {
   const fail = { outcome: 'fail' };
@@ -107,9 +108,9 @@ test('reviewGroupOf: a failure, a lean either way, or a question only a person a
 test('reviewGroupOf sorts a scan as the HTML report groups its cards', () => {
   const result = runa11yCoreOnHtml(
     '<!doctype html><html lang="en"><head><title>T</title></head><body><main>' +
-      '<h1>A</h1><h3>B</h3><input type="checkbox" checked aria-checked="false" aria-label="A"><img src="x.png">' +
+      '<h1>A</h1><a href="/x"><img src="a.png" alt="Home"> Home</a><input type="checkbox" checked aria-checked="false" aria-label="A"><img src="x.png">' +
       '</main></body></html>',
-    { runOnly: ['heading-order', 'aria-checked-state-mismatch', 'img-alt-present'] }
+    { runOnly: ['image-redundant-alt', 'aria-checked-state-mismatch', 'img-alt-present'] }
   );
   const groups = {};
   for (const check of result.checksResults) {
@@ -119,7 +120,7 @@ test('reviewGroupOf sorts a scan as the HTML report groups its cards', () => {
     }
   }
   assert.deepEqual(groups, {
-    leanFail: ['heading-order'],
+    leanFail: ['image-redundant-alt'],
     leanPass: ['aria-checked-state-mismatch'],
     fail: ['img-alt-present']
   });
@@ -215,17 +216,14 @@ test('matchBaseline: lean entries are left out unless asked for, and match only 
 });
 
 test('JUnit: a best-practice rule leaning fail gates under leanFailAs, and not with leanFailWcagOnly', () => {
-  const result = runa11yCoreOnHtml(HEADINGS, {});
-  assert.ok(
-    leaningFailures(result).some((l) => l.ruleId === 'heading-order'),
-    'heading-order leans fail on an <h1> then an <h3>'
-  );
+  const result = runa11yCoreOnHtml(REPEATED_ALT, BEST);
+  assert.ok(leaningFailures(result).some((l) => l.ruleId === 'image-redundant-alt'));
   const gated = renderJunitReport(result, { leanFailAs: 'failure' });
-  assert.match(gated, /name="heading-order" time="0">\n\s+<failure type="leanFail"/);
+  assert.match(gated, /name="image-redundant-alt" time="0">\n\s+<failure type="leanFail"/);
 
   const wcagOnly = renderJunitReport(result, { leanFailAs: 'failure', leanFailWcagOnly: true });
   assert.doesNotMatch(wcagOnly, /type="leanFail"/);
-  assert.match(wcagOnly, /name="heading-order" time="0">\n\s+<skipped/);
+  assert.match(wcagOnly, /name="image-redundant-alt" time="0">\n\s+<skipped/);
 
   // A value it can't read as on or off is ignored with a warning, as the
   // engine reads its options; only a BigInt or an object throws.
@@ -255,18 +253,21 @@ test('JUnit: a WCAG rule leaning fail still gates with leanFailWcagOnly', () => 
 });
 
 test('JUnit: a finding that leans fail recorded in the baseline does not gate; a new one does', () => {
-  const before = runa11yCoreOnHtml(HEADINGS, {});
+  const before = runa11yCoreOnHtml(REPEATED_ALT, BEST);
   const baselineEntries = buildBaselineEntries(before, { leanFail: true });
-  assert.ok(baselineEntries.some((e) => e.ruleId === 'heading-order' && e.lean === 'fail'));
+  assert.ok(baselineEntries.some((e) => e.ruleId === 'image-redundant-alt' && e.lean === 'fail'));
 
   const known = renderJunitReport(before, { leanFailAs: 'failure', baselineEntries });
   assert.doesNotMatch(known, /type="leanFail"/);
   assert.match(known, /1 known likely failure recorded in the baseline/);
 
-  const after = runa11yCoreOnHtml(HEADINGS.replace('</main>', '<h5>More</h5></main>'), {});
+  const after = runa11yCoreOnHtml(
+    REPEATED_ALT.replace('</main>', '<a href="/m"><img src="m.png" alt="More"> More</a></main>'),
+    BEST
+  );
   const fresh = renderJunitReport(after, { leanFailAs: 'failure', baselineEntries });
   assert.match(fresh, /<failure type="leanFail" message="1 occurrence likely fails/);
-  assert.match(fresh, /html: &lt;h5&gt;More&lt;\/h5&gt;/);
+  assert.match(fresh, /html: &lt;img src=&quot;m\.png&quot;/);
 });
 
 test('SARIF: leanFailWcagOnly and lean baseline entries keep a finding that leans fail a warning', () => {

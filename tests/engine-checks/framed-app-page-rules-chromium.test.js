@@ -54,6 +54,6 @@ test('the app under test in a runner frame is judged as the page', { skip }, asy
     'page-title-present': 'fail',
     'html-lang-attr-present': 'fail',
     'meta-viewport-zoom-enabled': 'fail',
-    'landmark-one-main': 'cantTell'
+    'landmark-one-main': 'fail'
   });
 });

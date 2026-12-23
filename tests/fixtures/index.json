@@ -8,17 +8,17 @@
     {
       "ruleId": "accesskeys",
       "title": "accesskey values must be unique",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/accesskeys-manual.js",
-      "testFile": "tests/engine-checks/manual/accesskeys.test.js",
+      "ruleFile": "src/checks/automatic/accesskeys.js",
+      "testFile": "tests/engine-checks/automatic/accesskeys.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/accesskeys-all-scenarios.html",
       "totalCases": 3,
       "caseCounts": {
         "PASS": 1,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 1
       }
     },
@@ -386,17 +386,17 @@
     {
       "ruleId": "aria-text",
       "title": "role=\"text\" elements should have no focusable descendants",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/aria-text-manual.js",
-      "testFile": "tests/engine-checks/manual/aria-text.test.js",
+      "ruleFile": "src/checks/automatic/aria-text.js",
+      "testFile": "tests/engine-checks/automatic/aria-text.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/aria-text-all-scenarios.html",
       "totalCases": 6,
       "caseCounts": {
         "PASS": 2,
-        "FAIL": 0,
-        "CANTTELL": 3,
+        "FAIL": 3,
+        "CANTTELL": 0,
         "OTHER": 1
       }
     },
@@ -916,17 +916,17 @@
     {
       "ruleId": "empty-table-header",
       "title": "Table header cells must not be empty",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/empty-table-header-manual.js",
-      "testFile": "tests/engine-checks/manual/empty-table-header.test.js",
+      "ruleFile": "src/checks/automatic/empty-table-header.js",
+      "testFile": "tests/engine-checks/automatic/empty-table-header.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/empty-table-header-all-scenarios.html",
       "totalCases": 6,
       "caseCounts": {
         "PASS": 1,
-        "FAIL": 0,
-        "CANTTELL": 4,
+        "FAIL": 1,
+        "CANTTELL": 3,
         "OTHER": 1
       }
     },
@@ -1102,17 +1102,17 @@
     {
       "ruleId": "heading-order",
       "title": "Heading levels must not skip a level",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/heading-order-manual.js",
-      "testFile": "tests/engine-checks/manual/heading-order.test.js",
+      "ruleFile": "src/checks/automatic/heading-order.js",
+      "testFile": "tests/engine-checks/automatic/heading-order.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/heading-order-all-scenarios.html",
       "totalCases": 4,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 3,
+        "FAIL": 3,
+        "CANTTELL": 0,
         "OTHER": 1
       }
     },
@@ -1437,17 +1437,17 @@
     {
       "ruleId": "label-for-valid",
       "title": "A label’s for attribute should name a control it can label",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/label-for-valid.js",
-      "testFile": "tests/engine-checks/manual/label-for-valid.test.js",
+      "ruleFile": "src/checks/automatic/label-for-valid.js",
+      "testFile": "tests/engine-checks/automatic/label-for-valid.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/label-for-valid-all-scenarios.html",
       "totalCases": 8,
       "caseCounts": {
         "PASS": 3,
-        "FAIL": 0,
-        "CANTTELL": 3,
+        "FAIL": 3,
+        "CANTTELL": 0,
         "OTHER": 2
       }
     },
@@ -1485,17 +1485,17 @@
     {
       "ruleId": "landmark-banner-is-top-level",
       "title": "Banner landmark must be top-level",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-banner-is-top-level-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-banner-is-top-level.test.js",
+      "ruleFile": "src/checks/automatic/landmark-banner-is-top-level.js",
+      "testFile": "tests/engine-checks/automatic/landmark-banner-is-top-level.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-banner-is-top-level-all-scenarios.html",
       "totalCases": 4,
       "caseCounts": {
         "PASS": 1,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 2
       }
     },
@@ -1519,102 +1519,102 @@
     {
       "ruleId": "landmark-contentinfo-is-top-level",
       "title": "Contentinfo landmark must be top-level",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-contentinfo-is-top-level-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-contentinfo-is-top-level.test.js",
+      "ruleFile": "src/checks/automatic/landmark-contentinfo-is-top-level.js",
+      "testFile": "tests/engine-checks/automatic/landmark-contentinfo-is-top-level.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-contentinfo-is-top-level-all-scenarios.html",
       "totalCases": 4,
       "caseCounts": {
         "PASS": 1,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 2
       }
     },
     {
       "ruleId": "landmark-main-is-top-level",
       "title": "Main landmark must be top-level",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-main-is-top-level-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-main-is-top-level.test.js",
+      "ruleFile": "src/checks/automatic/landmark-main-is-top-level.js",
+      "testFile": "tests/engine-checks/automatic/landmark-main-is-top-level.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-main-is-top-level-all-scenarios.html",
       "totalCases": 2,
       "caseCounts": {
         "PASS": 1,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
     {
       "ruleId": "landmark-no-duplicate-banner",
       "title": "Page must not have more than one banner landmark",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-no-duplicate-banner-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-no-duplicate-banner.test.js",
+      "ruleFile": "src/checks/automatic/landmark-no-duplicate-banner.js",
+      "testFile": "tests/engine-checks/automatic/landmark-no-duplicate-banner.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-no-duplicate-banner-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
     {
       "ruleId": "landmark-no-duplicate-contentinfo",
       "title": "Page must not have more than one contentinfo landmark",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-no-duplicate-contentinfo-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-no-duplicate-contentinfo.test.js",
+      "ruleFile": "src/checks/automatic/landmark-no-duplicate-contentinfo.js",
+      "testFile": "tests/engine-checks/automatic/landmark-no-duplicate-contentinfo.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-no-duplicate-contentinfo-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
     {
       "ruleId": "landmark-no-duplicate-main",
       "title": "Page must not have more than one main landmark",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-no-duplicate-main-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-no-duplicate-main.test.js",
+      "ruleFile": "src/checks/automatic/landmark-no-duplicate-main.js",
+      "testFile": "tests/engine-checks/automatic/landmark-no-duplicate-main.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-no-duplicate-main-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
     {
       "ruleId": "landmark-one-main",
       "title": "Page should have a main landmark",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/landmark-one-main-manual.js",
-      "testFile": "tests/engine-checks/manual/landmark-one-main.test.js",
+      "ruleFile": "src/checks/automatic/landmark-one-main.js",
+      "testFile": "tests/engine-checks/automatic/landmark-one-main.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/landmark-one-main-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
@@ -1630,8 +1630,8 @@
       "totalCases": 14,
       "caseCounts": {
         "PASS": 3,
-        "FAIL": 0,
-        "CANTTELL": 6,
+        "FAIL": 6,
+        "CANTTELL": 0,
         "OTHER": 5
       }
     },
@@ -1906,17 +1906,17 @@
     {
       "ruleId": "meta-viewport-large",
       "title": "Viewport meta tag should allow zooming up to 500%",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/meta-viewport-large-manual.js",
-      "testFile": "tests/engine-checks/manual/meta-viewport-large.test.js",
+      "ruleFile": "src/checks/automatic/meta-viewport-large.js",
+      "testFile": "tests/engine-checks/automatic/meta-viewport-large.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/meta-viewport-large-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
@@ -2109,17 +2109,17 @@
     {
       "ruleId": "page-has-heading-one",
       "title": "Page should have a level-one heading",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/page-has-heading-one-manual.js",
-      "testFile": "tests/engine-checks/manual/page-has-heading-one.test.js",
+      "ruleFile": "src/checks/automatic/page-has-heading-one.js",
+      "testFile": "tests/engine-checks/automatic/page-has-heading-one.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/page-has-heading-one-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
@@ -2274,17 +2274,17 @@
     {
       "ruleId": "region",
       "title": "Page content should be inside a landmark region",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/region-manual.js",
-      "testFile": "tests/engine-checks/manual/region.test.js",
+      "ruleFile": "src/checks/automatic/region.js",
+      "testFile": "tests/engine-checks/automatic/region.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/region-all-scenarios.html",
       "totalCases": 1,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
@@ -2329,17 +2329,17 @@
     {
       "ruleId": "scope-attr-valid",
       "title": "scope attribute must have a valid value",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/scope-attr-valid-manual.js",
-      "testFile": "tests/engine-checks/manual/scope-attr-valid.test.js",
+      "ruleFile": "src/checks/automatic/scope-attr-valid.js",
+      "testFile": "tests/engine-checks/automatic/scope-attr-valid.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/scope-attr-valid-all-scenarios.html",
       "totalCases": 2,
       "caseCounts": {
         "PASS": 1,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 0
       }
     },
@@ -2591,17 +2591,17 @@
     {
       "ruleId": "table-duplicate-name",
       "title": "Table caption must not duplicate its summary attribute",
-      "type": "manual",
+      "type": "automatic",
       "wcagSc": [],
-      "ruleFile": "src/checks/manual/table-duplicate-name-manual.js",
-      "testFile": "tests/engine-checks/manual/table-duplicate-name.test.js",
+      "ruleFile": "src/checks/automatic/table-duplicate-name.js",
+      "testFile": "tests/engine-checks/automatic/table-duplicate-name.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/table-duplicate-name-all-scenarios.html",
       "totalCases": 2,
       "caseCounts": {
         "PASS": 0,
-        "FAIL": 0,
-        "CANTTELL": 1,
+        "FAIL": 1,
+        "CANTTELL": 0,
         "OTHER": 1
       }
     },

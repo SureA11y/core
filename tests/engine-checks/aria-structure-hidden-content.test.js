@@ -35,7 +35,7 @@ const CYCLE =
   '<span id="x" aria-labelledby="d">T</span></div>';
 
 test('an aria-labelledby cycle in hidden content gives the same verdicts alone as in a full scan', () => {
-  const full = outcomes(page(CYCLE));
+  const full = outcomes(page(CYCLE), { tags: ['a11ycore'] });
   for (const ruleId of [...RULES, 'region', 'label-in-name']) {
     assert.equal(outcomes(page(CYCLE), [ruleId])[ruleId], full[ruleId], ruleId);
   }

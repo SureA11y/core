@@ -102,7 +102,10 @@ const CONFLICT =
 test('a lean carries the counts of its rule, code and direction from minCases cases, and one counted on fewer none', () => {
   for (const [html, ruleId] of [
     [CONFLICT, 'presentation-role-conflict'],
-    [CONFLICT.replace('<h1>a</h1>', '<h1>a</h1><h3>b</h3>'), 'heading-order']
+    [
+      CONFLICT.replace('<h1>a</h1>', '<a href="/x"><img src="a.png" alt="Home"> Home</a>'),
+      'image-redundant-alt'
+    ]
   ]) {
     const [check] = runa11yCoreOnHtml(html, { runOnly: [ruleId] }).checksResults;
     const { lean, data } = check.occurrences[0];

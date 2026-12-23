@@ -33,7 +33,7 @@ each says so where it applies.
 ```
 Every `accesskey` value on the page is unique.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <a href="/s1" accesskey="s">S1</a>
 <a href="/s2" accesskey="s">S2</a>
@@ -356,7 +356,7 @@ role="grid" requires an accessible name in WAI-ARIA; none is present. A grid is 
 ```
 No focusable descendant exists inside the `role="text"` element.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <span role="text">Some text with <a href="#">a link</a> inside it.</span>
 ```
@@ -1021,7 +1021,7 @@ The question is only a paragraph above the radio buttons, tied to none of them. 
 ```
 Each heading level increases by at most one at a time.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <h1>Title</h1>
 <h3>Subsection</h3>
@@ -1329,7 +1329,7 @@ No message is tied to the field. The text next to it may describe the error; a p
 ```
 `for` names the input, so the label labels it.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <label for="e-mail">Email</label>
 <input id="email" type="email">
@@ -1368,7 +1368,7 @@ Formerly flagged as `cantTell`. `form-control-programmatic-label-quality` report
 ```
 The banner is not nested inside any other landmark.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <div role="navigation">
   <div role="banner">Nested banner</div>
@@ -1400,7 +1400,7 @@ A complementary landmark nested inside a navigation landmark.
 ```
 The contentinfo is not nested inside any other landmark.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <div role="navigation">
   <div role="contentinfo">Nested contentinfo</div>
@@ -1416,7 +1416,7 @@ A contentinfo landmark nested inside another landmark no longer functions as the
 ```
 The main landmark is not nested inside any other landmark.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <div role="navigation">
   <main>Nested main</main>
@@ -1434,7 +1434,7 @@ The main landmark is nested inside a navigation landmark instead of being top-le
 ```
 Only one banner landmark exists.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <body>
   <header>First</header>
@@ -1453,7 +1453,7 @@ Two top-level `<header>` elements both resolve to the banner role.
 ```
 Only one contentinfo landmark exists.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <body>
   <footer>First</footer>
@@ -1472,7 +1472,7 @@ Two top-level `<footer>` elements both resolve to the contentinfo role.
 ```
 Only one main landmark exists.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <body>
   <main>First</main>
@@ -1491,7 +1491,7 @@ Two `<main>` elements are both exposed to assistive technology as main landmarks
 ```
 A `<main>` landmark exists.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <body>
   <header>Site</header>
@@ -1508,7 +1508,7 @@ No `<main>` or `role="main"` anywhere on the page.
 ```
 The region is named by its visible heading, so it is exposed as a landmark called "Latest news".
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <div role="region"><h2>Latest news</h2>...</div>
 ```
@@ -1762,7 +1762,7 @@ A 30-second delay refreshes the page on a timer the user cannot pause, stop, or 
 ```
 `maximum-scale=5` (500%) already meets the best-practice ceiling this rule checks toward.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 ```
@@ -1969,7 +1969,7 @@ A bold line at body size that doesn't end as a sentence and comes before plain t
 ```
 A level-one heading exists.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <body>
   <h2>Section</h2>
@@ -2159,7 +2159,7 @@ At a usual width (these examples run at 1280 pixels unless they say otherwise), 
 ```
 All page content is contained within a landmark region.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <body>
   <p>Stray paragraph, not inside any landmark.</p>
@@ -2221,7 +2221,7 @@ Text content is not a valid name source for an element with an explicit role="im
 ```
 "col" is a valid `scope` value.
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <table><tr><th scope="column">Name</th></tr></table>
 ```
@@ -2437,7 +2437,7 @@ A positive `tabindex` pulls this element out of the document's natural tab order
 
 ## table-duplicate-name
 
-**Flagged (cantTell)**
+**Failed**
 ```html
 <table summary="Sales data">
   <caption>Sales data</caption>

@@ -897,36 +897,36 @@ Uncovered facets: status-messages-announced
 
 | Rule ID | Type | Title | File | Facet | Notes |
 |---|---|---|---|---|---|
+| accesskeys | automatic | accesskey values must be unique | src/checks/automatic/accesskeys.js |  |  |
 | aria-allowed-role | automatic | Explicit role must be permitted for its host element | src/checks/automatic/aria-allowed-role.js |  |  |
+| aria-text | automatic | role="text" elements should have no focusable descendants | src/checks/automatic/aria-text.js |  |  |
 | empty-heading | automatic | Headings must not be empty | src/checks/automatic/empty-heading.js |  |  |
+| empty-table-header | automatic | Table header cells must not be empty | src/checks/automatic/empty-table-header.js |  |  |
+| heading-order | automatic | Heading levels must not skip a level | src/checks/automatic/heading-order.js |  |  |
+| label-for-valid | automatic | A label’s for attribute should name a control it can label | src/checks/automatic/label-for-valid.js |  |  |
+| landmark-banner-is-top-level | automatic | Banner landmark must be top-level | src/checks/automatic/landmark-banner-is-top-level.js |  |  |
+| landmark-contentinfo-is-top-level | automatic | Contentinfo landmark must be top-level | src/checks/automatic/landmark-contentinfo-is-top-level.js |  |  |
+| landmark-main-is-top-level | automatic | Main landmark must be top-level | src/checks/automatic/landmark-main-is-top-level.js |  |  |
+| landmark-no-duplicate-banner | automatic | Page must not have more than one banner landmark | src/checks/automatic/landmark-no-duplicate-banner.js |  |  |
+| landmark-no-duplicate-contentinfo | automatic | Page must not have more than one contentinfo landmark | src/checks/automatic/landmark-no-duplicate-contentinfo.js |  |  |
+| landmark-no-duplicate-main | automatic | Page must not have more than one main landmark | src/checks/automatic/landmark-no-duplicate-main.js |  |  |
+| landmark-one-main | automatic | Page should have a main landmark | src/checks/automatic/landmark-one-main.js |  |  |
 | landmark-role-name-present | automatic | Region and form roles must have an accessible name | src/checks/automatic/landmark-role-name-present.js |  |  |
-| accesskeys | manual | accesskey values must be unique | src/checks/manual/accesskeys-manual.js |  |  |
-| aria-text | manual | role="text" elements should have no focusable descendants | src/checks/manual/aria-text-manual.js |  |  |
+| meta-viewport-large | automatic | Viewport meta tag should allow zooming up to 500% | src/checks/automatic/meta-viewport-large.js |  |  |
+| page-has-heading-one | automatic | Page should have a level-one heading | src/checks/automatic/page-has-heading-one.js |  |  |
+| region | automatic | Page content should be inside a landmark region | src/checks/automatic/region.js |  |  |
+| scope-attr-valid | automatic | scope attribute must have a valid value | src/checks/automatic/scope-attr-valid.js |  |  |
+| table-duplicate-name | automatic | Table caption must not duplicate its summary attribute | src/checks/automatic/table-duplicate-name.js |  |  |
 | control-name-title-only | manual | A button or link should not take its name only from its title | src/checks/manual/control-name-title-only.js |  |  |
-| empty-table-header | manual | Table header cells must not be empty | src/checks/manual/empty-table-header-manual.js |  |  |
 | focus-order-semantics | manual | Elements added to the tab order should have interactive semantics | src/checks/manual/focus-order-semantics-manual.js |  |  |
-| heading-order | manual | Heading levels must not skip a level | src/checks/manual/heading-order-manual.js |  |  |
 | image-redundant-alt | manual | Image alt text must not duplicate adjacent visible text | src/checks/manual/image-redundant-alt-manual.js |  |  |
-| label-for-valid | manual | A label’s for attribute should name a control it can label | src/checks/manual/label-for-valid.js |  |  |
 | label-title-only | manual | Title-only form labels (deprecated) | src/checks/manual/label-title-only-manual.js |  |  |
-| landmark-banner-is-top-level | manual | Banner landmark must be top-level | src/checks/manual/landmark-banner-is-top-level-manual.js |  |  |
 | landmark-complementary-is-top-level | manual | Complementary landmark must be top-level | src/checks/manual/landmark-complementary-is-top-level-manual.js |  |  |
-| landmark-contentinfo-is-top-level | manual | Contentinfo landmark must be top-level | src/checks/manual/landmark-contentinfo-is-top-level-manual.js |  |  |
-| landmark-main-is-top-level | manual | Main landmark must be top-level | src/checks/manual/landmark-main-is-top-level-manual.js |  |  |
-| landmark-no-duplicate-banner | manual | Page must not have more than one banner landmark | src/checks/manual/landmark-no-duplicate-banner-manual.js |  |  |
-| landmark-no-duplicate-contentinfo | manual | Page must not have more than one contentinfo landmark | src/checks/manual/landmark-no-duplicate-contentinfo-manual.js |  |  |
-| landmark-no-duplicate-main | manual | Page must not have more than one main landmark | src/checks/manual/landmark-no-duplicate-main-manual.js |  |  |
-| landmark-one-main | manual | Page should have a main landmark | src/checks/manual/landmark-one-main-manual.js |  |  |
 | landmark-unique | manual | Landmarks with the same role must have unique names | src/checks/manual/landmark-unique-manual.js |  |  |
-| meta-viewport-large | manual | Viewport meta tag should allow zooming up to 500% | src/checks/manual/meta-viewport-large-manual.js |  |  |
-| page-has-heading-one | manual | Page should have a level-one heading | src/checks/manual/page-has-heading-one-manual.js |  |  |
 | page-zones-landmark | manual | The page's header, navigation, search and footer are landmarks | src/checks/manual/page-zones-landmark-manual.js |  |  |
 | presentation-role-conflict | manual | Presentational role must not conflict with a global ARIA attribute or focusability | src/checks/manual/presentation-role-conflict-manual.js |  |  |
-| region | manual | Page content should be inside a landmark region | src/checks/manual/region-manual.js |  |  |
-| scope-attr-valid | manual | scope attribute must have a valid value | src/checks/manual/scope-attr-valid-manual.js |  |  |
 | skip-link | manual | Skip link must have a resolvable, usable target | src/checks/manual/skip-link-manual.js |  |  |
 | tabindex | manual | tabindex should not be greater than 0 | src/checks/manual/tabindex-manual.js |  |  |
-| table-duplicate-name | manual | Table caption must not duplicate its summary attribute | src/checks/manual/table-duplicate-name-manual.js |  |  |
 
 ## SC Coverage (B): Enforced + manual/informative (normativeMappings + informativeReferences)
 
@@ -1791,34 +1791,34 @@ Uncovered facets: status-messages-announced
 
 | Rule ID | Type | Title | File | Facet | Notes |
 |---|---|---|---|---|---|
+| accesskeys | automatic | accesskey values must be unique | src/checks/automatic/accesskeys.js |  |  |
 | aria-allowed-role | automatic | Explicit role must be permitted for its host element | src/checks/automatic/aria-allowed-role.js |  |  |
+| aria-text | automatic | role="text" elements should have no focusable descendants | src/checks/automatic/aria-text.js |  |  |
 | empty-heading | automatic | Headings must not be empty | src/checks/automatic/empty-heading.js |  |  |
+| empty-table-header | automatic | Table header cells must not be empty | src/checks/automatic/empty-table-header.js |  |  |
+| heading-order | automatic | Heading levels must not skip a level | src/checks/automatic/heading-order.js |  |  |
+| label-for-valid | automatic | A label’s for attribute should name a control it can label | src/checks/automatic/label-for-valid.js |  |  |
+| landmark-banner-is-top-level | automatic | Banner landmark must be top-level | src/checks/automatic/landmark-banner-is-top-level.js |  |  |
+| landmark-contentinfo-is-top-level | automatic | Contentinfo landmark must be top-level | src/checks/automatic/landmark-contentinfo-is-top-level.js |  |  |
+| landmark-main-is-top-level | automatic | Main landmark must be top-level | src/checks/automatic/landmark-main-is-top-level.js |  |  |
+| landmark-no-duplicate-banner | automatic | Page must not have more than one banner landmark | src/checks/automatic/landmark-no-duplicate-banner.js |  |  |
+| landmark-no-duplicate-contentinfo | automatic | Page must not have more than one contentinfo landmark | src/checks/automatic/landmark-no-duplicate-contentinfo.js |  |  |
+| landmark-no-duplicate-main | automatic | Page must not have more than one main landmark | src/checks/automatic/landmark-no-duplicate-main.js |  |  |
+| landmark-one-main | automatic | Page should have a main landmark | src/checks/automatic/landmark-one-main.js |  |  |
 | landmark-role-name-present | automatic | Region and form roles must have an accessible name | src/checks/automatic/landmark-role-name-present.js |  |  |
-| accesskeys | manual | accesskey values must be unique | src/checks/manual/accesskeys-manual.js |  |  |
-| aria-text | manual | role="text" elements should have no focusable descendants | src/checks/manual/aria-text-manual.js |  |  |
+| meta-viewport-large | automatic | Viewport meta tag should allow zooming up to 500% | src/checks/automatic/meta-viewport-large.js |  |  |
+| page-has-heading-one | automatic | Page should have a level-one heading | src/checks/automatic/page-has-heading-one.js |  |  |
+| region | automatic | Page content should be inside a landmark region | src/checks/automatic/region.js |  |  |
+| scope-attr-valid | automatic | scope attribute must have a valid value | src/checks/automatic/scope-attr-valid.js |  |  |
+| table-duplicate-name | automatic | Table caption must not duplicate its summary attribute | src/checks/automatic/table-duplicate-name.js |  |  |
 | control-name-title-only | manual | A button or link should not take its name only from its title | src/checks/manual/control-name-title-only.js |  |  |
-| empty-table-header | manual | Table header cells must not be empty | src/checks/manual/empty-table-header-manual.js |  |  |
 | focus-order-semantics | manual | Elements added to the tab order should have interactive semantics | src/checks/manual/focus-order-semantics-manual.js |  |  |
-| heading-order | manual | Heading levels must not skip a level | src/checks/manual/heading-order-manual.js |  |  |
 | image-redundant-alt | manual | Image alt text must not duplicate adjacent visible text | src/checks/manual/image-redundant-alt-manual.js |  |  |
-| label-for-valid | manual | A label’s for attribute should name a control it can label | src/checks/manual/label-for-valid.js |  |  |
 | label-title-only | manual | Title-only form labels (deprecated) | src/checks/manual/label-title-only-manual.js |  |  |
-| landmark-banner-is-top-level | manual | Banner landmark must be top-level | src/checks/manual/landmark-banner-is-top-level-manual.js |  |  |
 | landmark-complementary-is-top-level | manual | Complementary landmark must be top-level | src/checks/manual/landmark-complementary-is-top-level-manual.js |  |  |
-| landmark-contentinfo-is-top-level | manual | Contentinfo landmark must be top-level | src/checks/manual/landmark-contentinfo-is-top-level-manual.js |  |  |
-| landmark-main-is-top-level | manual | Main landmark must be top-level | src/checks/manual/landmark-main-is-top-level-manual.js |  |  |
-| landmark-no-duplicate-banner | manual | Page must not have more than one banner landmark | src/checks/manual/landmark-no-duplicate-banner-manual.js |  |  |
-| landmark-no-duplicate-contentinfo | manual | Page must not have more than one contentinfo landmark | src/checks/manual/landmark-no-duplicate-contentinfo-manual.js |  |  |
-| landmark-no-duplicate-main | manual | Page must not have more than one main landmark | src/checks/manual/landmark-no-duplicate-main-manual.js |  |  |
-| landmark-one-main | manual | Page should have a main landmark | src/checks/manual/landmark-one-main-manual.js |  |  |
 | landmark-unique | manual | Landmarks with the same role must have unique names | src/checks/manual/landmark-unique-manual.js |  |  |
-| meta-viewport-large | manual | Viewport meta tag should allow zooming up to 500% | src/checks/manual/meta-viewport-large-manual.js |  |  |
-| page-has-heading-one | manual | Page should have a level-one heading | src/checks/manual/page-has-heading-one-manual.js |  |  |
 | page-zones-landmark | manual | The page's header, navigation, search and footer are landmarks | src/checks/manual/page-zones-landmark-manual.js |  |  |
 | presentation-role-conflict | manual | Presentational role must not conflict with a global ARIA attribute or focusability | src/checks/manual/presentation-role-conflict-manual.js |  |  |
-| region | manual | Page content should be inside a landmark region | src/checks/manual/region-manual.js |  |  |
-| scope-attr-valid | manual | scope attribute must have a valid value | src/checks/manual/scope-attr-valid-manual.js |  |  |
 | skip-link | manual | Skip link must have a resolvable, usable target | src/checks/manual/skip-link-manual.js |  |  |
 | tabindex | manual | tabindex should not be greater than 0 | src/checks/manual/tabindex-manual.js |  |  |
-| table-duplicate-name | manual | Table caption must not duplicate its summary attribute | src/checks/manual/table-duplicate-name-manual.js |  |  |
 

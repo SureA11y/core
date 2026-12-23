@@ -62,8 +62,8 @@ export interface RunOnly {
   wcag?: WcagTarget;
   /**
    * true adds the best-practice rules, those that name no WCAG criterion
-   * (tagged `best-practice`), to what the rest selects. See
-   * docs/ENGINE_OPTIONS.md.
+   * (tagged `best-practice`), to what the rest selects. Without it, a scan
+   * that selects nothing runs none of them. See docs/ENGINE_OPTIONS.md.
    */
   bestPractices?: boolean;
   includeRuleIds?: StringList;

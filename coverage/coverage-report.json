@@ -42,6 +42,31 @@
   },
   "rows": [
     {
+      "file": "src/checks/automatic/accesskeys.js",
+      "ruleId": "accesskeys",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "accesskey values must be unique",
+      "tags": [
+        "best-practice",
+        "keyboard",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
       "file": "src/checks/automatic/area-alt-present.js",
       "ruleId": "area-alt-present",
       "wcagScNormative": [
@@ -829,6 +854,31 @@
           ]
         }
       },
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/aria-text.js",
+      "ruleId": "aria-text",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "role=\"text\" elements should have no focusable descendants",
+      "tags": [
+        "best-practice",
+        "aria",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
       "deprecated": false
     },
     {
@@ -1910,6 +1960,31 @@
       "deprecated": false
     },
     {
+      "file": "src/checks/automatic/empty-table-header.js",
+      "ruleId": "empty-table-header",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Table header cells must not be empty",
+      "tags": [
+        "best-practice",
+        "tables",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
       "file": "src/checks/automatic/focus-not-removed-by-script.js",
       "ruleId": "focus-not-removed-by-script",
       "wcagScNormative": [
@@ -2114,6 +2189,31 @@
           ]
         }
       },
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/heading-order.js",
+      "ruleId": "heading-order",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Heading levels must not skip a level",
+      "tags": [
+        "best-practice",
+        "headings",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
       "deprecated": false
     },
     {
@@ -2543,6 +2643,30 @@
       "deprecated": false
     },
     {
+      "file": "src/checks/automatic/label-for-valid.js",
+      "ruleId": "label-for-valid",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "A label’s for attribute should name a control it can label",
+      "tags": [
+        "best-practice",
+        "forms",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
       "file": "src/checks/automatic/label-in-name.js",
       "ruleId": "label-in-name",
       "wcagScNormative": [
@@ -2589,6 +2713,181 @@
           ]
         }
       },
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-banner-is-top-level.js",
+      "ruleId": "landmark-banner-is-top-level",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Banner landmark must be top-level",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-contentinfo-is-top-level.js",
+      "ruleId": "landmark-contentinfo-is-top-level",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Contentinfo landmark must be top-level",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-main-is-top-level.js",
+      "ruleId": "landmark-main-is-top-level",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Main landmark must be top-level",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-no-duplicate-banner.js",
+      "ruleId": "landmark-no-duplicate-banner",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Page must not have more than one banner landmark",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-no-duplicate-contentinfo.js",
+      "ruleId": "landmark-no-duplicate-contentinfo",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Page must not have more than one contentinfo landmark",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-no-duplicate-main.js",
+      "ruleId": "landmark-no-duplicate-main",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Page must not have more than one main landmark",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/landmark-one-main.js",
+      "ruleId": "landmark-one-main",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Page should have a main landmark",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
       "deprecated": false
     },
     {
@@ -3126,6 +3425,30 @@
       "deprecated": false
     },
     {
+      "file": "src/checks/automatic/meta-viewport-large.js",
+      "ruleId": "meta-viewport-large",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Viewport meta tag should allow zooming up to 500%",
+      "tags": [
+        "best-practice",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
       "file": "src/checks/automatic/meta-viewport-zoom-enabled.js",
       "ruleId": "meta-viewport-zoom-enabled",
       "wcagScNormative": [
@@ -3377,6 +3700,31 @@
       "deprecated": false
     },
     {
+      "file": "src/checks/automatic/page-has-heading-one.js",
+      "ruleId": "page-has-heading-one",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Page should have a level-one heading",
+      "tags": [
+        "best-practice",
+        "headings",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
       "file": "src/checks/automatic/page-title-present.js",
       "ruleId": "page-title-present",
       "wcagScNormative": [
@@ -3528,6 +3876,31 @@
       "deprecated": false
     },
     {
+      "file": "src/checks/automatic/region.js",
+      "ruleId": "region",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Page content should be inside a landmark region",
+      "tags": [
+        "best-practice",
+        "landmarks",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
+      "deprecated": false
+    },
+    {
       "file": "src/checks/automatic/role-img-text-alternative-present.js",
       "ruleId": "role-img-text-alternative-present",
       "wcagScNormative": [
@@ -3576,6 +3949,31 @@
           ]
         }
       },
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/scope-attr-valid.js",
+      "ruleId": "scope-attr-valid",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "scope attribute must have a valid value",
+      "tags": [
+        "best-practice",
+        "tables",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
       "deprecated": false
     },
     {
@@ -3998,6 +4396,31 @@
           ]
         }
       },
+      "deprecated": false
+    },
+    {
+      "file": "src/checks/automatic/table-duplicate-name.js",
+      "ruleId": "table-duplicate-name",
+      "wcagScNormative": [],
+      "wcagScAll": [],
+      "wcagScInformative": [],
+      "type": "automatic",
+      "title": "Table caption must not duplicate its summary attribute",
+      "tags": [
+        "best-practice",
+        "tables",
+        "structure",
+        "atomic",
+        "automatic"
+      ],
+      "wcagTagSignals": {
+        "parsed": [],
+        "versions": [],
+        "cumulativeLevelsByVersion": {},
+        "cumulativeLevelsAny": []
+      },
+      "error": null,
+      "coverage": {},
       "deprecated": false
     },
     {
@@ -4567,31 +4990,6 @@
       "deprecated": false
     },
     {
-      "file": "src/checks/manual/accesskeys-manual.js",
-      "ruleId": "accesskeys",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "accesskey values must be unique",
-      "tags": [
-        "best-practice",
-        "keyboard",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/area-alt-quality-manual.js",
       "ruleId": "area-alt-quality",
       "wcagScNormative": [
@@ -4740,31 +5138,6 @@
           ]
         }
       },
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/aria-text-manual.js",
-      "ruleId": "aria-text",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "role=\"text\" elements should have no focusable descendants",
-      "tags": [
-        "best-practice",
-        "aria",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
       "deprecated": false
     },
     {
@@ -5084,31 +5457,6 @@
       "deprecated": false
     },
     {
-      "file": "src/checks/manual/empty-table-header-manual.js",
-      "ruleId": "empty-table-header",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Table header cells must not be empty",
-      "tags": [
-        "best-practice",
-        "tables",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/focus-not-obscured-enhanced-manual.js",
       "ruleId": "focus-not-obscured-enhanced",
       "wcagScNormative": [
@@ -5394,31 +5742,6 @@
           ]
         }
       },
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/heading-order-manual.js",
-      "ruleId": "heading-order",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Heading levels must not skip a level",
-      "tags": [
-        "best-practice",
-        "headings",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
       "deprecated": false
     },
     {
@@ -5805,30 +6128,6 @@
       "deprecated": false
     },
     {
-      "file": "src/checks/manual/label-for-valid.js",
-      "ruleId": "label-for-valid",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "A label’s for attribute should name a control it can label",
-      "tags": [
-        "best-practice",
-        "forms",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/label-title-only-manual.js",
       "ruleId": "label-title-only",
       "wcagScNormative": [],
@@ -5854,31 +6153,6 @@
       "deprecated": true
     },
     {
-      "file": "src/checks/manual/landmark-banner-is-top-level-manual.js",
-      "ruleId": "landmark-banner-is-top-level",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Banner landmark must be top-level",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/landmark-complementary-is-top-level-manual.js",
       "ruleId": "landmark-complementary-is-top-level",
       "wcagScNormative": [],
@@ -5886,156 +6160,6 @@
       "wcagScInformative": [],
       "type": "manual",
       "title": "Complementary landmark must be top-level",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/landmark-contentinfo-is-top-level-manual.js",
-      "ruleId": "landmark-contentinfo-is-top-level",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Contentinfo landmark must be top-level",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/landmark-main-is-top-level-manual.js",
-      "ruleId": "landmark-main-is-top-level",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Main landmark must be top-level",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/landmark-no-duplicate-banner-manual.js",
-      "ruleId": "landmark-no-duplicate-banner",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Page must not have more than one banner landmark",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/landmark-no-duplicate-contentinfo-manual.js",
-      "ruleId": "landmark-no-duplicate-contentinfo",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Page must not have more than one contentinfo landmark",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/landmark-no-duplicate-main-manual.js",
-      "ruleId": "landmark-no-duplicate-main",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Page must not have more than one main landmark",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/landmark-one-main-manual.js",
-      "ruleId": "landmark-one-main",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Page should have a main landmark",
       "tags": [
         "best-practice",
         "landmarks",
@@ -6302,30 +6426,6 @@
       "deprecated": false
     },
     {
-      "file": "src/checks/manual/meta-viewport-large-manual.js",
-      "ruleId": "meta-viewport-large",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Viewport meta tag should allow zooming up to 500%",
-      "tags": [
-        "best-practice",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/mouse-only-event-handlers-manual.js",
       "ruleId": "mouse-only-event-handlers",
       "wcagScNormative": [
@@ -6588,31 +6688,6 @@
       "deprecated": false
     },
     {
-      "file": "src/checks/manual/page-has-heading-one-manual.js",
-      "ruleId": "page-has-heading-one",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Page should have a level-one heading",
-      "tags": [
-        "best-practice",
-        "headings",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/page-title-patterns-manual.js",
       "ruleId": "page-title-patterns",
       "wcagScNormative": [
@@ -6817,31 +6892,6 @@
       "deprecated": false
     },
     {
-      "file": "src/checks/manual/region-manual.js",
-      "ruleId": "region",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Page content should be inside a landmark region",
-      "tags": [
-        "best-practice",
-        "landmarks",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
       "file": "src/checks/manual/resize-text-content-loss-manual.js",
       "ruleId": "resize-text-content-loss",
       "wcagScNormative": [
@@ -6890,31 +6940,6 @@
           ]
         }
       },
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/scope-attr-valid-manual.js",
-      "ruleId": "scope-attr-valid",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "scope attribute must have a valid value",
-      "tags": [
-        "best-practice",
-        "tables",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
       "deprecated": false
     },
     {
@@ -7121,31 +7146,6 @@
       "tags": [
         "best-practice",
         "keyboard",
-        "structure",
-        "atomic",
-        "manual"
-      ],
-      "wcagTagSignals": {
-        "parsed": [],
-        "versions": [],
-        "cumulativeLevelsByVersion": {},
-        "cumulativeLevelsAny": []
-      },
-      "error": null,
-      "coverage": {},
-      "deprecated": false
-    },
-    {
-      "file": "src/checks/manual/table-duplicate-name-manual.js",
-      "ruleId": "table-duplicate-name",
-      "wcagScNormative": [],
-      "wcagScAll": [],
-      "wcagScInformative": [],
-      "type": "manual",
-      "title": "Table caption must not duplicate its summary attribute",
-      "tags": [
-        "best-practice",
-        "tables",
         "structure",
         "atomic",
         "manual"

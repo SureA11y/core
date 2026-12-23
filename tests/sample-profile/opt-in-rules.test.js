@@ -180,12 +180,13 @@ test('optInRules unlocks opt-in rules in a default run, by "all" or by tag', () 
   }
 });
 
-test('with optInRules "all" and nothing else, every built-in rule runs', () => {
+test('with optInRules "all" and nothing else, every built-in rule but the best practices runs', () => {
   const result = runa11yCoreOnHtml(HTML, { engineOptions: { optInRules: 'all' } });
   assert.deepEqual(
     result.checksResults.map((r) => r.ruleId).sort(),
     core
       .getChecksCatalog()
+      .filter((r) => !r.tags.includes('best-practice'))
       .map((r) => r.ruleId)
       .sort()
   );

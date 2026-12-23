@@ -2123,7 +2123,11 @@ function ruleMatchesRunOnly(def, runOnly, engineTag) {
   // Includes
   const hasAnyIdInclude = hasRuleInclude || hasTestInclude;
 
-  let included = true;
+  // A selection that includes nothing runs every rule but the best-practice
+  // ones, which run only when asked for. A custom rule, or an opt-in one that
+  // got here, was asked for.
+  let included =
+    !!def.custom || optInTags.length > 0 || !defTags.includes(BEST_PRACTICE_TAG);
   if (hasAnyIdInclude || hasTagInclude) {
     if (includeMode === 'or' && hasAnyIdInclude && hasTagInclude) {
       included = idMatch || tagMatch;

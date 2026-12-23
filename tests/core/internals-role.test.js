@@ -81,11 +81,9 @@ for (const [ruleId, role] of NAME_RULES) {
   });
 }
 
-test('landmark-role-name-present asks about a region its internals leave unnamed', () => {
-  // The rule asks, as it does for role="region": an unnamed region is no
-  // landmark, which may or may not matter.
+test('landmark-role-name-present fails a region its internals leave unnamed', () => {
   const unnamed = scan('<x-el data-role="region"></x-el>', 'landmark-role-name-present');
-  assert.equal(unnamed.outcome, 'cantTell');
+  assert.equal(unnamed.outcome, 'fail');
   const named = scan(
     '<x-el data-role="region" data-label="News"></x-el>',
     'landmark-role-name-present'
@@ -195,14 +193,14 @@ test('label-in-name checks a control by its internals', () => {
   assert.equal(scanPlain(body, 'label-in-name').outcome, 'fail');
 });
 
-test('landmarks, headings and links by their internals count in the manual rules', () => {
+test('landmarks, headings and links by their internals count in the rules that read them', () => {
   const main = '<x-plain data-role="main"><h1>News</h1></x-plain>';
   assert.equal(scanPlain(main, 'landmark-one-main', { inMain: false }).outcome, 'pass');
   assert.equal(scanPlain(main, 'bypass-blocks-present', { inMain: false }).outcome, 'pass');
   const h1 = '<x-plain data-role="heading" data-level="1">News</x-plain>';
   assert.equal(scanPlain(h1, 'page-has-heading-one').outcome, 'pass');
   const skipped = '<h1>News</h1><x-plain data-role="heading" data-level="4">Sport</x-plain>';
-  assert.equal(scanPlain(skipped, 'heading-order').outcome, 'cantTell');
+  assert.equal(scanPlain(skipped, 'heading-order').outcome, 'fail');
   const link = '<x-plain data-role="link" tabindex="0">Click here</x-plain>';
   assert.equal(scanPlain(link, 'link-name-quality').outcome, 'cantTell');
 });

@@ -24,6 +24,8 @@ const OPT_IN_RULE_TAGS = require('../src/coverage/standards')
   .filter((s) => s.ruleTag)
   .map((s) => s.ruleTag);
 
+const isBestPractice = (def) => (def.tags || []).includes('best-practice');
+
 function isOptIn(def) {
   return (Array.isArray(def.tags) ? def.tags : []).some((t) =>
     OPT_IN_RULE_TAGS.includes(String(t).toLowerCase())
@@ -150,6 +152,8 @@ function referenceSelectedRuleIds(core, engineOptions, runOnly) {
       if (!askedByTag && !askedById) return false;
     }
 
+    if (!hasIdInclude && !hasTagInclude && isBestPractice(def)) return false;
+
     let idMatch = true;
     let tagMatch = true;
 
@@ -242,20 +246,20 @@ test('rule selection: sanity - CHECK_DEFS has content', () => {
   assert.ok(core.CHECK_DEFS.length > 0, 'CHECK_DEFS should not be empty');
 });
 
-test('rule selection: default (no runOnly, no engineOptions) => every check but the opt-in ones', () => {
+test('rule selection: default (no runOnly, no engineOptions) => every check but the opt-in and best-practice ones', () => {
   assertSelection(core, 'default all checks', undefined, undefined);
   const got = gotSelectedRuleIds(core, undefined, undefined);
-  const optIn = core.CHECK_DEFS.filter(isOptIn).map((d) => d.ruleId);
-  assert.equal(got.length, core.CHECK_DEFS.length - optIn.length);
-  for (const id of optIn) assert.ok(!got.includes(id), `${id} is opt-in`);
+  const left = core.CHECK_DEFS.filter((d) => isOptIn(d) || isBestPractice(d)).map((d) => d.ruleId);
+  assert.equal(got.length, core.CHECK_DEFS.length - left.length);
+  for (const id of left) assert.ok(!got.includes(id), `${id} runs only when asked for`);
 });
 
-test('rule selection: optInRules "all" with no other filter => every check', () => {
+test('rule selection: optInRules "all" with no other filter => every check but the best-practice ones', () => {
   assertSelection(core, 'optInRules all', { optInRules: 'all' }, undefined);
   const got = gotSelectedRuleIds(core, undefined, { optInRules: 'all' });
   assert.deepEqual(
     got,
-    core.CHECK_DEFS.map((d) => d.ruleId)
+    core.CHECK_DEFS.filter((d) => !isBestPractice(d)).map((d) => d.ruleId)
   );
 });
 

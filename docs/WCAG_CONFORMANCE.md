@@ -96,7 +96,7 @@ Composites, unlike atomic rules, *are* filtered cumulatively. The runner reads
 `targetWcagLevelOf`/`isAllowedByTargetLevel` in `src/core/dom-runner.js` if
 you need the exact precedence.
 
-Omit `tags` entirely (the default) and every rule at every level runs, with no composite
+Omit `tags` entirely (the default) and every WCAG rule at every level runs, with no composite
 suppression.
 
 ## EN 301 549
