@@ -939,3 +939,61 @@ test("renderHtmlReport: two versions of a standard's rollups get a table each, n
   assert.match(one, /<h2 id="standard-rollup-0">Acme Standard rollup<\/h2>/);
   assert.match(one, /<td class="sc-cell">Acme Standard 1\.1/);
 });
+
+const linksCard = (html) => {
+  const from = html.indexOf('<strong>identical-links-same-purpose</strong>');
+  return html.slice(from, html.indexOf('<h2', from));
+};
+const linksReport = (occurrences, outcome = 'cantTell') =>
+  linksCard(
+    renderHtmlReport(
+      makeScanResult([
+        makeCheckResult({ ruleId: 'identical-links-same-purpose', outcome, occurrences })
+      ])
+    )
+  );
+const linkNamed = (name, n) =>
+  Array.from({ length: n }, (_, i) =>
+    makeOccurrence({
+      occurrenceOutcome: 'cantTell',
+      selector: `#${name}${i}`,
+      html: `<a href="/${i}">${name}</a>`,
+      data: { details: { name } }
+    })
+  );
+
+test('renderHtmlReport: a review card lists the questions its elements share, largest first', () => {
+  const card = linksReport([
+    ...linkNamed('Buy', 2),
+    ...linkNamed('More', 3),
+    ...linkNamed('One', 1)
+  ]);
+  assert.match(card, /<summary>3 questions for 6 elements<\/summary>/);
+  const items = card.match(/<li>.*?<\/li>/g);
+  assert.equal(items.length, 3);
+  assert.match(items[0], /&gt;More&lt;.*#More0.*× 3/);
+  assert.match(items[1], /&gt;Buy&lt;.*× 2/);
+  assert.match(items[2], /&gt;One&lt;.*× 1/);
+});
+
+test('renderHtmlReport: a review card with one question says so, and one with none shared says nothing', () => {
+  assert.match(linksReport(linkNamed('More', 3)), /One question for these 3 elements/);
+  const alone = linksReport([...linkNamed('A', 1), ...linkNamed('B', 1)]);
+  assert.doesNotMatch(alone, /question/i);
+});
+
+test('renderHtmlReport: past ten questions, a review card counts the rest', () => {
+  const names = (n) => Array.from({ length: n }, (_, i) => linkNamed(`n${i}x`, 2)).flat();
+  const eleven = linksReport(names(11));
+  assert.equal(eleven.match(/<li>/g).length, 10);
+  assert.match(eleven, /\+1 more question:/);
+  assert.match(linksReport(names(12)), /\+2 more questions:/);
+});
+
+test('renderHtmlReport: a failing card lists no questions', () => {
+  const card = linksReport(
+    [makeOccurrence({ occurrenceOutcome: 'fail' }), ...linkNamed('More', 3)],
+    'fail'
+  );
+  assert.doesNotMatch(card, /questions? for/i);
+});

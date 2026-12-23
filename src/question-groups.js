@@ -43,6 +43,28 @@ function sharedKeyOf(ruleId, occurrence) {
   return SHARED[ruleId](details);
 }
 
+// The questions some of a check result's occurrences ask.
+function questionsOf(check, occurrences) {
+  const out = [];
+  const byKey = new Map();
+  for (const occurrence of occurrences) {
+    const reviewGroup = reviewGroupOf(check, occurrence);
+    if (!reviewGroup || reviewGroup === 'fail') continue;
+    const reasonCode = reasonCodeOf(occurrence);
+    const shared = sharedKeyOf(check.ruleId, occurrence);
+    const key = shared && JSON.stringify([reasonCode, reviewGroup, ...shared]);
+    const known = key && byKey.get(key);
+    if (known) {
+      known.occurrences.push(occurrence);
+      continue;
+    }
+    const group = { ruleId: check.ruleId, reasonCode, reviewGroup, occurrences: [occurrence] };
+    if (key) byKey.set(key, group);
+    out.push(group);
+  }
+  return out;
+}
+
 // The questions a result (or every frame of a cross-frame result) asks, in
 // the order it lists them: [{ ruleId, reasonCode, reviewGroup, occurrences,
 // frame? }]. Every undecided finding is in exactly one.
@@ -51,31 +73,12 @@ function questionGroups(result) {
   for (const { frame, result: frameResult } of framesOf(result, 'questionGroups')) {
     if (!frameResult) continue;
     for (const check of frameResult.checksResults || []) {
-      const byKey = new Map();
-      for (const occurrence of check.occurrences || []) {
-        const reviewGroup = reviewGroupOf(check, occurrence);
-        if (!reviewGroup || reviewGroup === 'fail') continue;
-        const reasonCode = reasonCodeOf(occurrence);
-        const shared = sharedKeyOf(check.ruleId, occurrence);
-        const key = shared && JSON.stringify([reasonCode, reviewGroup, ...shared]);
-        const known = key && byKey.get(key);
-        if (known) {
-          known.occurrences.push(occurrence);
-          continue;
-        }
-        const group = {
-          ruleId: check.ruleId,
-          reasonCode,
-          reviewGroup,
-          occurrences: [occurrence],
-          ...(frame.path.length ? { frame: frame.path.slice() } : {})
-        };
-        if (key) byKey.set(key, group);
-        out.push(group);
+      for (const group of questionsOf(check, check.occurrences || [])) {
+        out.push({ ...group, ...(frame.path.length ? { frame: frame.path.slice() } : {}) });
       }
     }
   }
   return out;
 }
 
-module.exports = { questionGroups };
+module.exports = { questionGroups, questionsOf };
