@@ -17,6 +17,7 @@ const {
 // The opt-in internals hook: a script an integrator runs in a page before
 // its own scripts, so a scan can read the ElementInternals a custom element
 // keeps private (src/core/internals-hook.js).
+const { questionGroups } = require('./question-groups.js');
 const { internalsHookScript } = require('./core/internals-hook.js');
 // The opt-in listener hook: the same for the event listeners a page adds
 // from script (src/core/listener-hook.js).
@@ -413,6 +414,7 @@ module.exports = {
   occurrenceSeverity,
   reviewGroupOf,
   leaningFailures,
+  questionGroups,
   internalsHookScript,
   listenerHookScript,
   liveRegionHookScript,

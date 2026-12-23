@@ -105205,18 +105205,23 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   for (const r of reported) if (r.key) countByKey.set(r.key, (countByKey.get(r.key) || 0) + 1);
 
   const occurrences = [];
-  const seenKeys = new Set();
+  // Each key seen, with its group's number: 0 for an image shown once.
+  const seenKeys = new Map();
+  let groupCount = 0;
   for (const { el, tag, excludedBy, key, controlContent } of reported) {
     const msg = messageFor(el, tag, excludedBy) || { detail: { excludedBy } };
+    const first = !key || !seenKeys.has(key);
+    if (key && first) seenKeys.set(key, countByKey.get(key) > 1 ? ++groupCount : 0);
+    const group = key ? seenKeys.get(key) : 0;
     const details = {
       reasonCode: controlContent ? 'IMAGE_ONLY_CONTROL_CONTENT' : 'EXCLUDED_ELEMENT_REVIEW',
       element: tag,
       sameImageCount: key ? countByKey.get(key) : 1,
-      sameImageFirst: !key || !seenKeys.has(key),
+      sameImageFirst: first,
+      ...(group ? { sameImageGroup: group } : {}),
       ...(controlContent ? { controlContent } : {}),
       ...msg.detail
     };
-    if (key) seenKeys.add(key);
 
     const lean = leanFor(el, tag, controlContent);
     const baseOccurrence = {
