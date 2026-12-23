@@ -830,10 +830,16 @@ in tree order, hidden ones included. Found once per scan. For a rule that looks 
 role inside a container or beside one, where no CSS selector can name it:
 `aria-required-children` finds owned elements this way.
 
-### `internalsQuestion(el, kind)` → occurrence fields
+### `mayHaveUnreadRole(el)` → `boolean`
+
+Whether a custom element may have a role no script can read: its internals are private, or its
+class is not defined yet. `aria-prohibited-attr` asks about such an element instead of failing it.
+
+### `internalsQuestion(el, kind, attr)` → occurrence fields
 
 What a rule reports, through `helpers.reportOccurrence(el, fields)`, for an element whose name
-(`kind` `'name'`) or state (`kind` an attribute) may come from internals no script can read: a
+(`kind` `'name'`), role (`kind` `'role'`, with the attribute the role would allow as `attr`) or
+state (`kind` an attribute) may come from internals no script can read: a
 `cantTell` with reason code `name_internals`, `role_internals` or `state_internals`, in every locale.
 
 ### `getTextFromIdRefsIdrefEligible(idrefString, ctx, opts, from)` → `{ text, refsCount, missing[], excluded[], flags[] }`
