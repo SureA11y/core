@@ -4,6 +4,12 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- **`aria-prohibited-attr` checks the label of an `<a>` without `href`**, which has no role. With no text of its own it fails where it is a control (a click handler that does something, or a `tabindex` of 0 or more), and is asked about otherwise, with the new reason code `ARIA_ATTR_PROHIBITED_NO_HREF`.
+- **`aria-allowed-attr` asks about a state on an `<a>` without `href`** (`aria-expanded`, `aria-pressed`), as it does on a `<div>`.
+- **`scrollable-region-focusable` checks every element that can scroll**, not twelve tags: a scrolling `<code>`, `<figure>`, `<form>` or custom element is asked about too.
+
 ### Changed
 
 - **`aria-prohibited-attr` asks about a custom element whose role can't be known**: one with a label, no `role` attribute and no text of its own fails only where its script gives it no role. Where its `ElementInternals` are private, or it is not defined yet, it is now `cantTell`, with the new reason code `role_internals`. The internals hook settles it.

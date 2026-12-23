@@ -889,6 +889,8 @@
   "ariaProhibitedAttr_hint_fail_roleDescription": "Geben Sie dem Element die Rolle, die die Beschreibung verfeinert, oder entfernen Sie das Attribut.",
   "ariaProhibitedAttr_summary_fail_roleDescription_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und sein {{attr}} beschreibt nichts und wird von assistiven Technologien ignoriert.",
   "ariaProhibitedAttr_summary_cantTell_roleless": "Dieses <{{element}}> hat keine Rolle, daher geben assistive Technologien sein {{attr}} möglicherweise nicht aus; sein eigener Text gibt ihm ohnehin einen Namen.",
+  "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
+  "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
   "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
   "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
   "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",

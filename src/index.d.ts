@@ -481,6 +481,7 @@ export interface RuleHelpers {
   getInternalsStateInfo: RuleHelper;
   internalsQuestion: RuleHelper;
   mayHaveUnreadRole: RuleHelper;
+  isNoOpHandler: RuleHelper;
   getInternalsRoleElements: RuleHelper;
   getTextFromIdRefsIdrefEligible: RuleHelper;
   getRoleInfo: RuleHelper;

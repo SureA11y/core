@@ -23,7 +23,8 @@
  *   native HTML tags verified to carry no implicit role other than generic
  *   (such as <div>, <span>, <b> and <small>), or any autonomous
  *   custom element (a hyphenated, author-defined tag per the Custom
- *   Elements spec). In both cases, only elements that
+ *   Elements spec), or an <a> without href, which HTML-AAM maps to generic.
+ *   In both cases, only elements that
  *   also carry aria-label or aria-labelledby.
  *   A custom element whose ElementInternals give it a role
  *   (this.attachInternals().role) is judged by that role, its default role:
@@ -37,7 +38,11 @@
  *   roleless element whose own content already gives it a name is
  *   reported as CANTTELL, since the attribute may be a deliberate override;
  *   one with no other source for a name FAILs, unless it is a custom element
- *   whose role can't be known (CANTTELL). The same holds for (a): an
+ *   whose role can't be known (CANTTELL), or an <a> without href that nothing
+ *   shows to be a control (CANTTELL): WCAG 4.1.2 asks a role of a control,
+ *   and HTML lets such an <a> stand where a link might have been. A click
+ *   handler that does something, or a tabindex of 0 or more, shows it is
+ *   one. The same holds for (a): an
  *   element whose own text already names it loses nothing WCAG requires for
  *   certain when the prohibited label is ignored, so the WAI-ARIA violation
  *   is reported at CANTTELL (ACT kb1m8s maps it to WAI-ARIA, with SC 1.3.1
@@ -67,6 +72,10 @@
  *     It leans pass when the label's words already appear, in order, in the
  *     element's text, and fail when the label has words the text lacks.
  *     Basis: WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic.
+ *   - `ARIA_ATTR_PROHIBITED_NO_HREF` (cantTell): a label on an <a> without
+ *     href and with no text of its own, where nothing shows whether it is a
+ *     control.
+ *     Basis: WCAG 4.1.2 (not settled); F59 (not settled); HTML-AAM.
  *   - `role_internals` (cantTell): a label on a custom element with no role
  *     attribute and no text of its own, which may get a role from its script:
  *     its ElementInternals can't be read, or it is not defined yet.
@@ -390,6 +399,28 @@ function runInPage(ctx) {
     'treeitem'
   ]);
 
+  // Whether el is an <a> of HTML without href: no link, and no role.
+  function isAnchorWithoutHref(el, tag) {
+    return (
+      tag === 'a' &&
+      !dom.hasAttribute(el, 'href') &&
+      dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml'
+    );
+  }
+
+  // Whether something shows that el is a control: a click handler that does
+  // something, inline or seen by the listener hook, or a place in the tab
+  // order.
+  let clickListeners = null;
+  function looksOperable(el) {
+    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
+    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
+    const tabindex = helpers.parseHtmlInteger(dom.getAttribute(el, 'tabindex'));
+    if (tabindex !== null && tabindex >= 0) return true;
+    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
+    return clickListeners.has(el);
+  }
+
   const getComposedParent =
     helpers && typeof helpers.composedParent === 'function'
       ? helpers.composedParent
@@ -469,7 +500,13 @@ function runInPage(ctx) {
     const implicitRole = Object.prototype.hasOwnProperty.call(IMPLICIT_NAME_PROHIBITED_ROLES, tag)
       ? IMPLICIT_NAME_PROHIBITED_ROLES[tag]
       : '';
-    if (!implicitRole && !ROLELESS_NATIVE_TAGS.has(tag) && !isRolelessCustomElementTag(tag))
+    const bareAnchor = isAnchorWithoutHref(el, tag);
+    if (
+      !implicitRole &&
+      !bareAnchor &&
+      !ROLELESS_NATIVE_TAGS.has(tag) &&
+      !isRolelessCustomElementTag(tag)
+    )
       continue;
     const explicitRole = ariaHelpers.getExplicitRole(el);
     if (explicitRole && ariaHelpers.isValidConcreteRole(explicitRole)) continue; // has a real, recognized role: Tier 1's concern (if in ROLES_PROHIBITING_NAME) or a role this rule has no opinion on. An INVALID role token (e.g. a typo) is ignored per spec, same as no role attribute at all, and must still fall through to this branch.
@@ -676,6 +713,32 @@ function runInPage(ctx) {
             }
           })
         );
+      } else if (bareAnchor && !typo && !looksOperable(el)) {
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(el, {
+            occurrenceOutcome: 'cantTell',
+            summary: `This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its ${attr}. Whether it is a control could not be told.`,
+            hint: `If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove ${attr}.`,
+            i18n: {
+              summaryKey: 'ariaProhibitedAttr_summary_cantTell_noHref',
+              hintKey: 'ariaProhibitedAttr_hint_noHref',
+              params: { attr }
+            },
+            uncertainty: {
+              code: 'judgement-required',
+              needed: 'Whether a user can operate the element.',
+              evidence: { attribute: attr, element: tag, role: null }
+            },
+            data: {
+              details: {
+                reasonCode: 'ARIA_ATTR_PROHIBITED_NO_HREF',
+                attr,
+                role: null,
+                element: tag
+              }
+            }
+          })
+        );
       } else if (!typo && helpers.mayHaveUnreadRole(el)) {
         cantTellOccurrences.push(
           helpers.reportOccurrence(el, {
@@ -692,7 +755,9 @@ function runInPage(ctx) {
               : `This <${tag}> has no role and no other source of a name, so assistive technology may not announce its ${attr}.`,
             hint: typoHint
               ? typoHint(attr)
-              : 'Give it a role that can be named, such as role="img" or role="button", or remove the attribute if it does nothing without one.',
+              : bareAnchor
+                ? `If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove ${attr}.`
+                : 'Give it a role that can be named, such as role="img" or role="button", or remove the attribute if it does nothing without one.',
             i18n: {
               summaryKey: typo
                 ? 'ariaProhibitedAttr_summary_fail_roleless_typo'
@@ -701,7 +766,9 @@ function runInPage(ctx) {
                 ? typo.suggestion
                   ? 'ariaProhibitedAttr_hint_typoNear'
                   : 'ariaProhibitedAttr_hint_typoMeant'
-                : 'ariaProhibitedAttr_hint_fail_roleless',
+                : bareAnchor
+                  ? 'ariaProhibitedAttr_hint_noHref'
+                  : 'ariaProhibitedAttr_hint_fail_roleless',
               params: { attr, element: tag, ...typoParams }
             },
             data: {

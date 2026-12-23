@@ -69,7 +69,8 @@
  *   role-specific attribute on one of those is supported by nothing, which
  *   is exactly ACT 5c01ea's `<audio controls aria-orientation="horizontal">`.
  *   Elements whose role depends on their attributes are judged as ARIA in
- *   HTML allows: `<a>`/`<area>` with `href` as `link`; `<img>` with
+ *   HTML allows: `<a>`/`<area>` with `href` as `link`; `<a>` without
+ *   `href` as an element with no role (HTML-AAM: generic); `<img>` with
  *   `alt=""` and no other name as an element with no role (only global
  *   attributes), any other `<img>` as `img`; `<select>` as `listbox` with
  *   `multiple` or `size` above 1 (up to 4294967295, as Chromium draws
@@ -84,7 +85,7 @@
  *   table, as HTML-AAM maps it: `cell` in a table, `gridcell` in a grid or
  *   treegrid, and no role (only global attributes) in a presentational
  *   table. Any other element whose role depends on where it is
- *   (`<section>`, `<th>`, `<li>`, ...), or `<a>` without `href`, is still
+ *   (`<section>`, `<th>`, `<li>`, ...), or `<area>` without `href`, is still
  *   skipped rather than guessed at.
  * - `<div>`/`<span>` resolve to `generic`, whose supported set is empty, so
  *   `<div aria-expanded="true">` is reported: the attribute announces
@@ -1089,8 +1090,12 @@ function runInPage(ctx) {
       const cellRole = ariaHelpers.getTableCellRole(el);
       return cellRole ? { role: cellRole } : { roleless: true };
     }
-    if (tag === 'a' || tag === 'area')
-      return dom.hasAttribute(el, 'href') ? { role: 'link' } : null;
+    if (tag === 'a') {
+      if (dom.hasAttribute(el, 'href')) return { role: 'link' };
+      // An SVG <a> may take its link from xlink:href.
+      return dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml' ? { roleless: true } : null;
+    }
+    if (tag === 'area') return dom.hasAttribute(el, 'href') ? { role: 'link' } : null;
     if (tag === 'img') {
       const alt = dom.getAttribute(el, 'alt');
       const named = ['aria-label', 'aria-labelledby', 'title'].some(

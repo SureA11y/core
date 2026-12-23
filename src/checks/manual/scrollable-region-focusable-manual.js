@@ -9,11 +9,11 @@
  * @standard WCAG 2.2
  * @sc 2.1.1, 2.1.3
  * @applicability
- *   Scoped on purpose to a fixed set of likely-to-scroll container tags
- *   (div, section, article, aside, main, nav, pre, table, blockquote, ul,
- *   ol, textarea) with computed `overflow-x`/`overflow-y` of `auto` or
- *   `scroll`, not every element on the page, to keep this deterministic
- *   and performant (same style of scope-down as `region`).
+ *   Any element in the page's body with computed `overflow-x`/`overflow-y`
+ *   of `auto` or `scroll`, whatever its tag (ACT 0ssw9k), except a
+ *   `<select>` and an `<iframe>`: the first scrolls its own options from the
+ *   keyboard, the second scrolls another document. The page itself (`<html>`
+ *   and `<body>`) is scrolled from the keyboard by the browser.
  *   Where the page is laid out (a browser) and the content measurably fits
  *   the box on both axes (it overflows by 2px or less horizontally and
  *   vertically), the box has nothing to scroll and is not applicable
@@ -196,8 +196,8 @@ function runInPage(ctx) {
     return false;
   }
 
-  const CANDIDATE_SELECTOR =
-    'div, section, article, aside, main, nav, pre, table, blockquote, ul, ol, textarea';
+  // Every element but the page's own and what scrolls by itself (header).
+  const CANDIDATE_SELECTOR = '*:not(html, head, body, select, iframe)';
   const nodes = helpers.queryAllSmart
     ? helpers.queryAllSmart(CANDIDATE_SELECTOR)
     : helpers.queryAll(CANDIDATE_SELECTOR);
@@ -256,6 +256,8 @@ function runInPage(ctx) {
 
     const cs = safeComputedStyle(el);
     if (!isScrollableOverflow(cs)) continue;
+    // Overflow does nothing on an inline box, nor where there is no box.
+    if (/^(inline|contents|none)$/.test(String(cs.display || ''))) continue;
     // A disabled field need not be operable.
     try {
       if (dom.matches(el, 'textarea:disabled')) continue;

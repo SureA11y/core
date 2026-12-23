@@ -889,6 +889,8 @@
   "ariaProhibitedAttr_hint_fail_roleDescription": "説明の対象となるロールを要素に指定するか、属性を削除してください。",
   "ariaProhibitedAttr_summary_fail_roleDescription_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、その {{attr}} は何も説明せず、支援技術に無視されます。",
   "ariaProhibitedAttr_summary_cantTell_roleless": "この <{{element}}> にはロールがないため、支援技術が {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になっています。",
+  "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
+  "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
   "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
   "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
   "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",

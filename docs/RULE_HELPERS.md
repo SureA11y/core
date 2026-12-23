@@ -835,6 +835,11 @@ role inside a container or beside one, where no CSS selector can name it:
 Whether a custom element may have a role no script can read: its internals are private, or its
 class is not defined yet. `aria-prohibited-attr` asks about such an element instead of failing it.
 
+### `isNoOpHandler(code)` → `boolean`
+
+Whether an inline handler's code only does nothing (`return false`, `void(0)`,
+`event.preventDefault()`), so it offers no function.
+
 ### `internalsQuestion(el, kind, attr)` → occurrence fields
 
 What a rule reports, through `helpers.reportOccurrence(el, fields)`, for an element whose name

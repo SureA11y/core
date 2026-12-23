@@ -889,6 +889,8 @@
   "ariaProhibitedAttr_hint_fail_roleDescription": "Donnez à l’élément le rôle que la description précise, ou retirez l’attribut.",
   "ariaProhibitedAttr_summary_fail_roleDescription_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et son {{attr}} ne décrit rien et les technologies d’assistance l’ignorent.",
   "ariaProhibitedAttr_summary_cantTell_roleless": "Cet élément <{{element}}> n’a pas de rôle : les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne de toute façon un nom.",
+  "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
+  "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
   "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
   "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
   "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
