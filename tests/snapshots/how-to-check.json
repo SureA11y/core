@@ -135,6 +135,15 @@
       "fr-CA": "68f01a4f34e24f44",
       "pt": "3967ea518ea4e2a8"
     },
+    "aria-prohibited-attr role_internals": {
+      "en": "f8d4be0ddd096145",
+      "de": "fe40060cd9d572c2",
+      "es": "bf0a486c34144f79",
+      "fr": "77b8094c087bac21",
+      "ja": "c86f247f65fc2fc2",
+      "fr-CA": "77b8094c087bac21",
+      "pt": "f8d4be0ddd096145"
+    },
     "aria-prohibited-children ARIA_PROHIBITED_CHILD_RADIOGROUP": {
       "en": "f00b6c074d33d73c",
       "de": "2de9631fa1222c19",
@@ -2810,7 +2819,7 @@
     "aria-hidden-body": null,
     "aria-hidden-focus": "eaaafac6c289ff20",
     "aria-owns-valid": "f4293213ba42486a",
-    "aria-prohibited-attr": "9d08524fc70ab653",
+    "aria-prohibited-attr": "a17594dbca3570f8",
     "aria-prohibited-children": "4815ab0df07db4e5",
     "aria-required-attr": "968fffa0170e8ada",
     "aria-required-children": "b92654b1be4d9b6c",
@@ -2957,10 +2966,10 @@
     "symbol-graphic-contrast": "cc944d054342fe60"
   },
   "dictionaries": {
-    "de": "776b30faa3ee70f6bae25fc6f4e95aee636e48916b2033ff3f9a8d7dd5849a5b",
-    "en": "7e673df917b63be5175593b2908ffc4604cee62bebaa8ed76dc334364feecd25",
-    "es": "cd837fe8a8734aba5116817d20d1ea4b86e07579cc87a172294226ebb5e55b3c",
-    "fr": "a6e5ac1ad984578a86860d579798167c808b71ceb78282654104aabe1080a02b",
-    "ja": "cb3e993e1f8b7b4bb98ac96921b9cc606a96ab74c979fb6e32cabf418100bc1e"
+    "de": "d3b8cb47cecbb8d58040d4adee0f9c79620c6f68c1bc53b4bc268e6c33c4c6c9",
+    "en": "fe517cef8260f4dc3f2a26d265b1a1f0ac85769db9e2f5b72d3a9cab406f3329",
+    "es": "c80c3c9c4ca38b9168da9759cb7feb23254d6e9dac6ab4043feb38f2168872ef",
+    "fr": "cd1dc688de8590798a31e14a07e8583a75fd25b275b9acdb98e6ff3437bfa477",
+    "ja": "ee98f1e6d7f5dfc199a3890e5fc7f4ccda46979ce13c704ce76dcd30b3d00566"
   }
 }
