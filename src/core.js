@@ -49750,6 +49750,7 @@ const RUNTIME_CATALOG = {
       "labelInName_hint_fail_wordOrder": "Der zugängliche Name enthält jedes Wort der sichtbaren Beschriftung, aber nicht zusammen und nicht in dieser Reihenfolge; Menschen mit Spracheingabe sprechen die Wörter so, wie sie sie sehen. Sorgen Sie dafür, dass der Name „{{visibleLabel}}“ als zusammenhängende Wortfolge enthält, am besten am Anfang.",
       "labelInName_summary_cantTell": "{{element}}: Die sichtbare Beschriftung „{{visibleLabel}}“ (aus {{labelSource}}) unterscheidet sich vom zugänglichen Namen{{#accessibleName}} „{{accessibleName}}“{{/accessibleName}} (aus {{nameMechanism}}) nur durch eine Abkürzung oder eine Bindestrichschreibung.",
       "labelInName_hint_cantTell": "Prüfen Sie von Hand, ob die beiden Formulierungen übereinstimmen; am Markup lässt sich eine beabsichtigte Abkürzung nicht von einer Abweichung unterscheiden.",
+      "labelInName_hint_cantTell_shortcut": "Prüfen Sie von Hand, ob das Tastenkürzel zur Beschriftung gehört. Ist es nur ein Hinweis, muss nichts geändert werden; mit aria-keyshortcuts lässt es sich assistiven Technologien mitteilen.",
       "labelInName_summary_cantTell_symbolic": "{{element}}: Die sichtbare Beschriftung „{{visibleLabel}}“ (aus {{labelSource}}) wird möglicherweise als Symbol oder Icon dargestellt statt als wörtlicher Text und muss daher nicht zwingend im zugänglichen Namen{{#accessibleName}} „{{accessibleName}}“{{/accessibleName}} (aus {{nameMechanism}}) enthalten sein.",
       "labelInName_hint_cantTell_symbolic": "Prüfen Sie manuell: Wird der sichtbare Text als Icon oder Symbol dargestellt, liegt kein Fehler vor; wird er als wörtliche Wörter dargestellt, ergänzen Sie den zugänglichen Namen entsprechend.",
       "labelInName_lean_why_hyphenation": "Der Name enthält die Wörter der Beschriftung, sobald Bindestriche ignoriert werden; die Bedeutung der Beschriftung bleibt gleich.",
@@ -49760,6 +49761,9 @@ const RUNTIME_CATALOG = {
       "labelInName_lean_caution_iconFont": "Lädt die Schrift für jemanden nicht, wird das Wort selbst gezeichnet und zur sichtbaren Beschriftung.",
       "labelInName_lean_why_symbol": "Die Beschriftung ist ein einzelnes Symbol oder ein „X“, das für ein Icon steht und nicht für zu sprechende Wörter.",
       "labelInName_lean_caution_symbol": "Manche sagen dennoch das Zeichen („X“), um das Bedienelement zu erreichen.",
+      "labelInName_lean_why_shortcut": "Der Name enthält alles, was das Bedienelement zeigt, außer dem Tastenkürzel; dieses sagt, welche Tasten zu drücken sind, und nicht, wie das Element heißt.",
+      "labelInName_lean_caution_shortcut": "Manche sprechen die Tasten dennoch mit, weil sie sie sehen.",
+      "labelInName_lean_why_initial": "Der Buchstabe beginnt ein Wort des Namens und steht wahrscheinlich als Symbol oder Taste dafür, wie „B“ für „Bold“ (fett).",
       "labelInName_lean_why_digit": "Die Beschriftung ist eine Ziffer, also Text, den Menschen mit Spracheingabe sagen würden, und der Name enthält sie nicht.",
       "labelInName_lean_caution_digit": "Der Name schreibt die Zahl womöglich in Worten aus, was manche Spracheingabe erkennt.",
       "ariaRolesValid_title": "Das role-Attribut muss eine gültige, nicht abstrakte ARIA-Rolle sein",
@@ -49893,12 +49897,14 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_roleless": "Dieses <{{element}}> hat keine Rolle, daher geben assistive Technologien sein {{attr}} möglicherweise nicht aus; sein eigener Text gibt ihm ohnehin einen Namen.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
       "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "Zeigt es etwas, das Nutzende brauchen, etwa ein Symbol, geben Sie ihm role=\"img\"; gruppiert es Inhalte, role=\"group\"; ist es bedienbar, die Rolle dieses Bedienelements. Andernfalls entfernen Sie {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
       "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s lässt ein Benennungsattribut an einem Element ohne Rolle unabhängig von seinem Text durchfallen.",
       "ariaProhibitedAttr_lean_why_extraWords": "Die Beschriftung sagt etwas, das der Text des Elements nicht sagt; das geht verloren, wo eine Beschriftung an einem Element ohne Rolle ignoriert wird.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Manche Kombinationen aus Browser und Screenreader kündigen eine Beschriftung an einem Element ohne Rolle dennoch an.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "Das Element zeichnet ein Bild und hat keinen Text; was seine Beschriftung sagt, erreicht Personen, die es nicht sehen, möglicherweise nicht.",
       "ariaRequiredAttr_title": "Rollen mit einem erforderlichen ARIA-Zustand oder einer erforderlichen ARIA-Eigenschaft müssen das entsprechende Attribut haben",
       "ariaRequiredAttr_severity_stateMissing_when": "Die Rolle eines Elements erfordert einen Zustand oder eine Eigenschaft, die das Element nicht hat oder die nicht gelesen werden konnte.",
       "ariaRequiredAttr_severity_stateMissing_why": "Screenreader-Nutzende erhalten keinen Zustand oder einen Standardwert, der falsch sein kann, und können etwa nur mit erheblichem Aufwand erkennen, ob ein Kontrollkästchen aktiviert ist.",
@@ -51982,6 +51988,7 @@ const RUNTIME_CATALOG = {
       "labelInName_hint_fail_wordOrder": "The accessible name has every word of the visible label, but not together and in that order; people using speech input say them as they see them. Make the name contain \"{{visibleLabel}}\" as one phrase, ideally at its start.",
       "labelInName_summary_cantTell": "{{element}}: visible label \"{{visibleLabel}}\" (from {{labelSource}}) differs from the accessible name{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (from {{nameMechanism}}) only by an abbreviation or by hyphenation.",
       "labelInName_hint_cantTell": "Check by hand whether the two wordings match; the markup can't tell an intended abbreviation from a mismatch.",
+      "labelInName_hint_cantTell_shortcut": "Check by hand whether the keyboard shortcut is part of the label. If it is only a hint, nothing needs to change; aria-keyshortcuts can tell assistive technology about it.",
       "labelInName_summary_cantTell_symbolic": "{{element}}: visible label \"{{visibleLabel}}\" (from {{labelSource}}) may render as an icon or symbol rather than literal text, so it may not need to appear in the accessible name{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (from {{nameMechanism}}).",
       "labelInName_hint_cantTell_symbolic": "Check by hand: if the visible text renders as an icon or symbol, this is not a defect; if it renders as literal words, update the accessible name to include them.",
       "labelInName_lean_why_hyphenation": "The name holds the label’s words once hyphens are ignored, so the label’s meaning is unchanged.",
@@ -51992,6 +51999,9 @@ const RUNTIME_CATALOG = {
       "labelInName_lean_caution_iconFont": "If the font fails to load for a user, the word itself is drawn and becomes a visible label.",
       "labelInName_lean_why_symbol": "The label is a single symbol or an \"X\", which stands for an icon rather than words to say.",
       "labelInName_lean_caution_symbol": "A user may still say the character (\"X\") to reach the control.",
+      "labelInName_lean_why_shortcut": "The name holds everything the control shows except its keyboard shortcut, which says which keys to press rather than what the control is called.",
+      "labelInName_lean_caution_shortcut": "A user may still say the keys as part of what they see.",
+      "labelInName_lean_why_initial": "The letter starts a word of the name, so it likely stands for it as a symbol or a key to press, as \"B\" does for \"Bold\".",
       "labelInName_lean_why_digit": "The label is a digit, text a speech user would say, and the name does not contain it.",
       "labelInName_lean_caution_digit": "The name may spell the number out in words, which some speech input matches.",
       "ariaRolesValid_title": "role attribute must be a valid, non-abstract ARIA role",
@@ -52125,12 +52135,14 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_roleless": "This <{{element}}> has no role, so assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
       "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "If it shows something users need, such as an icon, give it role=\"img\"; if it groups content, role=\"group\"; if users can operate it, that control’s role. Otherwise remove {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s fails a naming attribute on an element with no role, whatever its text.",
       "ariaProhibitedAttr_lean_why_extraWords": "The label says something the element’s text does not, which is lost where a label on an element with no role is ignored.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Some browser and screen reader pairs still announce a label on an element with no role.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "The element draws an image and has no text, so what its label says may not reach someone who can’t see it.",
       "ariaRequiredAttr_title": "Roles with a required ARIA state/property must carry it",
       "ariaRequiredAttr_severity_stateMissing_when": "An element's role requires a state or property that the element does not have, or that could not be read.",
       "ariaRequiredAttr_severity_stateMissing_why": "A screen reader user is given no state, or a default that may be wrong, so cannot tell, for example, whether a checkbox is checked without considerable effort.",
@@ -54214,6 +54226,7 @@ const RUNTIME_CATALOG = {
       "labelInName_hint_fail_wordOrder": "El nombre accesible tiene todas las palabras de la etiqueta visible, pero no juntas ni en ese orden; quien usa entrada por voz las dice como las ve. Hacer que el nombre contenga \"{{visibleLabel}}\" como una sola frase, mejor al principio.",
       "labelInName_summary_cantTell": "{{element}}: la etiqueta visible \"{{visibleLabel}}\" (de {{labelSource}}) se diferencia del nombre accesible{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (de {{nameMechanism}}) solo por una abreviatura o por la separación con guion.",
       "labelInName_hint_cantTell": "Comprobar a mano si las dos formulaciones coinciden; el marcado no permite distinguir una abreviatura intencionada de una discrepancia.",
+      "labelInName_hint_cantTell_shortcut": "Comprobar a mano si el atajo de teclado forma parte de la etiqueta. Si es solo una indicación, no hay que cambiar nada; aria-keyshortcuts permite comunicarlo a las tecnologías de apoyo.",
       "labelInName_summary_cantTell_symbolic": "{{element}}: la etiqueta visible \"{{visibleLabel}}\" (de {{labelSource}}) puede representarse como un icono o símbolo en lugar de texto literal, por lo que puede no ser necesario que aparezca en el nombre accesible{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (de {{nameMechanism}}).",
       "labelInName_hint_cantTell_symbolic": "Comprobar manualmente: si el texto visible se representa como un icono o símbolo, no es un error; si se representa como palabras literales, actualizar el nombre accesible para incluirlas.",
       "labelInName_lean_why_hyphenation": "El nombre contiene las palabras de la etiqueta si se ignoran los guiones, así que el sentido de la etiqueta no cambia.",
@@ -54224,6 +54237,9 @@ const RUNTIME_CATALOG = {
       "labelInName_lean_caution_iconFont": "Si la fuente no se carga para un usuario, se dibuja la propia palabra y pasa a ser una etiqueta visible.",
       "labelInName_lean_why_symbol": "La etiqueta es un único símbolo o una «X», que representa un icono y no palabras que decir.",
       "labelInName_lean_caution_symbol": "Un usuario puede aun así decir el carácter («X») para llegar al control.",
+      "labelInName_lean_why_shortcut": "El nombre contiene todo lo que muestra el control salvo su atajo de teclado, que indica qué teclas pulsar y no cómo se llama el control.",
+      "labelInName_lean_caution_shortcut": "Un usuario puede aun así decir las teclas, porque las ve.",
+      "labelInName_lean_why_initial": "La letra inicia una palabra del nombre, así que probablemente la representa como símbolo o como tecla, igual que «B» en «Bold» (negrita).",
       "labelInName_lean_why_digit": "La etiqueta es un dígito, texto que diría quien usa entrada por voz, y el nombre no lo contiene.",
       "labelInName_lean_caution_digit": "Puede que el nombre escriba el número con letras, algo que algunas entradas por voz reconocen.",
       "ariaRolesValid_title": "El atributo role debe ser un rol ARIA válido y no abstracto",
@@ -54357,12 +54373,14 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_roleless": "Este <{{element}}> no tiene rol, así que puede que las tecnologías de apoyo no anuncien su {{attr}}; de todos modos, su propio texto le da nombre.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
       "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "Si muestra algo que los usuarios necesitan, como un icono, darle role=\"img\"; si agrupa contenido, role=\"group\"; si se puede accionar, el rol de ese control. Si no, quitar {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
       "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s da por fallido un atributo de nombre en un elemento sin rol, sea cual sea su texto.",
       "ariaProhibitedAttr_lean_why_extraWords": "La etiqueta dice algo que el texto del elemento no dice, y eso se pierde donde se ignora una etiqueta en un elemento sin rol.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Algunas combinaciones de navegador y lector de pantalla sí anuncian una etiqueta en un elemento sin rol.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "El elemento dibuja una imagen y no tiene texto, así que lo que dice su etiqueta puede no llegar a quien no la ve.",
       "ariaRequiredAttr_title": "Los roles con un estado/propiedad ARIA obligatorio deben incluirlo",
       "ariaRequiredAttr_severity_stateMissing_when": "El rol de un elemento requiere un estado o una propiedad que el elemento no tiene, o que no se pudo leer.",
       "ariaRequiredAttr_severity_stateMissing_why": "Quien usa un lector de pantalla no recibe ningún estado, o uno por defecto que puede ser erróneo, así que no puede saber, por ejemplo, si una casilla está marcada sin un esfuerzo considerable.",
@@ -56446,6 +56464,7 @@ const RUNTIME_CATALOG = {
       "labelInName_hint_fail_wordOrder": "Le nom accessible contient chaque mot de l’étiquette visible, mais pas ensemble ni dans cet ordre ; une personne utilisant la commande vocale les prononce comme elle les voit. Faites en sorte que le nom contienne « {{visibleLabel}} » d’un seul tenant, idéalement au début.",
       "labelInName_summary_cantTell": "{{element}} : le libellé visible « {{visibleLabel}} » (source : {{labelSource}}) ne diffère du nom accessible{{#accessibleName}} « {{accessibleName}} »{{/accessibleName}} (source : {{nameMechanism}}) que par une abréviation ou une césure.",
       "labelInName_hint_cantTell": "Vérifiez à la main si les deux formulations correspondent ; le balisage ne permet pas de distinguer une abréviation voulue d’une différence.",
+      "labelInName_hint_cantTell_shortcut": "Vérifiez à la main si le raccourci clavier fait partie de l’étiquette. S’il ne sert que d’indication, rien n’est à changer ; aria-keyshortcuts permet de le signaler aux technologies d’assistance.",
       "labelInName_summary_cantTell_symbolic": "{{element}} : le libellé visible « {{visibleLabel}} » (source : {{labelSource}}) peut s’afficher comme une icône ou un symbole plutôt que comme du texte littéral, et n’a donc pas nécessairement besoin de figurer dans le nom accessible{{#accessibleName}} « {{accessibleName}} »{{/accessibleName}} (source : {{nameMechanism}}).",
       "labelInName_hint_cantTell_symbolic": "Vérifiez manuellement : si le texte visible s’affiche comme une icône ou un symbole, il ne s’agit pas d’un défaut ; s’il s’affiche comme des mots littéraux, mettez à jour le nom accessible pour les inclure.",
       "labelInName_lean_why_hyphenation": "Le nom contient les mots du libellé une fois les traits d’union ignorés : le sens du libellé est inchangé.",
@@ -56456,6 +56475,9 @@ const RUNTIME_CATALOG = {
       "labelInName_lean_caution_iconFont": "Si la police ne se charge pas pour un utilisateur, le mot lui-même s’affiche et devient un libellé visible.",
       "labelInName_lean_why_symbol": "Le libellé est un symbole unique ou un « X », qui tient lieu d’icône plutôt que de mots à prononcer.",
       "labelInName_lean_caution_symbol": "Un utilisateur peut tout de même prononcer le caractère (« X ») pour atteindre le contrôle.",
+      "labelInName_lean_why_shortcut": "Le nom contient tout ce qu’affiche le contrôle, sauf son raccourci clavier, qui indique les touches à utiliser et non le nom du contrôle.",
+      "labelInName_lean_caution_shortcut": "Un utilisateur peut tout de même prononcer les touches, puisqu’il les voit.",
+      "labelInName_lean_why_initial": "La lettre commence un mot du nom : elle le représente sans doute comme symbole ou comme touche, comme « B » pour « Bold » (gras).",
       "labelInName_lean_why_digit": "Le libellé est un chiffre, un texte qu’un utilisateur de la saisie vocale prononcerait, et le nom ne le contient pas.",
       "labelInName_lean_caution_digit": "Le nom écrit peut-être le nombre en toutes lettres, ce que certaines saisies vocales reconnaissent.",
       "ariaRolesValid_title": "L’attribut role doit être un rôle ARIA valide et non abstrait",
@@ -56589,12 +56611,14 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_roleless": "Cet élément <{{element}}> n’a pas de rôle : les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne de toute façon un nom.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
       "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "Si l’élément montre quelque chose d’utile, comme une icône, donnez-lui role=\"img\" ; s’il regroupe du contenu, role=\"group\" ; s’il est utilisable, le rôle de ce contrôle. Sinon, retirez {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
       "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s fait échouer un attribut de nommage sur un élément sans rôle, quel que soit son texte.",
       "ariaProhibitedAttr_lean_why_extraWords": "Le libellé dit quelque chose que le texte de l’élément ne dit pas, ce qui est perdu là où un libellé sur un élément sans rôle est ignoré.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Certaines combinaisons de navigateur et de lecteur d’écran annoncent encore un libellé sur un élément sans rôle.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "L’élément dessine une image et n’a pas de texte : ce que dit son étiquette risque de ne pas parvenir à une personne qui ne la voit pas.",
       "ariaRequiredAttr_title": "Les rôles avec un état/une propriété ARIA requis doivent le porter",
       "ariaRequiredAttr_severity_stateMissing_when": "Le rôle d’un élément exige un état ou une propriété que l’élément n’a pas, ou qui n’a pas pu être lu.",
       "ariaRequiredAttr_severity_stateMissing_why": "Une personne utilisant un lecteur d’écran ne reçoit aucun état, ou une valeur par défaut qui peut être fausse : elle ne peut savoir, par exemple, si une case est cochée qu’au prix d’un effort considérable.",
@@ -58678,6 +58702,7 @@ const RUNTIME_CATALOG = {
       "labelInName_hint_fail_wordOrder": "アクセシブルな名前には表示ラベルのすべての語が含まれていますが、連続しておらず、同じ順序でもありません。音声入力の利用者は見えているとおりに話します。名前に「{{visibleLabel}}」をひと続きの語句として (できれば先頭に) 含めてください。",
       "labelInName_summary_cantTell": "{{element}}: 表示ラベル「{{visibleLabel}}」(取得元: {{labelSource}}) とアクセシブルな名前{{#accessibleName}}「{{accessibleName}}」{{/accessibleName}} (取得元: {{nameMechanism}}) の違いは、略語またはハイフネーションだけです。",
       "labelInName_hint_cantTell": "2 つの表現が一致しているか手作業で確認してください。意図した省略か食い違いかは、マークアップからは判断できません。",
+      "labelInName_hint_cantTell_shortcut": "キーボードショートカットがラベルの一部かどうかを手作業で確認してください。単なる案内であれば変更は不要です。aria-keyshortcuts を使うと支援技術に伝えられます。",
       "labelInName_summary_cantTell_symbolic": "{{element}}: 表示ラベル「{{visibleLabel}}」(取得元: {{labelSource}}) は、文字としてではなくアイコンや記号として表示されている可能性があります。その場合、アクセシブルな名前{{#accessibleName}}「{{accessibleName}}」{{/accessibleName}} (取得元: {{nameMechanism}}) に含める必要はありません。",
       "labelInName_hint_cantTell_symbolic": "人の目で確認してください。表示テキストがアイコンや記号として描画されているなら問題ではありません。文字として表示されているなら、その文言を含むようにアクセシブルな名前を修正してください。",
       "labelInName_lean_why_hyphenation": "ハイフンを無視すれば名前にラベルの語句が含まれるため、ラベルの意味は変わりません。",
@@ -58688,6 +58713,9 @@ const RUNTIME_CATALOG = {
       "labelInName_lean_caution_iconFont": "フォントが読み込まれなかった場合は語そのものが描画され、表示ラベルになります。",
       "labelInName_lean_why_symbol": "ラベルは単一の記号または「X」で、話す言葉ではなくアイコンを表しています。",
       "labelInName_lean_caution_symbol": "利用者がその文字 (「X」) を話して操作しようとすることもあります。",
+      "labelInName_lean_why_shortcut": "名前には、キーボードショートカット以外のコントロールの表示がすべて含まれています。ショートカットは押すキーを示すもので、コントロールの名前ではありません。",
+      "labelInName_lean_caution_shortcut": "利用者が、見えているキーの表記も含めて話すことがあります。",
+      "labelInName_lean_why_initial": "この文字は名前の中の単語の先頭にあるため、「Bold」(太字) を表す「B」のように、記号または押すキーとしてその単語を表している可能性が高いです。",
       "labelInName_lean_why_digit": "ラベルは数字で、音声入力の利用者が話す文字ですが、名前には含まれていません。",
       "labelInName_lean_caution_digit": "名前が数字を語で書いている可能性があり、一部の音声入力はそれを照合します。",
       "ariaRolesValid_title": "role 属性は有効で抽象ロールでない ARIA ロールであること",
@@ -58821,12 +58849,14 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_summary_cantTell_roleless": "この <{{element}}> にはロールがないため、支援技術が {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になっています。",
       "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
       "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
+      "ariaProhibitedAttr_hint_controlUnknown": "アイコンなど利用者に必要なものを表示しているなら role=\"img\" を、内容をまとめているなら role=\"group\" を、操作できるならそのコントロールのロールを指定してください。いずれでもなければ {{attr}} を削除してください。",
       "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
       "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s では、テキストに関係なく、ロールのない要素の名前付け属性は不合格になります。",
       "ariaProhibitedAttr_lean_why_extraWords": "ラベルには要素のテキストにない内容が含まれており、ロールのない要素のラベルが無視される環境ではそれが失われます。",
       "ariaProhibitedAttr_lean_caution_extraWords": "ブラウザーとスクリーンリーダーの組み合わせによっては、ロールのない要素のラベルも読み上げられます。",
+      "ariaProhibitedAttr_lean_why_drawsImage": "この要素は画像を描画していてテキストがないため、ラベルの内容が画像を見られない人に伝わらない可能性があります。",
       "ariaRequiredAttr_title": "必須の ARIA ステート/プロパティを持つロールには、それを指定すること",
       "ariaRequiredAttr_severity_stateMissing_when": "要素のロールが必要とする状態やプロパティを、要素が持っていないか、読み取れませんでした。",
       "ariaRequiredAttr_severity_stateMissing_why": "スクリーンリーダー利用者には状態が伝わらないか、誤っているかもしれない既定値が伝わるため、たとえばチェックボックスがチェックされているかどうかを、かなりの手間をかけなければ判断できません。",
@@ -80232,6 +80262,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return clickListeners.has(el);
   }
 
+  // Whether el draws a picture: one inside it, or a background or mask image.
+  function drawsImage(el) {
+    try {
+      if (dom.querySelector(el, 'svg,img,canvas')) return true;
+      const cs = helpers.computedStyle(el);
+      return !!cs && /url\(/.test(`${cs.backgroundImage || ''} ${cs.maskImage || ''}`);
+    } catch {
+      return false;
+    }
+  }
+
   const getComposedParent =
     helpers && typeof helpers.composedParent === 'function'
       ? helpers.composedParent
@@ -80306,6 +80347,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
   for (const el of namingNodes) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
+    if (!helpers.isIncludedInAccessibilityTree(el)) continue;
 
     const tag = String(dom.tagName(el) || '').toLowerCase();
     const implicitRole = Object.prototype.hasOwnProperty.call(IMPLICIT_NAME_PROHIBITED_ROLES, tag)
@@ -80441,6 +80483,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               `ARIA has no role "${typo.word}"; use role="${typo.meant}", the ARIA role for it, or remove ${attr}.`
           : null;
     const typoDetails = typo ? { roleTypo: typo } : {};
+    const meantRole = typo ? typo.suggestion || typo.meant : '';
+    const operable = (!!meantRole && WIDGET_TYPE_ROLES.has(meantRole)) || looksOperable(el);
 
     for (const attr of present) {
       // A role description has nothing to describe without a role, whatever
@@ -80524,7 +80568,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             }
           })
         );
-      } else if (bareAnchor && !typo && !looksOperable(el)) {
+      } else if (bareAnchor && !typo && !operable) {
         cantTellOccurrences.push(
           helpers.reportOccurrence(el, {
             occurrenceOutcome: 'cantTell',
@@ -80555,6 +80599,59 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           helpers.reportOccurrence(el, {
             occurrenceOutcome: 'cantTell',
             ...helpers.internalsQuestion(el, 'role', attr)
+          })
+        );
+      } else if (!operable) {
+        const drawn = drawsImage(el);
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(el, {
+            occurrenceOutcome: 'cantTell',
+            summary: typo
+              ? `This <${tag}>’s role "${typo.written}" is not an ARIA role, so it has none, and with no other source of a name, assistive technology may not announce its ${attr}.`
+              : `This <${tag}> has no role and no other source of a name, so assistive technology may not announce its ${attr}.`,
+            hint: typoHint
+              ? typoHint(attr)
+              : `If it shows something users need, such as an icon, give it role="img"; if it groups content, role="group"; if users can operate it, that control’s role. Otherwise remove ${attr}.`,
+            i18n: {
+              summaryKey: typo
+                ? 'ariaProhibitedAttr_summary_fail_roleless_typo'
+                : 'ariaProhibitedAttr_summary_fail_roleless',
+              hintKey: typoHint
+                ? typo.suggestion
+                  ? 'ariaProhibitedAttr_hint_typoNear'
+                  : 'ariaProhibitedAttr_hint_typoMeant'
+                : 'ariaProhibitedAttr_hint_controlUnknown',
+              params: { attr, element: tag, ...typoParams }
+            },
+            uncertainty: {
+              code: 'judgement-required',
+              needed: 'What the element shows or does, and whether its label is needed for it.',
+              evidence: { attribute: attr, element: tag, role: null, drawsImage: drawn }
+            },
+            ...(drawn
+              ? {
+                  lean: {
+                    toward: 'fail',
+                    why: 'The element draws an image and has no text, so what its label says may not reach someone who can’t see it.',
+                    signals: [{ signal: 'draws-image', value: true }],
+                    caution:
+                      'Some browser and screen reader pairs still announce a label on an element with no role.',
+                    i18n: {
+                      whyKey: 'ariaProhibitedAttr_lean_why_drawsImage',
+                      cautionKey: 'ariaProhibitedAttr_lean_caution_extraWords'
+                    }
+                  }
+                }
+              : {}),
+            data: {
+              details: {
+                reasonCode: 'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN',
+                attr,
+                role: null,
+                element: tag,
+                ...typoDetails
+              }
+            }
           })
         );
       } else {
@@ -107251,8 +107348,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // accent into "de" and "poser". `hyphensJoin` deletes hyphens instead of
   // splitting on them, which distinguishes a real mismatch from one that is
   // only a hyphenation difference.
-  function tokenize(s, hyphensJoin) {
-    let v = (s == null ? '' : String(s)).replace(/\([^)]*\)/g, ' ').toLowerCase();
+  // `reading.keepParens` keeps parenthesised text and `reading.splitApostrophes`
+  // makes an apostrophe a separator, as ACT 2ee8b8 does.
+  function tokenize(s, hyphensJoin, reading) {
+    let v = s == null ? '' : String(s);
+    if (!reading || !reading.keepParens) v = v.replace(/\([^)]*\)/g, ' ');
+    v = v.toLowerCase();
     try {
       v = v.normalize('NFKC');
     } catch {
@@ -107263,7 +107364,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // render as nothing inside a word, and an apostrophe inside a word
     // ("Don’t") is part of its spelling: remove them rather than split on
     // them, so "Down\u00adload" is "download" and "Don’t" is "dont".
-    v = v.replace(/\p{Cf}/gu, '').replace(/([\p{L}\p{N}])['’ʼ](?=[\p{L}\p{N}])/gu, '$1');
+    v = v.replace(/\p{Cf}/gu, '');
+    if (!reading || !reading.splitApostrophes)
+      v = v.replace(/([\p{L}\p{N}])['’ʼ](?=[\p{L}\p{N}])/gu, '$1');
     // Han, Hiragana, Katakana, Thai, Lao, Khmer and Myanmar are written
     // without spaces between words, so a run of them is one "word" however
     // many words it holds: "検索" inside "商品を検索" is no word of it. Each of
@@ -107318,6 +107421,50 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       if (ok) return true;
     }
     return false;
+  }
+
+  // Whether the name holds the label under any of the readings a person may
+  // give the two: an apostrophe inside a word joins or splits it, and the
+  // name's parenthesised text counts or not.
+  function nameHolds(label, name) {
+    if (containsWordRun(tokenize(label, false), tokenize(name, false), null)) return true;
+    const parens = name.indexOf('(') !== -1;
+    const apostrophes = /['’ʼ]/.test(label + name);
+    if (parens && containsWordRun(tokenize(label), tokenize(name, false, { keepParens: true })))
+      return true;
+    if (!apostrophes) return false;
+    const splitLabel = tokenize(label, false, { splitApostrophes: true });
+    return [false, true].some(
+      (keepParens) =>
+        (parens || !keepParens) &&
+        containsWordRun(splitLabel, tokenize(name, false, { splitApostrophes: true, keepParens }))
+    );
+  }
+
+  // The label without the keyboard shortcuts it ends with ("Search ⌘K",
+  // "Search Ctrl+K"), or null when it ends with none. A modifier spelled as
+  // a common word needs a plus sign, so "Choose option A" has none.
+  let shortcutAtEnd = null;
+  function withoutShortcut(label) {
+    if (!shortcutAtEnd) {
+      const modifier =
+        '(?:[⌘⌥⇧⌃]\\s*\\+?\\s*|(?:ctrl|cmd)(?:\\s*[+-]\\s*|\\s+)|(?:alt|shift|option|command|control|meta)\\s*\\+\\s*)';
+      const key =
+        '(?:[\\p{L}\\p{N}]|f\\d{1,2}|enter|return|esc|escape|tab|space|del|delete|backspace)';
+      shortcutAtEnd = new RegExp(`(?:${modifier})+${key}\\s*$`, 'iu');
+    }
+    let rest = String(label || '').trimEnd();
+    let found = false;
+    for (let guard = 0; guard < 4; guard++) {
+      const from = Math.max(0, rest.length - 60);
+      const m = shortcutAtEnd.exec(rest.slice(from));
+      if (!m) break;
+      const at = from + m.index;
+      if (/^\p{L}/u.test(m[0]) && /[\p{L}\p{N}]$/u.test(rest.slice(0, at))) break;
+      rest = rest.slice(0, at).trimEnd();
+      found = true;
+    }
+    return found ? rest : null;
   }
 
   // A trailing period marks a word the author may have shortened ("Ave." for
@@ -108038,13 +108185,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // algorithmic test for it. Scoped narrowly to a whole visible label of
   // exactly one character that doesn't even appear inside the accessible
   // name: "x" has no relation at all to "close", which is the icon-glyph
-  // shape. A single character that DOES appear in the name (e.g. visible
-  // "1" against aria-label "1a") is a real word-boundary mismatch, not a
-  // symbol standing in for something else, and still fails outright.
+  // shape. A digit that DOES appear in the name (visible "1" against
+  // aria-label "1a") is a real word-boundary mismatch and still fails
+  // outright; a letter that does may stand for the function, as "B" does
+  // for "Bold" in a text editor (Understanding 2.5.3).
   function isSingleSymbolicCharacter(text, accessibleNameNorm) {
     const t = norm(text);
     if (!t || [...t].length !== 1) return false;
-    return accessibleNameNorm.indexOf(t) === -1;
+    return accessibleNameNorm.indexOf(t) === -1 || /^\p{L}$/u.test(t);
   }
 
   for (const el of nodes) {
@@ -108101,8 +108249,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const asShown = labelInfo.asShown ? String(labelInfo.asShown) : '';
     const contains =
       !symbolsOnly &&
-      (containsWordRun(labelTokens, nameTokens, null) ||
-        (!!asShown && containsWordRun(tokenize(asShown, false), nameTokens, null)));
+      (nameHolds(visibleLabel, accName) || (!!asShown && nameHolds(asShown, accName)));
 
     // An abbreviation, a word hyphenated differently, or visible text that
     // may not be literal text at all (an icon-font glyph, a single symbolic
@@ -108117,7 +108264,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         uncertainReason = 'HYPHENATION_DIFFERS';
       } else {
         const abbreviated = abbreviatedWords(visibleLabel);
-        if (abbreviated.size && containsWordRun(labelTokens, nameTokens, abbreviated)) {
+        const unshortened = withoutShortcut(visibleLabel);
+        if (unshortened !== null && nameHolds(unshortened, accName)) {
+          uncertainReason = 'POSSIBLE_KEYBOARD_SHORTCUT';
+        } else if (abbreviated.size && containsWordRun(labelTokens, nameTokens, abbreviated)) {
           uncertainReason = 'POSSIBLE_ABBREVIATION';
         } else if ((labelInfo.sourceElements || []).some(isIconFontElement)) {
           uncertainReason = 'POSSIBLE_ICON_FONT_GLYPH';
@@ -108139,6 +108289,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         i18n: {
           whyKey: 'labelInName_lean_why_hyphenation',
           cautionKey: 'labelInName_lean_caution_hyphenation'
+        }
+      };
+    } else if (uncertainReason === 'POSSIBLE_KEYBOARD_SHORTCUT') {
+      lean = {
+        toward: 'pass',
+        why: 'The name holds everything the control shows except its keyboard shortcut, which says which keys to press rather than what the control is called.',
+        signals: [{ signal: 'label-without-shortcut-in-name', value: true }],
+        caution: 'A user may still say the keys as part of what they see.',
+        i18n: {
+          whyKey: 'labelInName_lean_why_shortcut',
+          cautionKey: 'labelInName_lean_caution_shortcut'
         }
       };
     } else if (uncertainReason === 'POSSIBLE_ABBREVIATION') {
@@ -108200,6 +108361,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             cautionKey: 'labelInName_lean_caution_symbol'
           }
         };
+      } else if (nameTokens.some((w) => w.indexOf(norm(visibleLabel)) === 0)) {
+        lean = {
+          toward: 'pass',
+          why: 'The letter starts a word of the name, so it likely stands for it as a symbol or a key to press, as "B" does for "Bold".',
+          signals: [{ signal: 'letter-starts-name-word', value: true }],
+          caution: 'A user may still say the character ("X") to reach the control.',
+          i18n: {
+            whyKey: 'labelInName_lean_why_initial',
+            cautionKey: 'labelInName_lean_caution_symbol'
+          }
+        };
       } else if (kind === 'digit') {
         lean = {
           toward: 'fail',
@@ -108222,7 +108394,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // control that shows the first of them (a badge, a counter); none
     // lacking, the words are all there but not together and in order.
     const failWords =
-      !contains && !uncertainReason ? missingWordsOf(labelTokens, nameTokens) : null;
+      !contains && !uncertainReason
+        ? missingWordsOf(labelTokens, [
+            ...nameTokens,
+            ...tokenize(accName, false, { keepParens: true })
+          ])
+        : null;
     const failHint = failWords ? failHintOf(el, labelInfo, failWords, visibleLabel) : null;
 
     if (!contains) {
@@ -108238,7 +108415,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               : 'Ensure the accessible name includes the visible text label (e.g., update aria-label/aria-labelledby to include the visible wording).'
             : isSymbolicUncertainty
               ? 'Check by hand: the visible text may render as an icon or symbol rather than literal words, which markup cannot settle.'
-              : 'Check by hand: the two differ only by an abbreviation or by hyphenation, which markup cannot settle.',
+              : uncertainReason === 'POSSIBLE_KEYBOARD_SHORTCUT'
+                ? 'Check by hand whether the keyboard shortcut is part of the label. If it is only a hint, nothing needs to change; aria-keyshortcuts can tell assistive technology about it.'
+                : 'Check by hand: the two differ only by an abbreviation or by hyphenation, which markup cannot settle.',
           i18n: {
             summaryKey: !uncertainReason
               ? 'labelInName_summary_fail'
@@ -108251,7 +108430,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
                 : 'labelInName_hint_fail'
               : isSymbolicUncertainty
                 ? 'labelInName_hint_cantTell_symbolic'
-                : 'labelInName_hint_cantTell',
+                : uncertainReason === 'POSSIBLE_KEYBOARD_SHORTCUT'
+                  ? 'labelInName_hint_cantTell_shortcut'
+                  : 'labelInName_hint_cantTell',
             params: {
               element: getElementDescriptor(el),
               visibleLabel: clipForSummary(visibleLabel),
@@ -139031,6 +139212,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_hint_fail_wordOrder": "Der zugängliche Name enthält jedes Wort der sichtbaren Beschriftung, aber nicht zusammen und nicht in dieser Reihenfolge; Menschen mit Spracheingabe sprechen die Wörter so, wie sie sie sehen. Sorgen Sie dafür, dass der Name „{{visibleLabel}}“ als zusammenhängende Wortfolge enthält, am besten am Anfang.",
       "labelInName_summary_cantTell": "{{element}}: Die sichtbare Beschriftung „{{visibleLabel}}“ (aus {{labelSource}}) unterscheidet sich vom zugänglichen Namen{{#accessibleName}} „{{accessibleName}}“{{/accessibleName}} (aus {{nameMechanism}}) nur durch eine Abkürzung oder eine Bindestrichschreibung.",
       "labelInName_hint_cantTell": "Prüfen Sie von Hand, ob die beiden Formulierungen übereinstimmen; am Markup lässt sich eine beabsichtigte Abkürzung nicht von einer Abweichung unterscheiden.",
+      "labelInName_hint_cantTell_shortcut": "Prüfen Sie von Hand, ob das Tastenkürzel zur Beschriftung gehört. Ist es nur ein Hinweis, muss nichts geändert werden; mit aria-keyshortcuts lässt es sich assistiven Technologien mitteilen.",
       "labelInName_summary_cantTell_symbolic": "{{element}}: Die sichtbare Beschriftung „{{visibleLabel}}“ (aus {{labelSource}}) wird möglicherweise als Symbol oder Icon dargestellt statt als wörtlicher Text und muss daher nicht zwingend im zugänglichen Namen{{#accessibleName}} „{{accessibleName}}“{{/accessibleName}} (aus {{nameMechanism}}) enthalten sein.",
       "labelInName_hint_cantTell_symbolic": "Prüfen Sie manuell: Wird der sichtbare Text als Icon oder Symbol dargestellt, liegt kein Fehler vor; wird er als wörtliche Wörter dargestellt, ergänzen Sie den zugänglichen Namen entsprechend.",
       "labelInName_lean_why_hyphenation": "Der Name enthält die Wörter der Beschriftung, sobald Bindestriche ignoriert werden; die Bedeutung der Beschriftung bleibt gleich.",
@@ -139041,6 +139223,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_lean_caution_iconFont": "Lädt die Schrift für jemanden nicht, wird das Wort selbst gezeichnet und zur sichtbaren Beschriftung.",
       "labelInName_lean_why_symbol": "Die Beschriftung ist ein einzelnes Symbol oder ein „X“, das für ein Icon steht und nicht für zu sprechende Wörter.",
       "labelInName_lean_caution_symbol": "Manche sagen dennoch das Zeichen („X“), um das Bedienelement zu erreichen.",
+      "labelInName_lean_why_shortcut": "Der Name enthält alles, was das Bedienelement zeigt, außer dem Tastenkürzel; dieses sagt, welche Tasten zu drücken sind, und nicht, wie das Element heißt.",
+      "labelInName_lean_caution_shortcut": "Manche sprechen die Tasten dennoch mit, weil sie sie sehen.",
+      "labelInName_lean_why_initial": "Der Buchstabe beginnt ein Wort des Namens und steht wahrscheinlich als Symbol oder Taste dafür, wie „B“ für „Bold“ (fett).",
       "labelInName_lean_why_digit": "Die Beschriftung ist eine Ziffer, also Text, den Menschen mit Spracheingabe sagen würden, und der Name enthält sie nicht.",
       "labelInName_lean_caution_digit": "Der Name schreibt die Zahl womöglich in Worten aus, was manche Spracheingabe erkennt.",
       "ariaRolesValid_title": "Das role-Attribut muss eine gültige, nicht abstrakte ARIA-Rolle sein",
@@ -139174,12 +139359,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_roleless": "Dieses <{{element}}> hat keine Rolle, daher geben assistive Technologien sein {{attr}} möglicherweise nicht aus; sein eigener Text gibt ihm ohnehin einen Namen.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
       "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "Zeigt es etwas, das Nutzende brauchen, etwa ein Symbol, geben Sie ihm role=\"img\"; gruppiert es Inhalte, role=\"group\"; ist es bedienbar, die Rolle dieses Bedienelements. Andernfalls entfernen Sie {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
       "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s lässt ein Benennungsattribut an einem Element ohne Rolle unabhängig von seinem Text durchfallen.",
       "ariaProhibitedAttr_lean_why_extraWords": "Die Beschriftung sagt etwas, das der Text des Elements nicht sagt; das geht verloren, wo eine Beschriftung an einem Element ohne Rolle ignoriert wird.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Manche Kombinationen aus Browser und Screenreader kündigen eine Beschriftung an einem Element ohne Rolle dennoch an.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "Das Element zeichnet ein Bild und hat keinen Text; was seine Beschriftung sagt, erreicht Personen, die es nicht sehen, möglicherweise nicht.",
       "ariaRequiredAttr_title": "Rollen mit einem erforderlichen ARIA-Zustand oder einer erforderlichen ARIA-Eigenschaft müssen das entsprechende Attribut haben",
       "ariaRequiredAttr_severity_stateMissing_when": "Die Rolle eines Elements erfordert einen Zustand oder eine Eigenschaft, die das Element nicht hat oder die nicht gelesen werden konnte.",
       "ariaRequiredAttr_severity_stateMissing_why": "Screenreader-Nutzende erhalten keinen Zustand oder einen Standardwert, der falsch sein kann, und können etwa nur mit erheblichem Aufwand erkennen, ob ein Kontrollkästchen aktiviert ist.",
@@ -141263,6 +141450,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_hint_fail_wordOrder": "The accessible name has every word of the visible label, but not together and in that order; people using speech input say them as they see them. Make the name contain \"{{visibleLabel}}\" as one phrase, ideally at its start.",
       "labelInName_summary_cantTell": "{{element}}: visible label \"{{visibleLabel}}\" (from {{labelSource}}) differs from the accessible name{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (from {{nameMechanism}}) only by an abbreviation or by hyphenation.",
       "labelInName_hint_cantTell": "Check by hand whether the two wordings match; the markup can't tell an intended abbreviation from a mismatch.",
+      "labelInName_hint_cantTell_shortcut": "Check by hand whether the keyboard shortcut is part of the label. If it is only a hint, nothing needs to change; aria-keyshortcuts can tell assistive technology about it.",
       "labelInName_summary_cantTell_symbolic": "{{element}}: visible label \"{{visibleLabel}}\" (from {{labelSource}}) may render as an icon or symbol rather than literal text, so it may not need to appear in the accessible name{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (from {{nameMechanism}}).",
       "labelInName_hint_cantTell_symbolic": "Check by hand: if the visible text renders as an icon or symbol, this is not a defect; if it renders as literal words, update the accessible name to include them.",
       "labelInName_lean_why_hyphenation": "The name holds the label’s words once hyphens are ignored, so the label’s meaning is unchanged.",
@@ -141273,6 +141461,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_lean_caution_iconFont": "If the font fails to load for a user, the word itself is drawn and becomes a visible label.",
       "labelInName_lean_why_symbol": "The label is a single symbol or an \"X\", which stands for an icon rather than words to say.",
       "labelInName_lean_caution_symbol": "A user may still say the character (\"X\") to reach the control.",
+      "labelInName_lean_why_shortcut": "The name holds everything the control shows except its keyboard shortcut, which says which keys to press rather than what the control is called.",
+      "labelInName_lean_caution_shortcut": "A user may still say the keys as part of what they see.",
+      "labelInName_lean_why_initial": "The letter starts a word of the name, so it likely stands for it as a symbol or a key to press, as \"B\" does for \"Bold\".",
       "labelInName_lean_why_digit": "The label is a digit, text a speech user would say, and the name does not contain it.",
       "labelInName_lean_caution_digit": "The name may spell the number out in words, which some speech input matches.",
       "ariaRolesValid_title": "role attribute must be a valid, non-abstract ARIA role",
@@ -141406,12 +141597,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_roleless": "This <{{element}}> has no role, so assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
       "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "If it shows something users need, such as an icon, give it role=\"img\"; if it groups content, role=\"group\"; if users can operate it, that control’s role. Otherwise remove {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s fails a naming attribute on an element with no role, whatever its text.",
       "ariaProhibitedAttr_lean_why_extraWords": "The label says something the element’s text does not, which is lost where a label on an element with no role is ignored.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Some browser and screen reader pairs still announce a label on an element with no role.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "The element draws an image and has no text, so what its label says may not reach someone who can’t see it.",
       "ariaRequiredAttr_title": "Roles with a required ARIA state/property must carry it",
       "ariaRequiredAttr_severity_stateMissing_when": "An element's role requires a state or property that the element does not have, or that could not be read.",
       "ariaRequiredAttr_severity_stateMissing_why": "A screen reader user is given no state, or a default that may be wrong, so cannot tell, for example, whether a checkbox is checked without considerable effort.",
@@ -143495,6 +143688,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_hint_fail_wordOrder": "El nombre accesible tiene todas las palabras de la etiqueta visible, pero no juntas ni en ese orden; quien usa entrada por voz las dice como las ve. Hacer que el nombre contenga \"{{visibleLabel}}\" como una sola frase, mejor al principio.",
       "labelInName_summary_cantTell": "{{element}}: la etiqueta visible \"{{visibleLabel}}\" (de {{labelSource}}) se diferencia del nombre accesible{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (de {{nameMechanism}}) solo por una abreviatura o por la separación con guion.",
       "labelInName_hint_cantTell": "Comprobar a mano si las dos formulaciones coinciden; el marcado no permite distinguir una abreviatura intencionada de una discrepancia.",
+      "labelInName_hint_cantTell_shortcut": "Comprobar a mano si el atajo de teclado forma parte de la etiqueta. Si es solo una indicación, no hay que cambiar nada; aria-keyshortcuts permite comunicarlo a las tecnologías de apoyo.",
       "labelInName_summary_cantTell_symbolic": "{{element}}: la etiqueta visible \"{{visibleLabel}}\" (de {{labelSource}}) puede representarse como un icono o símbolo en lugar de texto literal, por lo que puede no ser necesario que aparezca en el nombre accesible{{#accessibleName}} \"{{accessibleName}}\"{{/accessibleName}} (de {{nameMechanism}}).",
       "labelInName_hint_cantTell_symbolic": "Comprobar manualmente: si el texto visible se representa como un icono o símbolo, no es un error; si se representa como palabras literales, actualizar el nombre accesible para incluirlas.",
       "labelInName_lean_why_hyphenation": "El nombre contiene las palabras de la etiqueta si se ignoran los guiones, así que el sentido de la etiqueta no cambia.",
@@ -143505,6 +143699,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_lean_caution_iconFont": "Si la fuente no se carga para un usuario, se dibuja la propia palabra y pasa a ser una etiqueta visible.",
       "labelInName_lean_why_symbol": "La etiqueta es un único símbolo o una «X», que representa un icono y no palabras que decir.",
       "labelInName_lean_caution_symbol": "Un usuario puede aun así decir el carácter («X») para llegar al control.",
+      "labelInName_lean_why_shortcut": "El nombre contiene todo lo que muestra el control salvo su atajo de teclado, que indica qué teclas pulsar y no cómo se llama el control.",
+      "labelInName_lean_caution_shortcut": "Un usuario puede aun así decir las teclas, porque las ve.",
+      "labelInName_lean_why_initial": "La letra inicia una palabra del nombre, así que probablemente la representa como símbolo o como tecla, igual que «B» en «Bold» (negrita).",
       "labelInName_lean_why_digit": "La etiqueta es un dígito, texto que diría quien usa entrada por voz, y el nombre no lo contiene.",
       "labelInName_lean_caution_digit": "Puede que el nombre escriba el número con letras, algo que algunas entradas por voz reconocen.",
       "ariaRolesValid_title": "El atributo role debe ser un rol ARIA válido y no abstracto",
@@ -143638,12 +143835,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_roleless": "Este <{{element}}> no tiene rol, así que puede que las tecnologías de apoyo no anuncien su {{attr}}; de todos modos, su propio texto le da nombre.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
       "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "Si muestra algo que los usuarios necesitan, como un icono, darle role=\"img\"; si agrupa contenido, role=\"group\"; si se puede accionar, el rol de ese control. Si no, quitar {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
       "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s da por fallido un atributo de nombre en un elemento sin rol, sea cual sea su texto.",
       "ariaProhibitedAttr_lean_why_extraWords": "La etiqueta dice algo que el texto del elemento no dice, y eso se pierde donde se ignora una etiqueta en un elemento sin rol.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Algunas combinaciones de navegador y lector de pantalla sí anuncian una etiqueta en un elemento sin rol.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "El elemento dibuja una imagen y no tiene texto, así que lo que dice su etiqueta puede no llegar a quien no la ve.",
       "ariaRequiredAttr_title": "Los roles con un estado/propiedad ARIA obligatorio deben incluirlo",
       "ariaRequiredAttr_severity_stateMissing_when": "El rol de un elemento requiere un estado o una propiedad que el elemento no tiene, o que no se pudo leer.",
       "ariaRequiredAttr_severity_stateMissing_why": "Quien usa un lector de pantalla no recibe ningún estado, o uno por defecto que puede ser erróneo, así que no puede saber, por ejemplo, si una casilla está marcada sin un esfuerzo considerable.",
@@ -145727,6 +145926,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_hint_fail_wordOrder": "Le nom accessible contient chaque mot de l’étiquette visible, mais pas ensemble ni dans cet ordre ; une personne utilisant la commande vocale les prononce comme elle les voit. Faites en sorte que le nom contienne « {{visibleLabel}} » d’un seul tenant, idéalement au début.",
       "labelInName_summary_cantTell": "{{element}} : le libellé visible « {{visibleLabel}} » (source : {{labelSource}}) ne diffère du nom accessible{{#accessibleName}} « {{accessibleName}} »{{/accessibleName}} (source : {{nameMechanism}}) que par une abréviation ou une césure.",
       "labelInName_hint_cantTell": "Vérifiez à la main si les deux formulations correspondent ; le balisage ne permet pas de distinguer une abréviation voulue d’une différence.",
+      "labelInName_hint_cantTell_shortcut": "Vérifiez à la main si le raccourci clavier fait partie de l’étiquette. S’il ne sert que d’indication, rien n’est à changer ; aria-keyshortcuts permet de le signaler aux technologies d’assistance.",
       "labelInName_summary_cantTell_symbolic": "{{element}} : le libellé visible « {{visibleLabel}} » (source : {{labelSource}}) peut s’afficher comme une icône ou un symbole plutôt que comme du texte littéral, et n’a donc pas nécessairement besoin de figurer dans le nom accessible{{#accessibleName}} « {{accessibleName}} »{{/accessibleName}} (source : {{nameMechanism}}).",
       "labelInName_hint_cantTell_symbolic": "Vérifiez manuellement : si le texte visible s’affiche comme une icône ou un symbole, il ne s’agit pas d’un défaut ; s’il s’affiche comme des mots littéraux, mettez à jour le nom accessible pour les inclure.",
       "labelInName_lean_why_hyphenation": "Le nom contient les mots du libellé une fois les traits d’union ignorés : le sens du libellé est inchangé.",
@@ -145737,6 +145937,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_lean_caution_iconFont": "Si la police ne se charge pas pour un utilisateur, le mot lui-même s’affiche et devient un libellé visible.",
       "labelInName_lean_why_symbol": "Le libellé est un symbole unique ou un « X », qui tient lieu d’icône plutôt que de mots à prononcer.",
       "labelInName_lean_caution_symbol": "Un utilisateur peut tout de même prononcer le caractère (« X ») pour atteindre le contrôle.",
+      "labelInName_lean_why_shortcut": "Le nom contient tout ce qu’affiche le contrôle, sauf son raccourci clavier, qui indique les touches à utiliser et non le nom du contrôle.",
+      "labelInName_lean_caution_shortcut": "Un utilisateur peut tout de même prononcer les touches, puisqu’il les voit.",
+      "labelInName_lean_why_initial": "La lettre commence un mot du nom : elle le représente sans doute comme symbole ou comme touche, comme « B » pour « Bold » (gras).",
       "labelInName_lean_why_digit": "Le libellé est un chiffre, un texte qu’un utilisateur de la saisie vocale prononcerait, et le nom ne le contient pas.",
       "labelInName_lean_caution_digit": "Le nom écrit peut-être le nombre en toutes lettres, ce que certaines saisies vocales reconnaissent.",
       "ariaRolesValid_title": "L’attribut role doit être un rôle ARIA valide et non abstrait",
@@ -145870,12 +146073,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_roleless": "Cet élément <{{element}}> n’a pas de rôle : les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne de toute façon un nom.",
       "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
       "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
+      "ariaProhibitedAttr_hint_controlUnknown": "Si l’élément montre quelque chose d’utile, comme une icône, donnez-lui role=\"img\" ; s’il regroupe du contenu, role=\"group\" ; s’il est utilisable, le rôle de ce contrôle. Sinon, retirez {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
       "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s fait échouer un attribut de nommage sur un élément sans rôle, quel que soit son texte.",
       "ariaProhibitedAttr_lean_why_extraWords": "Le libellé dit quelque chose que le texte de l’élément ne dit pas, ce qui est perdu là où un libellé sur un élément sans rôle est ignoré.",
       "ariaProhibitedAttr_lean_caution_extraWords": "Certaines combinaisons de navigateur et de lecteur d’écran annoncent encore un libellé sur un élément sans rôle.",
+      "ariaProhibitedAttr_lean_why_drawsImage": "L’élément dessine une image et n’a pas de texte : ce que dit son étiquette risque de ne pas parvenir à une personne qui ne la voit pas.",
       "ariaRequiredAttr_title": "Les rôles avec un état/une propriété ARIA requis doivent le porter",
       "ariaRequiredAttr_severity_stateMissing_when": "Le rôle d’un élément exige un état ou une propriété que l’élément n’a pas, ou qui n’a pas pu être lu.",
       "ariaRequiredAttr_severity_stateMissing_why": "Une personne utilisant un lecteur d’écran ne reçoit aucun état, ou une valeur par défaut qui peut être fausse : elle ne peut savoir, par exemple, si une case est cochée qu’au prix d’un effort considérable.",
@@ -147959,6 +148164,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_hint_fail_wordOrder": "アクセシブルな名前には表示ラベルのすべての語が含まれていますが、連続しておらず、同じ順序でもありません。音声入力の利用者は見えているとおりに話します。名前に「{{visibleLabel}}」をひと続きの語句として (できれば先頭に) 含めてください。",
       "labelInName_summary_cantTell": "{{element}}: 表示ラベル「{{visibleLabel}}」(取得元: {{labelSource}}) とアクセシブルな名前{{#accessibleName}}「{{accessibleName}}」{{/accessibleName}} (取得元: {{nameMechanism}}) の違いは、略語またはハイフネーションだけです。",
       "labelInName_hint_cantTell": "2 つの表現が一致しているか手作業で確認してください。意図した省略か食い違いかは、マークアップからは判断できません。",
+      "labelInName_hint_cantTell_shortcut": "キーボードショートカットがラベルの一部かどうかを手作業で確認してください。単なる案内であれば変更は不要です。aria-keyshortcuts を使うと支援技術に伝えられます。",
       "labelInName_summary_cantTell_symbolic": "{{element}}: 表示ラベル「{{visibleLabel}}」(取得元: {{labelSource}}) は、文字としてではなくアイコンや記号として表示されている可能性があります。その場合、アクセシブルな名前{{#accessibleName}}「{{accessibleName}}」{{/accessibleName}} (取得元: {{nameMechanism}}) に含める必要はありません。",
       "labelInName_hint_cantTell_symbolic": "人の目で確認してください。表示テキストがアイコンや記号として描画されているなら問題ではありません。文字として表示されているなら、その文言を含むようにアクセシブルな名前を修正してください。",
       "labelInName_lean_why_hyphenation": "ハイフンを無視すれば名前にラベルの語句が含まれるため、ラベルの意味は変わりません。",
@@ -147969,6 +148175,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "labelInName_lean_caution_iconFont": "フォントが読み込まれなかった場合は語そのものが描画され、表示ラベルになります。",
       "labelInName_lean_why_symbol": "ラベルは単一の記号または「X」で、話す言葉ではなくアイコンを表しています。",
       "labelInName_lean_caution_symbol": "利用者がその文字 (「X」) を話して操作しようとすることもあります。",
+      "labelInName_lean_why_shortcut": "名前には、キーボードショートカット以外のコントロールの表示がすべて含まれています。ショートカットは押すキーを示すもので、コントロールの名前ではありません。",
+      "labelInName_lean_caution_shortcut": "利用者が、見えているキーの表記も含めて話すことがあります。",
+      "labelInName_lean_why_initial": "この文字は名前の中の単語の先頭にあるため、「Bold」(太字) を表す「B」のように、記号または押すキーとしてその単語を表している可能性が高いです。",
       "labelInName_lean_why_digit": "ラベルは数字で、音声入力の利用者が話す文字ですが、名前には含まれていません。",
       "labelInName_lean_caution_digit": "名前が数字を語で書いている可能性があり、一部の音声入力はそれを照合します。",
       "ariaRolesValid_title": "role 属性は有効で抽象ロールでない ARIA ロールであること",
@@ -148102,12 +148311,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_summary_cantTell_roleless": "この <{{element}}> にはロールがないため、支援技術が {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になっています。",
       "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
       "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
+      "ariaProhibitedAttr_hint_controlUnknown": "アイコンなど利用者に必要なものを表示しているなら role=\"img\" を、内容をまとめているなら role=\"group\" を、操作できるならそのコントロールのロールを指定してください。いずれでもなければ {{attr}} を削除してください。",
       "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
       "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",
       "ariaProhibitedAttr_lean_caution_inContent": "ACT kb1m8s では、テキストに関係なく、ロールのない要素の名前付け属性は不合格になります。",
       "ariaProhibitedAttr_lean_why_extraWords": "ラベルには要素のテキストにない内容が含まれており、ロールのない要素のラベルが無視される環境ではそれが失われます。",
       "ariaProhibitedAttr_lean_caution_extraWords": "ブラウザーとスクリーンリーダーの組み合わせによっては、ロールのない要素のラベルも読み上げられます。",
+      "ariaProhibitedAttr_lean_why_drawsImage": "この要素は画像を描画していてテキストがないため、ラベルの内容が画像を見られない人に伝わらない可能性があります。",
       "ariaRequiredAttr_title": "必須の ARIA ステート/プロパティを持つロールには、それを指定すること",
       "ariaRequiredAttr_severity_stateMissing_when": "要素のロールが必要とする状態やプロパティを、要素が持っていないか、読み取れませんでした。",
       "ariaRequiredAttr_severity_stateMissing_why": "スクリーンリーダー利用者には状態が伝わらないか、誤っているかもしれない既定値が伝わるため、たとえばチェックボックスがチェックされているかどうかを、かなりの手間をかけなければ判断できません。",

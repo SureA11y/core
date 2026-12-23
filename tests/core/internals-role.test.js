@@ -166,9 +166,8 @@ test('aria-allowed-attr judges a custom element by the role its internals give',
 test('aria-prohibited-attr does not read a custom element with a role as roleless', () => {
   const named = '<x-plain data-role="button" aria-label="Save"></x-plain>';
   assert.equal(scanPlain(named, 'aria-prohibited-attr').outcome, 'notApplicable');
-  // With no role at all, the label is still prohibited, as before.
   assert.equal(
-    scanPlain('<x-plain aria-label="Save"></x-plain>', 'aria-prohibited-attr').outcome,
+    scanPlain('<x-plain tabindex="0" aria-label="Save"></x-plain>', 'aria-prohibited-attr').outcome,
     'fail'
   );
 });

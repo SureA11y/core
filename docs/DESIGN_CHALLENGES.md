@@ -610,3 +610,25 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 **What it leaves open:** a line under 3:1 that is the only way to tell a link may fail WCAG 1.4.11, whose Understanding page fails a 2.91:1 underline (Figure 41). No rule reports that, for an underline or a border; it needs a check of its own.
 
 **Status:** decided 2026-12-23.
+
+### An empty labelled element with no role failed with no sign it was a control, now asked about
+
+**Decision as it stood (1.20.1):** `aria-prohibited-attr` failed an `aria-label` on an element with no role and no text of its own (`<span aria-label="Loading"></span>`), as WAI-ARIA prohibits the name.
+
+**Why it was questioned:** the rule reports WCAG 4.1.2, which asks a name and role of user interface components. Of 105 such failures on 379 real pages, 11 had anything showing a control and 33 were `aria-hidden`.
+
+**Decision (2026-12-23):** fail with evidence of a control, ask otherwise, as for an `<a>` without `href`. The question leans fail where the element draws an image, whose meaning may be lost under WCAG 1.1.1. Content outside the accessibility tree is not judged, as in ACT `kb1m8s`.
+
+**What it leaves open:** an element with an explicit role that prohibits a name, such as `role="presentation"`, still fails with no text of its own, whether or not it is a control.
+
+**Status:** decided 2026-12-23.
+
+### `label-in-name` compares whole words, kept
+
+**Decision as it stands:** the label's words must be whole words of the name. "Discover It" is not in "Discover Italy", nor "29" in "November 29th".
+
+**Why it was questioned:** a name that holds the label's characters holds "the text that is presented visually", in the words of WCAG 2.5.3.
+
+**Decision (2026-12-23):** kept. ACT `2ee8b8` compares words, and fails "1" against "1a". Two readings were added: an apostrophe may split a word, as that rule's algorithm does, and the name's parenthesised text counts where the label shows it. A shortcut or a lone letter is asked about, since Understanding 2.5.3 leaves symbolic characters out of the label.
+
+**Status:** decided 2026-12-23.

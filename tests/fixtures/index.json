@@ -263,8 +263,8 @@
       "totalCases": 16,
       "caseCounts": {
         "PASS": 2,
-        "FAIL": 9,
-        "CANTTELL": 1,
+        "FAIL": 6,
+        "CANTTELL": 4,
         "OTHER": 4
       }
     },

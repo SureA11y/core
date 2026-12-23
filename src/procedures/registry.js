@@ -813,6 +813,7 @@ const PROCEDURES = {
             'HYPHENATION_DIFFERS',
             'POSSIBLE_ABBREVIATION',
             'POSSIBLE_ICON_FONT_GLYPH',
+            'POSSIBLE_KEYBOARD_SHORTCUT',
             'POSSIBLE_SYMBOLIC_CHARACTER'
           ]
         }
@@ -1088,6 +1089,7 @@ const PROCEDURES = {
             'ARIA_ATTR_PROHIBITED',
             'ARIA_ATTR_PROHIBITED_NO_HREF',
             'ARIA_ATTR_PROHIBITED_ROLELESS',
+            'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN',
             'ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW',
             'role_internals'
           ]

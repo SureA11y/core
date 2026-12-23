@@ -320,7 +320,7 @@ test('renderSarifReport: real scan end-to-end (img-alt-present) produces a well-
 test('renderSarifReport: aria-prohibited-attr mixed-tier occurrences produce both error and warning results', () => {
   const html = `<!doctype html><html><body>
     <span id="roleless_canttell" aria-label="Custom label">Visible text</span>
-    <span id="roleless_fail" aria-label="icon-only"></span>
+    <span id="roleless_fail" tabindex="0" aria-label="icon-only"></span>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: ['aria-prohibited-attr'] });
   const sarif = parse(renderSarifReport(result, {}));

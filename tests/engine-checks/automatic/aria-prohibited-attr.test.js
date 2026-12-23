@@ -93,32 +93,38 @@ test(`${RULE_ID}: pass when naming attribute is empty/whitespace`, () => {
   assertRule(result, RULE_ID, 'pass', { minOccurrences: 0, maxOccurrences: 0 });
 });
 
-test(`${RULE_ID}: fail when aria-label is on a roleless span with no content fallback`, () => {
+test(`${RULE_ID}: cantTell when aria-label is on a roleless span with no content fallback`, () => {
   const html = `<!doctype html><html><body><span id="a" aria-label="party_parrot" class="emoji-mart-emoji-custom"></span></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
   assert.ok(hasOccurrenceForId(rule, 'a'));
   assert.equal(rule.occurrences[0].data.details.attr, 'aria-label');
   assert.equal(rule.occurrences[0].data.details.role, null);
-  assert.equal(rule.occurrences[0].data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_ROLELESS');
+  assert.equal(
+    rule.occurrences[0].data.details.reasonCode,
+    'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN'
+  );
 });
 
-test(`${RULE_ID}: fail when aria-labelledby is on a roleless div with no content fallback`, () => {
+test(`${RULE_ID}: cantTell when aria-labelledby is on a roleless div with no content fallback`, () => {
   const html = `<!doctype html><html><body><span id="lbl">Label</span><div id="a" aria-labelledby="lbl"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
   assert.ok(hasOccurrenceForId(rule, 'a'));
   assert.equal(rule.occurrences[0].data.details.attr, 'aria-labelledby');
 });
 
-test(`${RULE_ID}: fail when aria-label is on a span carrying an INVALID role="" token (not a recognized ARIA role) with no content fallback, must not be silently skipped as "has a real role"`, () => {
+test(`${RULE_ID}: cantTell when aria-label is on a span carrying an INVALID role="" token (not a recognized ARIA role) with no content fallback, must not be silently skipped as "has a real role"`, () => {
   const html = `<!doctype html><html><body><span id="a" role="totally-bogus-not-a-real-role" aria-label="icon-only" class="icon-x"></span></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
   assert.ok(hasOccurrenceForId(rule, 'a'));
   assert.equal(rule.occurrences[0].data.details.attr, 'aria-label');
   assert.equal(rule.occurrences[0].data.details.role, null);
-  assert.equal(rule.occurrences[0].data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_ROLELESS');
+  assert.equal(
+    rule.occurrences[0].data.details.reasonCode,
+    'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN'
+  );
 });
 
 test(`${RULE_ID}: cantTell when aria-label is on a roleless span that already has content-derived text`, () => {
@@ -135,7 +141,7 @@ test(`${RULE_ID}: cantTell when aria-label is on a roleless span that already ha
 test(`${RULE_ID}: mixed fail + cantTell occurrences on one page preserve per-occurrence outcome tier`, () => {
   const html = `<!doctype html><html><body>
     <span id="roleless_canttell" aria-label="Custom label">Visible text</span>
-    <span id="roleless_fail" aria-label="icon-only"></span>
+    <span id="roleless_fail" tabindex="0" aria-label="icon-only"></span>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
@@ -394,12 +400,12 @@ test(`${RULE_ID}: a misspelled role is named as why the element has none`, () =>
 
 test(`${RULE_ID}: a word written for a role is answered with the ARIA role for it`, () => {
   const html = `<!doctype html><html lang="en"><body><span id="star" role="icon" aria-label="Star"></span></body></html>`;
-  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail', {
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
   const occ = rule.occurrences[0];
-  assert.strictEqual(occ.data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_ROLELESS');
+  assert.strictEqual(occ.data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN');
   assert.strictEqual(occ.i18n.hintKey, 'ariaProhibitedAttr_hint_typoMeant');
   assert.deepStrictEqual(occ.data.details.roleTypo, {
     written: 'icon',
@@ -500,3 +506,46 @@ for (const [label, body, expected, code] of [
     if (code) assert.equal(rule.occurrences[0].data.details.reasonCode, code);
   });
 }
+
+const roleless = (body) => {
+  const result = runa11yCoreOnHtml(
+    `<!doctype html><html lang="en"><head><title>t</title></head><body><main>${body}</main></body></html>`,
+    { runOnly: [RULE_ID] }
+  );
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  const occ = rule.occurrences[0];
+  return occ
+    ? [rule.outcome, occ.data.details.reasonCode, occ.lean?.toward]
+    : [rule.outcome, undefined, undefined];
+};
+
+test(`${RULE_ID}: an empty labelled element fails only where something shows it is a control`, () => {
+  const fail = ['fail', 'ARIA_ATTR_PROHIBITED_ROLELESS', undefined];
+  const ask = ['cantTell', 'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN', undefined];
+  assert.deepEqual(roleless('<span tabindex="0" aria-label="Open"></span>'), fail);
+  assert.deepEqual(roleless('<span onclick="openMenu()" aria-label="Open"></span>'), fail);
+  assert.deepEqual(roleless('<div role="buton" aria-label="Open"></div>'), fail);
+  assert.deepEqual(roleless('<span aria-label="Loading"></span>'), ask);
+  assert.deepEqual(roleless('<span tabindex="-1" aria-label="Panel"></span>'), ask);
+  assert.deepEqual(roleless('<span onclick="return false" aria-label="Open"></span>'), ask);
+});
+
+test(`${RULE_ID}: an empty labelled element that draws an image leans fail`, () => {
+  const lean = ['cantTell', 'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN', 'fail'];
+  const svg = '<svg viewBox="0 0 1 1" aria-hidden="true"><path d="M0 0h1"/></svg>';
+  assert.deepEqual(roleless(`<span aria-label="Stack of images">${svg}</span>`), lean);
+  assert.deepEqual(
+    roleless('<span style="background-image: url(star.png)" aria-label="Star"></span>'),
+    lean
+  );
+});
+
+test(`${RULE_ID}: a label on an element hidden from assistive technology is not judged`, () => {
+  const none = ['notApplicable', undefined, undefined];
+  assert.deepEqual(roleless('<div aria-hidden="true" aria-label="Slide 2">Text</div>'), none);
+  assert.deepEqual(
+    roleless('<div aria-hidden="true"><span tabindex="0" aria-label="Star"></span></div>'),
+    none
+  );
+  assert.deepEqual(roleless('<p aria-hidden="true" aria-label="Intro"></p>'), none);
+});

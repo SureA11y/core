@@ -917,3 +917,62 @@ for (const [label, body, expected] of [
     assert.strictEqual(await labelInNameOutcome(body), expected);
   });
 }
+
+const judge = (label, name) => {
+  const result = runa11yCoreOnHtml(
+    `<!doctype html><html lang="en"><head><title>t</title></head><body><main><button aria-label="${name}">${label}</button></main></body></html>`,
+    { runOnly: [RULE_ID] }
+  );
+  const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+  const occ = rule.occurrences[0];
+  return [
+    rule.outcome,
+    ...(rule.outcome === 'cantTell' ? [occ.data.details.reasonCode, occ.lean?.toward] : [])
+  ];
+};
+
+test(`${RULE_ID}: an apostrophe may split a word of the name, as in ACT 2ee8b8`, () => {
+  assert.deepStrictEqual(judge('Discourse', "Discourse's profile"), ['pass']);
+  assert.deepStrictEqual(judge('MomoDog', 'View MomoDog’s profile'), ['pass']);
+  assert.deepStrictEqual(judge("Discourse's", 'Discourse profile'), ['fail']);
+  assert.deepStrictEqual(judge('Disc', "Discourse's profile"), ['fail']);
+});
+
+test(`${RULE_ID}: parenthesised text of the name counts when the label shows it`, () => {
+  assert.deepStrictEqual(judge('Necessary 84', 'Necessary (84)'), ['pass']);
+  assert.deepStrictEqual(judge("Editor's picks 4", "Editor's picks (4)"), ['pass']);
+  assert.deepStrictEqual(judge('Necessary 85', 'Necessary (84)'), ['fail']);
+  assert.deepStrictEqual(judge('Name', 'Name (required)'), ['pass']);
+});
+
+test(`${RULE_ID}: a keyboard shortcut the name leaves out is asked about, leaning pass`, () => {
+  const asked = ['cantTell', 'POSSIBLE_KEYBOARD_SHORTCUT', 'pass'];
+  for (const label of [
+    'Search ⌘K',
+    'Search… ⌘ K',
+    'Search Ctrl K',
+    'Search Ctrl+Shift+F',
+    'Search Alt + F4',
+    'Search ⌘K Ctrl K',
+    '⌘K'
+  ])
+    assert.deepStrictEqual(judge(label, 'Search'), asked, label);
+  assert.deepStrictEqual(judge('Search ⌘K', 'Open menu'), ['fail']);
+  assert.deepStrictEqual(judge('Search option A', 'Search'), ['fail']);
+  assert.deepStrictEqual(judge('Search K', 'Search'), ['fail']);
+  assert.deepStrictEqual(judge('Search ⌘K', 'Search ⌘K'), ['pass']);
+});
+
+test(`${RULE_ID}: a lone letter that starts a word of the name leans pass; a digit still fails`, () => {
+  assert.deepStrictEqual(judge('R', 'Rectangle'), [
+    'cantTell',
+    'POSSIBLE_SYMBOLIC_CHARACTER',
+    'pass'
+  ]);
+  assert.deepStrictEqual(judge('C', 'Rectangle'), [
+    'cantTell',
+    'POSSIBLE_SYMBOLIC_CHARACTER',
+    undefined
+  ]);
+  assert.deepStrictEqual(judge('1', '1a'), ['fail']);
+});

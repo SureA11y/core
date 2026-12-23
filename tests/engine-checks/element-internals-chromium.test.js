@@ -175,7 +175,7 @@ for (const [label, storage, body, expect] of [
     label: `aria-label on a custom element: ${label}`,
     rule: 'aria-prohibited-attr',
     expect,
-    html: page('<x-card aria-label="News"></x-card>', define('x-card', storage, body))
+    html: page('<x-card tabindex="0" aria-label="News"></x-card>', define('x-card', storage, body))
   });
 }
 cases.push({
