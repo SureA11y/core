@@ -340,6 +340,31 @@ New leans arrive in minor releases, rule by rule, and a lean may be removed if m
 
 A standard's mapping routes findings by their `data.details` (`findings` in a rule-mapped standard, [`PACKS.md`](./PACKS.md)), and a lean sits outside them, so `skip-link` copies its lean's direction there as well: `data.details.lean` is `fail` or `pass`, the same as `lean.toward`, and is absent when the finding has no lean. It follows the lean: a route on it (`when: { lean: 'fail' }`) matches the findings the rule leans, and a finding that gains or loses its lean in a later release moves with it.
 
+### Questions asked once
+
+Many undecided findings can ask one question: forty links named "Read more" ask once whether they serve the same purpose. `questionGroups(result)`, from `@surea11y/core`, groups them:
+
+```js
+const { questionGroups } = require('@surea11y/core');
+
+for (const q of questionGroups(result)) {
+  console.log(q.ruleId, q.reviewGroup, `${q.occurrences.length} element(s)`);
+}
+```
+
+Each group is `{ ruleId, reasonCode, reviewGroup, occurrences, frame? }`, in the result's order. Every undecided finding is in exactly one group, and the result itself is not changed. Findings share a group when their rule, reason code and lean are the same, and:
+
+| Rule                             | They share                                      |
+| -------------------------------- | ----------------------------------------------- |
+| `css-focus-indicator-suppressed` | the style rules that remove the outline         |
+| `duplicate-id`                   | the id                                          |
+| `identical-links-same-purpose`   | the link name                                   |
+| `img-alt-decorative`             | the image (`sameImageGroup`)                    |
+| `landmark-unique`                | the role and the name                           |
+| `link-in-text-block`             | the color of the link and of the text around it |
+
+Any other finding is a group of its own. One answer usually fits a whole group, not always: an icon can decorate one place and carry meaning in another. So let a reader open a group and answer one element apart. A scan of several frames is grouped frame by frame.
+
 ### How to check
 
 A `cantTell` hands a question to a person. `howToCheck` tells them how to answer it: `steps`, a few actions in order, starting from the element the finding names ("Tab to the element.", "Watch whether the focus indicator stays on it."), then `passWhen` and `failWhen`, what they see if it passes and if it fails, naming the criterion it fails. Core has these for each reason code of every core rule that can report `cantTell`, kept with the procedures for assessing each criterion by hand (`src/procedures`, published as the review dictionaries, `@surea11y/core/review/<locale>`), and each `cantTell`-tier occurrence gets its code's entry, in the scan's locale. A variant's finding (`variantOf`) gets its base rule's where it has none of its own. A pack rule may write them too, in English, and its pack's dictionaries may translate them ([`PACKS.md`](./PACKS.md#3-write-its-rules)); its findings get them when the packs are known, as `runDomRulesInPage` with `engineOptions.packs` and `addHowToCheck(result, { packs })` know them. It is absent on a decided occurrence, on a custom rule's finding, on an override's (a custom or pack rule in `overriddenBuiltinIds`), and on a pack rule's that writes none.

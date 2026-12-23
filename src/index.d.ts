@@ -1326,6 +1326,30 @@ export function leaningFailures(
   options?: { wcagOnly?: boolean }
 ): LeaningFailure[];
 
+/** Undecided findings that ask one question. */
+export interface QuestionGroup {
+  ruleId: string;
+  /** Their reason code, or 'DEFAULT'. */
+  reasonCode: string;
+  /** Which way they all lean, as reviewGroupOf reads it. */
+  reviewGroup: ReviewGroup;
+  /** The findings, in the result's order: one or more. */
+  occurrences: Occurrence[];
+  /** For findings inside a frame of a cross-frame result: the frame's path (FramePosition.path). */
+  frame?: string[];
+}
+
+/**
+ * A result's undecided findings, grouped by the question they ask: the links
+ * that share a name, the copies of one image. Every undecided finding is in
+ * exactly one group, alone where its rule asks about each element. A
+ * cross-frame result is grouped frame by frame. Throws a TypeError for
+ * anything else. See docs/OUTPUT_SCHEMA.md, "Questions asked once".
+ */
+export function questionGroups(
+  result: ScanResult | CompactScanResult | CrossFrameResult | BindingFramesResult
+): QuestionGroup[];
+
 // ---- Scanning ----
 
 /**

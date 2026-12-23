@@ -456,7 +456,7 @@ test(
     fs.writeFileSync(
       file,
       [
-        "import { runDomRulesInPage, runa11yCoreAcrossFrames, flattenCrossFrameResult, addHowToCheck, HOOK_REASON_CODES, occurrenceOutcome, reviewGroupOf, leaningFailures, getAnnouncements } from '@surea11y/core';",
+        "import { runDomRulesInPage, runa11yCoreAcrossFrames, flattenCrossFrameResult, addHowToCheck, HOOK_REASON_CODES, occurrenceOutcome, reviewGroupOf, leaningFailures, questionGroups, getAnnouncements } from '@surea11y/core';",
         "import { renderSarifReport } from '@surea11y/core/sarif';",
         "import { renderJunitReport } from '@surea11y/core/junit';",
         "import { renderHtmlReport } from '@surea11y/core/report';",
@@ -509,6 +509,7 @@ test(
         'const freshLeans: number | undefined = matchBaseline(result, leanEntries, { leanFail: true }).leanFail?.newCount;',
         "const leans: Array<'fail' | 'cantTell' | 'pass' | null> = leaningFailures(result, { wcagOnly: true }).map((l) => occurrenceOutcome(result.checksResults[0], l.occurrence));",
         "const gated: string = renderJunitReport(result, { leanFailAs: 'failure', leanFailWcagOnly: true }) + renderSarifReport(result, { leanFailAs: 'error', leanFailWcagOnly: true });",
+        "const asked: Array<'leanFail' | 'leanPass' | 'open'> = questionGroups(result).filter((q) => q.occurrences.length > 1 && !q.frame).map((q) => q.reviewGroup);",
         'const migrated: string[] = migrateBaselineEntries({ entries }, result).concat(migrateBaselineEntries(entries)).map((e) => e.reasonCode);',
         "const level: 'A' | 'AA' | 'AAA' | undefined = wcagCriterion('1.4.3', '2.2')?.level;",
         "const tags: string[] = wcagTags('2.1', ['A', 'AA']).concat(WCAG_CRITERIA.map((c) => c.tag));",

@@ -324,6 +324,10 @@ test(`${RULE_ID}: copies of the same image are counted, each still reported`, ()
     [1, true], // c1: a canvas is never the same as another
     [1, true] // c2
   ]);
+  assert.deepEqual(
+    details.map((d) => d.sameImageGroup),
+    [1, 1, undefined, 2, 2, undefined, undefined, undefined]
+  );
 });
 
 test(`${RULE_ID}: lazy-load placeholders and differently drawn svgs are not the same image`, () => {

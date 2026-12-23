@@ -53,6 +53,8 @@
  *     `data-srcset`.
  *   - `sameImageFirst`: true on the first of them in document order, so a
  *     reader can review one copy and count the rest.
+ *   - `sameImageGroup`: on the findings of an image shown more than once, a
+ *     number they share, from 1 in document order; absent for the others.
  *   - `reasonCode`: `IMAGE_ONLY_CONTROL_CONTENT` when the image is the
  *     only content of a link or button (no text and no other image in it):
  *     the control then has no name from it, whether or not it decorates,
@@ -80,7 +82,7 @@
  *   element is in core's other rules: a finding's identity is its
  *   element's markup (API_STABILITY.md, Finding identity), each copy has
  *   its own location to review, and the same icon can be decorative in
- *   one place and the only content of a control in another. The two
+ *   one place and the only content of a control in another. The
  *   `sameImage*` details let a report fold the copies instead.
  */
 
@@ -736,18 +738,23 @@ function runInPage(ctx) {
   for (const r of reported) if (r.key) countByKey.set(r.key, (countByKey.get(r.key) || 0) + 1);
 
   const occurrences = [];
-  const seenKeys = new Set();
+  // Each key seen, with its group's number: 0 for an image shown once.
+  const seenKeys = new Map();
+  let groupCount = 0;
   for (const { el, tag, excludedBy, key, controlContent } of reported) {
     const msg = messageFor(el, tag, excludedBy) || { detail: { excludedBy } };
+    const first = !key || !seenKeys.has(key);
+    if (key && first) seenKeys.set(key, countByKey.get(key) > 1 ? ++groupCount : 0);
+    const group = key ? seenKeys.get(key) : 0;
     const details = {
       reasonCode: controlContent ? 'IMAGE_ONLY_CONTROL_CONTENT' : 'EXCLUDED_ELEMENT_REVIEW',
       element: tag,
       sameImageCount: key ? countByKey.get(key) : 1,
-      sameImageFirst: !key || !seenKeys.has(key),
+      sameImageFirst: first,
+      ...(group ? { sameImageGroup: group } : {}),
       ...(controlContent ? { controlContent } : {}),
       ...msg.detail
     };
-    if (key) seenKeys.add(key);
 
     const lean = leanFor(el, tag, controlContent);
     const baseOccurrence = {
