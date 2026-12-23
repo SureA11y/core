@@ -270,17 +270,6 @@ function runInPage(ctx) {
   ]);
   const ACTIVABLE_SELECTOR = 'a[href], area[href], button, input, summary';
   const CLICKING_INPUT_TYPES = new Set(['button', 'submit', 'reset', 'image', 'checkbox', 'radio']);
-  // Statements that do nothing, written without spaces.
-  const NO_OP_STATEMENTS = new Set([
-    'return',
-    'returnfalse',
-    'return(false)',
-    'void0',
-    'void(0)',
-    'returnvoid0',
-    'returnvoid(0)',
-    'event.preventDefault()'
-  ]);
   const MAX_SUBTREE = 20000;
 
   function trim(v) {
@@ -310,18 +299,6 @@ function runInPage(ctx) {
   // listener the hook saw on it.
   function hasOwnKeyHandler(el) {
     return hasKeyAttr(el) || listenerInfo(el, KEY_TYPES).listens;
-  }
-
-  // A handler made only of statements that do nothing, such as
-  // onclick="return false", offers no function to operate. Spaces don't
-  // matter, and a label before a statement does nothing: in
-  // onclick="javascript:void(0)", "javascript:" is one.
-  function isNoOp(code) {
-    const parts = code
-      .split(';')
-      .map((p) => p.replace(/^\s*(?:[A-Za-z_$][\w$]*\s*:(?!:)\s*)+/, '').replace(/\s+/g, ''))
-      .filter(Boolean);
-    return parts.length > 0 && parts.every((p) => NO_OP_STATEMENTS.has(p));
   }
 
   function isAriaDisabled(el) {
@@ -619,7 +596,7 @@ function runInPage(ctx) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
     const onclick = trim(dom.getAttribute(el, 'onclick'));
     const clickInfo = listenerInfo(el, ['click']);
-    if (!clickInfo.listens && (!onclick || isNoOp(onclick))) continue;
+    if (!clickInfo.listens && (!onclick || helpers.isNoOpHandler(onclick))) continue;
     const tag = tagOf(el);
     if (tag === 'html' || tag === 'body') continue;
     if (isNativeControl(el)) continue;

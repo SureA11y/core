@@ -1086,6 +1086,7 @@ const PROCEDURES = {
         variants: {
           'aria-prohibited-attr': [
             'ARIA_ATTR_PROHIBITED',
+            'ARIA_ATTR_PROHIBITED_NO_HREF',
             'ARIA_ATTR_PROHIBITED_ROLELESS',
             'ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW',
             'role_internals'

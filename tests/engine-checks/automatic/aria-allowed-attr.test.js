@@ -284,10 +284,10 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-allowed-attr-all-scenari
   const fixtureHtml = fs.readFileSync(fixturePath, 'utf8');
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
 
-  // 17 fail occurrences (case_04 carries two) + 2 cantTell (case_14 and
+  // 18 fail occurrences (case_04 carries two) + 2 cantTell (case_14 and
   // case_34, deprecated-but-allowed attrs, on a role and on an element with
-  // no role) => resolves to fail overall, 19 occurrences.
-  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 19, maxOccurrences: 19 });
+  // no role) => resolves to fail overall, 20 occurrences.
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 20, maxOccurrences: 20 });
 
   const outcomeForId = (id) =>
     (rule.occurrences || []).find(
@@ -308,6 +308,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-allowed-attr-all-scenari
     'aaa_case_22',
     'aaa_case_23',
     'aaa_case_24',
+    'aaa_case_28',
     'aaa_case_30',
     'aaa_case_32',
     'aaa_case_36'
@@ -336,8 +337,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-allowed-attr-all-scenari
     'aaa_case_27',
     'aaa_case_29',
     'aaa_case_31',
-    'aaa_case_33',
-    'aaa_case_28'
+    'aaa_case_33'
   ];
 
   for (const id of expectedFailIds) {
@@ -383,7 +383,6 @@ test(`${RULE_ID}: an attribute the implicit role supports passes`, () => {
 
 test(`${RULE_ID}: elements whose implicit role depends on context stay out of scope`, () => {
   for (const markup of [
-    `<a aria-sort="ascending">x</a>`,
     `<table><tr><th aria-pressed="true">x</th></tr></table>`,
     `<section aria-checked="true">x</section>`,
     `<ul><li aria-checked="true">x</li></ul>`
@@ -396,12 +395,8 @@ test(`${RULE_ID}: elements whose implicit role depends on context stay out of sc
 });
 
 test(`${RULE_ID}: an element whose role is context-dependent is skipped`, () => {
-  // <a> without href has no fixed role, and a <th> is a column or a row
-  // header by its place in the table, so neither is guessed at.
-  for (const body of [
-    '<a aria-checked="true">x</a>',
-    '<table><tr><th aria-checked="true">x</th></tr></table>'
-  ]) {
+  // A <th> is a column or a row header by its place in the table.
+  for (const body of ['<table><tr><th aria-checked="true">x</th></tr></table>']) {
     const html = `<!doctype html><html><body>${body}</body></html>`;
     const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
     assertRule(result, RULE_ID, 'notApplicable', { minOccurrences: 0, maxOccurrences: 0 });
@@ -807,3 +802,20 @@ test(`${RULE_ID}: a page with only deprecated attributes is minor`, () => {
   assert.equal(rule.occurrences[0].severity, 'minor');
   assert.equal(rule.severity, 'minor');
 });
+
+for (const [label, body, expected] of [
+  ['an <a> without href', '<a aria-expanded="false">Menu</a>', 'cantTell'],
+  ['an <a> without href, a global attribute', '<a aria-describedby="x">Menu</a>', 'notApplicable'],
+  ['an <a> with href', '<a href="/" aria-expanded="false">Menu</a>', 'pass'],
+  [
+    'an SVG <a> with xlink:href',
+    '<svg><a xlink:href="/" aria-expanded="false"><text>Menu</text></a></svg>',
+    'notApplicable'
+  ]
+]) {
+  test(`${RULE_ID}: a state on ${label}: ${expected}`, () => {
+    const html = `<!doctype html><html lang="en"><body><main>${body}</main></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    assert.equal(result.checksResults.find((r) => r.ruleId === RULE_ID).outcome, expected);
+  });
+}

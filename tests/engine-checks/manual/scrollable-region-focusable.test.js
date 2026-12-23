@@ -163,3 +163,21 @@ test(`${RULE_ID}: overflow through var() or overlay is read as Chromium reads it
     assert.ok(hasOccurrenceForId(rule, 'box'), style);
   }
 });
+
+for (const [label, body, expected] of [
+  ['a code block', '<pre><code style="display:block;overflow:auto">x</code></pre>', 'cantTell'],
+  ['a figure', '<figure style="overflow:auto">x</figure>', 'cantTell'],
+  ['a custom element', '<x-panel style="display:block;overflow:auto">x</x-panel>', 'cantTell'],
+  ['an inline box', '<span style="overflow:auto">x</span>', 'notApplicable'],
+  [
+    'a select',
+    '<select size="4" style="overflow:auto"><option>x</option></select>',
+    'notApplicable'
+  ]
+]) {
+  test(`${RULE_ID}: overflow on ${label}: ${expected}`, () => {
+    const html = `<!doctype html><html lang="en"><body style="overflow:auto"><main>${body}</main></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    assert.equal(result.checksResults.find((r) => r.ruleId === RULE_ID).outcome, expected);
+  });
+}

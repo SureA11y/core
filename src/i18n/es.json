@@ -889,6 +889,8 @@
   "ariaProhibitedAttr_hint_fail_roleDescription": "Dar al elemento el rol que la descripción concreta, o quitar el atributo.",
   "ariaProhibitedAttr_summary_fail_roleDescription_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y su {{attr}} no describe nada y la tecnología de asistencia lo ignora.",
   "ariaProhibitedAttr_summary_cantTell_roleless": "Este <{{element}}> no tiene rol, así que puede que las tecnologías de apoyo no anuncien su {{attr}}; de todos modos, su propio texto le da nombre.",
+  "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
+  "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
   "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
   "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
   "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",

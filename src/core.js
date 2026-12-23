@@ -19926,6 +19926,29 @@ const createDomHelpers = (function createDomHelpers(opts) {
     return text ? out + ' "' + cut(text) + '"' : out;
   }
 
+  // Statements that do nothing, written without spaces.
+  const NO_OP_STATEMENTS = new Set([
+    'return',
+    'returnfalse',
+    'return(false)',
+    'void0',
+    'void(0)',
+    'returnvoid0',
+    'returnvoid(0)',
+    'event.preventDefault()'
+  ]);
+  // A handler made only of statements that do nothing, such as
+  // onclick="return false", offers no function to operate. Spaces don't
+  // matter, and a label before a statement does nothing: in
+  // onclick="javascript:void(0)", "javascript:" is one.
+  function isNoOpHandler(code) {
+    const parts = code
+      .split(';')
+      .map((p) => p.replace(/^\s*(?:[A-Za-z_$][\w$]*\s*:(?!:)\s*)+/, '').replace(/\s+/g, ''))
+      .filter(Boolean);
+    return parts.length > 0 && parts.every((p) => NO_OP_STATEMENTS.has(p));
+  }
+
   // Whether a custom element may have a role no script can read: its
   // internals are private, or its class is not defined yet.
   function mayHaveUnreadRole(el) {
@@ -27526,6 +27549,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     getInternalsStateInfo,
     internalsQuestion,
     mayHaveUnreadRole,
+    isNoOpHandler,
     hiddenNameText,
     hiddenNameTextHint,
     nameCause,
@@ -49861,6 +49885,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Geben Sie dem Element die Rolle, die die Beschreibung verfeinert, oder entfernen Sie das Attribut.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und sein {{attr}} beschreibt nichts und wird von assistiven Technologien ignoriert.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "Dieses <{{element}}> hat keine Rolle, daher geben assistive Technologien sein {{attr}} möglicherweise nicht aus; sein eigener Text gibt ihm ohnehin einen Namen.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
+      "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
       "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",
@@ -52108,6 +52134,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Give the element the role the description refines, or remove the attribute.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and its {{attr}} describes nothing and assistive technology ignores it.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "This <{{element}}> has no role, so assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
+      "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
@@ -54355,6 +54383,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Dar al elemento el rol que la descripción concreta, o quitar el atributo.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y su {{attr}} no describe nada y la tecnología de asistencia lo ignora.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "Este <{{element}}> no tiene rol, así que puede que las tecnologías de apoyo no anuncien su {{attr}}; de todos modos, su propio texto le da nombre.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
+      "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
       "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",
@@ -56602,6 +56632,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Donnez à l’élément le rôle que la description précise, ou retirez l’attribut.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et son {{attr}} ne décrit rien et les technologies d’assistance l’ignorent.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "Cet élément <{{element}}> n’a pas de rôle : les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne de toute façon un nom.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
+      "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
       "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
@@ -58849,6 +58881,8 @@ const RUNTIME_CATALOG = {
       "ariaProhibitedAttr_hint_fail_roleDescription": "説明の対象となるロールを要素に指定するか、属性を削除してください。",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、その {{attr}} は何も説明せず、支援技術に無視されます。",
       "ariaProhibitedAttr_summary_cantTell_roleless": "この <{{element}}> にはロールがないため、支援技術が {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になっています。",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
+      "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
       "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
       "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",
@@ -77087,8 +77121,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const cellRole = ariaHelpers.getTableCellRole(el);
       return cellRole ? { role: cellRole } : { roleless: true };
     }
-    if (tag === 'a' || tag === 'area')
-      return dom.hasAttribute(el, 'href') ? { role: 'link' } : null;
+    if (tag === 'a') {
+      if (dom.hasAttribute(el, 'href')) return { role: 'link' };
+      // An SVG <a> may take its link from xlink:href.
+      return dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml' ? { roleless: true } : null;
+    }
+    if (tag === 'area') return dom.hasAttribute(el, 'href') ? { role: 'link' } : null;
     if (tag === 'img') {
       const alt = dom.getAttribute(el, 'alt');
       const named = ['aria-label', 'aria-labelledby', 'title'].some(
@@ -80257,6 +80295,28 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     'treeitem'
   ]);
 
+  // Whether el is an <a> of HTML without href: no link, and no role.
+  function isAnchorWithoutHref(el, tag) {
+    return (
+      tag === 'a' &&
+      !dom.hasAttribute(el, 'href') &&
+      dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml'
+    );
+  }
+
+  // Whether something shows that el is a control: a click handler that does
+  // something, inline or seen by the listener hook, or a place in the tab
+  // order.
+  let clickListeners = null;
+  function looksOperable(el) {
+    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
+    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
+    const tabindex = helpers.parseHtmlInteger(dom.getAttribute(el, 'tabindex'));
+    if (tabindex !== null && tabindex >= 0) return true;
+    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
+    return clickListeners.has(el);
+  }
+
   const getComposedParent =
     helpers && typeof helpers.composedParent === 'function'
       ? helpers.composedParent
@@ -80336,7 +80396,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const implicitRole = Object.prototype.hasOwnProperty.call(IMPLICIT_NAME_PROHIBITED_ROLES, tag)
       ? IMPLICIT_NAME_PROHIBITED_ROLES[tag]
       : '';
-    if (!implicitRole && !ROLELESS_NATIVE_TAGS.has(tag) && !isRolelessCustomElementTag(tag))
+    const bareAnchor = isAnchorWithoutHref(el, tag);
+    if (
+      !implicitRole &&
+      !bareAnchor &&
+      !ROLELESS_NATIVE_TAGS.has(tag) &&
+      !isRolelessCustomElementTag(tag)
+    )
       continue;
     const explicitRole = ariaHelpers.getExplicitRole(el);
     if (explicitRole && ariaHelpers.isValidConcreteRole(explicitRole)) continue; // has a real, recognized role: Tier 1's concern (if in ROLES_PROHIBITING_NAME) or a role this rule has no opinion on. An INVALID role token (e.g. a typo) is ignored per spec, same as no role attribute at all, and must still fall through to this branch.
@@ -80543,6 +80609,32 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             }
           })
         );
+      } else if (bareAnchor && !typo && !looksOperable(el)) {
+        cantTellOccurrences.push(
+          helpers.reportOccurrence(el, {
+            occurrenceOutcome: 'cantTell',
+            summary: `This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its ${attr}. Whether it is a control could not be told.`,
+            hint: `If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove ${attr}.`,
+            i18n: {
+              summaryKey: 'ariaProhibitedAttr_summary_cantTell_noHref',
+              hintKey: 'ariaProhibitedAttr_hint_noHref',
+              params: { attr }
+            },
+            uncertainty: {
+              code: 'judgement-required',
+              needed: 'Whether a user can operate the element.',
+              evidence: { attribute: attr, element: tag, role: null }
+            },
+            data: {
+              details: {
+                reasonCode: 'ARIA_ATTR_PROHIBITED_NO_HREF',
+                attr,
+                role: null,
+                element: tag
+              }
+            }
+          })
+        );
       } else if (!typo && helpers.mayHaveUnreadRole(el)) {
         cantTellOccurrences.push(
           helpers.reportOccurrence(el, {
@@ -80559,7 +80651,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               : `This <${tag}> has no role and no other source of a name, so assistive technology may not announce its ${attr}.`,
             hint: typoHint
               ? typoHint(attr)
-              : 'Give it a role that can be named, such as role="img" or role="button", or remove the attribute if it does nothing without one.',
+              : bareAnchor
+                ? `If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove ${attr}.`
+                : 'Give it a role that can be named, such as role="img" or role="button", or remove the attribute if it does nothing without one.',
             i18n: {
               summaryKey: typo
                 ? 'ariaProhibitedAttr_summary_fail_roleless_typo'
@@ -80568,7 +80662,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
                 ? typo.suggestion
                   ? 'ariaProhibitedAttr_hint_typoNear'
                   : 'ariaProhibitedAttr_hint_typoMeant'
-                : 'ariaProhibitedAttr_hint_fail_roleless',
+                : bareAnchor
+                  ? 'ariaProhibitedAttr_hint_noHref'
+                  : 'ariaProhibitedAttr_hint_fail_roleless',
               params: { attr, element: tag, ...typoParams }
             },
             data: {
@@ -86449,17 +86545,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   ]);
   const ACTIVABLE_SELECTOR = 'a[href], area[href], button, input, summary';
   const CLICKING_INPUT_TYPES = new Set(['button', 'submit', 'reset', 'image', 'checkbox', 'radio']);
-  // Statements that do nothing, written without spaces.
-  const NO_OP_STATEMENTS = new Set([
-    'return',
-    'returnfalse',
-    'return(false)',
-    'void0',
-    'void(0)',
-    'returnvoid0',
-    'returnvoid(0)',
-    'event.preventDefault()'
-  ]);
   const MAX_SUBTREE = 20000;
 
   function trim(v) {
@@ -86489,18 +86574,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // listener the hook saw on it.
   function hasOwnKeyHandler(el) {
     return hasKeyAttr(el) || listenerInfo(el, KEY_TYPES).listens;
-  }
-
-  // A handler made only of statements that do nothing, such as
-  // onclick="return false", offers no function to operate. Spaces don't
-  // matter, and a label before a statement does nothing: in
-  // onclick="javascript:void(0)", "javascript:" is one.
-  function isNoOp(code) {
-    const parts = code
-      .split(';')
-      .map((p) => p.replace(/^\s*(?:[A-Za-z_$][\w$]*\s*:(?!:)\s*)+/, '').replace(/\s+/g, ''))
-      .filter(Boolean);
-    return parts.length > 0 && parts.every((p) => NO_OP_STATEMENTS.has(p));
   }
 
   function isAriaDisabled(el) {
@@ -86798,7 +86871,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
     const onclick = trim(dom.getAttribute(el, 'onclick'));
     const clickInfo = listenerInfo(el, ['click']);
-    if (!clickInfo.listens && (!onclick || isNoOp(onclick))) continue;
+    if (!clickInfo.listens && (!onclick || helpers.isNoOpHandler(onclick))) continue;
     const tag = tagOf(el);
     if (tag === 'html' || tag === 'body') continue;
     if (isNativeControl(el)) continue;
@@ -124277,8 +124350,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return false;
   }
 
-  const CANDIDATE_SELECTOR =
-    'div, section, article, aside, main, nav, pre, table, blockquote, ul, ol, textarea';
+  // Every element but the page's own and what scrolls by itself (header).
+  const CANDIDATE_SELECTOR = '*:not(html, head, body, select, iframe)';
   const nodes = helpers.queryAllSmart
     ? helpers.queryAllSmart(CANDIDATE_SELECTOR)
     : helpers.queryAll(CANDIDATE_SELECTOR);
@@ -124337,6 +124410,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
     const cs = safeComputedStyle(el);
     if (!isScrollableOverflow(cs)) continue;
+    // Overflow does nothing on an inline box, nor where there is no box.
+    if (/^(inline|contents|none)$/.test(String(cs.display || ''))) continue;
     // A disabled field need not be operable.
     try {
       if (dom.matches(el, 'textarea:disabled')) continue;
@@ -139287,6 +139362,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Geben Sie dem Element die Rolle, die die Beschreibung verfeinert, oder entfernen Sie das Attribut.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und sein {{attr}} beschreibt nichts und wird von assistiven Technologien ignoriert.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "Dieses <{{element}}> hat keine Rolle, daher geben assistive Technologien sein {{attr}} möglicherweise nicht aus; sein eigener Text gibt ihm ohnehin einen Namen.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "Dieses <a> hat kein href, also keine Rolle, und keinen eigenen Text: Assistive Technologien geben sein {{attr}} möglicherweise nicht aus. Ob es ein Bedienelement ist, ließ sich nicht feststellen.",
+      "ariaProhibitedAttr_hint_noHref": "Ist es ein Link, geben Sie ihm ein href; führt es ein Skript aus, verwenden Sie ein <button>. Tut es nichts, entfernen Sie {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Prüfen Sie, ob dieser Text das Element bereits gut beschriftet. Wenn ja, kann das Attribut entfallen; wenn nicht, geben Sie dem Element eine Rolle, die einen Namen haben kann, etwa role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Die Rolle \"{{written}}\" dieses <{{element}}> ist keine ARIA-Rolle, daher hat es keine, und assistive Technologien kündigen sein {{attr}} möglicherweise nicht an; sein eigener Text gibt ihm trotzdem einen Namen.",
       "ariaProhibitedAttr_lean_why_inContent": "Der eigene Text des Elements sagt bereits, was seine Beschriftung sagt, sodass nichts verloren geht, wenn die Beschriftung ignoriert wird.",
@@ -141534,6 +141611,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Give the element the role the description refines, or remove the attribute.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and its {{attr}} describes nothing and assistive technology ignores it.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "This <{{element}}> has no role, so assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
+      "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
       "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
@@ -143781,6 +143860,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Dar al elemento el rol que la descripción concreta, o quitar el atributo.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y su {{attr}} no describe nada y la tecnología de asistencia lo ignora.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "Este <{{element}}> no tiene rol, así que puede que las tecnologías de apoyo no anuncien su {{attr}}; de todos modos, su propio texto le da nombre.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "Este <a> no tiene href, así que no tiene rol, ni texto propio: puede que las tecnologías de apoyo no anuncien su {{attr}}. No se pudo saber si es un control.",
+      "ariaProhibitedAttr_hint_noHref": "Si es un enlace, darle un href; si ejecuta un script, usar un <button>. Si no hace nada, quitar {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Comprobar si ese texto ya etiqueta bien el elemento. Si es así, se puede quitar el atributo; si no, darle al elemento un rol que admita nombre, como role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "El rol \"{{written}}\" de este <{{element}}> no es un rol ARIA, así que no tiene ninguno, y la tecnología de asistencia puede no anunciar su {{attr}}; su propio texto le da un nombre de todos modos.",
       "ariaProhibitedAttr_lean_why_inContent": "El propio texto del elemento ya dice lo que dice su etiqueta, así que no se pierde nada si se ignora la etiqueta.",
@@ -146028,6 +146109,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_hint_fail_roleDescription": "Donnez à l’élément le rôle que la description précise, ou retirez l’attribut.",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et son {{attr}} ne décrit rien et les technologies d’assistance l’ignorent.",
       "ariaProhibitedAttr_summary_cantTell_roleless": "Cet élément <{{element}}> n’a pas de rôle : les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne de toute façon un nom.",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "Cet élément <a> n’a pas de href, donc pas de rôle, ni de texte propre : les technologies d’assistance risquent de ne pas annoncer son {{attr}}. On n’a pas pu savoir s’il s’agit d’un contrôle.",
+      "ariaProhibitedAttr_hint_noHref": "S’il s’agit d’un lien, donnez-lui un href ; s’il exécute un script, utilisez un <button>. S’il ne fait rien, retirez {{attr}}.",
       "ariaProhibitedAttr_hint_cantTell_roleless": "Vérifiez si ce texte étiquette déjà bien l’élément. Si oui, l’attribut peut être retiré ; sinon, donnez à l’élément un rôle qui peut être nommé, comme role=\"img\".",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "Le rôle \"{{written}}\" de cet élément <{{element}}> n’est pas un rôle ARIA, il n’en a donc aucun, et les technologies d’assistance risquent de ne pas annoncer son {{attr}} ; son propre texte lui donne quand même un nom.",
       "ariaProhibitedAttr_lean_why_inContent": "Le texte propre de l’élément dit déjà ce que dit son libellé : rien n’est perdu si le libellé est ignoré.",
@@ -148275,6 +148358,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "ariaProhibitedAttr_hint_fail_roleDescription": "説明の対象となるロールを要素に指定するか、属性を削除してください。",
       "ariaProhibitedAttr_summary_fail_roleDescription_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、その {{attr}} は何も説明せず、支援技術に無視されます。",
       "ariaProhibitedAttr_summary_cantTell_roleless": "この <{{element}}> にはロールがないため、支援技術が {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になっています。",
+      "ariaProhibitedAttr_summary_cantTell_noHref": "この <a> には href がないためロールがなく、要素自身のテキストもないため、支援技術が {{attr}} を読み上げない可能性があります。コントロールかどうかは判断できませんでした。",
+      "ariaProhibitedAttr_hint_noHref": "リンクであれば href を指定し、スクリプトを実行するのであれば <button> を使ってください。何もしないのであれば、{{attr}} を削除してください。",
       "ariaProhibitedAttr_hint_cantTell_roleless": "そのテキストが要素を十分に表しているか確認してください。表していれば属性は不要です。そうでなければ、role=\"img\" のように名前を付けられるロールを要素に与えてください。",
       "ariaProhibitedAttr_summary_cantTell_roleless_typo": "この <{{element}}> の role \"{{written}}\" は ARIA ロールではないためロールがなく、支援技術はその {{attr}} を読み上げない可能性があります。ただし、要素自身のテキストが名前になります。",
       "ariaProhibitedAttr_lean_why_inContent": "要素自身のテキストがすでにラベルと同じ内容を伝えているため、ラベルが無視されても失われるものはありません。",
@@ -169777,6 +169862,29 @@ const createDomHelpers = (function createDomHelpers(opts) {
     return text ? out + ' "' + cut(text) + '"' : out;
   }
 
+  // Statements that do nothing, written without spaces.
+  const NO_OP_STATEMENTS = new Set([
+    'return',
+    'returnfalse',
+    'return(false)',
+    'void0',
+    'void(0)',
+    'returnvoid0',
+    'returnvoid(0)',
+    'event.preventDefault()'
+  ]);
+  // A handler made only of statements that do nothing, such as
+  // onclick="return false", offers no function to operate. Spaces don't
+  // matter, and a label before a statement does nothing: in
+  // onclick="javascript:void(0)", "javascript:" is one.
+  function isNoOpHandler(code) {
+    const parts = code
+      .split(';')
+      .map((p) => p.replace(/^\s*(?:[A-Za-z_$][\w$]*\s*:(?!:)\s*)+/, '').replace(/\s+/g, ''))
+      .filter(Boolean);
+    return parts.length > 0 && parts.every((p) => NO_OP_STATEMENTS.has(p));
+  }
+
   // Whether a custom element may have a role no script can read: its
   // internals are private, or its class is not defined yet.
   function mayHaveUnreadRole(el) {
@@ -177377,6 +177485,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
     getInternalsStateInfo,
     internalsQuestion,
     mayHaveUnreadRole,
+    isNoOpHandler,
     hiddenNameText,
     hiddenNameTextHint,
     nameCause,

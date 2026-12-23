@@ -446,3 +446,57 @@ test(`${RULE_ID}: a text-level tag is judged by its implicit role, which the mes
   assert.strictEqual(byId('e').occurrenceOutcome, 'cantTell');
   assert.strictEqual(byId('e').data.details.role, 'emphasis');
 });
+
+for (const [label, body, expected, code] of [
+  [
+    'an <a> without href that a click runs',
+    '<a onclick="openMenu()" aria-label="Menu"></a>',
+    'fail',
+    'ARIA_ATTR_PROHIBITED_ROLELESS'
+  ],
+  [
+    'an <a> without href in the tab order',
+    '<a tabindex="0" aria-label="Menu"></a>',
+    'fail',
+    'ARIA_ATTR_PROHIBITED_ROLELESS'
+  ],
+  [
+    'an <a> without href that nothing shows to be a control',
+    '<a aria-label="Menu"></a>',
+    'cantTell',
+    'ARIA_ATTR_PROHIBITED_NO_HREF'
+  ],
+  [
+    'an <a> without href whose handler does nothing',
+    '<a onclick="return false" tabindex="-1" aria-label="Menu"></a>',
+    'cantTell',
+    'ARIA_ATTR_PROHIBITED_NO_HREF'
+  ],
+  [
+    'an <a> without href that has text',
+    '<a onclick="openMenu()" aria-label="Show more products">Show more</a>',
+    'cantTell',
+    'ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW'
+  ],
+  ['an <a> with href', '<a href="/" aria-label="Home"></a>', 'notApplicable'],
+  ['an <a> with a role', '<a role="button" aria-label="Menu"></a>', 'notApplicable'],
+  [
+    'an SVG <a> with xlink:href',
+    '<svg><a xlink:href="/" aria-label="Home"></a></svg>',
+    'notApplicable'
+  ],
+  [
+    'a <label> of a field',
+    '<label for="i" aria-label="Menu"></label><input id="i">',
+    'notApplicable'
+  ],
+  ['a <dd>', '<dl><dt>Price</dt><dd aria-label="12 euros">12</dd></dl>', 'notApplicable']
+]) {
+  test(`${RULE_ID}: aria-label on ${label}: ${expected}`, () => {
+    const html = `<!doctype html><html lang="en"><body><main>${body}</main></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    const rule = result.checksResults.find((r) => r.ruleId === RULE_ID);
+    assert.equal(rule.outcome, expected);
+    if (code) assert.equal(rule.occurrences[0].data.details.reasonCode, code);
+  });
+}

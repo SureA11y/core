@@ -889,6 +889,8 @@
   "ariaProhibitedAttr_hint_fail_roleDescription": "Give the element the role the description refines, or remove the attribute.",
   "ariaProhibitedAttr_summary_fail_roleDescription_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and its {{attr}} describes nothing and assistive technology ignores it.",
   "ariaProhibitedAttr_summary_cantTell_roleless": "This <{{element}}> has no role, so assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
+  "ariaProhibitedAttr_summary_cantTell_noHref": "This <a> has no href, so it has no role, and no text of its own: assistive technology may not announce its {{attr}}. Whether it is a control could not be told.",
+  "ariaProhibitedAttr_hint_noHref": "If it is a link, give it an href; if it runs a script, use a <button>. If it does nothing, remove {{attr}}.",
   "ariaProhibitedAttr_hint_cantTell_roleless": "Check whether that text already labels the element well. If it does, the attribute can go; if not, give the element a role that can be named, such as role=\"img\".",
   "ariaProhibitedAttr_summary_cantTell_roleless_typo": "This <{{element}}>’s role \"{{written}}\" is not an ARIA role, so it has none, and assistive technology may not announce its {{attr}}; its own text gives it a name anyway.",
   "ariaProhibitedAttr_lean_why_inContent": "The element’s own text already says what its label says, so nothing is lost if the label is ignored.",
