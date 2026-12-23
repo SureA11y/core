@@ -1037,9 +1037,9 @@ test(`${RULE_ID}: a ratio just under 3:1 never reads as 3.00:1`, () => {
   assert.ok(occ.summary.includes('2.99:1'), occ.summary);
 });
 
-// A mark that is a cue by its color alone (a background, a border, an
-// outline) counts only at 3:1 or more from what is behind it; below that the
-// link is judged as without it. Shape cues are not weighed by color.
+// A background is a cue by its color alone and counts only at 3:1 or more
+// from what is behind it. Shape cues, borders and outlines among them, are
+// not weighed by color, but one that can't be seen is no cue.
 test(`${RULE_ID}: a color cue under 3:1 from what is behind it does not count (round 9, V9-7)`, () => {
   const base = `body { background: #ffffff; } p { color: #333333; } .nodeco { text-decoration: none; color: #444444; }`;
   const scan = (css, inner = 'la suite') =>
@@ -1050,8 +1050,11 @@ test(`${RULE_ID}: a color cue under 3:1 from what is behind it does not count (r
   for (const css of [
     '.m { background-color: rgba(0, 0, 0, 0.01); }',
     '.m { background-color: #f4f4f4; }',
-    '.m { border-bottom: 1px solid #eeeeee; }',
-    '.m { outline: 1px solid #dddddd; }'
+    '.m { border-bottom: 1px solid #ffffff; }',
+    '.m { border-bottom: 1px solid rgba(0, 0, 0, 0.001); }',
+    '.m { outline: 1px solid #ffffff; }',
+    '.m { background-color: #ebedf1; outline: 2px solid #ebedf1; }',
+    '.m { background-color: #ebedf1; border: 2px solid #ebedf1; }'
   ]) {
     const rule = assertRule(scan(css), RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
     assert.strictEqual(
@@ -1063,6 +1066,10 @@ test(`${RULE_ID}: a color cue under 3:1 from what is behind it does not count (r
   for (const [css, inner] of [
     ['.m { background-color: #767676; }', undefined],
     ['.m { border-bottom: 1px solid #767676; }', undefined],
+    ['.m { border-bottom: 1px solid #9999cc; }', undefined],
+    ['.m { border-bottom: 1px dotted #ffcc00; }', undefined],
+    ['.m { outline: 1px solid #dddddd; }', undefined],
+    ['.m { background-color: #ebedf1; outline: 1px solid #9999cc; }', undefined],
     ['.m { outline: 1px solid #767676; }', undefined],
     ['.m { text-decoration: underline; text-decoration-color: #eeeeee; }', undefined],
     ['.m { font-weight: 700; }', undefined],

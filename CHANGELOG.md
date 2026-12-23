@@ -16,6 +16,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- **`link-in-text-block` counts a border or an outline as it does an underline**: one under 3:1 from the background was ignored, and the link failed as told apart by color alone. WCAG 1.4.1 sets no contrast for such a line. One in the background's own color is still no cue, and a background highlight, with any line in its own color, still needs 3:1.
 - **`label-in-name` no longer takes a control's value for its label**: a `<button role="combobox" aria-label="Country">` showing "Spain" failed. The same goes for the text inside a listbox, searchbox, slider, spinbutton or textbox. Their `<label>` is still checked.
 - **`label-in-name` leaves out the `<title>`, `<desc>` and `<metadata>` of an SVG**, which are never drawn. SVG `<text>` still counts.
 - **An empty `aria-labelledby` is treated as absent by `label-in-name`**: `<button aria-labelledby="">Save</button>` failed, though its text names it.
