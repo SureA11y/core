@@ -109,3 +109,61 @@ test('text in a frame with no background stays asked about, in Chromium', { skip
     minimum: 'notApplicable'
   });
 });
+
+test(
+  'a style sheet of another origin leaves the canvas known, in Chromium',
+  { skip },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+    const scan = async (scheme, meta, css) => {
+      const page = await browser.newPage({ colorScheme: scheme });
+      await page.route('**/*', (route) =>
+        route.request().url().startsWith('https://cdn.test/')
+          ? route.fulfill({ contentType: 'text/css', body: css })
+          : route.fulfill({
+              contentType: 'text/html',
+              body: `<!doctype html><html lang="en"><head><title>t</title>${meta}<link rel="stylesheet" href="https://cdn.test/s.css"></head><body><main><p id="plain">Opening hours</p><p id="grey">Closed</p></main></body></html>`
+            })
+      );
+      await page.goto('https://page.test/');
+      await addBundle(page);
+      const out = await page.evaluate(() => {
+        let readable = true;
+        try {
+          void document.styleSheets[0].cssRules;
+        } catch {
+          readable = false;
+        }
+        const results = window.a11ycore.runa11yCoreInPage(null, null, {}, [
+          'contrast-computable',
+          'contrast-minimum'
+        ]).checksResults;
+        const by = (id) => results.find((r) => r.ruleId === id);
+        return {
+          readable,
+          computable: by('contrast-computable').outcome,
+          failed: by('contrast-minimum').occurrences.map((o) => [
+            o.selector,
+            Math.round(o.data.details.metrics.ratio * 100) / 100,
+            o.data.details.colors.backgroundHex
+          ])
+        };
+      });
+      await page.close();
+      return out;
+    };
+    assert.deepEqual(await scan('light', '', '#grey { color: #bbb }'), {
+      readable: false,
+      computable: 'pass',
+      failed: [['#grey', 1.92, '#ffffff']]
+    });
+    const both = '<meta name="color-scheme" content="light dark">';
+    const css =
+      '#grey { color: #bbb } @media (prefers-color-scheme: dark) { #grey { color: #333 } }';
+    const light = await scan('light', both, css);
+    assert.deepEqual(light.failed, [['#grey', 1.92, '#ffffff']]);
+    const dark = await scan('dark', both, css);
+    assert.deepEqual(dark.failed, [['#grey', 1.48, '#121212']]);
+  }
+);
