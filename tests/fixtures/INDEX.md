@@ -20,7 +20,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 
 | Rule ID | Type | Fixture | Cases | PASS | FAIL | CANTTELL | OTHER |
 |---|---|---|---:|---:|---:|---:|---:|
-| accesskeys | manual | `tests/fixtures/accesskeys-all-scenarios.html` | 3 | 1 | 0 | 1 | 1 |
+| accesskeys | automatic | `tests/fixtures/accesskeys-all-scenarios.html` | 3 | 1 | 1 | 0 | 1 |
 | area-alt-present | automatic | `tests/fixtures/area-alt-present-all-scenarios.html` | 23 | 4 | 11 | 0 | 8 |
 | area-alt-quality | manual | `tests/fixtures/area-alt-quality-manual-all-scenarios.html` | 0 | 0 | 0 | 0 | 0 |
 | aria-allowed-attr | automatic | `tests/fixtures/aria-allowed-attr-all-scenarios.html` | 36 | 14 | 0 | 19 | 3 |
@@ -40,7 +40,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | aria-required-parent | automatic | `tests/fixtures/aria-required-parent-all-scenarios.html` | 12 | 6 | 2 | 0 | 4 |
 | aria-role-name-present | automatic | `tests/fixtures/aria-role-name-present-all-scenarios.html` | 30 | 8 | 0 | 9 | 13 |
 | aria-roles-valid | automatic | `tests/fixtures/aria-roles-valid-all-scenarios.html` | 13 | 6 | 2 | 4 | 1 |
-| aria-text | manual | `tests/fixtures/aria-text-all-scenarios.html` | 6 | 2 | 0 | 3 | 1 |
+| aria-text | automatic | `tests/fixtures/aria-text-all-scenarios.html` | 6 | 2 | 3 | 0 | 1 |
 | aria-valid-attr | automatic | `tests/fixtures/aria-valid-attr-all-scenarios.html` | 5 | 1 | 0 | 2 | 2 |
 | aria-valid-attr-value | automatic | `tests/fixtures/aria-valid-attr-value-all-scenarios.html` | 35 | 17 | 7 | 10 | 1 |
 | autocomplete-valid | automatic | `tests/fixtures/autocomplete-valid-all-scenarios.html` | 11 | 7 | 2 | 0 | 2 |
@@ -68,7 +68,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | embed-text-alternative-present | automatic | `tests/fixtures/embed-text-alternative-present-all-scenarios.html` | 18 | 3 | 6 | 0 | 9 |
 | embed-text-alternative-quality | manual | `tests/fixtures/embed-text-alternative-quality-manual-all-scenarios.html` | 0 | 0 | 0 | 0 | 0 |
 | empty-heading | automatic | `tests/fixtures/empty-heading-all-scenarios.html` | 11 | 5 | 1 | 3 | 2 |
-| empty-table-header | manual | `tests/fixtures/empty-table-header-all-scenarios.html` | 6 | 1 | 0 | 4 | 1 |
+| empty-table-header | automatic | `tests/fixtures/empty-table-header-all-scenarios.html` | 6 | 1 | 1 | 3 | 1 |
 | focus-not-obscured-minimum | manual | `tests/fixtures/focus-not-obscured-all-scenarios.html` | 5 | 2 | 0 | 3 | 0 |
 | focus-not-removed-by-script | automatic | `tests/fixtures/focus-not-removed-by-script-all-scenarios.html` | 7 | 0 | 2 | 2 | 3 |
 | focus-order-semantics | manual | `tests/fixtures/focus-order-semantics-all-scenarios.html` | 6 | 0 | 0 | 2 | 4 |
@@ -77,7 +77,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | form-control-programmatic-label-quality | manual | `tests/fixtures/form-control-programmatic-label-quality-manual-all-scenarios.html` | 18 | 0 | 0 | 0 | 18 |
 | form-control-single-label | automatic | `tests/fixtures/form-control-single-label-all-scenarios.html` | 9 | 5 | 0 | 3 | 1 |
 | form-group-name-present | manual | `tests/fixtures/form-group-name-present-all-scenarios.html` | 12 | 3 | 0 | 6 | 3 |
-| heading-order | manual | `tests/fixtures/heading-order-all-scenarios.html` | 4 | 0 | 0 | 3 | 1 |
+| heading-order | automatic | `tests/fixtures/heading-order-all-scenarios.html` | 4 | 0 | 3 | 0 | 1 |
 | heading-quality | manual | `tests/fixtures/heading-quality-all-scenarios.html` | 12 | 4 | 0 | 6 | 2 |
 | html-lang-attr-present | automatic | `tests/fixtures/language-page-present-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | html-xml-lang-mismatch | automatic | `tests/fixtures/html-xml-lang-mismatch-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
@@ -94,17 +94,17 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | input-image-alt-present | automatic | `tests/fixtures/input-image-alt-present-all-scenarios.html` | 20 | 3 | 9 | 1 | 7 |
 | input-image-alt-quality | manual | `tests/fixtures/input-image-alt-quality-manual-all-scenarios.html` | 0 | 0 | 0 | 0 | 0 |
 | invalid-field-error-message | automatic | `tests/fixtures/invalid-field-error-message-all-scenarios.html` | 16 | 4 | 0 | 8 | 4 |
-| label-for-valid | manual | `tests/fixtures/label-for-valid-all-scenarios.html` | 8 | 3 | 0 | 3 | 2 |
+| label-for-valid | automatic | `tests/fixtures/label-for-valid-all-scenarios.html` | 8 | 3 | 3 | 0 | 2 |
 | label-in-name | automatic | `tests/fixtures/label-in-name-all-scenarios.html` | 28 | 10 | 9 | 0 | 9 |
-| landmark-banner-is-top-level | manual | `tests/fixtures/landmark-banner-is-top-level-all-scenarios.html` | 4 | 1 | 0 | 1 | 2 |
+| landmark-banner-is-top-level | automatic | `tests/fixtures/landmark-banner-is-top-level-all-scenarios.html` | 4 | 1 | 1 | 0 | 2 |
 | landmark-complementary-is-top-level | manual | `tests/fixtures/landmark-complementary-is-top-level-all-scenarios.html` | 7 | 2 | 0 | 2 | 3 |
-| landmark-contentinfo-is-top-level | manual | `tests/fixtures/landmark-contentinfo-is-top-level-all-scenarios.html` | 4 | 1 | 0 | 1 | 2 |
-| landmark-main-is-top-level | manual | `tests/fixtures/landmark-main-is-top-level-all-scenarios.html` | 2 | 1 | 0 | 1 | 0 |
-| landmark-no-duplicate-banner | manual | `tests/fixtures/landmark-no-duplicate-banner-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
-| landmark-no-duplicate-contentinfo | manual | `tests/fixtures/landmark-no-duplicate-contentinfo-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
-| landmark-no-duplicate-main | manual | `tests/fixtures/landmark-no-duplicate-main-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
-| landmark-one-main | manual | `tests/fixtures/landmark-one-main-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
-| landmark-role-name-present | automatic | `tests/fixtures/landmark-role-name-present-all-scenarios.html` | 14 | 3 | 0 | 6 | 5 |
+| landmark-contentinfo-is-top-level | automatic | `tests/fixtures/landmark-contentinfo-is-top-level-all-scenarios.html` | 4 | 1 | 1 | 0 | 2 |
+| landmark-main-is-top-level | automatic | `tests/fixtures/landmark-main-is-top-level-all-scenarios.html` | 2 | 1 | 1 | 0 | 0 |
+| landmark-no-duplicate-banner | automatic | `tests/fixtures/landmark-no-duplicate-banner-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
+| landmark-no-duplicate-contentinfo | automatic | `tests/fixtures/landmark-no-duplicate-contentinfo-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
+| landmark-no-duplicate-main | automatic | `tests/fixtures/landmark-no-duplicate-main-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
+| landmark-one-main | automatic | `tests/fixtures/landmark-one-main-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
+| landmark-role-name-present | automatic | `tests/fixtures/landmark-role-name-present-all-scenarios.html` | 14 | 3 | 6 | 0 | 5 |
 | landmark-unique | manual | `tests/fixtures/landmark-unique-all-scenarios.html` | 14 | 3 | 0 | 8 | 3 |
 | link-in-text-block | automatic | `tests/fixtures/link-in-text-block-all-scenarios.html` | 14 | 5 | 4 | 2 | 3 |
 | link-name-present | automatic | `tests/fixtures/link-name-present-all-scenarios.html` | 21 | 12 | 5 | 0 | 4 |
@@ -119,7 +119,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | menuitem-name-present | automatic | `tests/fixtures/menuitem-name-present-all-scenarios.html` | 20 | 6 | 6 | 0 | 8 |
 | meta-refresh-no-exceptions | automatic | `tests/fixtures/meta-refresh-no-exceptions-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | meta-refresh-timing-absent | automatic | `tests/fixtures/meta-refresh-timing-absent-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
-| meta-viewport-large | manual | `tests/fixtures/meta-viewport-large-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
+| meta-viewport-large | automatic | `tests/fixtures/meta-viewport-large-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | meta-viewport-zoom-enabled | automatic | `tests/fixtures/meta-viewport-zoom-enabled-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | meter-name-present | automatic | `tests/fixtures/meter-name-present-all-scenarios.html` | 7 | 3 | 3 | 0 | 1 |
 | mouse-only-event-handlers | manual | `tests/fixtures/mouse-only-event-handlers-all-scenarios.html` | 9 | 0 | 0 | 4 | 5 |
@@ -129,7 +129,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | object-text-alternative-quality | manual | `tests/fixtures/object-text-alternative-quality-manual-all-scenarios.html` | 0 | 0 | 0 | 0 | 0 |
 | option-name-present | automatic | `tests/fixtures/option-name-present-all-scenarios.html` | 17 | 4 | 5 | 0 | 8 |
 | p-as-heading | manual | `tests/fixtures/p-as-heading-all-scenarios.html` | 28 | 0 | 0 | 14 | 14 |
-| page-has-heading-one | manual | `tests/fixtures/page-has-heading-one-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
+| page-has-heading-one | automatic | `tests/fixtures/page-has-heading-one-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | page-title-patterns | manual | `tests/fixtures/page-title-patterns-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
 | page-title-present | automatic | `tests/fixtures/page-title-present-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | page-zones-landmark | manual | `tests/fixtures/page-zones-landmark-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
@@ -138,10 +138,10 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | presentational-children-focusable-absent | automatic | `tests/fixtures/presentational-children-focusable-absent-all-scenarios.html` | 14 | 6 | 6 | 0 | 2 |
 | progressbar-name-present | automatic | `tests/fixtures/progressbar-name-present-all-scenarios.html` | 10 | 4 | 5 | 0 | 1 |
 | reflow-horizontal-scroll | manual | `tests/fixtures/reflow-horizontal-scroll-all-scenarios.html` | 8 | 3 | 2 | 3 | 0 |
-| region | manual | `tests/fixtures/region-all-scenarios.html` | 1 | 0 | 0 | 1 | 0 |
+| region | automatic | `tests/fixtures/region-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | resize-text-content-loss | manual | `tests/fixtures/resize-text-content-loss-all-scenarios.html` | 13 | 2 | 0 | 7 | 4 |
 | role-img-text-alternative-present | automatic | `tests/fixtures/role-img-text-alternative-present-all-scenarios.html` | 28 | 6 | 11 | 0 | 11 |
-| scope-attr-valid | manual | `tests/fixtures/scope-attr-valid-all-scenarios.html` | 2 | 1 | 0 | 1 | 0 |
+| scope-attr-valid | automatic | `tests/fixtures/scope-attr-valid-all-scenarios.html` | 2 | 1 | 1 | 0 | 0 |
 | scrollable-region-focusable | manual | `tests/fixtures/scrollable-region-focusable-all-scenarios.html` | 8 | 0 | 0 | 5 | 3 |
 | searchbox-name-present | automatic | `tests/fixtures/searchbox-name-present-all-scenarios.html` | 28 | 7 | 10 | 0 | 11 |
 | server-side-image-map-absent | automatic | `tests/fixtures/server-side-image-map-absent-all-scenarios.html` | 4 | 0 | 0 | 1 | 3 |
@@ -155,7 +155,7 @@ Total rules: **154**. With fixture: **149**. Without fixture: **5**.
 | symbol-graphic-contrast | manual | `tests/fixtures/symbol-graphic-contrast-all-scenarios.html` | 14 | 2 | 0 | 6 | 6 |
 | tab-name-present | automatic | `tests/fixtures/tab-name-present-all-scenarios.html` | 17 | 4 | 5 | 0 | 8 |
 | tabindex | manual | `tests/fixtures/tabindex-all-scenarios.html` | 3 | 2 | 0 | 1 | 0 |
-| table-duplicate-name | manual | `tests/fixtures/table-duplicate-name-all-scenarios.html` | 2 | 0 | 0 | 1 | 1 |
+| table-duplicate-name | automatic | `tests/fixtures/table-duplicate-name-all-scenarios.html` | 2 | 0 | 1 | 0 | 1 |
 | table-fake-caption | manual | `tests/fixtures/table-fake-caption-all-scenarios.html` | 6 | 0 | 0 | 1 | 5 |
 | table-headers-attr-valid | automatic | `tests/fixtures/table-headers-attr-valid-all-scenarios.html` | 9 | 2 | 4 | 0 | 3 |
 | table-th-has-data-cells | automatic | `tests/fixtures/table-th-has-data-cells-all-scenarios.html` | 4 | 1 | 2 | 0 | 1 |

@@ -21,16 +21,13 @@
  *   element with role region a brief label", and the same for form), and
  *   without one the element is not exposed as a landmark at all, so the
  *   role the author asked for is lost.
- *   Reported at CANTTELL rather than FAIL: the requirement is WAI-ARIA's,
- *   not a WCAG Success Criterion's. Nothing false reaches assistive
- *   technology, which gets a plain container, so whether losing the
- *   landmark harms anyone depends on the page.
+ *   The requirement is WAI-ARIA's, not a WCAG Success Criterion's: it
+ *   fails as a best practice only.
  * @reports
  *   - `role`: the role that needs a name, `region` or `form`.
  * @reason-codes
- *   - `LANDMARK_ROLE_NAME_MISSING` (cantTell): an element given the region or
+ *   - `LANDMARK_ROLE_NAME_MISSING` (fail): an element given the region or
  *     form role has no accessible name, so it is not exposed as a landmark.
- *     It leans fail: the page states it.
  *     Basis: WAI-ARIA 1.2 region role (MUST); WAI-ARIA 1.2 form role (MUST);
  *     ARIA13.
  * @implementation-notes
@@ -169,17 +166,6 @@ function runInPage(ctx) {
             ...(heading ? { tag: heading.tag, text: heading.text, id: heading.id } : {})
           }
         },
-        uncertainty: {
-          code: 'spec-only',
-          needed: 'Whether losing the landmark matters to people navigating this page by landmark.',
-          evidence: { role, source: 'WAI-ARIA 1.2, roles region and form', wcagSc: [] }
-        },
-        lean: {
-          toward: 'fail',
-          why: 'The landmark has no name, which WAI-ARIA requires for its role.',
-          signals: [{ signal: 'landmark-name-missing', value: true }],
-          i18n: { whyKey: 'landmarkRoleNamePresent_lean_why' }
-        },
         data: {
           details: {
             reasonCode: 'LANDMARK_ROLE_NAME_MISSING',
@@ -195,7 +181,7 @@ function runInPage(ctx) {
   if (applicableCount === 0) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
   }
-  const resolved = helpers.resolveTieredOutcome([], occurrences, rule.defaultSeverity || 'minor');
+  const resolved = helpers.resolveTieredOutcome(occurrences, [], rule.defaultSeverity || 'minor');
   return { ruleId: rule.ruleId, ...resolved };
 }
 

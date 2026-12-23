@@ -2,7 +2,7 @@
 
 Generated from the compiled engine's own catalog (`getChecksCatalog()`/`getRulesCatalog()`) and each rule's source header. Run `node scripts/generate-rule-catalog.js` after `npm run build` to regenerate this file whenever rules change. Do not hand-edit.
 
-**154 rules total: 87 automatic (decide deterministically; can return `fail` when they check a WCAG requirement, or a best practice whose failure is itself a barrier), 67 manual (a person judges what they find; never `fail`, and `pass` only when nothing needs judging). 124 carry at least one formal WCAG Success Criterion mapping.**
+**154 rules total: 104 automatic (decide deterministically; can return `fail` when they check a WCAG requirement, or a best practice whose failure is itself a barrier), 50 manual (a person judges what they find; never `fail`, and `pass` only when nothing needs judging). 124 carry at least one formal WCAG Success Criterion mapping.**
 
 The tables below are an index; [rule reference](#rule-reference) carries each rule's description, what it applies to and what it expects.
 
@@ -12,10 +12,11 @@ Under **What a finding reports**, a rule lists the fields its findings carry in 
 
 See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`severity` mean on a scan result, and [`WCAG_CONFORMANCE.md`](./WCAG_CONFORMANCE.md) for how these roll up to an SC-level conformance claim. For WCAG-facet-level coverage-gap tracking (which parts of an SC are and aren't automatable yet), see `coverage/coverage-report.md` instead: that one is organized by facet, this one by rule.
 
-## Automatic rules (87), can return `fail`
+## Automatic rules (104), can return `fail`
 
 | Rule ID | Title | WCAG SC | Level | Confidence | Default severity |
 |---|---|---|---|---|---|
+| [`accesskeys`](#accesskeys) | accesskey values must be unique | — | — | high | minor |
 | [`area-alt-present`](#area-alt-present) | &lt;area&gt; must have an accessible name | 1.1.1 | A | high | critical |
 | [`aria-allowed-attr`](#aria-allowed-attr) | aria-* attributes must be permitted for the element’s role | 4.1.2 | A | medium | moderate |
 | [`aria-allowed-role`](#aria-allowed-role) | Explicit role must be permitted for its host element | — | — | high | moderate |
@@ -32,6 +33,7 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`aria-required-parent`](#aria-required-parent) | Roles requiring a specific context role must be in that context | 1.3.1 | A | medium | moderate |
 | [`aria-role-name-present`](#aria-role-name-present) | ARIA roles that require an accessible name have one | 4.1.2 | A | high | serious |
 | [`aria-roles-valid`](#aria-roles-valid) | role attribute must be a valid, non-abstract ARIA role | 1.3.1, 4.1.2 | A | high | serious |
+| [`aria-text`](#aria-text) | role="text" elements should have no focusable descendants | — | — | high | moderate |
 | [`aria-valid-attr`](#aria-valid-attr) | aria-* attributes must be real, defined ARIA attributes | 4.1.2 | A | high | moderate |
 | [`aria-valid-attr-value`](#aria-valid-attr-value) | aria-* attribute values must match their declared type | 4.1.2 | A | high | serious |
 | [`autocomplete-valid`](#autocomplete-valid) | autocomplete attribute must be a valid autofill value | 1.3.5 | AA | high | moderate |
@@ -53,9 +55,11 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`duplicate-id-aria`](#duplicate-id-aria) | IDs referenced by ARIA must be unique | 4.1.2 | A | high | serious |
 | [`embed-text-alternative-present`](#embed-text-alternative-present) | &lt;embed&gt; must provide a text alternative | 1.1.1 | A | high | serious |
 | [`empty-heading`](#empty-heading) | Headings must not be empty | — | — | high | minor |
+| [`empty-table-header`](#empty-table-header) | Table header cells must not be empty | — | — | high | serious |
 | [`focus-not-removed-by-script`](#focus-not-removed-by-script) | A script must not remove focus from an element as it receives it | 2.1.1, 2.1.3, 2.4.13, 2.4.7 | A, AAA, AAA, AA | medium | critical |
 | [`form-control-programmatic-label-present`](#form-control-programmatic-label-present) | Form controls must have a programmatic label | 1.3.1, 3.3.2, 4.1.2 | A | medium | serious |
 | [`form-control-single-label`](#form-control-single-label) | Form controls should not have multiple labels | 3.3.2 | A | high | moderate |
+| [`heading-order`](#heading-order) | Heading levels must not skip a level | — | — | high | moderate |
 | [`html-lang-attr-present`](#html-lang-attr-present) | Page language is declared | 3.1.1 | A | high | serious |
 | [`html-xml-lang-mismatch`](#html-xml-lang-mismatch) | lang and xml:lang must not disagree | 3.1.1 | A | high | moderate |
 | [`identical-iframes-same-purpose`](#identical-iframes-same-purpose) | Frames with the same name embed the same resource | 4.1.2 | A | medium | moderate |
@@ -65,7 +69,15 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`img-alt-present`](#img-alt-present) | &lt;img&gt; must have an alt attribute | 1.1.1 | A | high | serious |
 | [`input-image-alt-present`](#input-image-alt-present) | &lt;input type="image"&gt; must have an alt attribute | 1.1.1, 4.1.2 | A | high | critical |
 | [`invalid-field-error-message`](#invalid-field-error-message) | Fields marked invalid should have a shown error message | 3.3.1 | A | high | serious |
+| [`label-for-valid`](#label-for-valid) | A label’s for attribute should name a control it can label | — | — | high | minor |
 | [`label-in-name`](#label-in-name) | Label in Name: accessible name contains visible text | 2.5.3 | A | high | serious |
+| [`landmark-banner-is-top-level`](#landmark-banner-is-top-level) | Banner landmark must be top-level | — | — | high | minor |
+| [`landmark-contentinfo-is-top-level`](#landmark-contentinfo-is-top-level) | Contentinfo landmark must be top-level | — | — | high | minor |
+| [`landmark-main-is-top-level`](#landmark-main-is-top-level) | Main landmark must be top-level | — | — | high | minor |
+| [`landmark-no-duplicate-banner`](#landmark-no-duplicate-banner) | Page must not have more than one banner landmark | — | — | high | minor |
+| [`landmark-no-duplicate-contentinfo`](#landmark-no-duplicate-contentinfo) | Page must not have more than one contentinfo landmark | — | — | high | minor |
+| [`landmark-no-duplicate-main`](#landmark-no-duplicate-main) | Page must not have more than one main landmark | — | — | high | minor |
+| [`landmark-one-main`](#landmark-one-main) | Page should have a main landmark | — | — | high | minor |
 | [`landmark-role-name-present`](#landmark-role-name-present) | Region and form roles must have an accessible name | — | — | high | minor |
 | [`link-in-text-block`](#link-in-text-block) | Links in text blocks must be distinguishable from surrounding text without relying on color alone | 1.4.1 | A | high | serious |
 | [`link-name-present`](#link-name-present) | Links have an accessible name | 2.4.4, 2.4.9, 4.1.2 | A, AAA, A | high | critical |
@@ -75,15 +87,19 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`menuitem-name-present`](#menuitem-name-present) | Menu items have an accessible name | 4.1.2 | A | high | critical |
 | [`meta-refresh-no-exceptions`](#meta-refresh-no-exceptions) | Page must not use a timed meta refresh (AAA) | 2.2.4, 3.2.5 | AAA | high | serious |
 | [`meta-refresh-timing-absent`](#meta-refresh-timing-absent) | Page must not use a timed meta refresh | 2.2.1, 2.2.4, 3.2.5 | A, AAA, AAA | high | serious |
+| [`meta-viewport-large`](#meta-viewport-large) | Viewport meta tag should allow zooming up to 500% | — | — | high | serious |
 | [`meta-viewport-zoom-enabled`](#meta-viewport-zoom-enabled) | Viewport meta tag must not disable zoom | 1.4.4 | AA | high | serious |
 | [`meter-name-present`](#meter-name-present) | Meters have an accessible name | 1.1.1 | A | high | serious |
 | [`nested-interactive-controls-absent`](#nested-interactive-controls-absent) | Interactive controls must not be nested | 4.1.2 | A | high | serious |
 | [`object-text-alternative-present`](#object-text-alternative-present) | &lt;object&gt; must provide a text alternative | 1.1.1 | A | high | serious |
 | [`option-name-present`](#option-name-present) | Options have an accessible name | 4.1.2 | A | high | serious |
+| [`page-has-heading-one`](#page-has-heading-one) | Page should have a level-one heading | — | — | high | minor |
 | [`page-title-present`](#page-title-present) | Page has a non-empty title | 2.4.2 | A | high | moderate |
 | [`presentational-children-focusable-absent`](#presentational-children-focusable-absent) | Roles with presentational children must not contain focusable content | 4.1.2 | A | high | serious |
 | [`progressbar-name-present`](#progressbar-name-present) | Progress bars have an accessible name | 1.1.1 | A | high | serious |
+| [`region`](#region) | Page content should be inside a landmark region | — | — | high | minor |
 | [`role-img-text-alternative-present`](#role-img-text-alternative-present) | [role="img"/"graphics-symbol"/"graphics-document"] must have an accessible text alternative | 1.1.1 | A | high | serious |
+| [`scope-attr-valid`](#scope-attr-valid) | scope attribute must have a valid value | — | — | high | minor |
 | [`searchbox-name-present`](#searchbox-name-present) | Searchboxes have an accessible name | 4.1.2 | A | high | serious |
 | [`server-side-image-map-absent`](#server-side-image-map-absent) | Server-side image maps must have a keyboard-operable alternative | 2.1.1, 2.1.3 | A, AAA | high | critical |
 | [`slider-name-present`](#slider-name-present) | Sliders have an accessible name | 4.1.2 | A | high | serious |
@@ -92,6 +108,7 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`svg-image-text-alternative-present`](#svg-image-text-alternative-present) | SVG &lt;image&gt; must have a text alternative | 1.1.1 | A | medium | serious |
 | [`svg-text-alternative-present`](#svg-text-alternative-present) | &lt;svg&gt; must provide a text alternative | 1.1.1 | A | high | serious |
 | [`tab-name-present`](#tab-name-present) | Tabs have an accessible name | 4.1.2 | A | high | serious |
+| [`table-duplicate-name`](#table-duplicate-name) | Table caption must not duplicate its summary attribute | — | — | high | minor |
 | [`table-headers-attr-valid`](#table-headers-attr-valid) | Table cell "headers" attribute must reference valid header cells | 1.3.1 | A | high | serious |
 | [`table-th-has-data-cells`](#table-th-has-data-cells) | &lt;th&gt; elements must describe at least one data cell | 1.3.1 | A | high | moderate |
 | [`target-size-enhanced`](#target-size-enhanced) | Pointer targets must be at least 44x44px large | 2.5.5 | AAA | medium | moderate |
@@ -104,29 +121,25 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`valid-lang`](#valid-lang) | Element lang attribute must be syntactically valid | 3.1.2 | AA | high | moderate |
 | [`video-poster-text-alternative-present`](#video-poster-text-alternative-present) | &lt;video&gt; poster must have a text alternative | 1.1.1 | A | medium | moderate |
 
-## Manual rules (67), never `fail`
+## Manual rules (50), never `fail`
 
 | Rule ID | Title | WCAG SC | Level | Confidence | Default severity |
 |---|---|---|---|---|---|
-| [`accesskeys`](#accesskeys) | accesskey values must be unique | — | — | medium | minor |
 | [`area-alt-quality`](#area-alt-quality) | &lt;area&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`aria-checked-state-mismatch`](#aria-checked-state-mismatch) | Native checkbox/radio aria-checked should match its actual state | 4.1.2 | A | medium | serious |
 | [`aria-expanded-state-mismatch`](#aria-expanded-state-mismatch) | aria-expanded should match whether the controlled content is shown | 4.1.2 | A | medium | moderate |
-| [`aria-text`](#aria-text) | role="text" elements should have no focusable descendants | — | — | medium | moderate |
 | [`bypass-blocks-present`](#bypass-blocks-present) | Page must provide a way to bypass repeated blocks | 2.4.1 | A | medium | moderate |
 | [`canvas-text-alternative-quality`](#canvas-text-alternative-quality) | &lt;canvas&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`control-name-title-only`](#control-name-title-only) | A button or link should not take its name only from its title | — | — | medium | minor |
 | [`css-focus-indicator-suppressed`](#css-focus-indicator-suppressed) | Focus indicator must not be removed without a replacement | 1.4.11, 2.4.13, 2.4.7 | AA, AAA, AA | medium | serious |
 | [`css-hidden-focus`](#css-hidden-focus) | Focusable elements must not be visually hidden | 2.4.7 | AA | low | serious |
 | [`embed-text-alternative-quality`](#embed-text-alternative-quality) | &lt;embed&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
-| [`empty-table-header`](#empty-table-header) | Table header cells must not be empty | — | — | medium | serious |
 | [`focus-not-obscured-enhanced`](#focus-not-obscured-enhanced) | No part of a focused element should be hidden | 2.4.12 | AAA | low | serious |
 | [`focus-not-obscured-minimum`](#focus-not-obscured-minimum) | A focused element must not be entirely hidden | 2.4.11 | AA | low | serious |
 | [`focus-order-semantics`](#focus-order-semantics) | Elements added to the tab order should have interactive semantics | — | — | medium | minor |
 | [`form-control-label-quality`](#form-control-label-quality) | Form field labels should be descriptive and distinguishable | 2.4.6 | AA | medium | serious |
 | [`form-control-programmatic-label-quality`](#form-control-programmatic-label-quality) | Form controls should have a label shown on screen | 3.3.2 | A | medium | serious |
 | [`form-group-name-present`](#form-group-name-present) | Radio buttons and checkboxes that share a name should be in a named group | 1.3.1 | A | medium | serious |
-| [`heading-order`](#heading-order) | Heading levels must not skip a level | — | — | medium | moderate |
 | [`heading-quality`](#heading-quality) | Heading text should be descriptive, not a placeholder | 2.4.6 | AA | medium | moderate |
 | [`identical-links-same-purpose`](#identical-links-same-purpose) | Links with the same accessible name should lead to the same destination | 2.4.9 | AAA | low | minor |
 | [`image-of-text`](#image-of-text) | Text should be real text, not an image of text | 1.4.5 | AA | low | moderate |
@@ -135,43 +148,30 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`img-alt-quality`](#img-alt-quality) | &lt;img&gt; alt text must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`input-image-alt-decorative`](#input-image-alt-decorative) | &lt;input type="image"&gt; with alt="" must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`input-image-alt-quality`](#input-image-alt-quality) | &lt;input type="image"&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
-| [`label-for-valid`](#label-for-valid) | A label’s for attribute should name a control it can label | — | — | medium | minor |
 | [`label-title-only`](#label-title-only) | Title-only form labels (deprecated) | — | — | medium | minor |
-| [`landmark-banner-is-top-level`](#landmark-banner-is-top-level) | Banner landmark must be top-level | — | — | medium | minor |
 | [`landmark-complementary-is-top-level`](#landmark-complementary-is-top-level) | Complementary landmark must be top-level | — | — | medium | minor |
-| [`landmark-contentinfo-is-top-level`](#landmark-contentinfo-is-top-level) | Contentinfo landmark must be top-level | — | — | medium | minor |
-| [`landmark-main-is-top-level`](#landmark-main-is-top-level) | Main landmark must be top-level | — | — | medium | minor |
-| [`landmark-no-duplicate-banner`](#landmark-no-duplicate-banner) | Page must not have more than one banner landmark | — | — | medium | minor |
-| [`landmark-no-duplicate-contentinfo`](#landmark-no-duplicate-contentinfo) | Page must not have more than one contentinfo landmark | — | — | medium | minor |
-| [`landmark-no-duplicate-main`](#landmark-no-duplicate-main) | Page must not have more than one main landmark | — | — | medium | minor |
-| [`landmark-one-main`](#landmark-one-main) | Page should have a main landmark | — | — | medium | minor |
 | [`landmark-unique`](#landmark-unique) | Landmarks with the same role must have unique names | — | — | medium | minor |
 | [`link-name-quality`](#link-name-quality) | Link text should be descriptive, not generic | 2.4.4, 2.4.9 | A, AAA | medium | serious |
 | [`link-name-quality-link-only`](#link-name-quality-link-only) | A link's text should say where it leads on its own | 2.4.9 | AAA | medium | serious |
 | [`live-region-announcements`](#live-region-announcements) | Live regions should be able to announce status messages | 4.1.3 | AA | medium | moderate |
 | [`manual-review`](#manual-review) | Manual review: keyboard navigation and focus order | 2.1.1, 2.4.3, 2.4.7 | A, A, AA | medium | critical |
 | [`media-alternative-transcript-evidence`](#media-alternative-transcript-evidence) | Time-based media: transcript or text alternative evidence | 1.2.1 | A | low | serious |
-| [`meta-viewport-large`](#meta-viewport-large) | Viewport meta tag should allow zooming up to 500% | — | — | medium | serious |
 | [`mouse-only-event-handlers`](#mouse-only-event-handlers) | Pointer-only event handlers should have a keyboard-reachable equivalent | 2.1.1, 2.1.3 | A, AAA | low | critical |
 | [`moving-content-pausable`](#moving-content-pausable) | Content that moves by itself should be possible to pause, stop or hide | 2.2.2 | A | low | serious |
 | [`no-autoplay-audio`](#no-autoplay-audio) | Autoplaying audio should provide a pause/stop or volume-control mechanism | 1.4.2 | A | low | serious |
 | [`object-text-alternative-quality`](#object-text-alternative-quality) | &lt;object&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`p-as-heading`](#p-as-heading) | Text styled to look like a heading should probably be a real heading | 1.3.1 | A | low | moderate |
-| [`page-has-heading-one`](#page-has-heading-one) | Page should have a level-one heading | — | — | medium | minor |
 | [`page-title-patterns`](#page-title-patterns) | Page title patterns that may be insufficiently descriptive | 2.4.2 | A | medium | moderate |
 | [`page-zones-landmark`](#page-zones-landmark) | The page's header, navigation, search and footer are landmarks | — | — | medium | minor |
 | [`password-paste-enabled`](#password-paste-enabled) | Authentication fields must not block pasting | 3.3.8 | AA | medium | serious |
 | [`presentation-role-conflict`](#presentation-role-conflict) | Presentational role must not conflict with a global ARIA attribute or focusability | — | — | medium | minor |
 | [`reflow-horizontal-scroll`](#reflow-horizontal-scroll) | Content reflows at 320 CSS pixels wide without scrolling sideways | 1.4.10 | AA | medium | serious |
-| [`region`](#region) | Page content should be inside a landmark region | — | — | medium | minor |
 | [`resize-text-content-loss`](#resize-text-content-loss) | Text is not cut off at 640 CSS pixels wide (200% zoom) | 1.4.4 | AA | medium | serious |
-| [`scope-attr-valid`](#scope-attr-valid) | scope attribute must have a valid value | — | — | medium | minor |
 | [`scrollable-region-focusable`](#scrollable-region-focusable) | Scrollable regions with no focusable content should be keyboard-focusable | 2.1.1, 2.1.3 | A, AAA | low | serious |
 | [`skip-link`](#skip-link) | Skip link must have a resolvable, usable target | — | — | medium | moderate |
 | [`svg-text-alternative-quality`](#svg-text-alternative-quality) | &lt;svg&gt; text alternative must be appropriate (manual review) | 1.1.1 | A | medium | serious |
 | [`symbol-graphic-contrast`](#symbol-graphic-contrast) | Symbols used as a graphic should have a contrast of at least 3:1 | 1.4.11 | AA | medium | serious |
 | [`tabindex`](#tabindex) | tabindex should not be greater than 0 | — | — | medium | moderate |
-| [`table-duplicate-name`](#table-duplicate-name) | Table caption must not duplicate its summary attribute | — | — | medium | minor |
 | [`table-fake-caption`](#table-fake-caption) | A table's first row should not stand in for a real &lt;caption&gt; | 1.3.1 | A | low | minor |
 | [`video-caption`](#video-caption) | Prerecorded video should provide complete captions | 1.2.2 | A | low | serious |
 | [`widget-keyboard-focusable`](#widget-keyboard-focusable) | Widgets should be reachable with the keyboard | 2.1.1, 2.1.3 | A, AAA | medium | critical |
@@ -234,7 +234,7 @@ Every atomic rule, alphabetically. "Applies to" is the rule's precondition (when
 
 **accesskey values must be unique**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that no two elements on the page share the same accesskey attribute value.
 
@@ -252,7 +252,7 @@ Checks that no two elements on the page share the same accesskey attribute value
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `ACCESSKEY_DUPLICATE` | cantTell | This element's accesskey value is also used by another element on the page, so the shortcut may not reach it. It leans fail: the page states it. | WCAG 2.1.1 (best practice); HTML accesskey attribute (not settled) |
+| `ACCESSKEY_DUPLICATE` | fail | This element's accesskey value is also used by another element on the page, so the shortcut may not reach it. | WCAG 2.1.1 (best practice); HTML accesskey attribute (not settled) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -893,7 +893,7 @@ At least one role token names a concrete, non-abstract ARIA role. Graded by what
 
 **role="text" elements should have no focusable descendants**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity moderate
+automatic · no formal WCAG SC mapping · confidence high · default severity moderate
 
 Checks that elements with role="text" contain no focusable descendant (link, button, form control, tabindex, iframe, or contenteditable).
 
@@ -909,7 +909,7 @@ Checks that elements with role="text" contain no focusable descendant (link, but
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `ROLE_TEXT_HAS_FOCUSABLE_DESCENDANT` | cantTell | An element with role="text" contains content that can take keyboard focus. It leans fail: the page states it. | WAI-ARIA Authoring Practices (best practice) |
+| `ROLE_TEXT_HAS_FOCUSABLE_DESCENDANT` | fail | An element with role="text" contains content that can take keyboard focus. | WAI-ARIA Authoring Practices (best practice) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -1846,7 +1846,7 @@ Checks that heading elements (&lt;h1&gt;-&lt;h6&gt; or role="heading") have a no
 
 **Table header cells must not be empty**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity serious
+automatic · no formal WCAG SC mapping · confidence high · default severity serious
 
 Checks that table header cells (&lt;th&gt;, or any element with role="columnheader"/"rowheader") have visible text content. A header named only via aria-label/aria-labelledby is also flagged, since real screen-reader/browser support for that is inconsistent.
 
@@ -1863,7 +1863,7 @@ Checks that table header cells (&lt;th&gt;, or any element with role="columnhead
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TABLE_HEADER_EMPTY` | cantTell | A header cell has no visible text and no name from aria-label or aria-labelledby. When a control or image inside it still names it from its content (a "Select all rows" checkbox), the message quotes that name rather than call the cell nameless. It leans fail when the cell is a &lt;th&gt; holding nothing that could name it (an svg, an element with an ARIA name or title, a control), is not the top-left corner above a column of row headers, and has a data cell with text below it or after it in a table with no spans; otherwise no lean. | HTML table model th element (best practice); WAI-ARIA 1.2 columnheader role (best practice) |
-| `TABLE_HEADER_NAME_NOT_VISIBLE_TEXT` | cantTell | A header cell has no visible text and is named only by aria-label or aria-labelledby, which some screen readers do not read on header cells. It leans fail: the page states it. | accname 1.2 (best practice) |
+| `TABLE_HEADER_NAME_NOT_VISIBLE_TEXT` | fail | A header cell has no visible text and is named only by aria-label or aria-labelledby, which some screen readers do not read on header cells. | accname 1.2 (best practice) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2211,7 +2211,7 @@ Asks about radio buttons, or checkboxes, that share a name but sit in no &lt;fie
 
 **Heading levels must not skip a level**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity moderate
+automatic · no formal WCAG SC mapping · confidence high · default severity moderate
 
 Checks that heading levels increase by at most one at a time in document order.
 
@@ -2229,7 +2229,7 @@ Checks that heading levels increase by at most one at a time in document order.
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `HEADING_ORDER_SKIPPED_LEVEL` | cantTell | A heading is more than one level deeper than the previous heading exposed to assistive technology, skipping a level. It leans fail: the page states it. | G141 (best practice); WAI-ARIA 1.2 heading role |
+| `HEADING_ORDER_SKIPPED_LEVEL` | fail | A heading is more than one level deeper than the previous heading exposed to assistive technology, skipping a level. | G141 (best practice); WAI-ARIA 1.2 heading role |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2746,7 +2746,7 @@ An element counts as hidden when nobody sees it: `display: none`, `visibility: h
 
 **A label’s for attribute should name a control it can label**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Flags a label whose for attribute names no element, or an element that cannot be labelled, so the label labels nothing, for manual review.
 
@@ -2757,8 +2757,8 @@ Flags a label whose for attribute names no element, or an element that cannot be
 HTML: a label with `for` labels the element with that id in its tree, if that element is labelable, and nothing otherwise, whatever the label contains.
 
 - `for` names a labelable element (`button`, `input` other than hidden, `meter`, `output`, `progress`, `select`, `textarea`) or a custom element, which may be form-associated: pass.
-- `for` names no element: cantTell (`LABEL_FOR_TARGET_MISSING`).
-- `for` names an element that can't be labelled: cantTell (`LABEL_FOR_NOT_LABELABLE`).
+- `for` names no element: fail (`LABEL_FOR_TARGET_MISSING`).
+- `for` names an element that can't be labelled: fail (`LABEL_FOR_NOT_LABELABLE`).
 
 Either way the label labels nothing. Check which control it was meant for: that control may be named another way, which the name rules judge, or be left without the visible label meant for it.
 
@@ -2771,8 +2771,8 @@ Either way the label labels nothing. Check which control it was meant for: that 
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LABEL_FOR_NOT_LABELABLE` | cantTell | The label's for attribute names an element that cannot be labelled, so the label labels nothing. It leans fail: the page states it. | HTML labeled control (best practice) |
-| `LABEL_FOR_TARGET_MISSING` | cantTell | The label's for attribute names no element in its tree, so the label labels nothing. It leans fail: the page states it. | HTML labeled control (best practice) |
+| `LABEL_FOR_NOT_LABELABLE` | fail | The label's for attribute names an element that cannot be labelled, so the label labels nothing. | HTML labeled control (best practice) |
+| `LABEL_FOR_TARGET_MISSING` | fail | The label's for attribute names no element in its tree, so the label labels nothing. | HTML labeled control (best practice) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2839,7 +2839,7 @@ Deprecated since 1.10.0 and always notApplicable: a form control labelled only b
 
 **Banner landmark must be top-level**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that the banner landmark (role="banner" or a non-nested &lt;header&gt;) is not nested inside another landmark region.
 
@@ -2855,7 +2855,7 @@ Checks that the banner landmark (role="banner" or a non-nested &lt;header&gt;) i
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_BANNER_NOT_TOP_LEVEL` | cantTell | A banner landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 banner role (best practice); HTML-AAM header element |
+| `LANDMARK_BANNER_NOT_TOP_LEVEL` | fail | A banner landmark sits inside another landmark instead of at the top level of the page. | WAI-ARIA 1.2 banner role (best practice); HTML-AAM header element |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2895,7 +2895,7 @@ Checks that the complementary landmark (role="complementary" or an &lt;aside&gt;
 
 **Contentinfo landmark must be top-level**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that the contentinfo landmark (role="contentinfo" or a non-nested &lt;footer&gt;) is not nested inside another landmark region.
 
@@ -2911,7 +2911,7 @@ Checks that the contentinfo landmark (role="contentinfo" or a non-nested &lt;foo
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_CONTENTINFO_NOT_TOP_LEVEL` | cantTell | A contentinfo landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 contentinfo role (best practice); HTML-AAM footer element |
+| `LANDMARK_CONTENTINFO_NOT_TOP_LEVEL` | fail | A contentinfo landmark sits inside another landmark instead of at the top level of the page. | WAI-ARIA 1.2 contentinfo role (best practice); HTML-AAM footer element |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2923,7 +2923,7 @@ Checks that the contentinfo landmark (role="contentinfo" or a non-nested &lt;foo
 
 **Main landmark must be top-level**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that the main landmark (role="main" or &lt;main&gt;) is not nested inside another landmark region.
 
@@ -2939,7 +2939,7 @@ Checks that the main landmark (role="main" or &lt;main&gt;) is not nested inside
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_MAIN_NOT_TOP_LEVEL` | cantTell | A main landmark sits inside another landmark instead of at the top level of the page. It leans fail: the page states it. | WAI-ARIA 1.2 main role (best practice); HTML-AAM main element |
+| `LANDMARK_MAIN_NOT_TOP_LEVEL` | fail | A main landmark sits inside another landmark instead of at the top level of the page. | WAI-ARIA 1.2 main role (best practice); HTML-AAM main element |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2951,7 +2951,7 @@ Checks that the main landmark (role="main" or &lt;main&gt;) is not nested inside
 
 **Page must not have more than one banner landmark**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that at most one banner landmark (role="banner" or a non-nested &lt;header&gt;) exists on the page.
 
@@ -2968,7 +2968,7 @@ Checks that at most one banner landmark (role="banner" or a non-nested &lt;heade
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_DUPLICATE_BANNER` | cantTell | The page exposes more than one banner landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 banner role (SHOULD) |
+| `LANDMARK_DUPLICATE_BANNER` | fail | The page exposes more than one banner landmark; each one is reported. | WAI-ARIA 1.2 banner role (SHOULD) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2980,7 +2980,7 @@ Checks that at most one banner landmark (role="banner" or a non-nested &lt;heade
 
 **Page must not have more than one contentinfo landmark**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that at most one contentinfo landmark (role="contentinfo" or a non-nested &lt;footer&gt;) exists on the page.
 
@@ -2997,7 +2997,7 @@ Checks that at most one contentinfo landmark (role="contentinfo" or a non-nested
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_DUPLICATE_CONTENTINFO` | cantTell | The page exposes more than one contentinfo landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 contentinfo role (SHOULD) |
+| `LANDMARK_DUPLICATE_CONTENTINFO` | fail | The page exposes more than one contentinfo landmark; each one is reported. | WAI-ARIA 1.2 contentinfo role (SHOULD) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -3009,7 +3009,7 @@ Checks that at most one contentinfo landmark (role="contentinfo" or a non-nested
 
 **Page must not have more than one main landmark**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that at most one main landmark (role="main" or &lt;main&gt;) exists on the page.
 
@@ -3026,7 +3026,7 @@ Checks that at most one main landmark (role="main" or &lt;main&gt;) exists on th
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_DUPLICATE_MAIN` | cantTell | The page exposes more than one main landmark; each one is reported. It leans fail: the page states it. | WAI-ARIA 1.2 main role (SHOULD) |
+| `LANDMARK_DUPLICATE_MAIN` | fail | The page exposes more than one main landmark; each one is reported. | WAI-ARIA 1.2 main role (SHOULD) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -3038,7 +3038,7 @@ Checks that at most one main landmark (role="main" or &lt;main&gt;) exists on th
 
 **Page should have a main landmark**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that the page has at least one main landmark (role="main" or &lt;main&gt;).
 
@@ -3050,7 +3050,7 @@ Checks that the page has at least one main landmark (role="main" or &lt;main&gt;
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_MAIN_MISSING` | cantTell | The page exposes no main landmark to assistive technology. It leans fail: the page states it. | WAI-ARIA 1.2 main role (best practice) |
+| `LANDMARK_MAIN_MISSING` | fail | The page exposes no main landmark to assistive technology. | WAI-ARIA 1.2 main role (best practice) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -3068,7 +3068,7 @@ Checks that an element given role="region" or role="form" has an accessible name
 
 **Applies to.** Applies to elements whose role attribute resolves to region or form (its first known, non-abstract token, in any case: role="foo region" counts, role="search region" is a search landmark), and that are included in the accessibility tree. A custom element whose ElementInternals give it one of those roles (this.attachInternals().role), with no role attribute naming another, is in scope too: that is its default role, and no other rule checks it.
 
-**Expectation.** The element has a non-empty accessible name from aria-labelledby, aria-label or title. WAI-ARIA requires one ("Authors MUST give each element with role region a brief label", and the same for form), and without one the element is not exposed as a landmark at all, so the role the author asked for is lost. Reported at CANTTELL rather than FAIL: the requirement is WAI-ARIA's, not a WCAG Success Criterion's. Nothing false reaches assistive technology, which gets a plain container, so whether losing the landmark harms anyone depends on the page.
+**Expectation.** The element has a non-empty accessible name from aria-labelledby, aria-label or title. WAI-ARIA requires one ("Authors MUST give each element with role region a brief label", and the same for form), and without one the element is not exposed as a landmark at all, so the role the author asked for is lost. The requirement is WAI-ARIA's, not a WCAG Success Criterion's: it fails as a best practice only.
 
 **What a finding reports.**
 
@@ -3078,7 +3078,7 @@ Checks that an element given role="region" or role="form" has an accessible name
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `LANDMARK_ROLE_NAME_MISSING` | cantTell | An element given the region or form role has no accessible name, so it is not exposed as a landmark. It leans fail: the page states it. | WAI-ARIA 1.2 region role (MUST); WAI-ARIA 1.2 form role (MUST); ARIA13 |
+| `LANDMARK_ROLE_NAME_MISSING` | fail | An element given the region or form role has no accessible name, so it is not exposed as a landmark. | WAI-ARIA 1.2 region role (MUST); WAI-ARIA 1.2 form role (MUST); ARIA13 |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -3554,7 +3554,7 @@ Checks that &lt;meta http-equiv="refresh"&gt; does not impose a positive delay o
 
 **Viewport meta tag should allow zooming up to 500%**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity serious
+automatic · no formal WCAG SC mapping · confidence high · default severity serious
 
 Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximum-scale below 5 (500%).
 
@@ -3570,7 +3570,7 @@ Checks that &lt;meta name="viewport"&gt; does not set user-scalable=no or maximu
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `VIEWPORT_ZOOM_BELOW_500` | cantTell | The viewport meta tag blocks zoom or caps it below 500%. It leans fail: the page states it. | WCAG 1.4.4 (best practice); CSS Viewport meta viewport |
+| `VIEWPORT_ZOOM_BELOW_500` | fail | The viewport meta tag blocks zoom or caps it below 500%. | WCAG 1.4.4 (best practice); CSS Viewport meta viewport |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -3877,7 +3877,7 @@ Flags short &lt;p&gt; and &lt;div&gt; elements whose text is all bold and render
 
 **Page should have a level-one heading**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that the page has at least one level-one heading (&lt;h1&gt; or role="heading" with aria-level="1").
 
@@ -3889,7 +3889,7 @@ Checks that the page has at least one level-one heading (&lt;h1&gt; or role="hea
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `HEADING_ONE_MISSING` | cantTell | The page exposes no level-one heading to assistive technology. It leans fail: the page states it. | G141 (best practice); WAI-ARIA 1.2 heading role |
+| `HEADING_ONE_MISSING` | fail | The page exposes no level-one heading to assistive technology. | G141 (best practice); WAI-ARIA 1.2 heading role |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -4172,7 +4172,7 @@ At most 50 elements are listed per reason code; the result's `data.omitted` says
 
 **Page content should be inside a landmark region**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that content under &lt;body&gt; is contained within a landmark region.
 
@@ -4184,7 +4184,7 @@ Checks that content under &lt;body&gt; is contained within a landmark region.
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `CONTENT_OUTSIDE_LANDMARK` | cantTell | Content on the page, or an iframe whose content can't be seen from the page, is outside every landmark region. It leans fail, except for an iframe or frame. | WAI-ARIA 1.2 landmark role (best practice); ARIA11 |
+| `CONTENT_OUTSIDE_LANDMARK` | fail, cantTell | Content on the page is outside every landmark region. An iframe or frame there is asked about, since what it holds can't be seen from the page. | WAI-ARIA 1.2 landmark role (best practice); ARIA11 |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -4287,7 +4287,7 @@ Each applicable element has an accessible text alternative:
 
 **scope attribute must have a valid value**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that scope="..." is one of row, col, rowgroup, or colgroup.
 
@@ -4303,7 +4303,7 @@ Checks that scope="..." is one of row, col, rowgroup, or colgroup.
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `SCOPE_ATTR_INVALID` | cantTell | A th has a scope value that is not row, col, rowgroup or colgroup, so it declares no header direction. It leans fail: the page states it. | HTML table model scope attribute (best practice); H63 |
+| `SCOPE_ATTR_INVALID` | fail | A th has a scope value that is not row, col, rowgroup or colgroup, so it declares no header direction. | HTML table model scope attribute (best practice); H63 |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -4707,7 +4707,7 @@ Checks that tabindex values are 0 or negative, not a positive number.
 
 **Table caption must not duplicate its summary attribute**
 
-manual · no formal WCAG SC mapping · confidence medium · default severity minor
+automatic · no formal WCAG SC mapping · confidence high · default severity minor
 
 Checks that a &lt;table&gt;'s &lt;caption&gt; text is not identical to its (deprecated) summary attribute.
 
@@ -4719,7 +4719,7 @@ Checks that a &lt;table&gt;'s &lt;caption&gt; text is not identical to its (depr
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `TABLE_CAPTION_SUMMARY_DUPLICATE` | cantTell | The table's caption and its summary attribute say the same text, which may be announced twice. It leans fail: the page states it. | HTML table element summary attribute (best practice); H39 |
+| `TABLE_CAPTION_SUMMARY_DUPLICATE` | fail | The table's caption and its summary attribute say the same text, which may be announced twice. | HTML table element summary attribute (best practice); H39 |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 

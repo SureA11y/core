@@ -106,16 +106,16 @@ test('table() lists fail and cantTell occurrences worst first, and prints them',
 test('table() puts the questions that lean fail before those that lean pass and the open ones', async () => {
   const dom = await load(
     '<!doctype html><html lang="en"><head><title>T</title></head><body><main>' +
-      '<h1>A</h1><h3>B</h3><input type="checkbox" checked aria-checked="false" aria-label="A">' +
+      '<h1>A</h1><a href="/x"><img src="a.png" alt="Home"> Home</a><input type="checkbox" checked aria-checked="false" aria-label="A">' +
       '</main></body></html>'
   );
   dom.window.console.table = () => {};
   const result = await dom.window.a11ycore.run({
-    runOnly: ['aria-checked-state-mismatch', 'heading-order', 'p-as-heading']
+    runOnly: ['aria-checked-state-mismatch', 'image-redundant-alt', 'p-as-heading']
   });
   const rows = plain(dom.window.a11ycore.table(result)).map((r) => [r.rule, r.outcome, r.lean]);
   assert.deepEqual(rows.slice(0, 2), [
-    ['heading-order', 'cantTell', 'fail'],
+    ['image-redundant-alt', 'cantTell', 'fail'],
     ['aria-checked-state-mismatch', 'cantTell', 'pass']
   ]);
   dom.window.close();
@@ -334,7 +334,7 @@ function servePackage(window, asked) {
 
 test("openReport() gives the questions the steps that answer them, in the scan's locale", async () => {
   const dom = await load(
-    '<!doctype html><html lang="fr"><head><title>T</title></head><body><main><h1>A</h1><h3>B</h3></main></body></html>'
+    '<!doctype html><html lang="fr"><head><title>T</title></head><body><main><h1>A</h1><p tabindex="5">B</p></main></body></html>'
   );
   const { window } = dom;
   const blobs = [];
@@ -342,7 +342,7 @@ test("openReport() gives the questions the steps that answer them, in the scan's
   window.open = () => ({});
   const asked = [];
   servePackage(window, asked);
-  const result = await window.a11ycore.run({ runOnly: ['heading-order'], locale: 'fr' });
+  const result = await window.a11ycore.run({ runOnly: ['tabindex'], locale: 'fr' });
   assert.equal(result.checksResults[0].occurrences[0].howToCheck, undefined);
   await window.a11ycore.openReport(result);
   // English, the fallback, and the scan's locale, from beside the bundle.
@@ -351,7 +351,7 @@ test("openReport() gives the questions the steps that answer them, in the scan's
     ['src/i18n/review/en.json', 'src/i18n/review/fr.json']
   );
   const fr = require('../src/i18n/review/fr.json');
-  const firstStep = Object.keys(fr).find((k) => /^headingOrder_review_.*_step1$/.test(k));
+  const firstStep = Object.keys(fr).find((k) => /^tabindex_review_.*_step1$/.test(k));
   const html = await blobs[0].text();
   assert.ok(html.includes(fr[firstStep].replace(/'/g, '&#39;')) || html.includes(fr[firstStep]));
   // The result given is not changed.
@@ -363,8 +363,8 @@ test("openReport() gives the questions the steps that answer them, in the scan's
   await window.a11ycore.openReport(result, { reviewDictionaries: { en } });
   await window.a11ycore.openReport(result, { howToCheck: false });
   assert.deepEqual(asked, []);
-  assert.match(await blobs[1].text(), /Find the heading the report names/);
-  assert.doesNotMatch(await blobs[2].text(), /Find the heading the report names/);
+  assert.match(await blobs[1].text(), /Click just before the start of the page/);
+  assert.doesNotMatch(await blobs[2].text(), /Click just before the start of the page/);
   dom.window.close();
 });
 

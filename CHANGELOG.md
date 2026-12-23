@@ -12,6 +12,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
+- **Best practices are optional**: a scan that selects no rules no longer runs them. Ask for them with `runOnly: { bestPractices: true }`, beside `wcag` or a profile, by the `best-practice` tag, or by a rule's id. `runOnly: { tags: ['a11ycore'] }` runs every rule, as no selection did.
+- **Eighteen best-practice rules fail on what the page states**, where they asked: `accesskeys`, `aria-text`, `empty-table-header` (a name only from ARIA), `heading-order`, `label-for-valid`, `landmark-banner-is-top-level`, `landmark-contentinfo-is-top-level`, `landmark-main-is-top-level`, `landmark-no-duplicate-banner`, `landmark-no-duplicate-contentinfo`, `landmark-no-duplicate-main`, `landmark-one-main`, `landmark-role-name-present`, `meta-viewport-large`, `page-has-heading-one`, `region` (an iframe is still asked about), `scope-attr-valid` and `table-duplicate-name`. None maps to a WCAG criterion, so no WCAG result changes. Reason codes are the same.
 - **`aria-prohibited-attr` asks about a custom element whose role can't be known**: one with a label, no `role` attribute and no text of its own fails only where its script gives it no role. Where its `ElementInternals` are private, or it is not defined yet, it is now `cantTell`, with the new reason code `role_internals`. The internals hook settles it.
 
 ### Fixed

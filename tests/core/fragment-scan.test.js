@@ -147,7 +147,7 @@ test("landmark-banner-is-top-level: a real page's outer <nav> does not leak into
 
   // Unscoped: the explicit banner is actually nested inside a real <nav> landmark -- a real finding.
   const unscoped = runa11yCoreOnHtml(html, { runOnly: ['landmark-banner-is-top-level'] });
-  assertRule(unscoped, 'landmark-banner-is-top-level', 'cantTell', {
+  assertRule(unscoped, 'landmark-banner-is-top-level', 'fail', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
@@ -166,24 +166,27 @@ test("landmark-banner-is-top-level: a real page's outer <nav> does not leak into
 
 // Rules that compare elements across the page keep what they find inside a
 // scoped scan, but claim no pass for a page they saw only part of.
-for (const [ruleId, clean, problem] of [
+for (const [ruleId, clean, problem, outcome] of [
   [
     'landmark-unique',
     '<nav aria-label="A">a</nav><nav aria-label="B">b</nav>',
-    '<nav aria-label="A">a</nav><nav aria-label="A">b</nav>'
+    '<nav aria-label="A">a</nav><nav aria-label="A">b</nav>',
+    'cantTell'
   ],
-  ['landmark-no-duplicate-main', '<main>m</main>', '<main>m</main><main>n</main>'],
+  ['landmark-no-duplicate-main', '<main>m</main>', '<main>m</main><main>n</main>', 'fail'],
   [
     'accesskeys',
     '<a href="/a" accesskey="a">A</a><a href="/b" accesskey="b">B</a>',
-    '<a href="/a" accesskey="a">A</a><a href="/b" accesskey="a">B</a>'
+    '<a href="/a" accesskey="a">A</a><a href="/b" accesskey="a">B</a>',
+    'fail'
   ],
   [
     'identical-links-same-purpose',
     '<a href="/a">More</a><a href="/a">More</a>',
-    '<a href="/a">More</a><a href="/b">More</a>'
+    '<a href="/a">More</a><a href="/b">More</a>',
+    'cantTell'
   ],
-  ['heading-order', '<h2>a</h2><h3>b</h3>', '<h2>a</h2><h4>b</h4>']
+  ['heading-order', '<h2>a</h2><h3>b</h3>', '<h2>a</h2><h4>b</h4>', 'fail']
 ]) {
   test(`${ruleId}: a scoped scan reports what it finds in scope, and claims no pass`, () => {
     const page = (inner) =>
@@ -199,6 +202,6 @@ for (const [ruleId, clean, problem] of [
       runOnly: [ruleId],
       contextSelector: '#widget'
     });
-    assertRule(scopedProblem, ruleId, 'cantTell', { minOccurrences: 1 });
+    assertRule(scopedProblem, ruleId, outcome, { minOccurrences: 1 });
   });
 }

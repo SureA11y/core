@@ -43,32 +43,32 @@
   <h2>B. Unnamed</h2>
 
   <div class="case" id="case_04">
-    <div class="case-title">04 — CANTTELL: role="region" with no name</div>
+    <div class="case-title">04 — FAIL: role="region" with no name</div>
     <div role="region" id="lrn_case_04">Stray</div>
   </div>
 
   <div class="case" id="case_05">
-    <div class="case-title">05 — CANTTELL: role="form" with no name</div>
+    <div class="case-title">05 — FAIL: role="form" with no name</div>
     <div role="form" id="lrn_case_05"><input type="text" aria-label="Code"></div>
   </div>
 
   <div class="case" id="case_06">
-    <div class="case-title">06 — CANTTELL: an explicit role="form" on a &lt;form&gt; asks for a landmark as much as on a &lt;div&gt;</div>
+    <div class="case-title">06 — FAIL: an explicit role="form" on a &lt;form&gt; asks for a landmark as much as on a &lt;div&gt;</div>
     <form role="form" id="lrn_case_06"><input type="text" aria-label="Coupon"></form>
   </div>
 
   <div class="case" id="case_07">
-    <div class="case-title">07 — CANTTELL: the role is the role attribute's first token, so role="region note" is a region</div>
+    <div class="case-title">07 — FAIL: the role is the role attribute's first token, so role="region note" is a region</div>
     <div role="region note" id="lrn_case_07">Aside text</div>
   </div>
 
   <div class="case" id="case_08">
-    <div class="case-title">08 — CANTTELL: a whitespace-only aria-label is no name</div>
+    <div class="case-title">08 — FAIL: a whitespace-only aria-label is no name</div>
     <div role="region" aria-label="   " id="lrn_case_08">Blank label</div>
   </div>
 
   <div class="case" id="case_09">
-    <div class="case-title">09 — CANTTELL: aria-labelledby pointing at an id that does not exist is no name</div>
+    <div class="case-title">09 — FAIL: aria-labelledby pointing at an id that does not exist is no name</div>
     <div role="region" aria-labelledby="lrn_case_09_missing" id="lrn_case_09">Dangling reference</div>
   </div>
 

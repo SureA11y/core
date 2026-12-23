@@ -134,7 +134,7 @@ test('a modal dialog in Chromium', { skip }, async (t) => {
     }, open);
     await addBundle(p);
     const out = await p.evaluate((rules) => {
-      const r = window.a11ycore.runa11yCoreInPage(location.href, null, {}, null);
+      const r = window.a11ycore.runa11yCoreInPage(location.href, null, {}, { tags: ['a11ycore'] });
       const o = {};
       for (const id of rules) {
         const c = r.checksResults.find((x) => x.ruleId === id);
@@ -287,7 +287,12 @@ test(
         await addBundle(p);
         const inChromium = await p.evaluate(
           ({ rules, src }) => {
-            const r = window.a11ycore.runa11yCoreInPage(location.href, null, {}, null);
+            const r = window.a11ycore.runa11yCoreInPage(
+              location.href,
+              null,
+              {},
+              { tags: ['a11ycore'] }
+            );
             return (0, eval)(src)(r, rules);
           },
           { rules: RULES, src: '(' + verdicts.toString() + ')' }
@@ -323,7 +328,7 @@ test(
             location.href,
             null,
             { assumeModal: true },
-            null
+            { tags: ['a11ycore'] }
           );
           return (0, eval)(src)(r, rules);
         },

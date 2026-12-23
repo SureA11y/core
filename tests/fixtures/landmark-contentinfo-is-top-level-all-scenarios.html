@@ -30,7 +30,7 @@
   <h2>B. Invalid</h2>
 
   <div class="case" id="case_02">
-    <div class="case-title">02 — CANTTELL: explicit role="contentinfo" nested inside a role="navigation" landmark</div>
+    <div class="case-title">02 — FAIL: explicit role="contentinfo" nested inside a role="navigation" landmark</div>
     <div role="navigation">
       <div role="contentinfo" id="lctl_case_02">Nested contentinfo</div>
     </div>
@@ -44,7 +44,7 @@
   </div>
 
   <div class="case" id="case_03b">
-    <div class="case-title">03b — CANTTELL: footer with an explicit role="contentinfo" inside &lt;main&gt; — an explicit role is never suppressed</div>
+    <div class="case-title">03b — FAIL: footer with an explicit role="contentinfo" inside &lt;main&gt; — an explicit role is never suppressed</div>
     <main>
       <footer role="contentinfo" id="lctl_case_03b">Explicit contentinfo nested in main</footer>
     </main>

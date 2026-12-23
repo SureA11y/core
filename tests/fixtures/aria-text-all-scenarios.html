@@ -35,17 +35,17 @@
   <h2>B. CANTTELL — has a focusable descendant</h2>
 
   <div class="case" id="case_02">
-    <div class="case-title">02 — CANTTELL: role="text" contains a link</div>
+    <div class="case-title">02 — FAIL: role="text" contains a link</div>
     <span id="at_case_02" role="text">Some text with <a href="#">a link</a> inside it.</span>
   </div>
 
   <div class="case" id="case_03">
-    <div class="case-title">03 — CANTTELL: role="text" contains a tabindex-bearing element</div>
+    <div class="case-title">03 — FAIL: role="text" contains a tabindex-bearing element</div>
     <span id="at_case_03" role="text">Some text with <span tabindex="0">a focusable span</span> inside it.</span>
   </div>
 
   <div class="case" id="case_06">
-    <div class="case-title">06 — CANTTELL: hidden="until-found" on an inline element hides nothing (content-visibility has no effect on an inline box), so its link is shown and focusable</div>
+    <div class="case-title">06 — FAIL: hidden="until-found" on an inline element hides nothing (content-visibility has no effect on an inline box), so its link is shown and focusable</div>
     <span id="at_case_06" role="text">Price <span hidden="until-found"><a href="#">full terms</a></span></span>
   </div>
 

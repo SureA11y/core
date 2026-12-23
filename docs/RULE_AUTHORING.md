@@ -197,7 +197,7 @@ A rule that checks something no WCAG criterion requires, but that is still a bar
 - An `automatic` rule with neither tag declares at least one criterion and its mapping.
 - A `manual` rule may declare WCAG mappings, aligned with its `wcagSc` the same way.
 
-A best-practice rule reports `fail` when what it decides is itself a barrier, as `empty-heading` does. No WCAG rollup counts that `fail`. Where the finding may harm no one, it reports `cantTell` instead. See [`RULE_TAXONOMY.md`](./RULE_TAXONOMY.md#11-automation--decision-kind) §1.1.
+A best-practice rule reports `fail` when the page states that the practice is not followed, as `empty-heading` and `landmark-one-main` do. No WCAG rollup counts that `fail`, and the rule runs only when best practices are asked for. Where the page only suggests it, or a person must judge, it reports `cantTell` instead. See [`RULE_TAXONOMY.md`](./RULE_TAXONOMY.md#11-automation--decision-kind) §1.1.
 
 #### Rule variants
 When another standard's requirement is a core rule with different thresholds (contrast at 7:1, say, or bold text large from 18.5px rather than WCAG's 14pt), write it as a **variant**, not a copy. The core rule declares the thresholds it reads from `ctx.config` as `settings`, with WCAG's values as defaults:
@@ -589,9 +589,6 @@ lean: {
   fact in `signals`, a kebab-case name and a plain value. A coin toss gets no
   lean, and neither does a question only a person can answer (whether alt
   text describes its image). Its absence tells a reader that.
-- A best-practice rule that reports a fact the page states (two `main`
-  landmarks) stays `cantTell` and leans `fail` without condition: the fact is
-  proven, the rule just never fails.
 - `why` and `caution` are messages like `summary` and `hint`, with their keys
   in every locale (`<rule>_lean_why`, `<rule>_lean_caution`, with a suffix
   per case).

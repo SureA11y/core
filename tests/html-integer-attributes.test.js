@@ -71,10 +71,10 @@ const spanTable = (attr, v) =>
 // [value, Chromium's level for an <h3>, page-has-heading-one's outcome]
 const LEVEL = [
   ['1', 1, 'pass'],
-  ['10', 3, 'cantTell'],
-  ['2147483647', 3, 'cantTell'],
-  ['2147483648', 1, 'cantTell'],
-  ['0', 1, 'cantTell']
+  ['10', 3, 'fail'],
+  ['2147483647', 3, 'fail'],
+  ['2147483648', 1, 'fail'],
+  ['0', 1, 'fail']
 ];
 const levelHeading = (v) => `<h3 id="t" aria-level="${v}">Title</h3><p>Text.</p>`;
 

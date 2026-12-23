@@ -4,11 +4,12 @@ Every runner (`runDomRulesInPage`, `runa11yCoreInPage`) takes the same four argu
 
 ## Selecting which rules run
 
-Name what you are testing against, and the engine picks the rules. With no selection, every rule runs.
+Name what you are testing against, and the engine picks the rules. With no selection, every WCAG rule runs. The best-practice rules run only when asked for.
 
 | To run | Pass |
 |---|---|
-| Every rule | nothing: `runOnly` `null` |
+| Every WCAG rule, at every level | nothing: `runOnly` `null` |
+| Every rule, the best practices included | `runOnly: { tags: ['a11ycore'] }`, the tag every core rule has |
 | A WCAG conformance target: the rules for the criteria of a version at a level and below | `runOnly: { wcag: { version: '2.2', level: 'AA' } }` |
 | The same, and the best-practice rules, which test no WCAG criterion | `runOnly: { wcag: { version: '2.2', level: 'AA' }, bestPractices: true }` |
 | The best-practice rules only | `runOnly: { bestPractices: true }` |
@@ -49,11 +50,13 @@ runDomRulesInPage(url, null, {}, { wcag: { version: '2.2', level: 'AA' } });
 
 ### Adding the best practices (`runOnly.bestPractices`)
 
-`bestPractices: true` selects the best-practice rules: the rules that name no WCAG criterion, such as `region`, `landmark-one-main`, `heading-order`, `page-has-heading-one`, `skip-link`, `tabindex` and `image-redundant-alt`. They are the rules tagged `best-practice`, so it is the same as adding that tag. A finding from one of them is good practice, not a WCAG failure: no WCAG rollup counts it. Most report `cantTell`; one whose finding is itself a barrier reports `fail`, as `empty-heading` does for a heading with no name.
+`bestPractices: true` selects the best-practice rules: the rules that name no WCAG criterion, such as `region`, `landmark-one-main`, `heading-order`, `page-has-heading-one`, `skip-link`, `tabindex` and `image-redundant-alt`. They are the rules tagged `best-practice`, so it is the same as adding that tag. A finding from one of them is good practice, not a WCAG failure: no WCAG rollup counts it. A fact the page states is a `fail`: no `main` landmark, a skipped heading level, two banners, content outside every landmark. What a person must judge, or the page only suggests, is `cantTell`: two landmarks with the same name, an `alt` repeating the text beside it.
+
+They are optional: no scan runs one unless its selection asks for it, with this option, the `best-practice` tag or another tag the rule has, or its id. A profile runs those its standard is mapped to.
 
 - Beside `wcag`, `tags` or rule ids, it adds those rules to what they select (the union); excludes apply after, so `excludeRuleIds: ['region']` still leaves `region` out.
 - On its own it selects the best-practice rules only.
-- `false`, or leaving it out, adds nothing. On its own, `{ bestPractices: false }` is an empty selection, so every rule runs, as with `{}`.
+- `false`, or leaving it out, adds nothing. On its own, `{ bestPractices: false }` is an empty selection, so every WCAG rule runs, as with `{}`.
 - Any other value throws `INVALID_RUN_ONLY`: `runOnly.bestPractices must be true or false, not "yes".`
 - Beside `engineOptions.profile`, it adds the best-practice rules to the profile's, and the profile still applies: its rules, its rollups, its mappings and `engine.profile`, as without it. `{ bestPractices: true }` with `profile: 'en301549-v4.1.1'` runs that standard and the best practices. The best-practice rules count in none of the profile's rollups, WCAG's or its standard's, as they test no WCAG criterion; a rule the profile itself runs, such as one its standard maps, counts as before. (`wcag`, `tags` and rule ids still select instead of a profile.)
 - `getChecksForRunOnly(runOnly, engineOptions)` lists the rules it selects.
@@ -122,13 +125,13 @@ The tag selects the opt-in rules and nothing more. `tags: { include: '<tag>' }` 
 
 #### Running every rule (`optInRules`)
 
-To run every rule the engine has, whatever standard it belongs to, leave out the profile and unlock the opt-in rules:
+To run every rule the engine has but the best practices, whatever standard it belongs to, leave out the profile and unlock the opt-in rules:
 
 ```js
 runDomRulesInPage(url, null, { optInRules: 'all' }, null);
 ```
 
-`'all'` unlocks every standard's opt-in rules; a list of tags (`['<tag>']`, or `'<tag>'`) unlocks only those. It lifts the gate and nothing else: the rest of the selection still decides which rules run. So with no filter and no profile, as above, the run covers every rule and every standard's rollups; under `profile: 'wcag22-aa'` it still runs the WCAG rules only, since opt-in rules carry no WCAG tag, and under a standard's own profile it changes nothing for that standard's rules. Excludes apply as usual. A tag that is not an opt-in tag is ignored with a `console.warn`. Only this engine option unlocks: `runOnly` has no `optInTags` key, so one given there is an unknown key, which throws `INVALID_RUN_ONLY` on its own and is ignored with a warning beside keys `runOnly` reads, the message pointing to `engineOptions.optInRules`.
+`'all'` unlocks every standard's opt-in rules; a list of tags (`['<tag>']`, or `'<tag>'`) unlocks only those. It lifts the gate and nothing else: the rest of the selection still decides which rules run. So with no filter and no profile, as above, the run covers every rule but the best practices and every standard's rollups; under `profile: 'wcag22-aa'` it still runs the WCAG rules only, since opt-in rules carry no WCAG tag, and under a standard's own profile it changes nothing for that standard's rules. Excludes apply as usual. A tag that is not an opt-in tag is ignored with a `console.warn`. Only this engine option unlocks: `runOnly` has no `optInTags` key, so one given there is an unknown key, which throws `INVALID_RUN_ONLY` on its own and is ignored with a warning beside keys `runOnly` reads, the message pointing to `engineOptions.optInRules`.
 
 This is for seeing everything the engine can report, during development or when exploring a site. It is not a conformance target: such a run fails a page for things WCAG allows and only another standard forbids. The result says so: `engine.optInRules` lists the tags whose rules ran, and the HTML report, SARIF and JUnit show it next to the profile. It adds no other standard's numbers to results; pass `mappings` for that, for example `{ optInRules: 'all', mappings: ['<key>'] }` to see a standard's requirements each rule checks.
 
@@ -510,7 +513,7 @@ runDomRulesInPage(url, null, {
 }, { wcag: { version: '2.2', level: 'AA' } });
 ```
 
-Add `bestPractices: true` beside `wcag` to also run the best-practice rules, which a WCAG gate usually reports without failing on. Some of them can `fail` (`empty-heading`), so a gate that fails on any `fail` fails on those too.
+Add `bestPractices: true` beside `wcag` to also run the best-practice rules. Many of them `fail`, so a gate that fails on any `fail` fails on those too; to report them without gating, gate on the results whose `meta.normativeMappings` is not empty.
 
 **Human auditor doing a deep contrast pass in a real browser** — trade some false-positive protection for more findings. In a real browser the contrast rules already check the layout, not just computed styles, so only the contrast mode needs setting. Shown with Puppeteer's `page.evaluate` (accepts multiple args); if you're on Playwright, wrap the four positional args into a single object first — see [`INTEGRATION.md`](./INTEGRATION.md):
 

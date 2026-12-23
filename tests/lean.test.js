@@ -97,18 +97,24 @@ test('the engine keeps a lean on a cantTell occurrence and drops it on a decided
 });
 
 test('a rule lean is translated in the scan locale', () => {
-  const html = page('<main><h1>a</h1><h3>b</h3></main>');
-  const en = runa11yCoreOnHtml(html, { runOnly: ['heading-order'] }).checksResults[0];
+  const html = page('<main><a href="/x"><img src="a.png" alt="Home"> Home</a></main>');
+  const en = runa11yCoreOnHtml(html, { runOnly: ['image-redundant-alt'] }).checksResults[0];
   const fr = runa11yCoreOnHtml(html, {
-    runOnly: ['heading-order'],
+    runOnly: ['image-redundant-alt'],
     engineOptions: { locale: 'fr' }
   }).checksResults[0];
   assert.equal(en.outcome, 'cantTell');
   assert.equal(en.occurrences[0].lean.toward, 'fail');
-  assert.equal(en.occurrences[0].lean.why, 'The heading skips a level after the one before it.');
-  assert.equal(fr.occurrences[0].lean.why, 'Le titre saute un niveau par rapport au précédent.');
+  assert.match(
+    en.occurrences[0].lean.why,
+    /^The image's alt text is the same as the text beside it/
+  );
+  assert.match(
+    fr.occurrences[0].lean.why,
+    /^Le texte alt de l’image est identique au texte à côté/
+  );
   assert.deepEqual(en.occurrences[0].lean.signals, [
-    { signal: 'heading-level-skipped', value: true }
+    { signal: 'alt-equals-adjacent-text', value: true }
   ]);
 });
 
@@ -135,8 +141,10 @@ test('a criterion the target removed, or the errata satisfy, leans pass', () => 
   assert.ok(kept.occurrences.every((o) => o.lean === undefined));
 });
 
-const LEANING = page('<main><h1>a</h1><h3>b</h3></main><main>x</main>');
-const RULES = ['heading-order', 'landmark-no-duplicate-main'];
+const LEANING = page(
+  '<main><a href="/x"><img src="a.png" alt="Home"> Home</a><button role="none">Go</button></main>'
+);
+const RULES = ['image-redundant-alt', 'presentation-role-conflict'];
 
 test('JUnit gates on likely failures only with leanFailAs: failure', () => {
   const result = runa11yCoreOnHtml(LEANING, { runOnly: RULES });
@@ -150,14 +158,17 @@ test('JUnit gates on likely failures only with leanFailAs: failure', () => {
 test('a JUnit likely failure says why, and how to confirm it, also for a result without steps', () => {
   // runa11yCoreOnHtml returns the engine's result, without howToCheck, as a
   // binding gets it from the page.
-  const result = runa11yCoreOnHtml(page('<main><h1>a</h1><h3>b</h3></main>'), {
-    runOnly: ['heading-order']
-  });
+  const result = runa11yCoreOnHtml(
+    page('<main><a href="/x"><img src="a.png" alt="Home"> Home</a></main>'),
+    {
+      runOnly: ['image-redundant-alt']
+    }
+  );
   assert.equal(result.checksResults[0].occurrences[0].howToCheck, undefined);
   const xml = renderJunitReport(result, { leanFailAs: 'failure' });
-  assert.match(xml, /likely fails: The heading skips a level/);
-  assert.match(xml, /how to check:\n {4}1\. Find the heading the report names/);
-  assert.match(xml, /fails when: The heading jumps more than one level/);
+  assert.match(xml, /likely fails: The image&apos;s alt text is the same/);
+  assert.match(xml, /how to check:\n {4}1\. Find the image the report names/);
+  assert.match(xml, /fails when: The image&apos;s alt repeats the text beside it/);
   // The result given is not changed, and without the gate nothing is added.
   assert.equal(result.checksResults[0].occurrences[0].howToCheck, undefined);
   assert.doesNotMatch(renderJunitReport(result), /how to check:/);
@@ -193,14 +204,17 @@ test("SARIF carries a lean's caution beside its reason, and no signals", () => {
 
 test('SARIF gives an undecided finding the steps to answer it, in its properties and message', () => {
   // As a binding gets it: the engine's result, without the steps.
-  const result = runa11yCoreOnHtml(page('<main><h1>a</h1><h3>b</h3><img src="x.png"></main>'), {
-    runOnly: ['heading-order', 'img-alt-present']
-  });
+  const result = runa11yCoreOnHtml(
+    page('<main><a href="/x"><img src="a.png" alt="Home"> Home</a><img src="x.png"></main>'),
+    {
+      runOnly: ['image-redundant-alt', 'img-alt-present']
+    }
+  );
   const results = JSON.parse(renderSarifReport(result)).runs[0].results;
-  const asked = results.find((r) => r.ruleId === 'heading-order');
+  const asked = results.find((r) => r.ruleId === 'image-redundant-alt');
   assert.ok(asked.properties.howToCheck.steps.length);
-  assert.match(asked.properties.howToCheck.failWhen, /more than one level/);
-  assert.match(asked.message.text, /\n\nHow to check:\n1\. Find the heading the report names/);
+  assert.match(asked.properties.howToCheck.failWhen, /repeats the text beside it/);
+  assert.match(asked.message.text, /\n\nHow to check:\n1\. Find the image the report names/);
   assert.match(asked.message.text, /\nFails when: /);
   // A failure has no steps; the message keeps its summary and hint.
   const failed = results.find((r) => r.ruleId === 'img-alt-present');
@@ -217,14 +231,14 @@ test('SARIF gives an undecided finding the steps to answer it, in its properties
 test('the HTML report groups undecided findings by their lean', () => {
   const result = runa11yCoreOnHtml(
     page(
-      '<main><h1>a</h1><h3>b</h3><input type="checkbox" checked aria-checked="false" aria-label="A"><img src="x.png"></main>'
+      '<main><a href="/x"><img src="a.png" alt="Home"> Home</a><input type="checkbox" checked aria-checked="false" aria-label="A"><img src="x.png"></main>'
     ),
-    { runOnly: ['heading-order', 'aria-checked-state-mismatch', 'img-alt-present'] }
+    { runOnly: ['image-redundant-alt', 'aria-checked-state-mismatch', 'img-alt-present'] }
   );
   const html = renderHtmlReport(result);
   const at = (s) => html.indexOf(s);
   assert.ok(at('Likely fails: confirm') > -1);
   assert.ok(at('Likely passes: confirm') > at('Likely fails: confirm'));
-  assert.match(html, /Likely fails: The heading skips a level/);
+  assert.match(html, /Likely fails: The image(?:'|&#39;)s alt text is the same/);
   assert.match(html, /Likely passes: Browsers ignore aria-checked/);
 });

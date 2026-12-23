@@ -30,21 +30,21 @@
   <h2>B. Invalid</h2>
 
   <div class="case" id="case_02">
-    <div class="case-title">02 — CANTTELL: explicit role="banner" nested inside a role="navigation" landmark</div>
+    <div class="case-title">02 — FAIL: explicit role="banner" nested inside a role="navigation" landmark</div>
     <div role="navigation">
       <div role="banner" id="lbtl_case_02">Nested banner</div>
     </div>
   </div>
 
   <div class="case" id="case_03b">
-    <div class="case-title">03b — CANTTELL: header with an explicit role="banner" inside &lt;main&gt; — an explicit role is never suppressed, so this is a real nested banner</div>
+    <div class="case-title">03b — FAIL: header with an explicit role="banner" inside &lt;main&gt; — an explicit role is never suppressed, so this is a real nested banner</div>
     <main>
       <header role="banner" id="lbtl_case_03b">Explicit banner nested in main</header>
     </main>
   </div>
 
   <div class="case" id="case_03c">
-    <div class="case-title">03c — CANTTELL: header inside a &lt;footer&gt; — contentinfo blocks but is not sectioning content, so the header keeps its implicit banner role and is genuinely nested</div>
+    <div class="case-title">03c — FAIL: header inside a &lt;footer&gt; — contentinfo blocks but is not sectioning content, so the header keeps its implicit banner role and is genuinely nested</div>
     <footer>
       <header id="lbtl_case_03c">Banner nested in a contentinfo</header>
     </footer>

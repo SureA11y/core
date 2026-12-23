@@ -46,8 +46,8 @@ test(`${RULE_ID}: pass when every region and form role is named`, () => {
 });
 
 for (const role of ['region', 'form']) {
-  test(`${RULE_ID}: cantTell for an unnamed role="${role}", with its role and reason code`, () => {
-    const rule = assertRule(run(`<div role="${role}" id="a">A</div>`), RULE_ID, 'cantTell', {
+  test(`${RULE_ID}: fail for an unnamed role="${role}", with its role and reason code`, () => {
+    const rule = assertRule(run(`<div role="${role}" id="a">A</div>`), RULE_ID, 'fail', {
       minOccurrences: 1,
       maxOccurrences: 1
     });
@@ -55,7 +55,6 @@ for (const role of ['region', 'form']) {
     const details = rule.occurrences[0].data.details;
     assert.equal(details.reasonCode, 'LANDMARK_ROLE_NAME_MISSING');
     assert.equal(details.role, role);
-    assert.equal(rule.occurrences[0].uncertainty.code, 'spec-only');
   });
 }
 
@@ -71,7 +70,7 @@ test(`${RULE_ID}: an element hidden from the accessibility tree is left out`, ()
 });
 
 test(`${RULE_ID}: i18n default is English`, () => {
-  const rule = assertRule(run('<div role="region" id="a">A</div>'), RULE_ID, 'cantTell', {
+  const rule = assertRule(run('<div role="region" id="a">A</div>'), RULE_ID, 'fail', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
@@ -84,7 +83,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/landmark-role-name-present-al
     'utf8'
   );
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 6, maxOccurrences: 6 });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 6, maxOccurrences: 6 });
   for (const n of ['04', '05', '06', '07', '08', '09']) {
     assert.ok(hasOccurrenceForId(rule, `lrn_case_${n}`), `case ${n} reported`);
   }
@@ -98,7 +97,7 @@ test(`${RULE_ID}: the role attribute is a fallback list: role="foo region" needs
     `<!doctype html><html><body><div role="foo region">A</div><div role="search region">B</div></body></html>`,
     { runOnly: [RULE_ID] }
   );
-  assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
 });
 
 test(`${RULE_ID}: an upper-case role resolves too: role="REGION" needs a name (#91)`, () => {
@@ -106,14 +105,14 @@ test(`${RULE_ID}: an upper-case role resolves too: role="REGION" needs a name (#
     `<!doctype html><html><body><div role="REGION">A</div></body></html>`,
     { runOnly: [RULE_ID] }
   );
-  assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
 });
 
 test(`${RULE_ID}: the hint says when aria-labelledby points to a missing id`, () => {
   const html = `<!doctype html><html lang="en"><head><title>t</title></head><body>
   <div id="r1" role="region" aria-labelledby="qq"><p>Text</p></div>
 </body></html>`;
-  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
@@ -128,7 +127,7 @@ test(`${RULE_ID}: the hint says when aria-labelledby points to a missing id`, ()
 
 test(`${RULE_ID}: with no aria-labelledby, the hint names the heading inside to point it at`, () => {
   const html = `<!doctype html><html lang="en"><head><title>t</title></head><body><div id="r1" role="region"><h2 id="n">News</h2></div><div id="r2" role="form"><h3>Sign in</h3></div></body></html>`;
-  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail', {
     minOccurrences: 2,
     maxOccurrences: 2
   });

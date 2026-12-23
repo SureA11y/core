@@ -74,7 +74,7 @@ test('a rule that reports its element causes no selector fallback', () => {
 test('region reports its elements rather than re-finding them', () => {
   const { rule, fallbacks } = scanWith('region', '<img src="x.png">', 200);
 
-  assert.equal(rule.outcome, 'cantTell');
+  assert.equal(rule.outcome, 'fail');
   assert.equal(rule.occurrences.length, 200, 'still one occurrence per unplaced element');
   assert.equal(fallbacks, 0);
 

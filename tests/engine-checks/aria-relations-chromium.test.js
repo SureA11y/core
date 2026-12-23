@@ -263,7 +263,7 @@ test('ARIA constraints follow Chromium', { skip }, async (t) => {
       withPage(`<h1>Title</h1>${markup}<h3>Sub</h3>`, async (page, cdp) => {
         assert.equal((await axOf(page, cdp, '#w')).role, chromeRole);
         const got = await ruleOutcome(page, 'heading-order');
-        assert.equal(got.outcome, chromeRole === 'heading' ? 'pass' : 'cantTell');
+        assert.equal(got.outcome, chromeRole === 'heading' ? 'pass' : 'fail');
       })
     );
   }

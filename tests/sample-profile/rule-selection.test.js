@@ -17,6 +17,7 @@ const core = requireSample('src/core.js');
 
 const OPT_IN = ['sample-contrast-enhanced', 'sample-statement-link', 'sample-title-length'];
 const PLAIN = 'img-alt-present';
+const DEFAULT = core.CHECK_DEFS.filter((d) => !d.tags.includes('best-practice'));
 
 const selected = (engineOptions, runOnly = null) =>
   core.getChecksForRunOnly(runOnly, engineOptions).map((r) => r.ruleId);
@@ -29,17 +30,17 @@ test('the opt-in rules are the ones carrying the sample tag', () => {
   assert.deepEqual(tagged.sort(), OPT_IN);
 });
 
-test('by default every check runs but the opt-in ones', () => {
+test('by default every check runs but the opt-in and best-practice ones', () => {
   const got = selected(undefined);
   assert.deepEqual(optInOf(got), []);
-  assert.equal(got.length, core.CHECK_DEFS.length - OPT_IN.length);
+  assert.equal(got.length, DEFAULT.length - OPT_IN.length);
 });
 
 test('optInRules unlocks them by tag, case-insensitively, or all of them', () => {
   for (const optInRules of ['all', 'sample', 'SAMPLE', ['sample'], 'all, nope']) {
     const got = selected({ optInRules });
     assert.deepEqual(optInOf(got), OPT_IN, JSON.stringify(optInRules));
-    assert.equal(got.length, core.CHECK_DEFS.length, JSON.stringify(optInRules));
+    assert.equal(got.length, DEFAULT.length, JSON.stringify(optInRules));
   }
   for (const optInRules of ['nope', '', false, null]) {
     assert.deepEqual(optInOf(selected({ optInRules })), [], JSON.stringify(optInRules));
