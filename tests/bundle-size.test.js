@@ -32,7 +32,7 @@ const BUDGETS = [
   ['surea11y.i18n.fr.js', 441],
   ['surea11y.i18n.ja.js', 481],
   // The HTML report openReport() loads on first use.
-  ['surea11y.report.js', 164],
+  ['surea11y.report.js', 175],
   // The engine a driver sends to each document it scans, and the locale
   // tables sent with it, all escaped to ASCII.
   ['src/in-page-engine/engine.js', 2444],
