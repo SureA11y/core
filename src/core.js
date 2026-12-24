@@ -5251,12 +5251,15 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         for (const c of chain) notDrawnCache.set(c, found);
         return found;
       };
+      // By tag name where the root allows it: jsdom is slow with selectors.
+      const holdsAny = (root, names) =>
+        dom.get(root, 'getElementsByTagName')
+          ? names.some((name) => dom.getElementsByTagName(root, name).length > 0)
+          : !!dom.querySelector(root, names.join());
       const mayHoldFallback = (root) => {
         try {
           return (
-            !!dom.querySelector(root, 'video,audio,canvas,progress,meter,object') ||
-            lname(root) === 'object' ||
-            inNotDrawn(root)
+            holdsAny(root, [...NOT_DRAWN, 'object']) || lname(root) === 'object' || inNotDrawn(root)
           );
         } catch {
           return true;
@@ -89909,6 +89912,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       const font = getFontInfo(el);
       const threshold = helpers.contrast.requiredRatio('AAA', font.isLargeText);
 
+      // A failure on a gradient is told by its color with the best contrast.
+      if (bg.gradient && ratio < threshold) {
+        bgOpaque = bg.gradient.farthest;
+        ratio = helpers.contrast.contrastRatio(fgOpaque, bgOpaque);
+      }
+
       analysis = {
         computable: true,
         ratio,
@@ -112867,7 +112876,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   if (!c || typeof c.computeEffectiveBackground !== 'function') return notApplicable;
 
   const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
-  const LINKS = 'a[href],[role~="link" i]';
+  // isLink picks the links: jsdom is slow with [role~="link" i].
+  const LINKS = 'a[href],[role]';
   const MAX_TEXT_NODES = 400;
 
   function isLink(el) {
@@ -112886,21 +112896,24 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // where one is in the text's color, which needs no measuring, or where the
   // two properties disagree on an underline, as under jsdom 29.
   function linesOf(cs) {
-    const text = c.parseCssColorToRgba(String(cs.color || ''));
-    if (!text) return null;
     const found = [];
     const line = String(cs.textDecorationLine || cs.textDecoration || '');
     const underlined = line.includes('underline');
-    if (underlined !== String(cs.textDecoration || line).includes('underline')) return null;
+    if (!isLaidOut() && underlined !== String(cs.textDecoration || line).includes('underline')) {
+      return null;
+    }
     if (underlined) {
       found.push(['underline', cs.textDecorationColor]);
     }
     if (
-      Number.parseFloat(cs.borderBottomWidth) > 0 &&
-      !/^(none|hidden|)$/.test(String(cs.borderBottomStyle || ''))
+      !/^(none|hidden|)$/.test(String(cs.borderBottomStyle || '')) &&
+      Number.parseFloat(cs.borderBottomWidth) > 0
     ) {
       found.push(['border', cs.borderBottomColor]);
     }
+    if (!found.length) return null;
+    const text = c.parseCssColorToRgba(String(cs.color || ''));
+    if (!text) return null;
     const lines = [];
     for (const [line, value] of found) {
       const color = /^(currentcolor|)$/i.test(String(value || ''))
@@ -112963,12 +112976,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return !!inner || drawsGeneratedContent(el);
   }
 
+  // Whether the page is laid out: it is not in jsdom.
+  let laidOut = null;
+  function isLaidOut() {
+    if (laidOut === null) laidOut = !!dom.getClientRects(dom.documentElement(ctx.document)).length;
+    return laidOut;
+  }
+
   // Whether ::before or ::after draws something, read where the page is laid
   // out: jsdom computes no style for them.
-  let laidOut = null;
   function drawsGeneratedContent(el) {
-    if (laidOut === null) laidOut = !!dom.getClientRects(dom.documentElement(ctx.document)).length;
-    if (!laidOut) return false;
+    if (!isLaidOut()) return false;
     const view = dom.defaultView(dom.ownerDocument(el));
     return ['::before', '::after'].some((which) => {
       const content = String(view.getComputedStyle(el, which).content || '').trim();
@@ -125360,6 +125378,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
 
     const cs = safeComputedStyle(el);
+    // In a browser, overflow visible on one axis means neither scrolls.
+    if (geometry && cs && cs.overflowX === 'visible') continue;
     if (!isScrollableOverflow(cs)) continue;
     // Overflow does nothing on an inline box, nor where there is no box.
     if (/^(inline|contents|none)$/.test(String(cs.display || ''))) continue;
@@ -156152,12 +156172,15 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         for (const c of chain) notDrawnCache.set(c, found);
         return found;
       };
+      // By tag name where the root allows it: jsdom is slow with selectors.
+      const holdsAny = (root, names) =>
+        dom.get(root, 'getElementsByTagName')
+          ? names.some((name) => dom.getElementsByTagName(root, name).length > 0)
+          : !!dom.querySelector(root, names.join());
       const mayHoldFallback = (root) => {
         try {
           return (
-            !!dom.querySelector(root, 'video,audio,canvas,progress,meter,object') ||
-            lname(root) === 'object' ||
-            inNotDrawn(root)
+            holdsAny(root, [...NOT_DRAWN, 'object']) || lname(root) === 'object' || inNotDrawn(root)
           );
         } catch {
           return true;

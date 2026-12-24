@@ -255,6 +255,8 @@ function runInPage(ctx) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
 
     const cs = safeComputedStyle(el);
+    // In a browser, overflow visible on one axis means neither scrolls.
+    if (geometry && cs && cs.overflowX === 'visible') continue;
     if (!isScrollableOverflow(cs)) continue;
     // Overflow does nothing on an inline box, nor where there is no box.
     if (/^(inline|contents|none)$/.test(String(cs.display || ''))) continue;

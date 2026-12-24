@@ -128,6 +128,14 @@ test('contrast on a gradient: a variant’s ratio between its colors is asked ab
   }
 });
 
+test('contrast on a gradient: an AAA failure reports the color with the best contrast', () => {
+  const r = runa11yCoreOnHtml(page(text('#fff', 'linear-gradient(#707070, #666)')), {
+    runOnly: ['contrast-enhanced']
+  });
+  const [occ] = r.checksResults.find((c) => c.ruleId === 'contrast-enhanced').occurrences;
+  assert.equal(occ.data.details.colors.backgroundHex, '#666666');
+});
+
 test('contrast on a gradient: text drawn by a shadow is not measured against what lies under it', () => {
   const drawn = 'text-shadow:0 0 4px #eee';
   for (const layer of ['linear-gradient(#000, #003)', 'url(x.png)'])

@@ -1132,6 +1132,12 @@ function runInPage(ctx) {
       const font = getFontInfo(el);
       const threshold = helpers.contrast.requiredRatio('AAA', font.isLargeText);
 
+      // A failure on a gradient is told by its color with the best contrast.
+      if (bg.gradient && ratio < threshold) {
+        bgOpaque = bg.gradient.farthest;
+        ratio = helpers.contrast.contrastRatio(fgOpaque, bgOpaque);
+      }
+
       analysis = {
         computable: true,
         ratio,
