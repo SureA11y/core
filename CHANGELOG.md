@@ -29,6 +29,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`link-in-text-block` asks about links that are only slightly bolder than the text**, such as weight 500 next to 400 (`LINK_WEIGHT_SLIGHTLY_HEAVIER`). Whether you can see the difference depends on the font. These used to fail.
 - **`aria-roles-valid` fails a misspelled role on anything that reacts to a click**, such as `<span role="lnik" onclick="...">`. It used to ask.
 - **`image-redundant-alt` compares the alt text with the whole link or button** around the image, not just the element right above it.
+- **Scans take about 1% longer** than in 1.20.1, because of the new checks ([`PERFORMANCE.md`](docs/PERFORMANCE.md)).
 
 ### Fixed
 
