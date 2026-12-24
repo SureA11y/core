@@ -1518,7 +1518,7 @@ The region is named by its visible heading, so it is exposed as a landmark calle
 ```html
 <div role="region"><h2>Latest news</h2>...</div>
 ```
-`role="region"` with no name: WAI-ARIA requires one, and without it the element is exposed as a plain container, not a landmark. Not a failure, since the requirement names no WCAG criterion; a person decides whether the lost landmark matters.
+`role="region"` with no name: WAI-ARIA requires one, and without it the element is exposed as a plain container, not a landmark. It fails as a best practice, since no WCAG criterion requires the name.
 
 **Not applicable**
 ```html
