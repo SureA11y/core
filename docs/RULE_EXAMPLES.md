@@ -2536,6 +2536,15 @@ The table has at least one `<td>` for the `<th>` to head.
 ```
 The table has a `<th>` but zero `<td>` anywhere.
 
+**Failed**
+```html
+<table>
+  <tr><th id="country">Country</th><th id="capital">Capital</th></tr>
+  <tr><td>Zambia</td><td headers="country">Lusaka</td></tr>
+</table>
+```
+The only cell under "Capital" names another header in its `headers` attribute, so "Capital" heads nothing.
+
 ## target-size-enhanced
 
 **Passed**

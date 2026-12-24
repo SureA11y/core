@@ -155,11 +155,6 @@ test(`${RULE_ID}: asks about a header no data cell is assigned to`, () => {
       '<table><thead><tr><th id="a">Rate</th><th id="b">Value</th></tr></thead><tbody><tr><td>15%</td></tr></tbody></table>',
       ['b']
     ],
-    // The only cell under it names another header (Failed Example 2).
-    [
-      '<table><tr><th id="a">Country</th><th id="b">Starting with a Z</th></tr><tr><td>Zambia</td><td headers="a">Zimbabwe</td></tr></table>',
-      ['b']
-    ],
     // A row header with no cell after it.
     [
       '<table><tr><th id="a" scope="col">Name</th></tr><tr><th id="b" scope="row">Ann</th></tr><tr><td>x</td></tr></table>',
@@ -248,7 +243,7 @@ test(`${RULE_ID}: the hint says when the scope looks away from the cells, or hea
   <table><tr><th id="s1" scope="row">Item</th><th id="s2" scope="row">Price</th></tr><tr><td>A</td><td>1</td></tr></table>
   <table><tr><th id="a">Item</th><th id="b">Price</th></tr><tr><td headers="a">A</td><td headers="a">1</td></tr></table>
 </body></html>`;
-  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'cantTell', {
+  const rule = assertRule(runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }), RULE_ID, 'fail', {
     minOccurrences: 3,
     maxOccurrences: 3
   });
@@ -264,4 +259,34 @@ test(`${RULE_ID}: the hint says when the scope looks away from the cells, or hea
     occ('b').hint,
     'The cells it would head list their headers in a headers attribute, which replaces the lookup by position, and none lists this header\'s id, "b". Add "b" to the headers attribute of the cells it heads.'
   );
+});
+
+test(`${RULE_ID}: fails a header whose cells all name other headers (F90, ACT d0f69e)`, () => {
+  const outcomeOf = (rows) => {
+    const html = `<!doctype html><html lang="en"><head><title>t</title></head><body><table>${rows}</table></body></html>`;
+    return runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }).checksResults.find(
+      (c) => c.ruleId === RULE_ID
+    ).outcome;
+  };
+  const head = '<tr><th id="a">Country</th><th id="b">Starts with Z</th></tr>';
+  const fails = {
+    'the column names another header': `${head}<tr><td>Zambia</td><td headers="a">Zimbabwe</td></tr>`,
+    'the header has no id':
+      '<tr><th id="a">Item</th><th>Price</th></tr><tr><td>A</td><td headers="a">1</td></tr>',
+    'the row leaves its scope="row" header out':
+      '<tr><td></td><th id="m">Monday</th></tr><tr><th scope="row">Lunch</th><td headers="m">13:00</td></tr>'
+  };
+  for (const [name, rows] of Object.entries(fails)) assert.equal(outcomeOf(rows), 'fail', name);
+
+  const asks = {
+    'the ids name no header': `${head}<tr><td>Zambia</td><td headers="gone">Zimbabwe</td></tr>`,
+    'the cells are empty': `${head}<tr><td>Zambia</td><td headers="a"></td></tr>`,
+    'the header is empty':
+      '<tr><th id="a">Item</th><th></th></tr><tr><td>A</td><td headers="a">1</td></tr>',
+    'a header with the same text is named':
+      '<tr><th>Item</th></tr><tr><th id="r">Item</th></tr><tr><td headers="r">A</td></tr><tr><th id="x">Price</th><th>Price</th></tr><tr><td headers="x">1</td><td headers="x">2</td></tr>',
+    'the header could head its row or its column':
+      '<tr><th>Total</th><td headers="a">1</td></tr><tr><td headers="a">2</td><th id="a">A</th></tr>'
+  };
+  for (const [name, rows] of Object.entries(asks)) assert.equal(outcomeOf(rows), 'cantTell', name);
 });

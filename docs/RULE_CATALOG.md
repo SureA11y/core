@@ -4850,7 +4850,7 @@ Checks that a table containing &lt;th&gt; elements also contains at least one &l
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
 | `TABLE_TH_NO_DATA_CELLS` | fail | The table has header cells but no data cell at all, so no header describes anything. | WCAG 1.3.1; H51; ACT d0f69e; HTML table model |
-| `TABLE_TH_NO_ASSIGNED_CELL` | cantTell | No data cell is assigned to the header, so it describes nothing; a person checks whether the table lacks the cells or leaves them out on purpose. A header with scope rowgroup or colgroup is left out, and so is the corner where a row of headers meets a column of them. It leans fail when no cell follows the header at all where its scope looks (short rows) and no cell in the table has a headers attribute; otherwise no lean. | WCAG 1.3.1 (not settled); H51; H43; ACT d0f69e; HTML table model |
+| `TABLE_TH_NO_ASSIGNED_CELL` | fail, cantTell | No data cell is assigned to the header, so it describes nothing. It fails where every cell of the header's column (or row) is a data cell whose headers attribute names other headers of the table and leaves this one out. Otherwise a person checks whether the table lacks the cells or leaves them out on purpose. A header with scope rowgroup or colgroup is left out, and so is the corner where a row of headers meets a column of them. It leans fail when no cell follows the header at all where its scope looks (short rows) and no cell in the table has a headers attribute; otherwise no lean. | WCAG 1.3.1; F90; H51; H43; ACT d0f69e; HTML table model |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
