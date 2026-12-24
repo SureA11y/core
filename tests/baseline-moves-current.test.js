@@ -91,3 +91,33 @@ test(
     assert.equal(migrateBaselineEntries({ entries }, result)[0].reasonCode, 'placeholderTitle');
   }
 );
+
+test(
+  'a 1.20 baseline still matches an AAA failure on a gradient (BELOW_THRESHOLD)',
+  {
+    skip:
+      !listed('contrast-enhanced', 'CONTRAST_UNREACHABLE_ANY_BACKGROUND', 'BELOW_THRESHOLD') &&
+      'move dropped by the release freeze'
+  },
+  () => {
+    const result = runa11yCoreOnHtml(
+      `<!doctype html><html lang="en"><head><title>News</title></head><body><p style="color:#777;background:linear-gradient(#eee, #fff)">News</p></body></html>`,
+      { runOnly: ['contrast-enhanced'] }
+    );
+    const [occurrence] = result.checksResults.find(
+      (c) => c.ruleId === 'contrast-enhanced'
+    ).occurrences;
+    assert.equal(occurrence.data.details.reasonCode, 'BELOW_THRESHOLD');
+    const entries = [
+      {
+        ruleId: 'contrast-enhanced',
+        reasonCode: 'CONTRAST_UNREACHABLE_ANY_BACKGROUND',
+        selector: occurrence.selector,
+        html: occurrence.html
+      }
+    ];
+    const match = matchBaseline(result, entries);
+    assert.equal(match.newCount, 0);
+    assert.equal(match.staleCount, 0);
+  }
+);

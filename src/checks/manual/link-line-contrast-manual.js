@@ -100,7 +100,8 @@ function runInPage(ctx) {
   if (!c || typeof c.computeEffectiveBackground !== 'function') return notApplicable;
 
   const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
-  const LINKS = 'a[href],[role~="link" i]';
+  // isLink picks the links: jsdom is slow with [role~="link" i].
+  const LINKS = 'a[href],[role]';
   const MAX_TEXT_NODES = 400;
 
   function isLink(el) {
@@ -119,21 +120,24 @@ function runInPage(ctx) {
   // where one is in the text's color, which needs no measuring, or where the
   // two properties disagree on an underline, as under jsdom 29.
   function linesOf(cs) {
-    const text = c.parseCssColorToRgba(String(cs.color || ''));
-    if (!text) return null;
     const found = [];
     const line = String(cs.textDecorationLine || cs.textDecoration || '');
     const underlined = line.includes('underline');
-    if (underlined !== String(cs.textDecoration || line).includes('underline')) return null;
+    if (!isLaidOut() && underlined !== String(cs.textDecoration || line).includes('underline')) {
+      return null;
+    }
     if (underlined) {
       found.push(['underline', cs.textDecorationColor]);
     }
     if (
-      Number.parseFloat(cs.borderBottomWidth) > 0 &&
-      !/^(none|hidden|)$/.test(String(cs.borderBottomStyle || ''))
+      !/^(none|hidden|)$/.test(String(cs.borderBottomStyle || '')) &&
+      Number.parseFloat(cs.borderBottomWidth) > 0
     ) {
       found.push(['border', cs.borderBottomColor]);
     }
+    if (!found.length) return null;
+    const text = c.parseCssColorToRgba(String(cs.color || ''));
+    if (!text) return null;
     const lines = [];
     for (const [line, value] of found) {
       const color = /^(currentcolor|)$/i.test(String(value || ''))
@@ -196,12 +200,17 @@ function runInPage(ctx) {
     return !!inner || drawsGeneratedContent(el);
   }
 
+  // Whether the page is laid out: it is not in jsdom.
+  let laidOut = null;
+  function isLaidOut() {
+    if (laidOut === null) laidOut = !!dom.getClientRects(dom.documentElement(ctx.document)).length;
+    return laidOut;
+  }
+
   // Whether ::before or ::after draws something, read where the page is laid
   // out: jsdom computes no style for them.
-  let laidOut = null;
   function drawsGeneratedContent(el) {
-    if (laidOut === null) laidOut = !!dom.getClientRects(dom.documentElement(ctx.document)).length;
-    if (!laidOut) return false;
+    if (!isLaidOut()) return false;
     const view = dom.defaultView(dom.ownerDocument(el));
     return ['::before', '::after'].some((which) => {
       const content = String(view.getComputedStyle(el, which).content || '').trim();

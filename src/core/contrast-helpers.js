@@ -1893,12 +1893,15 @@ function createContrastHelpers(opts, shared) {
         for (const c of chain) notDrawnCache.set(c, found);
         return found;
       };
+      // By tag name where the root allows it: jsdom is slow with selectors.
+      const holdsAny = (root, names) =>
+        dom.get(root, 'getElementsByTagName')
+          ? names.some((name) => dom.getElementsByTagName(root, name).length > 0)
+          : !!dom.querySelector(root, names.join());
       const mayHoldFallback = (root) => {
         try {
           return (
-            !!dom.querySelector(root, 'video,audio,canvas,progress,meter,object') ||
-            lname(root) === 'object' ||
-            inNotDrawn(root)
+            holdsAny(root, [...NOT_DRAWN, 'object']) || lname(root) === 'object' || inNotDrawn(root)
           );
         } catch {
           return true;
