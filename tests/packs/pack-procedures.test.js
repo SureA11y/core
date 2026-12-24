@@ -111,7 +111,10 @@ test('a requirement that restates a criterion takes its procedures, naming the r
   );
   assert.deepEqual(r.facets, under(wcag.facets, '1.4.3', 'Std P R-1.4.3'));
   assert.match(r.facets[1].procedure.failWhen, /fails Std P R-1\.4\.3\.$/);
-  assert.match(r.facets[1].variants[0].failWhen, /WCAG 1\.4\.3/);
+  assert.match(
+    r.facets[1].variants.find((v) => v.reasonCode === 'CONTRAST_SWITCH_OFFERED').failWhen,
+    /WCAG 1\.4\.3/
+  );
   assert.deepEqual(r.rules, wcag.rules);
   assert.equal(r.complete, true);
   // An earlier version, by name.

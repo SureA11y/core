@@ -939,6 +939,17 @@ function runInPage(ctx) {
         let blocker = __elBlockerCache.get(el);
         if (!blocker) {
           blocker = helpers.contrast.getComputabilityBlocker(el);
+          const onGradient =
+            blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
+              ? helpers.contrast.measureTextOnGradient(el, {
+                  contrast: { mode, rootCanvasFallback },
+                  collectStack: false
+                })
+              : null;
+          if (onGradient) {
+            blocker = null;
+            __elBgCache.set(el, onGradient);
+          }
           // Normalize to stable shape
           blocker = blocker || {
             ok: true,

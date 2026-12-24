@@ -131,6 +131,10 @@
  *   - `typography.isBold`, `typography.isLargeText` (text below the
  *     threshold): whether the text counts as bold, and as large text, the
  *     size that only needs 3:1.
+ *   - `backgroundFillType` (text below the
+ *     threshold, on a gradient every color of which falls short): `gradient`.
+ *     `metrics.ratio` and `colors.backgroundHex` are then those of its color
+ *     with the best contrast.
  *   - The ratio, threshold and typography fields above are a stable
  *     contract, unlike the rest of `data.details`.
  *   - `assumptionsApplied`, `assumedRootCanvasColor` (text below the
@@ -217,6 +221,11 @@
  *     Basis: WCAG 1.4.3 (not settled).
  *   - `TEXT_SHADOW` (cantTell): the same for text drawn by a text-shadow.
  *     Basis: WCAG 1.4.3 (not settled).
+ *   - `BACKGROUND_IMAGE_OR_GRADIENT` (cantTell): text on a gradient that
+ *     reaches the ratio against some of its colors and not others, given
+ *     only at ratios other than WCAG's where the whole gradient gives one
+ *     answer at WCAG's, so contrast-computable doesn't ask.
+ *     Basis: WCAG 1.4.3 (not settled).
  *   - `ENGINE_EXCEPTION` (cantTell): the rule stopped on an internal error;
  *     the text is to be measured by hand.
  *     Basis: WCAG 1.4.3 (not settled).
@@ -302,6 +311,7 @@ const meta = {
   // which scripts/generate-finding-ids.js can't read from the source.
   // Codes given only at ratios other than WCAG's (pushAskOccurrence) too.
   reasonCodes: [
+    'BACKGROUND_IMAGE_OR_GRADIENT',
     'CONTRAST_SWITCH_OFFERED',
     'LOGO_TEXT_BELOW_THRESHOLD',
     'PSEUDO_ELEMENT_COLOR',
@@ -887,7 +897,9 @@ function runInPage(ctx) {
           'cantTell',
           ask.reasonCode === 'PSEUDO_ELEMENT_COLOR'
             ? severityKeyOf(ask.own.ratio < ask.own.threshold ? ask.own.ratio : ask.pseudo.ratio)
-            : null,
+            : ask.low
+              ? severityKeyOf(ask.low.ratio)
+              : null,
           ask.reasonCode
         );
         return;
@@ -934,6 +946,30 @@ function runInPage(ctx) {
         summaryKey = 'contrastMinimum_cantTell_pseudoElementColor';
         hintKey = 'contrastMinimum_hint_cantTell_pseudoElementColor';
         severityKey = severityKeyOf(own.ratio < own.threshold ? own.ratio : part.ratio);
+      } else if (rc === 'BACKGROUND_IMAGE_OR_GRADIENT') {
+        params = {
+          reasonCode: rc,
+          threshold: String(ask.threshold),
+          foregroundHex: hex(ask.fg),
+          lowRatio: C.round2(ask.low.ratio),
+          lowBackgroundHex: hex(ask.low.bg),
+          highRatio: C.round2(ask.high.ratio),
+          highBackgroundHex: hex(ask.high.bg)
+        };
+        details = {
+          reasonCode: rc,
+          backgroundFillType: 'gradient',
+          metrics: { ratio: ask.low.ratio, threshold: ask.threshold },
+          colors: {
+            foregroundHex: params.foregroundHex,
+            backgroundHex: params.lowBackgroundHex
+          }
+        };
+        summary = `This text (${params.foregroundHex}) sits on a gradient. Its contrast goes from ${params.lowRatio}:1 against ${params.lowBackgroundHex} to ${params.highRatio}:1 against ${params.highBackgroundHex}, and it needs ${params.threshold}:1, so whether it reaches it depends on which part lies behind the letters.`;
+        hint = `Measure the text color against the parts of the gradient right behind the letters; each needs ${params.threshold}:1.`;
+        summaryKey = 'contrastMinimum_cantTell_onGradient';
+        hintKey = 'contrastMinimum_hint_cantTell_onGradient';
+        severityKey = severityKeyOf(ask.low.ratio);
       } else {
         params = {
           reasonCode: rc,
@@ -972,7 +1008,9 @@ function runInPage(ctx) {
           needed:
             rc === 'PSEUDO_ELEMENT_COLOR'
               ? 'Which words the pseudo-element paints, and whether each color reaches its ratio there.'
-              : 'Which color forms the letters, and whether it reaches the ratio.',
+              : rc === 'BACKGROUND_IMAGE_OR_GRADIENT'
+                ? 'Which part of the gradient lies behind the letters, and whether the text reaches the ratio there.'
+                : 'Which color forms the letters, and whether it reaches the ratio.',
           evidence: { reasonCode: rc }
         },
         occurrenceOutcome: 'cantTell',
@@ -1292,9 +1330,31 @@ function runInPage(ctx) {
             ? LARGE_TEXT_RATIO
             : NORMAL_TEXT_RATIO;
 
+      // At ratios of its own (a variant's settings), which contrast-computable
+      // doesn't decide by, a gradient can lie on both sides of them.
+      if (bg.gradient && SETTINGS_KEY !== '') {
+        const near = helpers.contrast.contrastRatio(fgOpaque, bg.gradient.nearest);
+        const far = helpers.contrast.contrastRatio(fgOpaque, bg.gradient.farthest);
+        if (near < threshold && far >= threshold) {
+          return {
+            computable: false,
+            ask: {
+              reasonCode: 'BACKGROUND_IMAGE_OR_GRADIENT',
+              threshold,
+              fg: fgOpaque,
+              low: { ratio: near, bg: bg.gradient.nearest },
+              high: { ratio: far, bg: bg.gradient.farthest }
+            }
+          };
+        }
+        bgOpaque = far < threshold ? bg.gradient.farthest : bg.gradient.nearest;
+        ratio = far < threshold ? far : near;
+      }
+
       analysis = {
         computable: true,
         ratio,
+        onGradient: !!bg.gradient,
         bgAssumptionsApplied,
         bgAssumedRootCanvasColor,
         ratioStr: helpers.contrast.round2(ratio),
@@ -1383,6 +1443,17 @@ function runInPage(ctx) {
           let blocker = __elBlockerCache ? __elBlockerCache.get(el) : null;
           if (!blocker) {
             blocker = helpers.contrast.getComputabilityBlocker(el);
+            const onGradient =
+              blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
+                ? helpers.contrast.measureTextOnGradient(el, {
+                    contrast: { mode, rootCanvasFallback },
+                    collectStack: false
+                  })
+                : null;
+            if (onGradient) {
+              blocker = null;
+              __elBgCache.set(el, onGradient);
+            }
             blocker = blocker || {
               ok: true,
               reasonCode: null,
@@ -1614,6 +1685,7 @@ function runInPage(ctx) {
               ? { pseudoElementColor: analysis.pseudoElementColor }
               : {}),
             ...(analysis.selectField ? { selectField: analysis.selectField } : {}),
+            ...(analysis.onGradient ? { backgroundFillType: 'gradient' } : {}),
             ...(fade ? { fade: fade.detail } : {}),
             ...(backgroundFrom ? { backgroundFrom } : {}),
             ...(pseudo ? { generatedBy: pseudo } : {}),
