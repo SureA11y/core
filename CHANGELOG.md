@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- **`aria-allowed-attr` checks a plain `<li>` inside a list.** It now asks about attributes a list item doesn't support, such as `aria-expanded`, as it already did for `<li role="listitem">`.
+
 ## [1.21.0] - 2026-12-24
 
 ### Before you upgrade
