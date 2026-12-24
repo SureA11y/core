@@ -37,16 +37,17 @@
  *   - `TABLE_TH_NO_DATA_CELLS` (fail): the table has header cells but no
  *     data cell at all, so no header describes anything.
  *     Basis: WCAG 1.3.1; H51; ACT d0f69e; HTML table model.
- *   - `TABLE_TH_NO_ASSIGNED_CELL` (cantTell): no data cell is assigned to
- *     the header, so it describes nothing; a person checks whether the
- *     table lacks the cells or leaves them out on purpose. A header with
- *     scope rowgroup or colgroup is left out, and so is the corner where
- *     a row of headers meets a column of them.
+ *   - `TABLE_TH_NO_ASSIGNED_CELL` (fail, cantTell): no data cell is assigned
+ *     to the header, so it describes nothing. It fails where every cell of
+ *     the header's column (or row) is a data cell whose headers attribute
+ *     names other headers of the table and leaves this one out. Otherwise a
+ *     person checks whether the table lacks the cells or leaves them out on
+ *     purpose. A header with scope rowgroup or colgroup is left out, and so
+ *     is the corner where a row of headers meets a column of them.
  *     It leans fail when no cell follows the header at all where its scope
  *     looks (short rows) and no cell in the table has a headers attribute;
  *     otherwise no lean.
- *     Basis: WCAG 1.3.1 (not settled); H51; H43; ACT d0f69e; HTML table
- *     model.
+ *     Basis: WCAG 1.3.1; F90; H51; H43; ACT d0f69e; HTML table model.
  * @implementation-notes
  * - SCOPED (see aria-helpers.js file header for the same
  *   conservative-scope rationale used throughout this engine): this rule
@@ -57,10 +58,13 @@
  *   the HTML spec to reimplement correctly, and a wrong positional match
  *   would risk a false `fail`, unacceptable for this engine's fail-
  *   integrity bar.
- * - Instead, it fails only the single unambiguous case: a table that has
- *   <th> elements but ZERO <td> elements anywhere. In that case every <th>
- *   in the table trivially describes no data cell, no positional analysis
- *   is needed to know that.
+ * - Instead, it fails two unambiguous cases. A table that has <th>
+ *   elements but ZERO <td> elements anywhere: every <th> in it trivially
+ *   describes no data cell. And, in a table with no spans, a header whose
+ *   whole column or row of data cells names other headers (F90).
+ * - The second case stays a question where the header is empty, a named
+ *   header has the same text (a repeated header row), the cells show no
+ *   text, or the header could head either its row or its column.
  * - In a table with no spans, where a cell's column is its index in its
  *   row, it asks about a header no data cell is assigned to
  *   (TABLE_TH_NO_ASSIGNED_CELL). The HTML model assigns a cell without a
@@ -196,14 +200,18 @@ function runInPage(ctx) {
     if (!th) return false;
     const role = explicitRole(th);
     if (role && role !== 'rowheader' && role !== 'columnheader') return false;
+    return isShown(th);
+  }
+
+  function isShown(cell) {
     if (helpers.isDomVisibleEligible) {
       try {
-        if (!helpers.isDomVisibleEligible(th, ctx, { targetSet: 'dom' }).eligible) return false;
+        if (!helpers.isDomVisibleEligible(cell, ctx, { targetSet: 'dom' }).eligible) return false;
       } catch {
         // fall through to the tree check
       }
     }
-    return isIncludedInTree(th);
+    return isIncludedInTree(cell);
   }
 
   // A header no data cell is assigned to, by the HTML table model: a cell's
@@ -214,8 +222,9 @@ function runInPage(ctx) {
   // attribute, describes nothing (ACT d0f69e). Read only in a table with no
   // colspan or rowspan, where a cell's column is its index in its row, as
   // td-has-header does; a header with scope rowgroup or colgroup is left
-  // out, as is a corner header (below). A question, not a failure: the table may lack the cells by
-  // mistake, or the column may be meant to be empty.
+  // out, as is a corner header (below). A question where the table may lack
+  // the cells by mistake or the column may be meant to be empty; a failure
+  // where its cells name other headers (cellsNameOthers).
   const DATA_ROLES = ['cell', 'gridcell'];
   const HEADER_ROLES = ['columnheader', 'rowheader'];
 
@@ -265,6 +274,54 @@ function runInPage(ctx) {
           hintKey: 'tableThHasDataCells_hint_cantTell_headersOmitNoId',
           params: {}
         };
+  }
+
+  const textOf = (el) =>
+    String(dom.textContent(el) || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  // Whether `cells`, all of the header's column or row, are data cells that
+  // each name a header of this table other than `th` (F90).
+  function cellsNameOthers(th, cells, headersById, isData) {
+    const own = textOf(th);
+    if (!own || !cells.length) return false;
+    let shown = false;
+    for (const cell of cells) {
+      const role = explicitRole(cell);
+      if (!isData(cell) || (role && !DATA_ROLES.includes(role))) return false;
+      const others = String(dom.getAttribute(cell, 'headers') || '')
+        .split(/\s+/)
+        .map((ref) => headersById.get(ref))
+        .filter(Boolean);
+      if (!others.length || others.some((other) => textOf(other) === own)) return false;
+      shown = shown || (!!textOf(cell) && isShown(cell));
+    }
+    return shown;
+  }
+
+  function reportUnassigned(th, row, column, why) {
+    const cause = unassignedHint(th, why);
+    occurrences.push(
+      helpers.reportOccurrence(th, {
+        summary: 'No data cell in this table is assigned to this header cell.',
+        hint: cause.hint,
+        occurrenceOutcome: 'fail',
+        i18n: {
+          summaryKey: 'tableThHasDataCells_summary_cantTell_unassigned',
+          hintKey: cause.hintKey,
+          params: cause.params
+        },
+        data: {
+          details: {
+            reasonCode: 'TABLE_TH_NO_ASSIGNED_CELL',
+            row,
+            column,
+            unassignedCause: why
+          }
+        }
+      })
+    );
   }
 
   function askUnassigned(th, row, column, ragged, why) {
@@ -344,6 +401,17 @@ function runInPage(ctx) {
       }
       return out;
     });
+    // The table's headers by id, the first of each, as an id resolves.
+    let byId = null;
+    const headersById = () => {
+      if (byId) return byId;
+      byId = new Map();
+      for (const cell of rowCells.flat()) {
+        const cellId = isHeader(cell) ? dom.getAttribute(cell, 'id') : null;
+        if (cellId && !byId.has(cellId)) byId.set(cellId, cell);
+      }
+      return byId;
+    };
     const below = new Array(rowCells.length);
     const columns = [];
     for (let r = rowCells.length - 1; r >= 0; r--) {
@@ -402,6 +470,23 @@ function runInPage(ctx) {
               (scope !== 'row' && inColumnBelow.count && !inColumnBelow.allHeaders))
           ) {
             why = { kind: 'headersAttr', id: headerId || null };
+          }
+          if (why && why.kind === 'headersAttr') {
+            const right = rowCells[r].slice(c + 1);
+            const under = rowCells
+              .slice(r + 1)
+              .map((cells) => cells[c])
+              .filter(Boolean);
+            const headed =
+              scope === 'col' || (scope === '' && !right.some(isData))
+                ? under
+                : scope === 'row' || !under.some(isData)
+                  ? right
+                  : [];
+            if (cellsNameOthers(th, headed, headersById(), isData)) {
+              reportUnassigned(th, r, c, why);
+              continue;
+            }
           }
           askUnassigned(th, r, c, ragged, why);
         }

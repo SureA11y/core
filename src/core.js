@@ -129317,14 +129317,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (!th) return false;
     const role = explicitRole(th);
     if (role && role !== 'rowheader' && role !== 'columnheader') return false;
+    return isShown(th);
+  }
+
+  function isShown(cell) {
     if (helpers.isDomVisibleEligible) {
       try {
-        if (!helpers.isDomVisibleEligible(th, ctx, { targetSet: 'dom' }).eligible) return false;
+        if (!helpers.isDomVisibleEligible(cell, ctx, { targetSet: 'dom' }).eligible) return false;
       } catch {
         // fall through to the tree check
       }
     }
-    return isIncludedInTree(th);
+    return isIncludedInTree(cell);
   }
 
   // A header no data cell is assigned to, by the HTML table model: a cell's
@@ -129335,8 +129339,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // attribute, describes nothing (ACT d0f69e). Read only in a table with no
   // colspan or rowspan, where a cell's column is its index in its row, as
   // td-has-header does; a header with scope rowgroup or colgroup is left
-  // out, as is a corner header (below). A question, not a failure: the table may lack the cells by
-  // mistake, or the column may be meant to be empty.
+  // out, as is a corner header (below). A question where the table may lack
+  // the cells by mistake or the column may be meant to be empty; a failure
+  // where its cells name other headers (cellsNameOthers).
   const DATA_ROLES = ['cell', 'gridcell'];
   const HEADER_ROLES = ['columnheader', 'rowheader'];
 
@@ -129386,6 +129391,54 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           hintKey: 'tableThHasDataCells_hint_cantTell_headersOmitNoId',
           params: {}
         };
+  }
+
+  const textOf = (el) =>
+    String(dom.textContent(el) || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  // Whether `cells`, all of the header's column or row, are data cells that
+  // each name a header of this table other than `th` (F90).
+  function cellsNameOthers(th, cells, headersById, isData) {
+    const own = textOf(th);
+    if (!own || !cells.length) return false;
+    let shown = false;
+    for (const cell of cells) {
+      const role = explicitRole(cell);
+      if (!isData(cell) || (role && !DATA_ROLES.includes(role))) return false;
+      const others = String(dom.getAttribute(cell, 'headers') || '')
+        .split(/\s+/)
+        .map((ref) => headersById.get(ref))
+        .filter(Boolean);
+      if (!others.length || others.some((other) => textOf(other) === own)) return false;
+      shown = shown || (!!textOf(cell) && isShown(cell));
+    }
+    return shown;
+  }
+
+  function reportUnassigned(th, row, column, why) {
+    const cause = unassignedHint(th, why);
+    occurrences.push(
+      helpers.reportOccurrence(th, {
+        summary: 'No data cell in this table is assigned to this header cell.',
+        hint: cause.hint,
+        occurrenceOutcome: 'fail',
+        i18n: {
+          summaryKey: 'tableThHasDataCells_summary_cantTell_unassigned',
+          hintKey: cause.hintKey,
+          params: cause.params
+        },
+        data: {
+          details: {
+            reasonCode: 'TABLE_TH_NO_ASSIGNED_CELL',
+            row,
+            column,
+            unassignedCause: why
+          }
+        }
+      })
+    );
   }
 
   function askUnassigned(th, row, column, ragged, why) {
@@ -129465,6 +129518,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
       return out;
     });
+    // The table's headers by id, the first of each, as an id resolves.
+    let byId = null;
+    const headersById = () => {
+      if (byId) return byId;
+      byId = new Map();
+      for (const cell of rowCells.flat()) {
+        const cellId = isHeader(cell) ? dom.getAttribute(cell, 'id') : null;
+        if (cellId && !byId.has(cellId)) byId.set(cellId, cell);
+      }
+      return byId;
+    };
     const below = new Array(rowCells.length);
     const columns = [];
     for (let r = rowCells.length - 1; r >= 0; r--) {
@@ -129523,6 +129587,23 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               (scope !== 'row' && inColumnBelow.count && !inColumnBelow.allHeaders))
           ) {
             why = { kind: 'headersAttr', id: headerId || null };
+          }
+          if (why && why.kind === 'headersAttr') {
+            const right = rowCells[r].slice(c + 1);
+            const under = rowCells
+              .slice(r + 1)
+              .map((cells) => cells[c])
+              .filter(Boolean);
+            const headed =
+              scope === 'col' || (scope === '' && !right.some(isData))
+                ? under
+                : scope === 'row' || !under.some(isData)
+                  ? right
+                  : [];
+            if (cellsNameOthers(th, headed, headersById(), isData)) {
+              reportUnassigned(th, r, c, why);
+              continue;
+            }
           }
           askUnassigned(th, r, c, ragged, why);
         }

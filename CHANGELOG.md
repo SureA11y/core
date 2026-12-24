@@ -10,6 +10,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
+- **`table-th-has-data-cells` fails a header its own cells leave out.** When every cell in a header's column or row names other headers of the table in its `headers` attribute, the header describes nothing (WCAG failure F90). This was a question; a baseline from 1.21 reports it as new.
 - **Text in a sticky sidebar is measured.** The contrast rules asked about any text in a sticky box with no background. They now measure it when nothing else on the page can pass under the box, such as a table of contents in its own column.
 - **`css-hidden-focus` looks at the element while it has focus.** In a browser, it no longer asks about a skip link that comes into view on focus when the CSS that shows it can't be read, as with a style sheet from another domain.
 
