@@ -9,15 +9,16 @@
  * @standard Best Practices (no formal WCAG Success Criterion)
  * @applicability
  *   Applies to <img> elements with non-empty alt text whose immediate
- *   parent element also has other visible text content (i.e. text nodes
- *   besides the image itself, commonly an <a> or <button> wrapping both
- *   an icon image and a text label).
+ *   parent element, or the link or button around them, also has other
+ *   visible text content (commonly an <a> or <button> wrapping both an icon
+ *   image and a text label).
  *   Finding nothing to ask about, it reports notApplicable, not pass: it
  *   applies only to what its check flags, and finding nothing there
  *   doesn't show that all is well.
  * @expectation
  *   The image's alt text is not the same (case-insensitive, normalized)
- *   as the other visible text already in the same parent. When both are
+ *   as the other visible text already in the same parent, or in the same
+ *   link or button. When both are
  *   present, assistive technology announces the same words twice for a
  *   single control (e.g. an icon-plus-text link where the icon's alt
  *   duplicates the link text).
@@ -26,7 +27,7 @@
  *     text next to it.
  * @reason-codes
  *   - `IMAGE_ALT_REDUNDANT` (cantTell): an image's alt text repeats the
- *     visible text next to it in the same parent, so the same words may be
+ *     visible text next to it in the same parent, link or button, so the same words may be
  *     read twice.
  *     It leans fail when the image has no role="none" or "presentation":
  *     the page states the repetition, and a best practice never fails.
@@ -35,8 +36,8 @@
  * - Not WCAG-normative, authored as an advisory, cantTell-capped
  *   `type: 'manual'` rule; see landmark-banner-is-top-level's
  *   header comment for the shared rationale/precedent.
- * - Scoped to the immediate parent only on purpose (not the whole
- *   ancestor chain or arbitrary siblings), to keep the "redundant"
+ * - Scoped to the immediate parent and the link or button on purpose (not
+ *   the whole ancestor chain or arbitrary siblings), to keep the "redundant"
  *   judgment high-confidence and avoid false positives from unrelated
  *   text elsewhere on the page that coincidentally matches.
  */
@@ -124,6 +125,15 @@ function runInPage(ctx) {
     return normalizeWs(text);
   }
 
+  // The nearest link or button that n is, or is in.
+  function controlAround(n) {
+    for (let a = n, i = 0; a && i < 50; a = dom.parentElement(a), i++) {
+      const role = helpers.aria.getExplicitRole(a) || helpers.aria.getNativeRoleForElement(a);
+      if (role === 'link' || role === 'button') return a;
+    }
+    return null;
+  }
+
   const nodes = helpers.queryAllSmart
     ? helpers.queryAllSmart('img[alt]')
     : helpers.queryAll('img[alt]');
@@ -150,12 +160,14 @@ function runInPage(ctx) {
     const parent = dom.parentElement(el);
     if (!parent) continue;
 
-    const otherText = getOwnTextExcludingImg(parent);
-    if (!otherText) continue;
+    const control = controlAround(parent);
+    const texts = [getOwnTextExcludingImg(parent)];
+    if (control && control !== parent) texts.push(getOwnTextExcludingImg(control));
+    if (!texts.some(Boolean)) continue;
 
     applicableCount += 1;
 
-    if (otherText.toLowerCase() !== alt.toLowerCase()) continue;
+    if (!texts.some((text) => text.toLowerCase() === alt.toLowerCase())) continue;
 
     // The repetition is a fact the page states; this best practice never
     // fails, so it leans fail. A presentational role may take the image's

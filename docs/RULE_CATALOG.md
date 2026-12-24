@@ -2,7 +2,7 @@
 
 Generated from the compiled engine's own catalog (`getChecksCatalog()`/`getRulesCatalog()`) and each rule's source header. Run `node scripts/generate-rule-catalog.js` after `npm run build` to regenerate this file whenever rules change. Do not hand-edit.
 
-**154 rules total: 104 automatic (decide deterministically; can return `fail` when they check a WCAG requirement, or a best practice whose failure is itself a barrier), 50 manual (a person judges what they find; never `fail`, and `pass` only when nothing needs judging). 124 carry at least one formal WCAG Success Criterion mapping.**
+**155 rules total: 104 automatic (decide deterministically; can return `fail` when they check a WCAG requirement, or a best practice whose failure is itself a barrier), 51 manual (a person judges what they find; never `fail`, and `pass` only when nothing needs judging). 125 carry at least one formal WCAG Success Criterion mapping.**
 
 The tables below are an index; [rule reference](#rule-reference) carries each rule's description, what it applies to and what it expects.
 
@@ -121,7 +121,7 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`valid-lang`](#valid-lang) | Element lang attribute must be syntactically valid | 3.1.2 | AA | high | moderate |
 | [`video-poster-text-alternative-present`](#video-poster-text-alternative-present) | &lt;video&gt; poster must have a text alternative | 1.1.1 | A | medium | moderate |
 
-## Manual rules (50), never `fail`
+## Manual rules (51), never `fail`
 
 | Rule ID | Title | WCAG SC | Level | Confidence | Default severity |
 |---|---|---|---|---|---|
@@ -151,6 +151,7 @@ See [`OUTPUT_SCHEMA.md`](./OUTPUT_SCHEMA.md) for what `type`/`confidence`/`sever
 | [`label-title-only`](#label-title-only) | Title-only form labels (deprecated) | — | — | medium | minor |
 | [`landmark-complementary-is-top-level`](#landmark-complementary-is-top-level) | Complementary landmark must be top-level | — | — | medium | minor |
 | [`landmark-unique`](#landmark-unique) | Landmarks with the same role must have unique names | — | — | medium | minor |
+| [`link-line-contrast`](#link-line-contrast) | The line that sets a link apart should have a contrast of at least 3:1 | 1.4.11 | AA | medium | moderate |
 | [`link-name-quality`](#link-name-quality) | Link text should be descriptive, not generic | 2.4.4, 2.4.9 | A, AAA | medium | serious |
 | [`link-name-quality-link-only`](#link-name-quality-link-only) | A link's text should say where it leads on its own | 2.4.9 | AAA | medium | serious |
 | [`live-region-announcements`](#live-region-announcements) | Live regions should be able to announce status messages | 4.1.3 | AA | medium | moderate |
@@ -190,7 +191,7 @@ Composite rules aren't individually authored. They're generated rollups over the
 | `wcag-1.3.5-identify-input-purpose` | Identify Input Purpose | Rollup of checks ensuring the autocomplete attribute correctly identifies input purpose. | 1.3.5 | AA | 1 |
 | `wcag-1.4.1-use-of-color` | Use of Color | Rollup of checks ensuring color is not used as the only visual means of conveying information. | 1.4.1 | A | 1 |
 | `wcag-1.4.10-reflow` | Reflow | Rollup of checks ensuring content can be shown at 320 CSS pixels wide without scrolling in two directions. | 1.4.10 | AA | 1 |
-| `wcag-1.4.11-non-text-contrast` | Non-text Contrast | Rollup of checks ensuring the visual information needed to identify user interface components and their states, and the parts of graphics needed to understand them, has a contrast of at least 3:1. | 1.4.11 | AA | 2 |
+| `wcag-1.4.11-non-text-contrast` | Non-text Contrast | Rollup of checks ensuring the visual information needed to identify user interface components and their states, and the parts of graphics needed to understand them, has a contrast of at least 3:1. | 1.4.11 | AA | 3 |
 | `wcag-1.4.12-text-spacing` | Text Spacing | Rollup of checks ensuring text spacing can be increased without losing content. | 1.4.12 | AA | 2 |
 | `wcag-1.4.2-audio-control` | Audio Control | Rollup of checks for a pause/stop or volume-control mechanism on autoplaying audio. | 1.4.2 | A | 1 |
 | `wcag-1.4.3-contrast-minimum` | Contrast: minimum | Rollup of checks for minimum text contrast. | 1.4.3 | AA | 2 |
@@ -664,7 +665,7 @@ Checks that aria-label/aria-labelledby are not present on WAI-ARIA roles whose s
 
 **Applies to.** Applies to (a) elements whose explicit, valid role is one of the ARIA 1.2 roles with a documented "Prohibited ARIA States and Properties" list for naming attributes (pure text-semantics / non-naming structural roles: caption, code, deletion, emphasis, generic, insertion, mark, none, paragraph, presentation, strong, subscript, suggestion, superscript, time), plus a native element with no valid explicit role whose implicit role (HTML-AAM) is one of them: &lt;caption&gt; (caption), &lt;p&gt; (paragraph), &lt;code&gt; (code), &lt;strong&gt; (strong), &lt;em&gt; (emphasis), &lt;time&gt; (time), &lt;del&gt; and &lt;s&gt; (deletion), &lt;ins&gt; (insertion), &lt;sub&gt; (subscript), &lt;sup&gt; (superscript), &lt;mark&gt; (mark), and (b) elements with no role at all: native HTML tags verified to carry no implicit role other than generic (such as &lt;div&gt;, &lt;span&gt;, &lt;b&gt; and &lt;small&gt;), or any autonomous custom element (a hyphenated, author-defined tag per the Custom Elements spec), or an &lt;a&gt; without href, which HTML-AAM maps to generic. In both cases, only elements that also carry aria-label or aria-labelledby, and that are in the accessibility tree: aria-hidden content has no name to lose. A custom element whose ElementInternals give it a role (this.attachInternals().role) is judged by that role, its default role: one of the roles above puts it in (a), any other keeps it out of (b). Where that role can't be known (the internals are private, or the element is not defined yet), it stays in (b) and is asked about.
 
-**Expectation.** Prohibited attributes must not be present on (a); for (b), the naming attribute is at best unreliable (nothing accessible-name-aware to hang it off) and at worst silently ignored by assistive technology. A roleless element whose own content already gives it a name is reported as CANTTELL, since the attribute may be a deliberate override; one with no other source for a name FAILs where something shows it is a control, and is CANTTELL otherwise, or where it is a custom element whose role can't be known: WCAG 4.1.2 asks a role of a control, and what else the element is for, such as an icon (WCAG 1.1.1), a person has to see. A click handler that does something, a tabindex of 0 or more, or a misspelled role of a control shows it is one. The same holds for (a): an element whose own text already names it loses nothing WCAG requires for certain when the prohibited label is ignored, so the WAI-ARIA violation is reported at CANTTELL (ACT kb1m8s maps it to WAI-ARIA, with SC 1.3.1 only as a secondary requirement); without such text it FAILs. A role description on generic or on an element with no role refines no control, so it is a WAI-ARIA violation reported at CANTTELL whatever the content.
+**Expectation.** Prohibited attributes must not be present on (a); for (b), the naming attribute is at best unreliable (nothing accessible-name-aware to hang it off) and at worst silently ignored by assistive technology. A roleless element whose own content already gives it a name is reported as CANTTELL, since the attribute may be a deliberate override; one with no other source for a name FAILs where something shows it is a control, and is CANTTELL otherwise, or where it is a custom element whose role can't be known: WCAG 4.1.2 asks a role of a control, and what else the element is for, such as an icon (WCAG 1.1.1), a person has to see. A click handler that does something, a tabindex of 0 or more, or a misspelled role of a control shows it is one. The same holds for (a): an element whose own text already names it loses nothing WCAG requires for certain when the prohibited label is ignored, so the WAI-ARIA violation is reported at CANTTELL (ACT kb1m8s maps it to WAI-ARIA, with SC 1.3.1 only as a secondary requirement); without such text it FAILs where something shows it is a control, and is CANTTELL otherwise. A role description on generic or on an element with no role refines no control, so it is a WAI-ARIA violation reported at CANTTELL whatever the content. Inside a control named from its content (a link, a button, a tab...), the label may be part of that control's name: it is CANTTELL where the control has no aria-label or aria-labelledby and its text lacks a word of the label, and not reported otherwise.
 
 **What a finding reports.**
 
@@ -675,11 +676,13 @@ Checks that aria-label/aria-labelledby are not present on WAI-ARIA roles whose s
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `ARIA_ATTR_PROHIBITED` | fail, cantTell | Aria-label or aria-labelledby on an element whose role cannot be named, such as paragraph, generic or presentation, or a role description on generic. It fails where the element has no other source for a name, and is asked about where its own text already names it, or for a role description. | WAI-ARIA 1.2 prohibited states and properties (MUST); ACT kb1m8s; WCAG 4.1.2 |
+| `ARIA_ATTR_PROHIBITED` | fail, cantTell | Aria-label or aria-labelledby on an element whose role cannot be named, such as paragraph, generic or presentation, or a role description on generic. It fails on a control with no other source for a name, and is asked about where its own text already names it, or for a role description. | WAI-ARIA 1.2 prohibited states and properties (MUST); ACT kb1m8s; WCAG 4.1.2 |
+| `ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN` | cantTell | A naming attribute on an element whose role cannot be named, with no text of its own, where nothing shows whether it is a control. It leans fail when the element draws an image: what the label says of it may reach nobody who can't see it. | WCAG 4.1.2 (not settled); WCAG 1.1.1 (not settled); ACT kb1m8s; WAI-ARIA 1.2 prohibited states and properties |
 | `ARIA_ATTR_PROHIBITED_ROLELESS` | fail, cantTell | A naming attribute on a control with no role and no other source for a name (fail), or a role description on an element with no role (cantTell: it refines no control). | WAI-ARIA 1.2 generic (MUST); HTML-AAM; ACT kb1m8s; WCAG 4.1.2 |
 | `ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW` | cantTell | A naming attribute on an element with no role whose own text gives it a name, so the attribute may be a deliberate override. It leans pass when the label's words already appear, in order, in the element's text, and fail when the label has words the text lacks. | WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic |
 | `ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN` | cantTell | A naming attribute on an element with no role and no text of its own, where nothing shows whether it is a control. It leans fail when the element draws an image: what the label says of it may reach nobody who can't see it. | WCAG 4.1.2 (not settled); WCAG 1.1.1 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic |
 | `ARIA_ATTR_PROHIBITED_NO_HREF` | cantTell | A label on an &lt;a&gt; without href and with no text of its own, where nothing shows whether it is a control. | WCAG 4.1.2 (not settled); F59 (not settled); HTML-AAM |
+| `ARIA_ATTR_PROHIBITED_IN_CONTROL` | cantTell | A label on an element that can't be named, inside a link, button or other control named from its content, with a word the control's text lacks. | WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic |
 | `role_internals` | cantTell | A label on a custom element with no role attribute and no text of its own, which may get a role from its script: its ElementInternals can't be read, or it is not defined yet. | WCAG 4.1.2 (not settled); HTML ElementInternals (not settled) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
@@ -868,8 +871,8 @@ Checks that an explicit role="" attribute resolves to a real, non-abstract WAI-A
 
 At least one role token names a concrete, non-abstract ARIA role. Graded by what the element falls back to when none does:
 
-- FAIL on a roleless host (div, span, custom element) that takes focus, which is left exposed as generic: a control whose role is not programmatically determinable (SC 4.1.2, F59).
-- CANTTELL on a roleless host that takes no focus. The WAI-ARIA violation is certain, but whether losing the role the author meant fails a criterion depends on the page: `<div role="heding">` fails SC 1.3.1 only if it is shown as a heading. ACT 674b10 maps the rule to no WCAG requirement for conformance.
+- FAIL on a roleless host (div, span, custom element) that takes focus or has a click handler that does something, which is left exposed as generic: a control whose role is not programmatically determinable (SC 4.1.2, F59).
+- CANTTELL on any other roleless host. The WAI-ARIA violation is certain, but whether losing the role the author meant fails a criterion depends on the page: `<div role="heding">` fails SC 1.3.1 only if it is shown as a heading. ACT 674b10 maps the rule to no WCAG requirement for conformance.
 - CANTTELL where the element has a native role (a &lt;button&gt;, &lt;nav&gt;, &lt;a href&gt;), which the accessibility tree keeps using. ACT 674b10 lists 4.1.2 as a secondary requirement only, "satisfied through the implicit role," so the bad token is worth reporting but is not itself the criterion failing.
 
 **What a finding reports.**
@@ -881,8 +884,8 @@ At least one role token names a concrete, non-abstract ARIA role. Graded by what
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `ARIA_ROLE_INVALID` | fail, cantTell | No token of the role attribute is a known ARIA role; it fails on a focusable element left with no role, and is asked about where the element keeps its native role or takes no focus. Where it keeps its native role, it leans pass when the value is a near misspelling of the native role and fail when it is one of another role. | WAI-ARIA 1.2 role attribute; ACT 674b10; F59; WCAG 1.3.1; WCAG 4.1.2 |
-| `ARIA_ROLE_ABSTRACT` | fail, cantTell | The role attribute names only abstract roles, which authors must not use; it fails on a focusable element left with no role, and is asked about where the element keeps its native role or takes no focus. Where it keeps its native role, it leans pass when the native role is a kind of the abstract role named, and fail when it is not. | WAI-ARIA 1.2 abstract roles (MUST); ACT 674b10; F59; WCAG 1.3.1; WCAG 4.1.2 |
+| `ARIA_ROLE_INVALID` | fail, cantTell | No token of the role attribute is a known ARIA role; it fails on an element left with no role that takes focus or acts on a click, and is asked about otherwise. Where it keeps its native role, it leans pass when the value is a near misspelling of the native role and fail when it is one of another role. | WAI-ARIA 1.2 role attribute; ACT 674b10; F59; WCAG 1.3.1; WCAG 4.1.2 |
+| `ARIA_ROLE_ABSTRACT` | fail, cantTell | The role attribute names only abstract roles, which authors must not use; it fails on an element left with no role that takes focus or acts on a click, and is asked about otherwise. Where it keeps its native role, it leans pass when the native role is a kind of the abstract role named, and fail when it is not. | WAI-ARIA 1.2 abstract roles (MUST); ACT 674b10; F59; WCAG 1.3.1; WCAG 4.1.2 |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -2497,9 +2500,9 @@ manual · no formal WCAG SC mapping · confidence medium · default severity min
 
 Checks that an &lt;img&gt; alt text is not identical to other visible text already present in its immediate parent element.
 
-**Applies to.** Applies to &lt;img&gt; elements with non-empty alt text whose immediate parent element also has other visible text content (i.e. text nodes besides the image itself, commonly an &lt;a&gt; or &lt;button&gt; wrapping both an icon image and a text label). Finding nothing to ask about, it reports notApplicable, not pass: it applies only to what its check flags, and finding nothing there doesn't show that all is well.
+**Applies to.** Applies to &lt;img&gt; elements with non-empty alt text whose immediate parent element, or the link or button around them, also has other visible text content (commonly an &lt;a&gt; or &lt;button&gt; wrapping both an icon image and a text label). Finding nothing to ask about, it reports notApplicable, not pass: it applies only to what its check flags, and finding nothing there doesn't show that all is well.
 
-**Expectation.** The image's alt text is not the same (case-insensitive, normalized) as the other visible text already in the same parent. When both are present, assistive technology announces the same words twice for a single control (e.g. an icon-plus-text link where the icon's alt duplicates the link text).
+**Expectation.** The image's alt text is not the same (case-insensitive, normalized) as the other visible text already in the same parent, or in the same link or button. When both are present, assistive technology announces the same words twice for a single control (e.g. an icon-plus-text link where the icon's alt duplicates the link text).
 
 **What a finding reports.**
 
@@ -2509,7 +2512,7 @@ Checks that an &lt;img&gt; alt text is not identical to other visible text alrea
 
 | Code | Outcome | Meaning | Basis |
 |---|---|---|---|
-| `IMAGE_ALT_REDUNDANT` | cantTell | An image's alt text repeats the visible text next to it in the same parent, so the same words may be read twice. It leans fail when the image has no role="none" or "presentation": the page states the repetition, and a best practice never fails. | HTML img alt (best practice); H2 (best practice) |
+| `IMAGE_ALT_REDUNDANT` | cantTell | An image's alt text repeats the visible text next to it in the same parent, link or button, so the same words may be read twice. It leans fail when the image has no role="none" or "presentation": the page states the repetition, and a best practice never fails. | HTML img alt (best practice); H2 (best practice) |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 
@@ -3139,13 +3142,14 @@ A link inside a text block must be visually distinguishable from the surrounding
 - another visible mark on the link itself: a border, box-shadow or outline (a shadow in a transparent color, or with no offset, blur or spread, draws nothing), a background color different from the surrounding one, a background image, an image or svg inside it (with a layout, one of some area: a 0x0 &lt;svg&gt; is none), or a ::before/::after that draws something (content of its own other than white space, or an empty or blank box painting a background, border, outline or shadow, as an underline drawn that way does), OR
 - a mark on all of its content: bold, italic, underlined (in a color other than transparent or the one behind it), bordered, a background unlike the surrounding text's (a code chip, &lt;mark&gt;), or raised or lowered (a footnote's &lt;sup&gt;).
 
-A mark that is a cue only by its color counts only where that color reaches 3:1 against what is behind it, the contrast G183 asks of a color cue: a solid background layer against the background behind the link, and a background color of the link's own (or of an element holding all its content) against the background around it. Below that (a background of rgba(0, 0, 0, .01)) the link is judged as without it. Where the background can't be computed, or something other than the link's ancestors is painted behind it, a mark in any color but transparent counts, an underline too. Shape cues are not weighed by color: an underline where the surrounding text has none, a border or an outline (only one drawn in a transparent color or the one behind the link shows nothing), a weight across 600, a style, an image or icon, generated content, a box-shadow. How well such a line contrasts is a matter for WCAG 1.4.11. A line in the link's own background color is part of that highlight. A link with none of these is distinguished by color alone. When its color contrasts with the surrounding text by at least 3:1, technique G183 is met only if hover and focus also bring a non-color cue, which a static scan cannot see, so the link is reported as cantTell. Below 3:1, with contrast confidently computable, color is demonstrably the only cue and the link fails. The ratio between the link's color and the text's needs no background, so where only the background, or an effect applied alike to both, keeps it from being measured, two opaque text colors still decide it. Margin (`contrast-ratio`): of the links told apart by color alone that reach 3:1, the one closest to it, with its ratio unrounded. Those links are also asked about (the hover and focus cue), so the margin appears on a cantTell or fail result. Only a link within 10% of 3:1 (up to 3.3:1) counts as close. `measuredCount` counts the links whose only cue is color.
+A mark that is a cue only by its color counts only where that color reaches 3:1 against what is behind it, the contrast G183 asks of a color cue: a solid background layer against the background behind the link, and a background color of the link's own (or of an element holding all its content) against the background around it. Below that (a background of rgba(0, 0, 0, .01)) the link is judged as without it. Where the background can't be computed, or something other than the link's ancestors is painted behind it, a mark in any color but transparent counts, an underline too. A link heavier than the text by less than that (500 against 400) and otherwise told apart by less than 3:1 is reported as cantTell: whether the difference can be seen depends on the font. Shape cues are not weighed by color: an underline where the surrounding text has none, a border or an outline (only one drawn in a transparent color or the one behind the link shows nothing), a weight across 600, a style, an image or icon, generated content, a box-shadow. How well such a line contrasts is a matter for WCAG 1.4.11. A line in the link's own background color is part of that highlight. A link with none of these is distinguished by color alone. When its color contrasts with the surrounding text by at least 3:1, technique G183 is met only if hover and focus also bring a non-color cue, which a static scan cannot see, so the link is reported as cantTell. Below 3:1, with contrast confidently computable, color is demonstrably the only cue and the link fails. The ratio between the link's color and the text's needs no background, so where only the background, or an effect applied alike to both, keeps it from being measured, two opaque text colors still decide it. Margin (`contrast-ratio`): of the links told apart by color alone that reach 3:1, the one closest to it, with its ratio unrounded. Those links are also asked about (the hover and focus cue), so the margin appears on a cantTell or fail result. Only a link within 10% of 3:1 (up to 3.3:1) counts as close. `measuredCount` counts the links whose only cue is color.
 
 **What a finding reports.**
 
 - `metrics.ratio` (a link set apart by color only): the contrast between the link's text color and the surrounding text's, as a ratio (3 for 3:1), against `metrics.threshold` (3).
 - `metrics.ratioBeforeOpacity` (a link set apart by color only, under `ANCESTOR_OPACITY`): that ratio before an ancestor's opacity fades the link and the text alike, in place of `metrics.ratio`. The fading brings the two colors closer, so the ratio drawn may be lower: below 3:1 the link fails all the same, at 3:1 or more it is asked about with no lean toward pass, and it gives no margin.
 - `colors.linkForegroundHex`, `colors.surroundingTextForegroundHex` (a link set apart by color only): the link's text color and the surrounding text's, as hex.
+- `fontWeights` (`LINK_WEIGHT_SLIGHTLY_HEAVIER`): the weights of the `link` and of the `surroundingText`.
 - `colorScheme` (a link with a background color of its own, on the canvas of a page that supports light and dark): `'light'` or `'dark'`, the scheme in which that background doesn't set it apart from the canvas around it, where it does in the other; the ratio and colors are that scheme's. Absent where it falls short in every scheme measured.
 - `colorSchemesChecked` (the same link): the schemes it was compared in, where the page supports both and one could not be measured (its colors or the backgrounds around it may change with the scheme). A binding can scan again with the browser in the other scheme.
 
@@ -3155,6 +3159,7 @@ A mark that is a cue only by its color counts only where that color reaches 3:1 
 |---|---|---|---|
 | `COLOR_ONLY_DIFFERENTIATION` | fail | A link in a block of text is told apart from the surrounding text by color alone, with less than 3:1 contrast between the two. At 1.00:1, drawn in the text's own color, the summary says nothing sets the link apart (`linkInTextBlock_summary_fail_sameColor`). | WCAG 1.4.1; F73; G183 |
 | `LINK_COLOR_CONTRAST_ONLY` | cantTell | A link in a block of text is told apart by color alone at 3:1 or more; whether hover and focus add a non-color cue is for a person to check. It leans pass when the style sheets give it a non-color cue on :hover and on :focus (not where an ancestor's opacity fades it, whose ratio as drawn may be below 3:1), and fail when every sheet could be read and none gives it one on :hover. | WCAG 1.4.1 (not settled); G183 (not settled) |
+| `LINK_WEIGHT_SLIGHTLY_HEAVIER` | cantTell | A link under 3:1 from the surrounding text whose only other mark is a slightly heavier font weight, both under 600 or both from 600 up. Whether it can be seen depends on the font. | WCAG 1.4.1 (not settled) |
 | `TEXT_DECORATION_NOT_RESOLVABLE` | cantTell | Whether the link is underlined could not be read, so whether color is its only cue is unknown. | WCAG 1.4.1 (not settled) |
 | `COLOR_NOT_COMPUTABLE` | cantTell | The colors of the link or of the surrounding text could not be worked out. Where the link is not underlined, has no background of its own, and it and the text are drawn in opaque colors, which compare without the background, it is decided from those colors instead (`COLOR_ONLY_DIFFERENTIATION` below 3:1, `LINK_COLOR_CONTRAST_ONLY` at 3:1 or more), unless what can't be worked out is their colors in the color scheme the page is drawn in, as in an emulator such as jsdom (`contrast-computable`'s `COLOR_SCHEME_NOT_RENDERED`). It leans fail when such a link is drawn in the same translucent color as the surrounding text; it leans pass when it has an opaque background of its own unlike the one around it; neither where its colors in the page's color scheme are unknown. | WCAG 1.4.1 (not settled) |
 | `BACKGROUND_IMAGE_OR_GRADIENT` | cantTell | A background image or gradient lies behind the link, so its colors could not be compared. Where the same image lies behind the surrounding text, and the link is not underlined, has no background of its own, and it and the text are drawn in opaque colors, it is decided from those colors instead, as for `COLOR_NOT_COMPUTABLE`. It leans fail when such a link is drawn in the same translucent color as the surrounding text; it leans pass when it has an opaque background of its own unlike the one around it. | WCAG 1.4.1 (not settled) |
@@ -3180,6 +3185,44 @@ A mark that is a cue only by its color counts only where that color reaches 3:1 
 | serious | `notMeasured` | Whether the link differs from the text around it by more than color, or by how much, could not be worked out. | If it differs only in color, people who can't tell the colors apart may not see where the link is, as with a link set apart by color alone. |
 
 **Margin.** `contrast-ratio`, in a ratio: the value must reach the threshold, and the result's `margin` names the element that came closest while meeting it, if it is within 10% of the threshold.
+
+### `link-line-contrast`
+
+**The line that sets a link apart should have a contrast of at least 3:1**
+
+manual · WCAG 1.4.11 (AA) · confidence medium · default severity moderate
+
+Asks about links in text that only a faint underline or border sets apart from the text around them: a line under the 3:1 that what identifies a control must reach.
+
+**Applies to.**
+
+Links with visible text, on a line with other text, that an underline or a bottom border sets apart and nothing else does: the line is in a color other than the link's text, the link's text is under 3:1 from the text around it, and the link has the same weight and style as that text and no image, shadow, generated content or background of its own. Left out:
+
+- a line in the color of the link's text: the text-contrast rules judge that color, at a higher ratio;
+- a line nobody can see, transparent or in the color behind it: link-in-text-block fails that link, as told apart by color alone;
+- a link whose colors can't be measured (a background image, a gradient, a filter: the reasons the text-contrast rules give).
+
+**Expectation.** Such a line is what identifies the link, so WCAG 1.4.11 asks 3:1 of it against the color beside it. Under 3:1 it is asked about (cantTell), leaning fail: whether something else on the page shows that the text is a link is for a person to judge. At 3:1 or more, pass.
+
+**What a finding reports.**
+
+- `line`: `underline` or `border`.
+- `ratio`: the line's contrast against the background, to two decimals.
+- `lineColor`, `background`: the colors measured, as hex.
+- `textRatio`: the contrast between the link's text and the text around it.
+- `threshold`: 3.
+
+**Reason codes.**
+
+| Code | Outcome | Meaning | Basis |
+|---|---|---|---|
+| `LINK_LINE_BELOW_THRESHOLD` | cantTell | The only mark that sets a link apart from the text around it is a line under 3:1 against the background. It leans fail. | WCAG 1.4.11 (not settled) |
+
+**Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
+
+| Severity | Key | When | Why |
+|---|---|---|---|
+| moderate | `faintLine` | A link is set apart from the text around it only by a line under 3:1. | Users with low vision may not notice that the text is a link; they can still find it by pointing at it or tabbing to it. |
 
 ### `link-name-present`
 

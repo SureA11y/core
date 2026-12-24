@@ -917,6 +917,17 @@
       ]
     }
   },
+  "link-line-contrast": {
+    "prefix": "linkLineContrast",
+    "criteria": [
+      "1.4.11"
+    ],
+    "facets": {
+      "1.4.11": [
+        "link-line-contrast-evidence"
+      ]
+    }
+  },
   "link-name-present": {
     "prefix": "linkNamePresent",
     "criteria": [

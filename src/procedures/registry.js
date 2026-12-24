@@ -336,6 +336,7 @@ const PROCEDURES = {
             'ELEMENT_OPACITY',
             'ENGINE_EXCEPTION',
             'LINK_COLOR_CONTRAST_ONLY',
+            'LINK_WEIGHT_SLIGHTLY_HEAVIER',
             'MIX_BLEND_MODE',
             'PSEUDO_ELEMENT_COLOR',
             'SELECT_OPTION_COLOR',
@@ -457,6 +458,12 @@ const PROCEDURES = {
       },
       'graphics-contrast': {
         tools: ['devtools']
+      },
+      'link-line-contrast-evidence': {
+        coveredBy: 'ui-component-contrast',
+        variants: {
+          'link-line-contrast': ['LINK_LINE_BELOW_THRESHOLD']
+        }
       },
       'symbol-graphic-contrast-evidence': {
         coveredBy: 'graphics-contrast',
@@ -1087,9 +1094,11 @@ const PROCEDURES = {
         variants: {
           'aria-prohibited-attr': [
             'ARIA_ATTR_PROHIBITED',
+            'ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN',
             'ARIA_ATTR_PROHIBITED_NO_HREF',
             'ARIA_ATTR_PROHIBITED_ROLELESS',
             'ARIA_ATTR_PROHIBITED_ROLELESS_CONTROL_UNKNOWN',
+            'ARIA_ATTR_PROHIBITED_IN_CONTROL',
             'ARIA_ATTR_PROHIBITED_ROLELESS_NEEDS_REVIEW',
             'role_internals'
           ]

@@ -1642,7 +1642,9 @@ test(`${RULE_ID}: text whose letters' color is unknown is graded notMeasured`, (
 });
 
 test('contrast-minimum: text past the listing cap still grades the result', () => {
-  const grey = Array.from({ length: 50 }, (_, i) => `<p style="color:#777">Grey ${i}</p>`).join('');
+  const grey = Array.from({ length: 500 }, (_, i) => `<p style="color:#777">Grey ${i}</p>`).join(
+    ''
+  );
   const html = `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:#fff">${grey}<p style="color:#ccc">Faint</p></body></html>`;
   const check = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] }).checksResults[0];
   assert.equal(check.data.details.truncated, true);

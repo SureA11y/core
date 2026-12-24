@@ -27,7 +27,7 @@
 </head>
 <body>
   <h1>surea11y Fixture Index</h1>
-  <p class="meta">149/154 rules have a fixture &middot; regenerate with <code>node scripts/generate-fixture-index.js</code></p>
+  <p class="meta">149/155 rules have a fixture &middot; regenerate with <code>node scripts/generate-fixture-index.js</code></p>
 
   <div class="toolbar">
     <input type="search" id="filter" placeholder="Filter by rule id or title…" autocomplete="off">
@@ -182,10 +182,10 @@
       <td><a href="aria-prohibited-attr-all-scenarios.html" target="_blank" rel="noopener">aria-prohibited-attr</a></td>
       <td class="muted">automatic</td>
       <td>ARIA naming attributes must not be used on roles that prohibit them</td>
-      <td class="num">16</td>
+      <td class="num">17</td>
       <td class="num pass">2</td>
-      <td class="num fail">6</td>
-      <td class="num canttell">4</td>
+      <td class="num fail">1</td>
+      <td class="num canttell">10</td>
       <td class="num">4</td>
     </tr>
 <tr data-search="aria-prohibited-children container roles must not own a child with a disallowed role">
@@ -912,10 +912,10 @@
       <td><a href="link-in-text-block-all-scenarios.html" target="_blank" rel="noopener">link-in-text-block</a></td>
       <td class="muted">automatic</td>
       <td>Links in text blocks must be distinguishable from surrounding text without relying on color alone</td>
-      <td class="num">14</td>
+      <td class="num">15</td>
       <td class="num pass">5</td>
       <td class="num fail">4</td>
-      <td class="num canttell">2</td>
+      <td class="num canttell">3</td>
       <td class="num">3</td>
     </tr>
 <tr data-search="link-name-present links have an accessible name">
@@ -1541,11 +1541,12 @@
     </tbody>
   </table>
 
-  <h2>Rules without a fixture (5)</h2>
+  <h2>Rules without a fixture (6)</h2>
   <ul>
     <li>focus-not-obscured-enhanced — <code>src/checks/manual/focus-not-obscured-enhanced-manual.js</code></li>
     <li>iframe-title-unique — <code>src/checks/automatic/iframe-title-unique.js</code></li>
     <li>label-title-only — <code>src/checks/manual/label-title-only-manual.js</code></li>
+    <li>link-line-contrast — <code>src/checks/manual/link-line-contrast-manual.js</code></li>
     <li>moving-content-pausable — <code>src/checks/manual/moving-content-pausable-manual.js</code></li>
     <li>target-size-enhanced — <code>src/checks/automatic/target-size-enhanced.js</code></li>
   </ul>

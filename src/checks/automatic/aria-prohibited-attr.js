@@ -47,9 +47,14 @@
  *   element whose own text already names it loses nothing WCAG requires for
  *   certain when the prohibited label is ignored, so the WAI-ARIA violation
  *   is reported at CANTTELL (ACT kb1m8s maps it to WAI-ARIA, with SC 1.3.1
- *   only as a secondary requirement); without such text it FAILs. A role
+ *   only as a secondary requirement); without such text it FAILs where
+ *   something shows it is a control, and is CANTTELL otherwise. A role
  *   description on generic or on an element with no role refines no control,
  *   so it is a WAI-ARIA violation reported at CANTTELL whatever the content.
+ *   Inside a control named from its content (a link, a button, a tab...), the
+ *   label may be part of that control's name: it is CANTTELL where the control
+ *   has no aria-label or aria-labelledby and its text lacks a word of the
+ *   label, and not reported otherwise.
  * @reports
  *   - `attr`: the naming attribute found, `aria-label` or
  *     `aria-labelledby`.
@@ -57,11 +62,18 @@
  * @reason-codes
  *   - `ARIA_ATTR_PROHIBITED` (fail, cantTell): aria-label or aria-labelledby
  *     on an element whose role cannot be named, such as paragraph, generic or
- *     presentation, or a role description on generic. It fails where the
- *     element has no other source for a name, and is asked about where its own
- *     text already names it, or for a role description.
+ *     presentation, or a role description on generic. It fails on a control
+ *     with no other source for a name, and is asked about where its own text
+ *     already names it, or for a role description.
  *     Basis: WAI-ARIA 1.2 prohibited states and properties (MUST); ACT
  *     kb1m8s; WCAG 4.1.2.
+ *   - `ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN` (cantTell): a naming attribute
+ *     on an element whose role cannot be named, with no text of its own, where
+ *     nothing shows whether it is a control.
+ *     It leans fail when the element draws an image: what the label says of
+ *     it may reach nobody who can't see it.
+ *     Basis: WCAG 4.1.2 (not settled); WCAG 1.1.1 (not settled); ACT kb1m8s;
+ *     WAI-ARIA 1.2 prohibited states and properties.
  *   - `ARIA_ATTR_PROHIBITED_ROLELESS` (fail, cantTell): a naming attribute on
  *     a control with no role and no other source for a name (fail), or a role
  *     description on an element with no role (cantTell: it refines no
@@ -84,6 +96,10 @@
  *     href and with no text of its own, where nothing shows whether it is a
  *     control.
  *     Basis: WCAG 4.1.2 (not settled); F59 (not settled); HTML-AAM.
+ *   - `ARIA_ATTR_PROHIBITED_IN_CONTROL` (cantTell): a label on an element that
+ *     can't be named, inside a link, button or other control named from its
+ *     content, with a word the control's text lacks.
+ *     Basis: WCAG 4.1.2 (not settled); ACT kb1m8s; WAI-ARIA 1.2 generic.
  *   - `role_internals` (cantTell): a label on a custom element with no role
  *     attribute and no text of its own, which may get a role from its script:
  *     its ElementInternals can't be read, or it is not defined yet.
@@ -138,7 +154,7 @@
  *   used as internal decoration inside a custom composite widget.
  * - The Tier-2 "already has a role, not this branch's concern" guard
  *   validates the explicit role via `isValidConcreteRole` before treating
- *   it as real (matching `getNearestAncestorRole`'s own pattern): an
+ *   it as real (matching `getNearestAncestorWithRole`'s own pattern): an
  *   unrecognized role token (e.g. `role="totally-bogus"`) is ignored by
  *   the accessibility tree, not honored, so the element is still
  *   effectively roleless and must still be checked by this branch.
@@ -233,30 +249,85 @@ function runInPage(ctx) {
   const cantTellOccurrences = [];
   let applicableCount = 0;
 
+  const NATIVE_CONTROLS = new Set(['button', 'input', 'select', 'summary', 'textarea']);
+
+  // Whether something shows that el is a control: its tag, a click handler
+  // that does something, inline or seen by the listener hook, or a place in
+  // the tab order.
+  let clickListeners = null;
+  function looksOperable(el) {
+    const tag = String(dom.localName(el) || '').toLowerCase();
+    if (NATIVE_CONTROLS.has(tag) || (tag === 'a' && dom.hasAttribute(el, 'href'))) return true;
+    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
+    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
+    const tabindex = helpers.parseHtmlInteger(dom.getAttribute(el, 'tabindex'));
+    if (tabindex !== null && tabindex >= 0) return true;
+    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
+    return clickListeners.has(el);
+  }
+
+  // Whether el draws a picture: one inside it, or a background or mask image.
+  function drawsImage(el) {
+    try {
+      if (/^(svg|img|canvas)$/i.test(dom.localName(el))) return true;
+      if (dom.querySelector(el, 'svg,img,canvas')) return true;
+      const cs = helpers.computedStyle(el);
+      return !!cs && /url\(/.test(`${cs.backgroundImage || ''} ${cs.maskImage || ''}`);
+    } catch {
+      return false;
+    }
+  }
+
   // The findings for an element whose role, explicit or implicit, prohibits
-  // the attributes in `present`: a fail, or, where its own text already names
-  // it or the attribute is a role description, a question.
+  // the attributes in `present`: a fail where something shows it is a control
+  // with no other name, else a question.
   // `implicitTag` names the element when the role is its tag's (a <p> is a
   // paragraph), which the message says, as no role attribute shows it.
   function reportProhibited(el, role, present, hasOwnContent, implicitTag) {
+    const unnamed = !hasOwnContent && !looksOperable(el);
+    const drawn = unnamed && drawsImage(el);
     for (const attr of present) {
       const roleDescription = PROHIBITED_ROLE_DESCRIPTION_ATTRS.includes(attr);
-      const asked = roleDescription || hasOwnContent;
+      const controlUnknown = unnamed && !roleDescription;
+      const asked = roleDescription || hasOwnContent || controlUnknown;
       (asked ? cantTellOccurrences : failOccurrences).push(
         helpers.reportOccurrence(el, {
           occurrenceOutcome: asked ? 'cantTell' : 'fail',
           summary: implicitTag
             ? `${attr} is prohibited on a <${implicitTag}>, whose role, ${role}, can't be named.`
             : 'This attribute is prohibited on this element’s role.',
-          hint: "Remove this attribute. Elements with this role can't be named, so assistive technology may ignore it.",
+          hint: controlUnknown
+            ? `If it shows something users need, such as an icon, give it role="img"; if it groups content, role="group"; if users can operate it, that control’s role. Otherwise remove ${attr}.`
+            : "Remove this attribute. Elements with this role can't be named, so assistive technology may ignore it.",
           i18n: {
             summaryKey: implicitTag
               ? 'ariaProhibitedAttr_summary_fail_implicitRole'
               : 'ariaProhibitedAttr_summary_fail',
-            hintKey: 'ariaProhibitedAttr_hint_fail',
+            hintKey: controlUnknown
+              ? 'ariaProhibitedAttr_hint_controlUnknown'
+              : 'ariaProhibitedAttr_hint_fail',
             params: implicitTag ? { attr, role, element: implicitTag } : { attr, role }
           },
-          ...(asked
+          ...(controlUnknown
+            ? {
+                uncertainty: {
+                  code: 'judgement-required',
+                  needed: 'What the element shows or does, and whether its label is needed for it.',
+                  evidence: { attribute: attr, role, drawsImage: drawn }
+                }
+              }
+            : {}),
+          ...(controlUnknown && drawn
+            ? {
+                lean: {
+                  toward: 'fail',
+                  why: 'The element draws an image and has no text, so what its label says may not reach someone who can’t see it.',
+                  signals: [{ signal: 'draws-image', value: true }],
+                  i18n: { whyKey: 'ariaProhibitedAttr_lean_why_drawsImage' }
+                }
+              }
+            : {}),
+          ...(asked && !controlUnknown
             ? {
                 uncertainty: {
                   code: 'spec-only',
@@ -268,7 +339,13 @@ function runInPage(ctx) {
               }
             : {}),
           data: {
-            details: { reasonCode: 'ARIA_ATTR_PROHIBITED', attr, role }
+            details: {
+              reasonCode: controlUnknown
+                ? 'ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN'
+                : 'ARIA_ATTR_PROHIBITED',
+              attr,
+              role
+            }
           }
         })
       );
@@ -313,8 +390,8 @@ function runInPage(ctx) {
     // As for an element with no role (Tier 2): where the element's own text
     // already gives it a name, an ignored label loses nothing WCAG requires
     // for certain, and a role description describes no control. Both are
-    // WAI-ARIA violations asked about; a label on an element with no other
-    // name still fails.
+    // WAI-ARIA violations asked about; a label on a control with no other
+    // name fails.
     const tier1NameInfo = helpers.getContentNameInfo ? helpers.getContentNameInfo(el, ctx) : null;
     const tier1HasContent = !!(
       tier1NameInfo &&
@@ -406,6 +483,22 @@ function runInPage(ctx) {
     'treeitem'
   ]);
 
+  // Of those, the controls whose name comes from their content.
+  const NAMED_FROM_CONTENT_CONTROLS = new Set([
+    'button',
+    'checkbox',
+    'gridcell',
+    'link',
+    'menuitem',
+    'menuitemcheckbox',
+    'menuitemradio',
+    'option',
+    'radio',
+    'switch',
+    'tab',
+    'treeitem'
+  ]);
+
   // Whether el is an <a> of HTML without href: no link, and no role.
   function isAnchorWithoutHref(el, tag) {
     return (
@@ -415,30 +508,6 @@ function runInPage(ctx) {
     );
   }
 
-  // Whether something shows that el is a control: a click handler that does
-  // something, inline or seen by the listener hook, or a place in the tab
-  // order.
-  let clickListeners = null;
-  function looksOperable(el) {
-    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
-    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
-    const tabindex = helpers.parseHtmlInteger(dom.getAttribute(el, 'tabindex'));
-    if (tabindex !== null && tabindex >= 0) return true;
-    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
-    return clickListeners.has(el);
-  }
-
-  // Whether el draws a picture: one inside it, or a background or mask image.
-  function drawsImage(el) {
-    try {
-      if (dom.querySelector(el, 'svg,img,canvas')) return true;
-      const cs = helpers.computedStyle(el);
-      return !!cs && /url\(/.test(`${cs.backgroundImage || ''} ${cs.maskImage || ''}`);
-    } catch {
-      return false;
-    }
-  }
-
   const getComposedParent =
     helpers && typeof helpers.composedParent === 'function'
       ? helpers.composedParent
@@ -446,12 +515,12 @@ function runInPage(ctx) {
           return n && dom.parentElement(n) ? dom.parentElement(n) : null;
         };
 
-  // Nearest ancestor's real role (explicit-if-valid, else native/implicit),
-  // skipping roleless/presentation/none ancestors. Used only to check
+  // Nearest ancestor with a real role (explicit-if-valid, else native/implicit)
+  // and that role, skipping roleless/presentation/none ancestors. Used only to check
   // whether that role is a "widget"-type one (the roleless-branch
   // exemption). Not the same helper as aria-required-parent's containment
   // walk: this one also accepts non-required-context roles.
-  function getNearestAncestorRole(el) {
+  function getNearestAncestorWithRole(el) {
     let cur = getComposedParent(el);
     let guard = 0;
     while (cur && guard++ < 200) {
@@ -468,9 +537,75 @@ function runInPage(ctx) {
         cur = getComposedParent(cur);
         continue;
       }
-      return role;
+      return { host: cur, role };
+    }
+    return { host: null, role: '' };
+  }
+
+  const wordsOf = (v) =>
+    String(v || '')
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) || [];
+
+  function labelText(el, attr) {
+    try {
+      if (attr === 'aria-label') return dom.getAttribute(el, 'aria-label');
+      if (attr === 'aria-labelledby')
+        return helpers.getTextFromIdRefs(dom.getAttribute(el, attr), ctx, {}, el).text;
+    } catch {
+      return '';
     }
     return '';
+  }
+
+  // Asks about a label of el that adds a word to the control el is in.
+  function reportInControl(el, tag, present, { host, role: control }) {
+    if (!NAMED_FROM_CONTENT_CONTROLS.has(control)) return;
+    const authorName = ['aria-label', 'aria-labelledby'].some((attr) =>
+      String(dom.getAttribute(host, attr) || '').trim()
+    );
+    if (authorName) return;
+    let said = null;
+    for (const attr of present) {
+      const label = wordsOf(labelText(el, attr));
+      if (!label.length) continue;
+      if (!said) {
+        said = new Set(wordsOf(dom.textContent(host)));
+        for (const img of dom.querySelectorAll(host, 'img,[role~="img" i],[role~="image" i]')) {
+          const role = ariaHelpers.getExplicitRole(img);
+          if (role && role !== 'img' && role !== 'image') continue;
+          for (const a of ['alt', 'aria-label'])
+            for (const w of wordsOf(dom.getAttribute(img, a))) said.add(w);
+        }
+      }
+      if (label.every((w) => said.has(w))) continue;
+      cantTellOccurrences.push(
+        helpers.reportOccurrence(el, {
+          occurrenceOutcome: 'cantTell',
+          summary: `ARIA doesn't allow ${attr} on this <${tag}>, so assistive technology may leave it out of the name of the ${control} it is in.`,
+          hint: `Put the label on the ${control} itself, or write it as text inside it, visually hidden if need be.`,
+          i18n: {
+            summaryKey: 'ariaProhibitedAttr_summary_cantTell_inControl',
+            hintKey: 'ariaProhibitedAttr_hint_inControl',
+            params: { attr, element: tag, control }
+          },
+          uncertainty: {
+            code: 'judgement-required',
+            needed: 'Whether the control’s name is still right where the label is ignored.',
+            evidence: { attribute: attr, element: tag, controlRole: control }
+          },
+          data: {
+            details: {
+              reasonCode: 'ARIA_ATTR_PROHIBITED_IN_CONTROL',
+              attr,
+              role: null,
+              element: tag,
+              controlRole: control
+            }
+          }
+        })
+      );
+    }
   }
 
   // A small, spec-reserved set of hyphenated tag names that are NOT
@@ -538,8 +673,11 @@ function runInPage(ctx) {
       });
       if (!named.length) continue;
       applicableCount += 1;
-      const ancestor = getNearestAncestorRole(el);
-      if (ancestor && WIDGET_TYPE_ROLES.has(ancestor)) continue;
+      const within = getNearestAncestorWithRole(el);
+      if (WIDGET_TYPE_ROLES.has(within.role)) {
+        reportInControl(el, tag, named, within);
+        continue;
+      }
       const own = helpers.getContentNameInfo ? helpers.getContentNameInfo(el, ctx) : null;
       const hasOwn = !!(own && own.present && String(own.value || '').trim() !== '');
       reportProhibited(el, implicitRole, named, hasOwn, tag);
@@ -556,8 +694,11 @@ function runInPage(ctx) {
 
     applicableCount += 1;
 
-    const ancestorRole = getNearestAncestorRole(el);
-    if (ancestorRole && WIDGET_TYPE_ROLES.has(ancestorRole)) continue; // roleless helper node inside a real widget, not flagged
+    const within = getNearestAncestorWithRole(el);
+    if (WIDGET_TYPE_ROLES.has(within.role)) {
+      reportInControl(el, tag, present, within);
+      continue;
+    }
 
     // A hidden="until-found" panel's content is not rendered until it is
     // found, but it is the panel's own text, shown as soon as the page
@@ -578,21 +719,9 @@ function runInPage(ctx) {
     // Which way a naming attribute's finding points: a label the element's
     // own text already says loses nothing if it is ignored; one with words
     // the text lacks loses them.
-    const words = (v) =>
-      String(v || '')
-        .toLowerCase()
-        .match(/[\p{L}\p{N}]+/gu) || [];
-    const contentWords = hasContentFallback ? words(nameInfo.value) : [];
+    const contentWords = hasContentFallback ? wordsOf(nameInfo.value) : [];
     function leanFor(attr) {
-      let label = '';
-      try {
-        if (attr === 'aria-label') label = dom.getAttribute(el, 'aria-label');
-        else if (attr === 'aria-labelledby')
-          label = helpers.getTextFromIdRefs(dom.getAttribute(el, attr), ctx, {}, el).text;
-      } catch {
-        label = '';
-      }
-      const labelWords = words(label);
+      const labelWords = wordsOf(labelText(el, attr));
       if (!labelWords.length || !contentWords.length) return null;
       const inContent = (' ' + contentWords.join(' ') + ' ').includes(
         ' ' + labelWords.join(' ') + ' '

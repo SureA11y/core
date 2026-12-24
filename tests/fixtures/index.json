@@ -1,8 +1,8 @@
 {
   "summary": {
-    "total": 154,
+    "total": 155,
     "withFixture": 149,
-    "withoutFixture": 5
+    "withoutFixture": 6
   },
   "rows": [
     {
@@ -260,11 +260,11 @@
       "testFile": "tests/engine-checks/automatic/aria-prohibited-attr.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/aria-prohibited-attr-all-scenarios.html",
-      "totalCases": 16,
+      "totalCases": 17,
       "caseCounts": {
         "PASS": 2,
-        "FAIL": 6,
-        "CANTTELL": 4,
+        "FAIL": 1,
+        "CANTTELL": 10,
         "OTHER": 4
       }
     },
@@ -1663,13 +1663,27 @@
       "testFile": "tests/engine-checks/automatic/link-in-text-block.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/link-in-text-block-all-scenarios.html",
-      "totalCases": 14,
+      "totalCases": 15,
       "caseCounts": {
         "PASS": 5,
         "FAIL": 4,
-        "CANTTELL": 2,
+        "CANTTELL": 3,
         "OTHER": 3
       }
+    },
+    {
+      "ruleId": "link-line-contrast",
+      "title": "The line that sets a link apart should have a contrast of at least 3:1",
+      "type": "manual",
+      "wcagSc": [
+        "1.4.11"
+      ],
+      "ruleFile": "src/checks/manual/link-line-contrast-manual.js",
+      "testFile": "tests/engine-checks/manual/link-line-contrast.test.js",
+      "hasFixture": false,
+      "fixtureFile": null,
+      "totalCases": 0,
+      "caseCounts": null
     },
     {
       "ruleId": "link-name-present",

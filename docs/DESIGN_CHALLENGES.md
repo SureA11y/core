@@ -619,7 +619,7 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 
 **Decision (2026-12-23):** fail with evidence of a control, ask otherwise, as for an `<a>` without `href`. The question leans fail where the element draws an image, whose meaning may be lost under WCAG 1.1.1. Content outside the accessibility tree is not judged, as in ACT `kb1m8s`.
 
-**What it leaves open:** an element with an explicit role that prohibits a name, such as `role="presentation"`, still fails with no text of its own, whether or not it is a control.
+**Roles that prohibit a name:** the same applies to an element whose role can't be named, explicit (`role="presentation"`) or its tag's (`<p>`): a label with no text of its own fails on a control and is asked about elsewhere, as `ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN`.
 
 **Status:** decided 2026-12-23.
 
@@ -630,5 +630,45 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 **Why it was questioned:** a name that holds the label's characters holds "the text that is presented visually", in the words of WCAG 2.5.3.
 
 **Decision (2026-12-23):** kept. ACT `2ee8b8` compares words, and fails "1" against "1a". Two readings were added: an apostrophe may split a word, as that rule's algorithm does, and the name's parenthesised text counts where the label shows it. A shortcut or a lone letter is asked about, since Understanding 2.5.3 leaves symbolic characters out of the label.
+
+**Status:** decided 2026-12-23.
+
+### `aria-prohibited-attr` was silent about a label inside a link or a button
+
+**Decision as it stood:** an element with no role inside a control was never reported, as a helper of that control.
+
+**Why it was questioned:** WAI-ARIA prohibits the label there too, and the control's name may depend on it. On 379 real pages, 202 such labels were not reported.
+
+**Decision (2026-12-23):** asked about, never failed, and with no lean: name computation usually takes the label into the control's name, so WCAG 4.1.2 is not clearly failed. Only inside a control named from its content, with no `aria-label` or `aria-labelledby` of its own, and only where its text lacks a word of the label. Otherwise nothing is lost if the label is ignored.
+
+**Status:** decided 2026-12-23.
+
+### `link-in-text-block` failed a link only slightly heavier than its text, now asked about
+
+**Decision as it stood (1.20.1):** a font weight set a link apart only across 600, so a link at 500 in text at 400, under 3:1 from it, failed as told apart by color alone.
+
+**Why it was questioned:** WCAG 1.4.1 asks for a visual means other than color, and sets no size for it. A font with a medium face draws 500 heavier than 400; one without draws them alike.
+
+**Decision (2026-12-24):** asked about, with no lean, where the link is the heavier. A lighter link still fails, and a weight across 600 is still a cue.
+
+**Status:** decided 2026-12-24.
+
+### The contrast rules listed 50 elements, now 500
+
+**Decision as it stood (1.20.1):** each contrast rule listed 50 elements and counted the rest, to keep the result small.
+
+**Why it was questioned:** the elements left out can't be fixed or reviewed from the result. On 118 saved pages, `contrast-computable` listed 4,203 of 22,490, over the limit on 75 pages.
+
+**Decision (2026-12-23):** 500. Outcomes don't change. `output.maxOccurrencesPerRule` sets a lower limit.
+
+**Status:** decided 2026-12-23.
+
+### `link-line-contrast` asks about a faint line under a link
+
+**Decision as it stood:** `link-in-text-block` accepts any underline or border that shows, since WCAG 1.4.1 sets no contrast for it, and nothing measured the line.
+
+**Why it was questioned:** WCAG 1.4.11 asks 3:1 of the visual information needed to identify a control, and such a line may be all that identifies the link.
+
+**Decision (2026-12-23):** a rule of its own under 1.4.11 that asks, leaning fail: whether something else on the page shows that the text is a link is for a person to judge.
 
 **Status:** decided 2026-12-23.

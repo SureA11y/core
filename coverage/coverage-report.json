@@ -4,7 +4,7 @@
   ],
   "facetsFile": "src/coverage/wcag-facets.js",
   "summary": {
-    "totalRules": 154,
+    "totalRules": 155,
     "wcagTagCoverage": {
       "byVersion": {
         "2.0": {
@@ -13,8 +13,8 @@
           "AAA": 15
         },
         "2.1": {
-          "A": 10,
-          "AA": 9,
+          "A": 11,
+          "AA": 10,
           "AAA": 1
         },
         "2.2": {
@@ -24,13 +24,13 @@
         }
       },
       "anyVersion": {
-        "A": 124,
-        "AA": 37,
+        "A": 125,
+        "AA": 38,
         "AAA": 18
       },
       "rawTagCounts": {
         "wcag2a": 97,
-        "wcag21aa": 8,
+        "wcag21aa": 9,
         "wcag2aaa": 15,
         "wcag2aa": 12,
         "wcag22aaa": 3,
@@ -6203,6 +6203,59 @@
       "deprecated": false
     },
     {
+      "file": "src/checks/manual/link-line-contrast-manual.js",
+      "ruleId": "link-line-contrast",
+      "wcagScNormative": [
+        "1.4.11"
+      ],
+      "wcagScAll": [
+        "1.4.11"
+      ],
+      "wcagScInformative": [],
+      "type": "manual",
+      "title": "The line that sets a link apart should have a contrast of at least 3:1",
+      "tags": [
+        "wcag21aa",
+        "wcag1411",
+        "nontext",
+        "contrast",
+        "links",
+        "atomic",
+        "manual"
+      ],
+      "wcagTagSignals": {
+        "parsed": [
+          {
+            "tag": "wcag21aa",
+            "version": "2.1",
+            "level": "AA"
+          }
+        ],
+        "versions": [
+          "2.1"
+        ],
+        "cumulativeLevelsByVersion": {
+          "2.1": [
+            "A",
+            "AA"
+          ]
+        },
+        "cumulativeLevelsAny": [
+          "A",
+          "AA"
+        ]
+      },
+      "error": null,
+      "coverage": {
+        "facetsBySc": {
+          "1.4.11": [
+            "link-line-contrast-evidence"
+          ]
+        }
+      },
+      "deprecated": false
+    },
+    {
       "file": "src/checks/manual/link-name-quality-link-only-manual.js",
       "ruleId": "link-name-quality-link-only",
       "wcagScNormative": [
@@ -8087,14 +8140,14 @@
       {
         "sc": "1.4.11",
         "title": "Non-text Contrast",
-        "totalFacets": 4,
-        "coveredFacets": 2,
+        "totalFacets": 5,
+        "coveredFacets": 3,
         "uncoveredFacets": [
           "ui-component-contrast",
           "graphics-contrast"
         ],
         "automationCounts": {
-          "manual": 4
+          "manual": 5
         },
         "missingFacetRules": [],
         "unknownFacetIds": [],
@@ -8118,6 +8171,14 @@
             "label": "The parts of a graphic needed to understand it have a contrast of at least 3:1",
             "automation": "manual",
             "coveredBy": []
+          },
+          {
+            "id": "link-line-contrast-evidence",
+            "label": "A line that alone sets a link apart from the text around it, under 3:1 (evidence only)",
+            "automation": "manual",
+            "coveredBy": [
+              "link-line-contrast"
+            ]
           },
           {
             "id": "symbol-graphic-contrast-evidence",
@@ -10192,14 +10253,14 @@
       {
         "sc": "1.4.11",
         "title": "Non-text Contrast",
-        "totalFacets": 4,
-        "coveredFacets": 2,
+        "totalFacets": 5,
+        "coveredFacets": 3,
         "uncoveredFacets": [
           "ui-component-contrast",
           "graphics-contrast"
         ],
         "automationCounts": {
-          "manual": 4
+          "manual": 5
         },
         "missingFacetRules": [],
         "unknownFacetIds": [],
@@ -10223,6 +10284,14 @@
             "label": "The parts of a graphic needed to understand it have a contrast of at least 3:1",
             "automation": "manual",
             "coveredBy": []
+          },
+          {
+            "id": "link-line-contrast-evidence",
+            "label": "A line that alone sets a link apart from the text around it, under 3:1 (evidence only)",
+            "automation": "manual",
+            "coveredBy": [
+              "link-line-contrast"
+            ]
           },
           {
             "id": "symbol-graphic-contrast-evidence",

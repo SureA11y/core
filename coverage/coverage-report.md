@@ -5,20 +5,20 @@ Facets: `src/coverage/wcag-facets.js`
 
 ## Summary
 
-Total rules (loaded without error): **154**
+Total rules (loaded without error): **155**
 
 ### Coverage by WCAG Level (Version-agnostic, cumulative)
 
 | Scope | A | AA | AAA |
 |---|---:|---:|---:|
-| Any WCAG version | 124 | 37 | 18 |
+| Any WCAG version | 125 | 38 | 18 |
 
 ### Coverage by WCAG Level (Per version, cumulative)
 
 | Scope | A | AA | AAA |
 |---|---:|---:|---:|
 | WCAG 2.0 | 111 | 25 | 15 |
-| WCAG 2.1 | 10 | 9 | 1 |
+| WCAG 2.1 | 11 | 10 | 1 |
 | WCAG 2.2 | 6 | 6 | 3 |
 
 ### Raw WCAG tag counts (non-cumulative)
@@ -26,7 +26,7 @@ Total rules (loaded without error): **154**
 | Tag | Rules |
 |---|---:|
 | wcag21a | 1 |
-| wcag21aa | 8 |
+| wcag21aa | 9 |
 | wcag21aaa | 1 |
 | wcag22aa | 3 |
 | wcag22aaa | 3 |
@@ -313,14 +313,15 @@ Automation mix: **full 0, partial 1, manual 0**.
 
 ### 1.4.11
 
-Facet coverage: **2/4** facets covered.
-Automation mix: **full 0, partial 0, manual 4**.
+Facet coverage: **3/5** facets covered.
+Automation mix: **full 0, partial 0, manual 5**.
 
 | Facet | Automation | Covered by |
 |---|---|---|
 | focus-indicator-not-suppressed | manual | css-focus-indicator-suppressed |
 | ui-component-contrast | manual | — |
 | graphics-contrast | manual | — |
+| link-line-contrast-evidence | manual | link-line-contrast |
 | symbol-graphic-contrast-evidence | manual | symbol-graphic-contrast |
 
 Uncovered facets: ui-component-contrast, graphics-contrast
@@ -328,6 +329,7 @@ Uncovered facets: ui-component-contrast, graphics-contrast
 | Rule ID | Type | Title | File | Facet | Notes |
 |---|---|---|---|---|---|
 | css-focus-indicator-suppressed | manual | Focus indicator must not be removed without a replacement | src/checks/manual/css-focus-indicator-suppressed-manual.js | focus-indicator-not-suppressed |  |
+| link-line-contrast | manual | The line that sets a link apart should have a contrast of at least 3:1 | src/checks/manual/link-line-contrast-manual.js | link-line-contrast-evidence |  |
 | symbol-graphic-contrast | manual | Symbols used as a graphic should have a contrast of at least 3:1 | src/checks/manual/symbol-graphic-contrast-manual.js | symbol-graphic-contrast-evidence |  |
 
 ### 1.4.12
@@ -1207,14 +1209,15 @@ Automation mix: **full 0, partial 1, manual 0**.
 
 ### 1.4.11
 
-Facet coverage: **2/4** facets covered.
-Automation mix: **full 0, partial 0, manual 4**.
+Facet coverage: **3/5** facets covered.
+Automation mix: **full 0, partial 0, manual 5**.
 
 | Facet | Automation | Covered by |
 |---|---|---|
 | focus-indicator-not-suppressed | manual | css-focus-indicator-suppressed |
 | ui-component-contrast | manual | — |
 | graphics-contrast | manual | — |
+| link-line-contrast-evidence | manual | link-line-contrast |
 | symbol-graphic-contrast-evidence | manual | symbol-graphic-contrast |
 
 Uncovered facets: ui-component-contrast, graphics-contrast
@@ -1222,6 +1225,7 @@ Uncovered facets: ui-component-contrast, graphics-contrast
 | Rule ID | Type | Title | File | Facet | Notes |
 |---|---|---|---|---|---|
 | css-focus-indicator-suppressed | manual | Focus indicator must not be removed without a replacement | src/checks/manual/css-focus-indicator-suppressed-manual.js | focus-indicator-not-suppressed |  |
+| link-line-contrast | manual | The line that sets a link apart should have a contrast of at least 3:1 | src/checks/manual/link-line-contrast-manual.js | link-line-contrast-evidence |  |
 | symbol-graphic-contrast | manual | Symbols used as a graphic should have a contrast of at least 3:1 | src/checks/manual/symbol-graphic-contrast-manual.js | symbol-graphic-contrast-evidence |  |
 
 ### 1.4.12

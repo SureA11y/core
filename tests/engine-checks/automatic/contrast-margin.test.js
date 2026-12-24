@@ -80,11 +80,8 @@ test('contrast: no text reaching its ratio, no margin', () => {
   assert.equal(r.margin, undefined);
 });
 
-test('contrast-minimum and -enhanced: text after the 50th failure still counts toward the margin', () => {
-  // The rules stopped at their 50th failure, so the margin and measuredCount
-  // depended on where that failure fell: 60 failures before a 4.54:1
-  // paragraph gave no margin at all.
-  const fails = '<p style="color:#aaa">Light grey text</p>'.repeat(60);
+test('contrast-minimum and -enhanced: text after the last listed failure still counts toward the margin', () => {
+  const fails = '<p style="color:#aaa">Light grey text</p>'.repeat(510);
   const html = `<!doctype html><html lang="en"><head><title>t</title></head>
 <body style="background:#fff;color:#000;font-size:16px">${fails}
   <p id="grey" style="color:#767676">Grey text that just reaches 4.5:1</p>
@@ -94,12 +91,12 @@ test('contrast-minimum and -enhanced: text after the 50th failure still counts t
 
   const minimum = check('contrast-minimum', html);
   assert.equal(minimum.outcome, 'fail');
-  assert.equal(minimum.occurrences.length, 50, 'occurrences stay capped');
+  assert.equal(minimum.occurrences.length, 500, 'occurrences stay capped');
   assert.equal(minimum.margin.selector, '#grey');
-  assert.equal(minimum.margin.measuredCount, 63);
+  assert.equal(minimum.margin.measuredCount, 513);
 
   const enhanced = check('contrast-enhanced', html);
-  assert.equal(enhanced.occurrences.length, 50);
+  assert.equal(enhanced.occurrences.length, 500);
   assert.equal(enhanced.margin.selector, '#dark', '#767676 misses 7:1, black is far past it');
-  assert.equal(enhanced.margin.measuredCount, 63);
+  assert.equal(enhanced.margin.measuredCount, 513);
 });
