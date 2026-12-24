@@ -88,8 +88,8 @@
  *   overflow clips nothing on an inline box. A container at opacity 0 is not
  *   counted, and neither is a container that a :focus-within (or other
  *   focus) rule reaches, since it may come into view with the focus.
- * - The focused style is worked out from the stylesheets, not by focusing the
- *   element: a DOM emulator does not restyle `:focus`. Rules whose subject
+ * - The focused style is first worked out from the stylesheets: a DOM
+ *   emulator does not restyle `:focus`. Rules whose subject
  *   carries `:focus`, `:focus-visible` or `:focus-within` (or an ancestor
  *   carries `:focus-within`) are laid over the computed style in document
  *   order; a rule written `:not(:focus)` / `:not(:focus-within)` /
@@ -99,6 +99,11 @@
  *   stylesheets cannot be read, so their focus rules are not seen. Sheets
  *   adopted by the document and those of each open shadow root are read
  *   too; a shadow root's rules reach only the elements in it.
+ * - In a browser, the elements left are focused for a moment, and one that
+ *   comes into view is not reported: up to 40 of them, until four stay
+ *   hidden, leaving out checkbox and radio inputs. This sees what a style sheet
+ *   the page can't read does on focus. The page's focus listeners don't
+ *   hear of it, all but a capturing one on the window.
  * - To see whether the page redirects focus, up to three candidates are
  *   focused for a moment. Focus then goes back where it was, or is blurred
  *   when nothing had it, so the rules after this one and a later scan see
@@ -880,6 +885,73 @@ function runInPage(ctx) {
     } catch {}
   }
 
+  // Runs fn with the page's focus listeners kept from hearing about it, all
+  // but a capturing listener the page put on the window before the scan.
+  const FOCUS_MOVES = ['focus', 'focusin', 'blur', 'focusout'];
+  function withoutFocusListeners(fn) {
+    const quiet = (e) => e.stopImmediatePropagation();
+    for (const type of FOCUS_MOVES) dom.addEventListener(view, type, quiet, true);
+    try {
+      return fn();
+    } finally {
+      for (const type of FOCUS_MOVES) dom.removeEventListener(view, type, quiet, true);
+    }
+  }
+
+  // Ends the transitions focus started, so the box is where they lead.
+  // Returns whether there were any.
+  function finishTransitions(nodes) {
+    let any = false;
+    for (const n of nodes) {
+      if (typeof dom.get(n, 'getAnimations') !== 'function') continue;
+      for (const a of dom.getAnimations(n)) {
+        if (!a.transitionProperty) continue;
+        any = true;
+        try {
+          a.finish();
+        } catch {}
+      }
+    }
+    return any;
+  }
+
+  // In a browser: whether the element is in view while it has focus, by
+  // focusing it. This sees what the page's CSS does where its rules can't
+  // be read, as in a style sheet from another origin.
+  function shownWhileFocused(el) {
+    if (!pageGeometry().layout) return false;
+    const before = getDeepActiveElement(document);
+    if (before === el) return false;
+    const nodes = [el, ...containersOf(el)];
+    try {
+      return withoutFocusListeners(() => {
+        let moved = false;
+        try {
+          if (!focusElementSafe(el) || getDeepActiveElement(document) !== el) return false;
+          moved = finishTransitions(nodes);
+          if (nodes.some((n) => hintsFromStyle(getComputedStyleSafe(n), null, n).length))
+            return false;
+          const r = dom.getBoundingClientRect(el);
+          if (!r || r.width < 2 || r.height < 2) return false;
+          const chain = chainOf(el);
+          if (outOfReachByLayout(el, { ...chain, box: null }) || outsideClipBox(el, chain))
+            return false;
+          const g = pageGeometry();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          if (x < 0 || y < 0 || x >= g.vw || y >= g.vh) return true;
+          const hit = dom.elementFromPoint(dom.getRootNode(el), x, y);
+          return !!hit && (hit === el || dom.contains(el, hit));
+        } finally {
+          restoreFocus(before);
+          if (moved) finishTransitions(nodes);
+        }
+      });
+    } catch {
+      return false;
+    }
+  }
+
   function probeImmediateFocusRedirect(candidate) {
     if (!candidate || typeof dom.get(candidate, 'addEventListener') !== 'function') return null;
 
@@ -1411,7 +1483,22 @@ function runInPage(ctx) {
     flagged.push({ el, hints, cause });
   }
 
+  // Each look makes the browser lay the page out again, so they stop once
+  // a few elements stayed hidden. A checkbox or radio input is not looked
+  // at: a custom one stays hidden and shows focus on its label.
+  const maxFocusLooks = 40;
+  const maxFocusMisses = 4;
+  let focusLooks = 0;
+  let focusMisses = 0;
+  const isCheckboxOrRadio = (el) =>
+    lower(dom.tagName(el)) === 'input' &&
+    /^(checkbox|radio)$/.test(lower(dom.getAttribute(el, 'type')));
   for (const { el, hints, cause } of flagged) {
+    if (focusLooks < maxFocusLooks && focusMisses < maxFocusMisses && !isCheckboxOrRadio(el)) {
+      focusLooks++;
+      if (shownWhileFocused(el)) continue;
+      focusMisses++;
+    }
     const tagName = (() => {
       try {
         return lower(dom.tagName(el) || '');

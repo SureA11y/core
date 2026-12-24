@@ -8,6 +8,11 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 - **`aria-allowed-attr` checks a plain `<li>` inside a list.** It now asks about attributes a list item doesn't support, such as `aria-expanded`, as it already did for `<li role="listitem">`.
 
+### Changed
+
+- **Text in a sticky sidebar is measured.** The contrast rules asked about any text in a sticky box with no background. They now measure it when nothing else on the page can pass under the box, such as a table of contents in its own column.
+- **`css-hidden-focus` looks at the element while it has focus.** In a browser, it no longer asks about a skip link that comes into view on focus when the CSS that shows it can't be read, as with a style sheet from another domain.
+
 ## [1.21.0] - 2026-12-24
 
 ### Before you upgrade

@@ -372,4 +372,66 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
       }
     }
   );
+
+  // The CSS comes from another origin, so its rules can't be read.
+  const crossOrigin = async (css, body) => {
+    const p = await browser.newPage();
+    await p.route('**/*', (route) =>
+      route.request().url().endsWith('.css')
+        ? route.fulfill({ contentType: 'text/css', body: css })
+        : route.fulfill({
+            contentType: 'text/html',
+            body: `<!doctype html><html lang="en"><head><title>t</title><link rel="stylesheet" href="https://cdn.test/a.css"></head><body>${body}</body></html>`
+          })
+    );
+    await p.goto('https://page.test/');
+    await addBundle(p);
+    return p;
+  };
+  const LINK =
+    '<div class="box"><a id="skip" class="skip" href="#main">Skip to main content</a></div>';
+  const AWAY = '.skip{position:absolute;top:-200px;left:0}';
+  const CLIPPED = '.skip{position:absolute;clip:rect(0 0 0 0)}';
+
+  for (const [name, css, expected] of [
+    ['moved into view', `${AWAY}.skip:focus{top:0}`, []],
+    ['slid into view', `${AWAY}.skip{transition:top .5s}.skip:focus{top:0}`, []],
+    ['no longer clipped', `${CLIPPED}.skip:focus{clip:auto}`, []],
+    ['shown by its container', '.box{position:absolute;top:-200px}.box:focus-within{top:0}', []],
+    ['given only a color', `${AWAY}.skip:focus{color:red}`, ['#skip']],
+    ['moved but still see-through', `${AWAY}.skip{opacity:0}.skip:focus{top:0}`, ['#skip']],
+    [
+      'shown in a container that stays clipped',
+      `.box{height:0;overflow:hidden;position:relative}${CLIPPED}.skip:focus{clip:auto}`,
+      ['#skip']
+    ]
+  ]) {
+    await t.test(`a link ${name} on focus by CSS that can't be read`, async () => {
+      const p = await crossOrigin(css, LINK);
+      try {
+        assert.deepEqual(await scan(p, { rules: { include: RULE_ID } }), {
+          findings: expected,
+          focused: ''
+        });
+      } finally {
+        await p.close();
+      }
+    });
+  }
+
+  await t.test("the page's focus listeners don't hear of a link that comes into view", async () => {
+    const p = await crossOrigin(`${AWAY}.skip:focus{top:0}`, LINK);
+    try {
+      await p.evaluate(() => {
+        window.heard = [];
+        for (const type of ['focus', 'focusin', 'blur', 'focusout'])
+          for (const target of [document, document.getElementById('skip')])
+            target.addEventListener(type, () => window.heard.push(type), true);
+      });
+      await scan(p, { rules: { include: RULE_ID } });
+      assert.deepEqual(await p.evaluate(() => window.heard), []);
+    } finally {
+      await p.close();
+    }
+  });
 });

@@ -161,7 +161,8 @@
  *     with no opaque background between the text and that box, inclusive,
  *     so what lies under it changes with the scroll position
  *     (`blockerProperty` `position`). It is asked about whatever the scroll
- *     position is when the page is scanned. For SVG text, a shape painted
+ *     position is when the page is scanned, but for a sticky box with no
+ *     other content along the path it can move, which is measured. For SVG text, a shape painted
  *     before it in its <svg> is the paint: with a layout, a solid <rect>,
  *     <circle> or <ellipse> covering all of the text is measured as its
  *     background. Without a layout (jsdom), no geometry is guessed: SVG

@@ -11513,11 +11513,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       // against the viewport) or sticks while it scrolls (sticky), with no
       // opaque background between the text and it, inclusive: what lies
       // under it changes as the page scrolls past, so no one background
-      // stands behind the text, whatever the scroll position is now. A box
-      // in the top layer (a modal dialog) is measured over its ::backdrop
-      // as above.
+      // stands behind the text, whatever the scroll position is now. A
+      // sticky box with nothing else along its path (__stickyPathClear) is
+      // measured. A box in the top layer (a modal dialog) is measured over
+      // its ::backdrop as above.
       if (!paintOccluded && !top && cs && (cs.position === 'fixed' || cs.position === 'sticky')) {
-        if (cs.position === 'sticky' || __fixedToViewport(cur)) {
+        if (cs.position === 'sticky' ? !__stickyPathClear(cur, cs) : __fixedToViewport(cur)) {
           const out = {
             ok: false,
             reasonCode: 'BACKGROUND_OVERLAP',
@@ -11707,6 +11708,79 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   // scroll with that ancestor (containingBlockOf).
   function __fixedToViewport(node) {
     return !containingBlockOf(node);
+  }
+  // Whether a sticky box only ever has its ancestors' backgrounds under it:
+  // it moves inside its containing block, on the axes it has an inset on,
+  // and no other paint, text or replaced content lies along that path. A
+  // pinned box outside the containing block passes over it, not under.
+  const __stickyPathCache = new WeakMap();
+  const __STICKY_CONTENT =
+    /^(img|svg|video|canvas|iframe|object|embed|input|select|textarea|button|progress|meter)$/;
+  function __stickyPathClear(box, cs) {
+    if (__stickyPathCache.has(box)) return __stickyPathCache.get(box);
+    let clear = false;
+    try {
+      clear = __stickyPathIsClear(box, cs);
+    } catch {}
+    __stickyPathCache.set(box, clear);
+    return clear;
+  }
+  function __stickyPathIsClear(box, cs) {
+    const index = __getOverlapIndex();
+    if (!index) return false;
+    // A table part sticks within its table, any other box within its
+    // nearest block ancestor.
+    const inTable = /^table-/.test(cs.display);
+    let block = composedParent(box);
+    for (let guard = 0; block && guard < 1000; block = composedParent(block), guard++) {
+      if (dom.nodeType(block) !== 1) continue;
+      const display = (__contrastComputedStyle(block) || {}).display;
+      if (inTable ? /^(inline-)?table$/.test(display) : !/^(inline|contents)$/.test(display)) break;
+    }
+    if (!block || dom.nodeType(block) !== 1) return false;
+    const own = dom.getBoundingClientRect(box);
+    const within = dom.getBoundingClientRect(block);
+    const insetOn = (...sides) => sides.some((s) => cs[s] && cs[s] !== 'auto');
+    const path = { left: own.left, right: own.right, top: own.top, bottom: own.bottom };
+    if (insetOn('top', 'bottom')) {
+      path.top = Math.min(own.top, within.top);
+      path.bottom = Math.max(own.bottom, within.bottom);
+    }
+    if (insetOn('left', 'right')) {
+      path.left = Math.min(own.left, within.left);
+      path.right = Math.max(own.right, within.right);
+    }
+    for (const p of index.painters) {
+      if (!p.rect || !__intersects(p.rect, path) || __isComposedInside(p.el, box)) continue;
+      if (__isComposedInside(box, p.el)) {
+        const covers =
+          p.rect.left <= path.left + 1 &&
+          p.rect.right >= path.right - 1 &&
+          p.rect.top <= path.top + 1 &&
+          p.rect.bottom >= path.bottom - 1;
+        if (covers) continue;
+        return false;
+      }
+      if (__isPinned(p.el) && !__isComposedInside(p.el, block)) continue;
+      return false;
+    }
+    if (__ownTextRects(block).some((r) => __intersects(r, path))) return false;
+    const stack = [block];
+    for (let seen = 0; stack.length;) {
+      const parent = stack.pop();
+      for (let c = dom.firstElementChild(parent); c; c = dom.nextElementSibling(c)) {
+        if (c === box) continue;
+        if (++seen > 2000) return false;
+        const r = dom.getBoundingClientRect(c);
+        // A box with no size may still hold content that overflows it.
+        const empty = !(r.width > 0 && r.height > 0);
+        if (!empty && !__intersects(r, path)) continue;
+        if (!empty && (dom.shadowRoot(c) || __STICKY_CONTENT.test(__lname(c)))) return false;
+        if (__ownTextRects(c).some((tr) => __intersects(tr, path))) return false;
+        stack.push(c);
+      }
+    }
+    return true;
   }
   function __isPinned(node) {
     const path = [];
@@ -94310,6 +94384,73 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     } catch {}
   }
 
+  // Runs fn with the page's focus listeners kept from hearing about it, all
+  // but a capturing listener the page put on the window before the scan.
+  const FOCUS_MOVES = ['focus', 'focusin', 'blur', 'focusout'];
+  function withoutFocusListeners(fn) {
+    const quiet = (e) => e.stopImmediatePropagation();
+    for (const type of FOCUS_MOVES) dom.addEventListener(view, type, quiet, true);
+    try {
+      return fn();
+    } finally {
+      for (const type of FOCUS_MOVES) dom.removeEventListener(view, type, quiet, true);
+    }
+  }
+
+  // Ends the transitions focus started, so the box is where they lead.
+  // Returns whether there were any.
+  function finishTransitions(nodes) {
+    let any = false;
+    for (const n of nodes) {
+      if (typeof dom.get(n, 'getAnimations') !== 'function') continue;
+      for (const a of dom.getAnimations(n)) {
+        if (!a.transitionProperty) continue;
+        any = true;
+        try {
+          a.finish();
+        } catch {}
+      }
+    }
+    return any;
+  }
+
+  // In a browser: whether the element is in view while it has focus, by
+  // focusing it. This sees what the page's CSS does where its rules can't
+  // be read, as in a style sheet from another origin.
+  function shownWhileFocused(el) {
+    if (!pageGeometry().layout) return false;
+    const before = getDeepActiveElement(document);
+    if (before === el) return false;
+    const nodes = [el, ...containersOf(el)];
+    try {
+      return withoutFocusListeners(() => {
+        let moved = false;
+        try {
+          if (!focusElementSafe(el) || getDeepActiveElement(document) !== el) return false;
+          moved = finishTransitions(nodes);
+          if (nodes.some((n) => hintsFromStyle(getComputedStyleSafe(n), null, n).length))
+            return false;
+          const r = dom.getBoundingClientRect(el);
+          if (!r || r.width < 2 || r.height < 2) return false;
+          const chain = chainOf(el);
+          if (outOfReachByLayout(el, { ...chain, box: null }) || outsideClipBox(el, chain))
+            return false;
+          const g = pageGeometry();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          if (x < 0 || y < 0 || x >= g.vw || y >= g.vh) return true;
+          const hit = dom.elementFromPoint(dom.getRootNode(el), x, y);
+          return !!hit && (hit === el || dom.contains(el, hit));
+        } finally {
+          restoreFocus(before);
+          if (moved) finishTransitions(nodes);
+        }
+      });
+    } catch {
+      return false;
+    }
+  }
+
   function probeImmediateFocusRedirect(candidate) {
     if (!candidate || typeof dom.get(candidate, 'addEventListener') !== 'function') return null;
 
@@ -94841,7 +94982,22 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     flagged.push({ el, hints, cause });
   }
 
+  // Each look makes the browser lay the page out again, so they stop once
+  // a few elements stayed hidden. A checkbox or radio input is not looked
+  // at: a custom one stays hidden and shows focus on its label.
+  const maxFocusLooks = 40;
+  const maxFocusMisses = 4;
+  let focusLooks = 0;
+  let focusMisses = 0;
+  const isCheckboxOrRadio = (el) =>
+    lower(dom.tagName(el)) === 'input' &&
+    /^(checkbox|radio)$/.test(lower(dom.getAttribute(el, 'type')));
   for (const { el, hints, cause } of flagged) {
+    if (focusLooks < maxFocusLooks && focusMisses < maxFocusMisses && !isCheckboxOrRadio(el)) {
+      focusLooks++;
+      if (shownWhileFocused(el)) continue;
+      focusMisses++;
+    }
     const tagName = (() => {
       try {
         return lower(dom.tagName(el) || '');
@@ -162443,11 +162599,12 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       // against the viewport) or sticks while it scrolls (sticky), with no
       // opaque background between the text and it, inclusive: what lies
       // under it changes as the page scrolls past, so no one background
-      // stands behind the text, whatever the scroll position is now. A box
-      // in the top layer (a modal dialog) is measured over its ::backdrop
-      // as above.
+      // stands behind the text, whatever the scroll position is now. A
+      // sticky box with nothing else along its path (__stickyPathClear) is
+      // measured. A box in the top layer (a modal dialog) is measured over
+      // its ::backdrop as above.
       if (!paintOccluded && !top && cs && (cs.position === 'fixed' || cs.position === 'sticky')) {
-        if (cs.position === 'sticky' || __fixedToViewport(cur)) {
+        if (cs.position === 'sticky' ? !__stickyPathClear(cur, cs) : __fixedToViewport(cur)) {
           const out = {
             ok: false,
             reasonCode: 'BACKGROUND_OVERLAP',
@@ -162637,6 +162794,79 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   // scroll with that ancestor (containingBlockOf).
   function __fixedToViewport(node) {
     return !containingBlockOf(node);
+  }
+  // Whether a sticky box only ever has its ancestors' backgrounds under it:
+  // it moves inside its containing block, on the axes it has an inset on,
+  // and no other paint, text or replaced content lies along that path. A
+  // pinned box outside the containing block passes over it, not under.
+  const __stickyPathCache = new WeakMap();
+  const __STICKY_CONTENT =
+    /^(img|svg|video|canvas|iframe|object|embed|input|select|textarea|button|progress|meter)$/;
+  function __stickyPathClear(box, cs) {
+    if (__stickyPathCache.has(box)) return __stickyPathCache.get(box);
+    let clear = false;
+    try {
+      clear = __stickyPathIsClear(box, cs);
+    } catch {}
+    __stickyPathCache.set(box, clear);
+    return clear;
+  }
+  function __stickyPathIsClear(box, cs) {
+    const index = __getOverlapIndex();
+    if (!index) return false;
+    // A table part sticks within its table, any other box within its
+    // nearest block ancestor.
+    const inTable = /^table-/.test(cs.display);
+    let block = composedParent(box);
+    for (let guard = 0; block && guard < 1000; block = composedParent(block), guard++) {
+      if (dom.nodeType(block) !== 1) continue;
+      const display = (__contrastComputedStyle(block) || {}).display;
+      if (inTable ? /^(inline-)?table$/.test(display) : !/^(inline|contents)$/.test(display)) break;
+    }
+    if (!block || dom.nodeType(block) !== 1) return false;
+    const own = dom.getBoundingClientRect(box);
+    const within = dom.getBoundingClientRect(block);
+    const insetOn = (...sides) => sides.some((s) => cs[s] && cs[s] !== 'auto');
+    const path = { left: own.left, right: own.right, top: own.top, bottom: own.bottom };
+    if (insetOn('top', 'bottom')) {
+      path.top = Math.min(own.top, within.top);
+      path.bottom = Math.max(own.bottom, within.bottom);
+    }
+    if (insetOn('left', 'right')) {
+      path.left = Math.min(own.left, within.left);
+      path.right = Math.max(own.right, within.right);
+    }
+    for (const p of index.painters) {
+      if (!p.rect || !__intersects(p.rect, path) || __isComposedInside(p.el, box)) continue;
+      if (__isComposedInside(box, p.el)) {
+        const covers =
+          p.rect.left <= path.left + 1 &&
+          p.rect.right >= path.right - 1 &&
+          p.rect.top <= path.top + 1 &&
+          p.rect.bottom >= path.bottom - 1;
+        if (covers) continue;
+        return false;
+      }
+      if (__isPinned(p.el) && !__isComposedInside(p.el, block)) continue;
+      return false;
+    }
+    if (__ownTextRects(block).some((r) => __intersects(r, path))) return false;
+    const stack = [block];
+    for (let seen = 0; stack.length;) {
+      const parent = stack.pop();
+      for (let c = dom.firstElementChild(parent); c; c = dom.nextElementSibling(c)) {
+        if (c === box) continue;
+        if (++seen > 2000) return false;
+        const r = dom.getBoundingClientRect(c);
+        // A box with no size may still hold content that overflows it.
+        const empty = !(r.width > 0 && r.height > 0);
+        if (!empty && !__intersects(r, path)) continue;
+        if (!empty && (dom.shadowRoot(c) || __STICKY_CONTENT.test(__lname(c)))) return false;
+        if (__ownTextRects(c).some((tr) => __intersects(tr, path))) return false;
+        stack.push(c);
+      }
+    }
+    return true;
   }
   function __isPinned(node) {
     const path = [];
