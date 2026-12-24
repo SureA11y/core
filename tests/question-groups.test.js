@@ -73,6 +73,53 @@ test('landmarks with one role and name are one question', () => {
   ]);
 });
 
+test('an attribute on one role is one question', () => {
+  const groups = questionGroups(
+    scan(
+      '<button aria-posinset="1">a</button><button aria-posinset="2">b</button>' +
+        '<button aria-setsize="2">c</button><a href="/" aria-posinset="1">d</a>',
+      ['aria-allowed-attr']
+    )
+  );
+  const roleless = questionGroups(
+    scan('<div aria-expanded="true">a</div><div aria-expanded="true">b</div>', [
+      'aria-allowed-attr'
+    ])
+  );
+  assert.deepEqual(sizes(groups), [
+    ['aria-allowed-attr', 2],
+    ['aria-allowed-attr', 1],
+    ['aria-allowed-attr', 1]
+  ]);
+  assert.deepEqual(sizes(roleless), [
+    ['aria-allowed-attr', 1],
+    ['aria-allowed-attr', 1]
+  ]);
+});
+
+test('symbols in the same colors are one question', () => {
+  const symbol = (symbols, foreground = '#999999', background = '#ffffff') =>
+    asked({ symbols, foreground, background });
+  const long = `${'★'.repeat(19)}…`;
+  const groups = questionGroups(
+    makeScanResult([
+      check('symbol-graphic-contrast', [
+        symbol('>'),
+        symbol('>'),
+        symbol('<'),
+        symbol('>', '#aaaaaa'),
+        symbol('>', '#999999', '#eeeeee'),
+        symbol(long),
+        symbol(long)
+      ])
+    ])
+  );
+  assert.deepEqual(
+    groups.map((g) => g.occurrences.length),
+    [2, 1, 1, 1, 1, 1]
+  );
+});
+
 test('a different lean, reason code or rule is a different question', () => {
   const colors = { linkForegroundHex: '#00f', surroundingTextForegroundHex: '#000' };
   const code = 'LINK_COLOR_CONTRAST_ONLY';
