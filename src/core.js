@@ -98667,38 +98667,55 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return found;
   }
 
-  // A rect cut by the padding box of each box that clips its overflow, from
-  // `from` up the containing-block chain to `root` (inclusive). An inline box
-  // or one with display: contents clips nothing (overflowClipAxes); a box
-  // set against one outside a clipping box escapes it. With overflow: clip,
-  // an overflow-clip-margin shows what overflows up to that far past the
-  // box (overflowClipOutset, from its border box).
+  // Where a box clips its overflow, as window coordinates open on a side it
+  // doesn't clip, or null. Kept per box, as the elements in it share it; read
+  // before the page is scrolled. An inline box or one with display: contents
+  // clips nothing (overflowClipAxes). With overflow: clip, an
+  // overflow-clip-margin shows what overflows up to that far past the box
+  // (overflowClipOutset, from its border box).
+  const clipEdges = new Map();
+  function clipEdgesOf(a) {
+    if (clipEdges.has(a)) return clipEdges.get(a);
+    let edges = null;
+    const cs = styleOf(a);
+    const axes = helpers.overflowClipAxes(a, cs);
+    const b = axes && dom.getBoundingClientRect(a);
+    if (b) {
+      edges = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+      const cl = Number(dom.get(a, 'clientLeft')) || 0;
+      const ct = Number(dom.get(a, 'clientTop')) || 0;
+      const o = helpers.overflowClipOutset(a, cs);
+      // Where a clip margin shows, the edge lies where overflowClipOutset
+      // puts it from the border box, even inside the padding or the
+      // border; elsewhere it is the padding box, read from the client
+      // size, which leaves out a scrollbar.
+      const shows = (out, side) => Math.abs(out + px(cs && cs['border' + side + 'Width'])) > 0.01;
+      if (axes.x) {
+        const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
+        edges.left = shows(o.l, 'Left') ? b.left - o.l : b.left + cl;
+        edges.right = shows(o.r, 'Right') ? b.right + o.r : inner;
+      }
+      if (axes.y) {
+        const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
+        edges.top = shows(o.t, 'Top') ? b.top - o.t : b.top + ct;
+        edges.bottom = shows(o.b, 'Bottom') ? b.bottom + o.b : inner;
+      }
+    }
+    clipEdges.set(a, edges);
+    return edges;
+  }
+  // A rect cut by each box that clips its overflow, from `from` up the
+  // containing-block chain to `root` (inclusive): a box set against one
+  // outside a clipping box escapes it.
   function clippedToChain(r, from, root) {
     let { left, right, top, bottom } = r;
     for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
-      const cs = styleOf(a);
-      const axes = helpers.overflowClipAxes(a, cs);
-      if (axes) {
-        const b = dom.getBoundingClientRect(a);
-        const cl = Number(dom.get(a, 'clientLeft')) || 0;
-        const ct = Number(dom.get(a, 'clientTop')) || 0;
-        const o = helpers.overflowClipOutset(a, cs);
-        // Where a clip margin shows, the edge lies where overflowClipOutset
-        // puts it from the border box, even inside the padding or the
-        // border; elsewhere it is the padding box, read from the client
-        // size, which leaves out a scrollbar.
-        const px = (v) => Number.parseFloat(v) || 0;
-        const shows = (out, side) => Math.abs(out + px(cs && cs['border' + side + 'Width'])) > 0.01;
-        if (b && axes.x) {
-          const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
-          left = Math.max(left, shows(o.l, 'Left') ? b.left - o.l : b.left + cl);
-          right = Math.min(right, shows(o.r, 'Right') ? b.right + o.r : inner);
-        }
-        if (b && axes.y) {
-          const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
-          top = Math.max(top, shows(o.t, 'Top') ? b.top - o.t : b.top + ct);
-          bottom = Math.min(bottom, shows(o.b, 'Bottom') ? b.bottom + o.b : inner);
-        }
+      const edges = clipEdgesOf(a);
+      if (edges) {
+        left = Math.max(left, edges.left);
+        right = Math.min(right, edges.right);
+        top = Math.max(top, edges.top);
+        bottom = Math.min(bottom, edges.bottom);
       }
       if (a === root) break;
     }
@@ -99727,38 +99744,55 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return found;
   }
 
-  // A rect cut by the padding box of each box that clips its overflow, from
-  // `from` up the containing-block chain to `root` (inclusive). An inline box
-  // or one with display: contents clips nothing (overflowClipAxes); a box
-  // set against one outside a clipping box escapes it. With overflow: clip,
-  // an overflow-clip-margin shows what overflows up to that far past the
-  // box (overflowClipOutset, from its border box).
+  // Where a box clips its overflow, as window coordinates open on a side it
+  // doesn't clip, or null. Kept per box, as the elements in it share it; read
+  // before the page is scrolled. An inline box or one with display: contents
+  // clips nothing (overflowClipAxes). With overflow: clip, an
+  // overflow-clip-margin shows what overflows up to that far past the box
+  // (overflowClipOutset, from its border box).
+  const clipEdges = new Map();
+  function clipEdgesOf(a) {
+    if (clipEdges.has(a)) return clipEdges.get(a);
+    let edges = null;
+    const cs = styleOf(a);
+    const axes = helpers.overflowClipAxes(a, cs);
+    const b = axes && dom.getBoundingClientRect(a);
+    if (b) {
+      edges = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+      const cl = Number(dom.get(a, 'clientLeft')) || 0;
+      const ct = Number(dom.get(a, 'clientTop')) || 0;
+      const o = helpers.overflowClipOutset(a, cs);
+      // Where a clip margin shows, the edge lies where overflowClipOutset
+      // puts it from the border box, even inside the padding or the
+      // border; elsewhere it is the padding box, read from the client
+      // size, which leaves out a scrollbar.
+      const shows = (out, side) => Math.abs(out + px(cs && cs['border' + side + 'Width'])) > 0.01;
+      if (axes.x) {
+        const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
+        edges.left = shows(o.l, 'Left') ? b.left - o.l : b.left + cl;
+        edges.right = shows(o.r, 'Right') ? b.right + o.r : inner;
+      }
+      if (axes.y) {
+        const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
+        edges.top = shows(o.t, 'Top') ? b.top - o.t : b.top + ct;
+        edges.bottom = shows(o.b, 'Bottom') ? b.bottom + o.b : inner;
+      }
+    }
+    clipEdges.set(a, edges);
+    return edges;
+  }
+  // A rect cut by each box that clips its overflow, from `from` up the
+  // containing-block chain to `root` (inclusive): a box set against one
+  // outside a clipping box escapes it.
   function clippedToChain(r, from, root) {
     let { left, right, top, bottom } = r;
     for (let a = from, i = 0; a && i < 10000; a = helpers.containingBlockOf(a), i++) {
-      const cs = styleOf(a);
-      const axes = helpers.overflowClipAxes(a, cs);
-      if (axes) {
-        const b = dom.getBoundingClientRect(a);
-        const cl = Number(dom.get(a, 'clientLeft')) || 0;
-        const ct = Number(dom.get(a, 'clientTop')) || 0;
-        const o = helpers.overflowClipOutset(a, cs);
-        // Where a clip margin shows, the edge lies where overflowClipOutset
-        // puts it from the border box, even inside the padding or the
-        // border; elsewhere it is the padding box, read from the client
-        // size, which leaves out a scrollbar.
-        const px = (v) => Number.parseFloat(v) || 0;
-        const shows = (out, side) => Math.abs(out + px(cs && cs['border' + side + 'Width'])) > 0.01;
-        if (b && axes.x) {
-          const inner = b.left + cl + (Number(dom.get(a, 'clientWidth')) || 0);
-          left = Math.max(left, shows(o.l, 'Left') ? b.left - o.l : b.left + cl);
-          right = Math.min(right, shows(o.r, 'Right') ? b.right + o.r : inner);
-        }
-        if (b && axes.y) {
-          const inner = b.top + ct + (Number(dom.get(a, 'clientHeight')) || 0);
-          top = Math.max(top, shows(o.t, 'Top') ? b.top - o.t : b.top + ct);
-          bottom = Math.min(bottom, shows(o.b, 'Bottom') ? b.bottom + o.b : inner);
-        }
+      const edges = clipEdgesOf(a);
+      if (edges) {
+        left = Math.max(left, edges.left);
+        right = Math.min(right, edges.right);
+        top = Math.max(top, edges.top);
+        bottom = Math.min(bottom, edges.bottom);
       }
       if (a === root) break;
     }
