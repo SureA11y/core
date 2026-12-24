@@ -9,6 +9,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Before you upgrade
 
 - **Best-practice rules no longer run by default.** If your scan doesn't choose any rules, it now leaves them out. To keep the best practices, add `runOnly: { bestPractices: true }`, next to `wcag` or a profile if you use one. To run every rule, as before, use `runOnly: { tags: ['a11ycore'] }`.
+- **If you use the RGAA or RAWeb pack, update `@surea11y/pack-rgaa` to 1.4.1 first.** Older versions fail criterion 9.1 for every skipped heading level, where the standard leaves it for a person to judge.
 - **You may see more contrast results.** Text on a simple gradient is now measured, so some of it can fail where we used to ask. The contrast rules also list up to 500 elements instead of 50. If your baseline comes from a page that had reached the old limit, the extra ones will show up as new.
 - **Some failures are now questions**, mostly in `aria-prohibited-attr`, `label-in-name` and `link-in-text-block`, where the page didn't prove there was a problem.
 
