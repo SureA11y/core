@@ -5228,8 +5228,49 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         return out;
       };
 
+      // Elements that never draw the text inside them, and <object>, which
+      // draws it only when its data can't be shown: only a layout tells.
+      const NOT_DRAWN = new Set(['video', 'audio', 'canvas', 'progress', 'meter']);
+      const lname = (el) => String(dom.localName(el) || '').toLowerCase();
+      // Whether el is in one of them, remembered for every element on the way.
+      const notDrawnCache = new Map();
+      const inNotDrawn = (el) => {
+        const chain = [];
+        let found = false;
+        for (let cur = el; cur && dom.nodeType(cur) === 1; cur = dom.parentElement(cur)) {
+          if (notDrawnCache.has(cur)) {
+            found = notDrawnCache.get(cur);
+            break;
+          }
+          chain.push(cur);
+          if (NOT_DRAWN.has(lname(cur))) {
+            found = true;
+            break;
+          }
+        }
+        for (const c of chain) notDrawnCache.set(c, found);
+        return found;
+      };
+      const mayHoldFallback = (root) => {
+        try {
+          return (
+            !!dom.querySelector(root, 'video,audio,canvas,progress,meter,object') ||
+            lname(root) === 'object' ||
+            inNotDrawn(root)
+          );
+        } catch {
+          return true;
+        }
+      };
+      const isUnshownFallback = (el) =>
+        inNotDrawn(el) ||
+        (visibilityMode === 'styleAndGeometry' &&
+          lname(el) === 'object' &&
+          !__ownTextRects(el).length);
+
       for (const walkRoot of walkRoots) {
         if (guard >= 500000) break;
+        const checkFallback = mayHoldFallback(walkRoot);
         let walker;
         try {
           walker = dom.createTreeWalker(d, walkRoot, SHOW_TEXT, null);
@@ -5261,6 +5302,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           // its current value, read with the other fields below.
           if (String(dom.localName(el) || '').toLowerCase() === 'textarea') continue;
           if (mayLeaveFlatTree && outOfFlatTree(node)) continue;
+          if (checkFallback && isUnshownFallback(el)) continue;
           // Respect subtree exclusions from engineOptions.excludeSelectors
           try {
             if (helpers && typeof helpers.isExcluded === 'function' && helpers.isExcluded(el))
@@ -155829,8 +155871,49 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         return out;
       };
 
+      // Elements that never draw the text inside them, and <object>, which
+      // draws it only when its data can't be shown: only a layout tells.
+      const NOT_DRAWN = new Set(['video', 'audio', 'canvas', 'progress', 'meter']);
+      const lname = (el) => String(dom.localName(el) || '').toLowerCase();
+      // Whether el is in one of them, remembered for every element on the way.
+      const notDrawnCache = new Map();
+      const inNotDrawn = (el) => {
+        const chain = [];
+        let found = false;
+        for (let cur = el; cur && dom.nodeType(cur) === 1; cur = dom.parentElement(cur)) {
+          if (notDrawnCache.has(cur)) {
+            found = notDrawnCache.get(cur);
+            break;
+          }
+          chain.push(cur);
+          if (NOT_DRAWN.has(lname(cur))) {
+            found = true;
+            break;
+          }
+        }
+        for (const c of chain) notDrawnCache.set(c, found);
+        return found;
+      };
+      const mayHoldFallback = (root) => {
+        try {
+          return (
+            !!dom.querySelector(root, 'video,audio,canvas,progress,meter,object') ||
+            lname(root) === 'object' ||
+            inNotDrawn(root)
+          );
+        } catch {
+          return true;
+        }
+      };
+      const isUnshownFallback = (el) =>
+        inNotDrawn(el) ||
+        (visibilityMode === 'styleAndGeometry' &&
+          lname(el) === 'object' &&
+          !__ownTextRects(el).length);
+
       for (const walkRoot of walkRoots) {
         if (guard >= 500000) break;
+        const checkFallback = mayHoldFallback(walkRoot);
         let walker;
         try {
           walker = dom.createTreeWalker(d, walkRoot, SHOW_TEXT, null);
@@ -155862,6 +155945,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           // its current value, read with the other fields below.
           if (String(dom.localName(el) || '').toLowerCase() === 'textarea') continue;
           if (mayLeaveFlatTree && outOfFlatTree(node)) continue;
+          if (checkFallback && isUnshownFallback(el)) continue;
           // Respect subtree exclusions from engineOptions.excludeSelectors
           try {
             if (helpers && typeof helpers.isExcluded === 'function' && helpers.isExcluded(el))

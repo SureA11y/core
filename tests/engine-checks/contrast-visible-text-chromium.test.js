@@ -178,6 +178,48 @@ const CASES = [
     true
   ],
   [
+    'the fallback text of a video is not checked',
+    `<video id="t" width="300" height="100" style="${FAINT}">No video support</video>`,
+    {},
+    false
+  ],
+  [
+    'the fallback text of an audio player is not checked',
+    `<audio id="t" controls style="${FAINT}">No audio support</audio>`,
+    {},
+    false
+  ],
+  [
+    'the fallback text of a canvas is not checked',
+    `<canvas id="t" width="300" height="100" style="${FAINT}">Sales by month</canvas>`,
+    {},
+    false
+  ],
+  [
+    'the fallback text of a progress bar is not checked',
+    `<progress id="t" max="100" value="70" style="${FAINT}">70%</progress>`,
+    {},
+    false
+  ],
+  [
+    'the fallback text of a meter is not checked',
+    `<meter id="t" max="100" value="70" style="${FAINT}">70%</meter>`,
+    {},
+    false
+  ],
+  [
+    'the fallback text of an object that shows its image is not checked',
+    `<object id="t" data="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" width="90" height="90" style="${FAINT}">A red dot</object>`,
+    {},
+    false
+  ],
+  [
+    'the fallback text of an object that can’t show its data is checked',
+    `<object id="t" data="data:image/png;base64,AA" width="90" height="90" style="${FAINT}">A red dot</object>`,
+    {},
+    true
+  ],
+  [
     'text scaled to almost nothing is not checked',
     `<span id="t" style="display:inline-block; transform:scale(0.001); ${FAINT}">Hidden text</span>`,
     {},

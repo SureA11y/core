@@ -27,6 +27,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- **The contrast rules no longer measure fallback text that is never drawn**: text inside a `<video>`, `<audio>`, `<canvas>`, `<progress>` or `<meter>`, and in a browser that of an `<object>` that shows its data. A `<video>` saying "Your browser does not support the video tag" could fail.
 - **Contrast is measured on a page with no background when a style sheet can't be read**: one of another origin made every text on the page's canvas `BACKGROUND_NOT_OPAQUE_AT_ROOT`, so a failure there was asked about rather than reported.
 - **`link-in-text-block` counts a border or an outline as it does an underline**: one under 3:1 from the background was ignored, and the link failed as told apart by color alone. WCAG 1.4.1 sets no contrast for such a line. One in the background's own color is still no cue, and a background highlight, with any line in its own color, still needs 3:1.
 - **`label-in-name` no longer takes a control's value for its label**: a `<button role="combobox" aria-label="Country">` showing "Spain" failed. The same goes for the text inside a listbox, searchbox, slider, spinbutton or textbox. Their `<label>` is still checked.
