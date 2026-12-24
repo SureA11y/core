@@ -92573,7 +92573,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (!style || !selectorText) return;
 
     const suppresses = suppressesOutline(style);
-    const decls = replacementDecls(style);
+    // What a rule draws counts only where its selector names a focus state.
+    const decls = selectorText.includes(':focus') ? replacementDecls(style) : [];
     const provides = decls.length ? decls : null;
     if (!suppresses && !provides) return;
     const kills = suppresses ? outlineParts(style).kills : null;
@@ -94011,6 +94012,21 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return selector.split(ESCAPED_COLON).join('\\:');
   }
 
+  // Whether a style may make one of HINT_PROPS !important, by the names it
+  // declares: one of them, or a shorthand that sets some.
+  const HINT_SHORTHAND = /^(all|inset|margin|padding|border)(-|$)/;
+  function mayMakeHintImportant(style) {
+    for (let i = 0; i < style.length; i++) {
+      const name = style[i];
+      if (
+        (Object.prototype.hasOwnProperty.call(HINT_PROPS, name) || HINT_SHORTHAND.test(name)) &&
+        style.getPropertyPriority(name)
+      )
+        return true;
+    }
+    return false;
+  }
+
   let focusRules = null;
   let importantRules = [];
   let sheetRoot = null;
@@ -94021,6 +94037,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     function consider(cssRule) {
       const style = cssRule.style;
       if (!style) return;
+      // A rule with no focus state counts only for what it makes !important.
+      if (!cssRule.selectorText.includes(':focus') && !mayMakeHintImportant(style)) return;
       const props = Object.keys(HINT_PROPS).filter((p) => trim(style.getPropertyValue(p)));
       if (!props.length) return;
       // A hiding declaration made !important, which a focus rule that isn't
