@@ -9954,17 +9954,16 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
       }
       const read = value ? __contentText(value) : { text: '', readable: true };
-      const fill = ps ? parseCssColorToRgba(__textFillOf(ps)) : null;
+      // Most pseudo-elements say nothing: how they are drawn isn't read.
+      const says = !read.readable || __hasLetterOrDigit(read.text);
+      const fill = says && ps ? parseCssColorToRgba(__textFillOf(ps)) : null;
       const drawn =
+        says &&
         !!ps &&
         Number.parseFloat(ps.fontSize) !== 0 &&
         !/^(hidden|collapse)$/.test(String(ps.visibility || '')) &&
         !(fill && fill.a === 0);
-      if (
-        drawn &&
-        (!read.readable || __hasLetterOrDigit(read.text)) &&
-        !(read.readable && __iconGlyphText(ps, read.text, doc))
-      ) {
+      if (drawn && !(read.readable && __iconGlyphText(ps, read.text, doc))) {
         out = { style: ps, readable: read.readable, value, outside };
       }
     } catch {
@@ -13608,9 +13607,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           const p = index.painters[i];
           if (
             !inChain.has(p.el) &&
-            scrollsWith(p.el) &&
             !!at(p) &&
             __intersects(at(p), box) &&
+            scrollsWith(p.el) &&
             (!__isComposedInside(p.el, el) || sunkInside(p.el))
           ) {
             near = true;
@@ -13711,9 +13710,10 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     const behind = [];
     for (const i of candidates) {
       const p = index.painters[i];
-      if (inChain.has(p.el) || !scrollsWith(p.el)) continue;
+      if (inChain.has(p.el)) continue;
       const pr = at(p);
       if (!pr || !rects.some((tr) => __paintsOnLine(p, pr, tr))) continue;
+      if (!scrollsWith(p.el)) continue;
       // el's own descendants paint beside its text, unless sunk under it.
       const inside = __isComposedInside(p.el, el);
       if (inside && !sunkInside(p.el)) continue;
@@ -161139,17 +161139,16 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
         }
       }
       const read = value ? __contentText(value) : { text: '', readable: true };
-      const fill = ps ? parseCssColorToRgba(__textFillOf(ps)) : null;
+      // Most pseudo-elements say nothing: how they are drawn isn't read.
+      const says = !read.readable || __hasLetterOrDigit(read.text);
+      const fill = says && ps ? parseCssColorToRgba(__textFillOf(ps)) : null;
       const drawn =
+        says &&
         !!ps &&
         Number.parseFloat(ps.fontSize) !== 0 &&
         !/^(hidden|collapse)$/.test(String(ps.visibility || '')) &&
         !(fill && fill.a === 0);
-      if (
-        drawn &&
-        (!read.readable || __hasLetterOrDigit(read.text)) &&
-        !(read.readable && __iconGlyphText(ps, read.text, doc))
-      ) {
+      if (drawn && !(read.readable && __iconGlyphText(ps, read.text, doc))) {
         out = { style: ps, readable: read.readable, value, outside };
       }
     } catch {
@@ -164793,9 +164792,9 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           const p = index.painters[i];
           if (
             !inChain.has(p.el) &&
-            scrollsWith(p.el) &&
             !!at(p) &&
             __intersects(at(p), box) &&
+            scrollsWith(p.el) &&
             (!__isComposedInside(p.el, el) || sunkInside(p.el))
           ) {
             near = true;
@@ -164896,9 +164895,10 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     const behind = [];
     for (const i of candidates) {
       const p = index.painters[i];
-      if (inChain.has(p.el) || !scrollsWith(p.el)) continue;
+      if (inChain.has(p.el)) continue;
       const pr = at(p);
       if (!pr || !rects.some((tr) => __paintsOnLine(p, pr, tr))) continue;
+      if (!scrollsWith(p.el)) continue;
       // el's own descendants paint beside its text, unless sunk under it.
       const inside = __isComposedInside(p.el, el);
       if (inside && !sunkInside(p.el)) continue;
