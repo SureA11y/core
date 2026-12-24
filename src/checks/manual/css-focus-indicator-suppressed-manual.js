@@ -749,7 +749,8 @@ function runInPage(ctx) {
     if (!style || !selectorText) return;
 
     const suppresses = suppressesOutline(style);
-    const decls = replacementDecls(style);
+    // What a rule draws counts only where its selector names a focus state.
+    const decls = selectorText.includes(':focus') ? replacementDecls(style) : [];
     const provides = decls.length ? decls : null;
     if (!suppresses && !provides) return;
     const kills = suppresses ? outlineParts(style).kills : null;
