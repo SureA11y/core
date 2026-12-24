@@ -356,12 +356,14 @@ Each group is `{ ruleId, reasonCode, reviewGroup, occurrences, frame? }`, in the
 
 | Rule                             | They share                                      |
 | -------------------------------- | ----------------------------------------------- |
+| `aria-allowed-attr`              | the attribute, and the role it is on            |
 | `css-focus-indicator-suppressed` | the style rules that remove the outline         |
 | `duplicate-id`                   | the id                                          |
 | `identical-links-same-purpose`   | the link name                                   |
 | `img-alt-decorative`             | the image (`sameImageGroup`)                    |
 | `landmark-unique`                | the role and the name                           |
 | `link-in-text-block`             | the color of the link and of the text around it |
+| `symbol-graphic-contrast`        | the symbols, their color and their background   |
 
 Any other finding is a group of its own. One answer usually fits a whole group, not always: an icon can decorate one place and carry meaning in another. So let a reader open a group and answer one element apart. A scan of several frames is grouped frame by frame.
 

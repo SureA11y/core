@@ -14,6 +14,11 @@ const { reviewGroupOf } = require('./occurrence-outcome.js');
 // rule not listed asks about each element on its own: the contrast of two
 // texts over one picture, say, can differ.
 const SHARED = {
+  // What a generic element is for differs from one to the next.
+  'aria-allowed-attr': (d) =>
+    whole(d.attr) && whole(d.role) && d.role !== 'generic'
+      ? [d.attr, d.role, !!d.implicitRole, d.roleTypo, d.substitute]
+      : null,
   'css-focus-indicator-suppressed': (d) =>
     Array.isArray(d.suppressingSelectors) && d.suppressingSelectors.length
       ? [d.suppressingSelectors, d.styleSheet, d.styleElementIndex]
@@ -30,7 +35,11 @@ const SHARED = {
       ? [d.colors.linkForegroundHex, d.colors.surroundingTextForegroundHex, d.fontWeights]
       : null,
   'link-line-contrast': (d) =>
-    d.line && d.lineColor && d.background ? [d.line, d.lineColor, d.background] : null
+    d.line && d.lineColor && d.background ? [d.line, d.lineColor, d.background] : null,
+  'symbol-graphic-contrast': (d) =>
+    whole(d.symbols) && d.foreground && d.background
+      ? [d.symbols, d.foreground, d.background]
+      : null
 };
 
 // A text the rule did not cut: two long names can share their first
