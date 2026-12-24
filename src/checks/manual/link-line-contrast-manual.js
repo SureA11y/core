@@ -41,6 +41,8 @@
  * - link-in-text-block judges the same links under WCAG 1.4.1, where any line
  *   that can be seen is a cue other than color: such a link passes there and
  *   is asked about here.
+ * - jsdom 29 doesn't compute text-decoration as a browser does. Where its
+ *   shorthand and longhand disagree on an underline, the link is left out.
  * - Where a link has both lines, the one with more contrast is measured.
  */
 
@@ -114,12 +116,16 @@ function runInPage(ctx) {
   const sameColor = (a, b) => ['r', 'g', 'b', 'a'].every((k) => a[k] === b[k]);
 
   // The visible lines under a link in a color other than its text's; null
-  // where one is in the text's color, which needs no measuring.
+  // where one is in the text's color, which needs no measuring, or where the
+  // two properties disagree on an underline, as under jsdom 29.
   function linesOf(cs) {
     const text = c.parseCssColorToRgba(String(cs.color || ''));
     if (!text) return null;
     const found = [];
-    if (/underline/.test(String(cs.textDecorationLine || cs.textDecoration || ''))) {
+    const line = String(cs.textDecorationLine || cs.textDecoration || '');
+    const underlined = line.includes('underline');
+    if (underlined !== String(cs.textDecoration || line).includes('underline')) return null;
+    if (underlined) {
       found.push(['underline', cs.textDecorationColor]);
     }
     if (

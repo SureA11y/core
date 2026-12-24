@@ -12,7 +12,7 @@ const page = (link, { color = '#111', background = '#fff', around = true } = {})
   `<!doctype html><html lang="en"><head><title>t</title></head><body style="background:${background};color:${color}"><p>${around ? 'Read ' : ''}${link}${around ? ' before you order.' : ''}</p></body></html>`;
 const link = (style, text = 'the terms') =>
   `<a id="a" href="/terms" style="color:#111;${style}">${text}</a>`;
-const GREY = 'text-decoration:underline;text-decoration-color:#ccc';
+const GREY = 'text-decoration-line:underline;text-decoration-color:#ccc';
 
 function scan(html) {
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
@@ -24,7 +24,7 @@ for (const [name, html, line, ratio] of [
   ['a border', page(link('text-decoration:none;border-bottom:1px solid #9999cc')), 'border', 2.69],
   [
     'the underline of the failing example of Understanding 1.4.11',
-    page(link('color:#fff;text-decoration:underline;text-decoration-color:#b1262b'), {
+    page(link('color:#fff;text-decoration-line:underline;text-decoration-color:#b1262b'), {
       color: '#fff',
       background: '#0d0f13'
     }),
@@ -46,13 +46,17 @@ for (const [name, html, line, ratio] of [
 }
 
 test(`${RULE_ID}: pass where the line reaches 3:1, or a second one does`, () => {
-  const one = page(link('text-decoration:underline;text-decoration-color:#767676'));
+  const one = page(link('text-decoration-line:underline;text-decoration-color:#767676'));
   const two = page(link(`${GREY};border-bottom:1px solid #767676`));
   for (const html of [one, two]) assert.equal(scan(html).check.outcome, 'pass');
 });
 
 for (const [name, html] of [
   ['the line is in the color of the text', page(link('text-decoration:underline'))],
+  [
+    'a faint border joins an underline in the color of the text',
+    page(link('border-bottom:1px solid #ccc'))
+  ],
   ['the link is bold', page(link(`${GREY};font-weight:700`))],
   ['the link is italic', page(link(`${GREY};font-style:italic`))],
   ['the text of the link is at 3:1 from the text around it', page(link(`${GREY};color:#4d7fff`))],
