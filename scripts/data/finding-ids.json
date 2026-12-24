@@ -333,6 +333,7 @@
     ],
     "contrast-minimum": [
       "ALL_ABOVE_THRESHOLD",
+      "BACKGROUND_IMAGE_OR_GRADIENT",
       "BELOW_THRESHOLD",
       "CONTRAST_SWITCH_OFFERED",
       "ENGINE_EXCEPTION",

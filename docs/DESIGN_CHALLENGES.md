@@ -672,3 +672,15 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 **Decision (2026-12-23):** a rule of its own under 1.4.11 that asks, leaning fail: whether something else on the page shows that the text is a link is for a person to judge.
 
 **Status:** decided 2026-12-23.
+
+### Text on a gradient was always asked about, now measured where one answer holds
+
+**Decision as it stood (1.20.1):** a gradient of more than one color behind text stopped the measurement, as an image does.
+
+**Why it was questioned:** the colors of a gradient are known. Where every one of them reaches the ratio, or none does, the answer doesn't depend on where the text lies.
+
+**What was weighed:** ACT `afw4f7` reads the same way: text that has low contrast with all background pixels fails. On 535 saved pages and fixtures, 167 questions are settled and 10 texts newly fail AA, each checked by eye.
+
+**Decision (2026-12-24):** measured for one opaque sRGB gradient under all of the text. The rest is asked about, and other rules still treat a gradient as not measurable, since the color that decides is chosen for the text's own ratios.
+
+**Status:** decided 2026-12-24.

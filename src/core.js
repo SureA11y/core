@@ -6640,6 +6640,77 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return color;
   }
 
+  // The colors a gradient of opaque stops goes through, sampled between each
+  // two, or null where one can't be read or they don't blend in sRGB.
+  const __gradientColorsCache = new Map();
+  function __gradientColors(layer) {
+    if (!__gradientColorsCache.has(layer))
+      __gradientColorsCache.set(layer, __readGradientColors(layer));
+    return __gradientColorsCache.get(layer);
+  }
+  function __readGradientColors(layer) {
+    const m = /^(?:repeating-)?(?:linear|radial|conic)-gradient\(([\s\S]*)\)$/i.exec(layer);
+    if (!m) return null;
+    const stops = [];
+    for (const arg of __splitTopLevel(m[1])) {
+      for (const tok of __splitTopLevelSpace(arg)) {
+        // Stops in the newer color functions blend in Oklab.
+        if (/^(?:in|currentcolor)$|^(?:oklab|oklch|lab|lch|color|color-mix)\(/i.test(tok))
+          return null;
+        const c = parseCssColorToRgba(tok);
+        if (c) {
+          if (c.a !== 1) return null;
+          stops.push(c);
+        } else if (!__gradientNonColor(tok)) return null;
+      }
+    }
+    if (stops.length < 2) return null;
+    const colors = [stops[0]];
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1];
+      const b = stops[i];
+      for (let k = 1; k <= 16; k++) {
+        const mix = (x, y) => x + ((y - x) * k) / 16;
+        colors.push({ r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: 1 });
+      }
+    }
+    return colors;
+  }
+
+  // The colors of a gradient nearest to and farthest from el's text in
+  // contrast, and the one that decides it: the nearest where every color
+  // reaches the same WCAG ratios, the farthest where none reaches AA. null
+  // where they disagree.
+  const __gradientVerdicts = new Map();
+  function __gradientVerdict(layer, el) {
+    const fg = computeEffectiveForeground(el);
+    if (!fg || !fg.rgba || fg.alpha !== 1 || fg.opacityProduct !== 1) return null;
+    const cs = textStyleOf(el);
+    if (!cs) return null;
+    const px = parsePx(cs.fontSize) * renderedTextScale(el, cs);
+    const large = isLargeText(px, normalizeFontWeight(cs.fontWeight));
+    const key = `${fg.rgba.r},${fg.rgba.g},${fg.rgba.b}${large ? 'L' : ''}|${layer}`;
+    if (__gradientVerdicts.has(key)) return __gradientVerdicts.get(key);
+    let out = null;
+    const colors = __gradientColors(layer);
+    if (colors) {
+      let near = null;
+      let far = null;
+      for (const color of colors) {
+        const ratio = contrastRatio(fg.rgba, color);
+        if (!near || ratio < near.ratio) near = { ratio, color };
+        if (!far || ratio > far.ratio) far = { ratio, color };
+      }
+      const aa = requiredRatio('AA', large);
+      const aaa = requiredRatio('AAA', large);
+      const fails = far.ratio < aa;
+      if (fails || near.ratio >= aaa || (near.ratio >= aa && far.ratio < aaa))
+        out = { color: (fails ? far : near).color, nearest: near.color, farthest: far.color };
+    }
+    __gradientVerdicts.set(key, out);
+    return out;
+  }
+
   // Each background-image layer of el, topmost first, as { kind, color,
   // full, size, pos, rep, origin }: kind 'none' (paints nothing), 'thin'
   // (an underline), 'solid' (one color, `full` when it covers the whole
@@ -6705,20 +6776,22 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           if (color && color.a === 0) return { kind: 'none' };
           if ((h <= 2 && rep[1] === 'no-repeat') || (w <= 2 && rep[0] === 'no-repeat'))
             return { kind: 'thin', color };
-          if (!color) return { kind: 'image' };
+          if (!color && (blended || !/-gradient\(/i.test(layer))) return { kind: 'image' };
+          // A gradient of several colors is an image to every reader but
+          // measureTextOnGradient.
+          const paint = color ? { kind: 'solid', color } : { kind: 'image', gradient: layer };
           const tiles = (axis) => rep[axis] === 'repeat' || rep[axis] === 'round';
           // A fixed layer is placed against the viewport, so only one that
           // tiles both ways is known to cover the element.
           if (attachment === 'fixed')
-            return tiles(0) && tiles(1) ? { kind: 'solid', color, full: true } : { kind: 'image' };
+            return tiles(0) && tiles(1) ? { ...paint, full: true } : { kind: 'image' };
           const covers = (axis) =>
             tiles(axis) || (whole(size[axis]) && (/%$/.test(pos[axis]) || px(pos[axis]) === 0));
           // `space` spreads whole tiles across the area with gaps between,
           // so a tile smaller than the area leaves stripes it can't place.
           if (rep.some((r, axis) => r === 'space' && !whole(size[axis]))) return { kind: 'image' };
           return {
-            kind: 'solid',
-            color,
+            ...paint,
             full: covers(0) && covers(1),
             size,
             pos,
@@ -6861,19 +6934,29 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   // topmost first, as { colors }, or { blocked: true } when a layer paints
   // an image, a gradient, or a color under part of it. null when el has no
   // image layer.
+  // While measureTextOnGradient runs, the gradients it has decided; else null,
+  // and a gradient blocks as an image does.
+  let __gradientPass = null;
   function __bgLayersUnder(el, cs, textEl) {
     const kinds = __bgLayerKinds(el, cs);
     if (!kinds) return null;
     const colors = [];
     for (const k of kinds) {
       if (k.kind === 'none' || k.kind === 'thin') continue;
-      if (k.kind === 'image') return { blocked: true };
+      if (k.kind === 'image' && !(__gradientPass && k.gradient)) return { blocked: true };
       const cover = k.full ? 'all' : __layerCoverOfText(el, cs, k, textEl);
       if (cover === 'none') continue;
       if (cover !== 'all') return { blocked: true };
-      colors.push(k.color);
+      let color = k.color;
+      if (k.kind === 'image') {
+        const verdict = __gradientVerdict(k.gradient, textEl);
+        if (!verdict) return { blocked: true };
+        __gradientPass.push(verdict);
+        color = verdict.color;
+      }
+      colors.push(color);
       // What lies under an opaque layer is hidden by it.
-      if (k.color.a >= 1) break;
+      if (color.a >= 1) break;
     }
     return { colors };
   }
@@ -7189,6 +7272,23 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return out;
   }
 
+  // Whether an image or a gradient lies behind el's text, in front of any
+  // opaque background color: computeEffectiveBackground looks past it.
+  function __overUnmeasuredLayer(el) {
+    const ordered = __paintBackdropOf(el);
+    if (ordered && ordered.rgba) return false;
+    if (ordered && ordered.blocked) return true;
+    for (let cur = el; cur && dom.nodeType(cur) === 1; cur = composedParent(cur)) {
+      const cs = __contrastComputedStyle(cur);
+      const under = __hasBackgroundImageOrGradientEl(cur, cs) ? __bgLayersUnder(cur, cs, el) : null;
+      if (under && under.blocked) return true;
+      if (under && under.colors && under.colors.some((c) => c.a >= 1)) return false;
+      const bg = parseCssColorToRgba(cs && cs.backgroundColor);
+      if (bg && bg.a >= 1) return false;
+    }
+    return false;
+  }
+
   // Text drawn by a stroke or a shadow, measured by the best of the colors
   // it is drawn in against a flat background, its fill among them when the
   // fill is seen: { ratio, drawn, background, isLargeText, drawnBy, bg }, or
@@ -7202,6 +7302,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     try {
       const cs = __contrastComputedStyle(el);
       if (!cs || !__drawsOutlineEl(el, cs)) return null;
+      if (__overUnmeasuredLayer(el)) return null;
       const bg = computeEffectiveBackground(el, bgOpts || {});
       if (!bg || bg.ok === false || !bg.rgba || bg.alpha !== 1) return null;
       const fg = computeEffectiveForeground(el);
@@ -8105,7 +8206,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
 
     // Cache key must include any input that can affect computed background.
     // Note: we only cache when collectStack is false.
-    return `${mode}|${rootCanvasFallback}|${named}|${scheme}`;
+    return `${mode}|${rootCanvasFallback}|${named}|${scheme}${__gradientPass ? '|gradient' : ''}`;
   }
 
   // The canvas the browser paints behind the root: the Canvas system color
@@ -10638,6 +10739,56 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return out;
   }
 
+  // The background of el's own text where all that stops its contrast being
+  // measured is a gradient, every color of which gives the same answer at
+  // WCAG's ratios: as computeEffectiveBackground gives it, with the color
+  // that decides, and `gradient`, the colors nearest to and farthest from
+  // the text in contrast. null otherwise.
+  const __onGradientCache = new WeakMap();
+  function measureTextOnGradient(el, bgOpts) {
+    if (!el) return null;
+    if (__onGradientCache.has(el)) return __onGradientCache.get(el);
+    let out = null;
+    const blocker = getComputabilityBlocker(el);
+    if (
+      blocker &&
+      blocker.ok === false &&
+      blocker.reasonCode === 'BACKGROUND_IMAGE_OR_GRADIENT' &&
+      blocker.blockerProperty === 'background-image' &&
+      blocker.backgroundFillType === 'gradient' &&
+      computeOpacityProduct(el) === 1
+    ) {
+      const backdrop = __paintBackdropCache.get(el);
+      __paintBackdropCache.delete(el);
+      __gradientPass = [];
+      try {
+        const rest = __computabilityBlockerOf(el, false);
+        const bg = rest && rest.ok === true ? computeEffectiveBackground(el, bgOpts || {}) : null;
+        // Paint blended over the gradient leaves another color than the
+        // one decided on.
+        const hit =
+          bg && bg.ok && bg.rgba && bg.alpha === 1
+            ? __gradientPass.find(
+                (v) =>
+                  Math.abs(v.color.r - bg.rgba.r) < 0.01 &&
+                  Math.abs(v.color.g - bg.rgba.g) < 0.01 &&
+                  Math.abs(v.color.b - bg.rgba.b) < 0.01
+              )
+            : null;
+        if (hit) out = { ...bg, gradient: { nearest: hit.nearest, farthest: hit.farthest } };
+      } catch {
+        out = null;
+      } finally {
+        __gradientPass = null;
+        __computabilityBlockerCache.set(el, blocker);
+        if (backdrop === undefined) __paintBackdropCache.delete(el);
+        else __paintBackdropCache.set(el, backdrop);
+      }
+    }
+    __onGradientCache.set(el, out);
+    return out;
+  }
+
   // The colors of the ::first-line or ::first-letter style that differs
   // from el's own, for measurePseudoElementText: null when both differ (the
   // first letter is then drawn in one or the other, by rules this does not
@@ -12564,7 +12715,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       let measured = null;
       try {
         const bg = computeEffectiveBackground(el, {});
-        measured = bg && bg.ok && bg.rgba ? bg.rgba : null;
+        measured = !__gradientPass && bg && bg.ok && bg.rgba ? bg.rgba : null;
       } catch {}
       const sameAsMeasured = (value) => {
         const c = measured && parseCssColorToRgba(value);
@@ -13803,6 +13954,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     textFillColor,
     computeEffectiveBackground,
     getComputabilityBlocker,
+    measureTextOnGradient,
     getOutlineColors,
     measureOutlineOnlyText,
     measurePseudoElementText,
@@ -49521,8 +49673,10 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_cantTell_pseudoElementColor": "Ein Teil dieses Textes wird von {{pseudoElement}} gezeichnet; welcher, hängt vom Zeilenumbruch ab. In seiner eigenen Farbe ({{ownForegroundHex}}) hat er einen Kontrast von {{ownRatio}}:1, bei erforderlichen {{ownThreshold}}:1; in der Farbe von {{pseudoElement}} ({{pseudoForegroundHex}}) {{pseudoRatio}}:1, bei {{pseudoThreshold}}:1. Die eine erreicht ihr Verhältnis, die andere nicht.",
       "contrastMinimum_cantTell_textStroke": "Dieser Text wird mit einer Kontur gezeichnet ({{blockerProperty}}={{blockerValue}}). Seine beste Farbe, {{foregroundHex}}, hat gegenüber {{backgroundHex}} einen Kontrast von {{ratio}}:1 und erreicht damit {{threshold}}:1; ob die Buchstaben in dieser Farbe wahrgenommen werden, hängt aber davon ab, wie viel von ihnen sie zeichnet.",
       "contrastMinimum_cantTell_textShadow": "Dieser Text wird mit einem Schatten gezeichnet ({{blockerProperty}}={{blockerValue}}). Seine beste Farbe, {{foregroundHex}}, hat gegenüber {{backgroundHex}} einen Kontrast von {{ratio}}:1 und erreicht damit {{threshold}}:1; ob die Buchstaben in dieser Farbe wahrgenommen werden, hängt aber davon ab, wie viel von ihnen sie zeichnet.",
+      "contrastMinimum_cantTell_onGradient": "Dieser Text ({{foregroundHex}}) liegt auf einem Verlauf. Sein Kontrast reicht von {{lowRatio}}:1 gegenüber {{lowBackgroundHex}} bis {{highRatio}}:1 gegenüber {{highBackgroundHex}}, und er braucht {{threshold}}:1; ob er das erreicht, hängt davon ab, welcher Teil hinter den Buchstaben liegt.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Ändern Sie die Fenstergröße, um zu sehen, welche Wörter {{pseudoElement}} zeichnet, und prüfen Sie, ob jede Farbe dort ihr Verhältnis erreicht; ändern Sie eine Farbe, die es verfehlt.",
       "contrastMinimum_hint_cantTell_outline": "Zoomen Sie hinein und messen Sie die Farbe, die den Großteil jedes Buchstabens bildet, gegen den Hintergrund; sie braucht {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Messen Sie die Textfarbe gegen die Stellen des Verlaufs direkt hinter den Buchstaben; jede braucht {{threshold}}:1.",
       "contrastEnhanced_title": "Text erfüllt den erweiterten Farbkontrast (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Mindestkontrastverhältnis für Text seiner Größe, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
       "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch mit Sehbehinderung, können Text beim Mindestkontrast lesen; mehr Kontrast erleichtert es nur.",
@@ -51772,8 +51926,10 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_cantTell_pseudoElementColor": "Part of this text is painted by {{pseudoElement}}, and which part depends on how the lines break. In its own color ({{ownForegroundHex}}) it has a contrast of {{ownRatio}}:1, against {{ownThreshold}}:1 needed; in the {{pseudoElement}} color ({{pseudoForegroundHex}}), {{pseudoRatio}}:1, against {{pseudoThreshold}}:1. One reaches its ratio and the other does not.",
       "contrastMinimum_cantTell_textStroke": "This text is drawn with an outline ({{blockerProperty}}={{blockerValue}}). Its best color, {{foregroundHex}}, has a contrast of {{ratio}}:1 against {{backgroundHex}}, which reaches {{threshold}}:1, but whether the letters are seen in that color depends on how much of them it draws.",
       "contrastMinimum_cantTell_textShadow": "This text is drawn with a shadow ({{blockerProperty}}={{blockerValue}}). Its best color, {{foregroundHex}}, has a contrast of {{ratio}}:1 against {{backgroundHex}}, which reaches {{threshold}}:1, but whether the letters are seen in that color depends on how much of them it draws.",
+      "contrastMinimum_cantTell_onGradient": "This text ({{foregroundHex}}) sits on a gradient. Its contrast goes from {{lowRatio}}:1 against {{lowBackgroundHex}} to {{highRatio}}:1 against {{highBackgroundHex}}, and it needs {{threshold}}:1, so whether it reaches it depends on which part lies behind the letters.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Resize the window to see which words {{pseudoElement}} paints, and check that each color reaches its ratio there; if one falls short, change it.",
       "contrastMinimum_hint_cantTell_outline": "Zoom in and measure the color that forms most of each letter against the background; it needs {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Measure the text color against the parts of the gradient right behind the letters; each needs {{threshold}}:1.",
       "contrastEnhanced_title": "Text meets enhanced color contrast (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
       "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.",
@@ -54023,8 +54179,10 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_cantTell_pseudoElementColor": "{{pseudoElement}} dibuja parte de este texto, y qué parte depende de los saltos de línea. En su propio color ({{ownForegroundHex}}) tiene un contraste de {{ownRatio}}:1, frente a los {{ownThreshold}}:1 necesarios; en el color de {{pseudoElement}} ({{pseudoForegroundHex}}), {{pseudoRatio}}:1, frente a {{pseudoThreshold}}:1. Uno alcanza su relación y el otro no.",
       "contrastMinimum_cantTell_textStroke": "Este texto se dibuja con un contorno ({{blockerProperty}}={{blockerValue}}). Su mejor color, {{foregroundHex}}, tiene un contraste de {{ratio}}:1 frente a {{backgroundHex}}, que alcanza {{threshold}}:1, pero que las letras se vean en ese color depende de cuánto de ellas dibuja.",
       "contrastMinimum_cantTell_textShadow": "Este texto se dibuja con una sombra ({{blockerProperty}}={{blockerValue}}). Su mejor color, {{foregroundHex}}, tiene un contraste de {{ratio}}:1 frente a {{backgroundHex}}, que alcanza {{threshold}}:1, pero que las letras se vean en ese color depende de cuánto de ellas dibuja.",
+      "contrastMinimum_cantTell_onGradient": "Este texto ({{foregroundHex}}) está sobre un degradado. Su contraste va de {{lowRatio}}:1 frente a {{lowBackgroundHex}} a {{highRatio}}:1 frente a {{highBackgroundHex}}, y necesita {{threshold}}:1, así que alcanzarlo depende de qué parte queda detrás de las letras.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Cambiar el tamaño de la ventana para ver qué palabras dibuja {{pseudoElement}} y comprobar que cada color alcanza allí su relación; si uno no la alcanza, cambiarlo.",
       "contrastMinimum_hint_cantTell_outline": "Ampliar y medir frente al fondo el color que forma la mayor parte de cada letra; necesita {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Medir el color del texto frente a las partes del degradado situadas justo detrás de las letras; cada una necesita {{threshold}}:1.",
       "contrastEnhanced_title": "El texto cumple el contraste de color mejorado (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación mínima para el texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
       "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de baja visión, pueden leer texto con el contraste mínimo; más contraste solo lo facilita.",
@@ -56274,8 +56432,10 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_cantTell_pseudoElementColor": "Une partie de ce texte est peinte par {{pseudoElement}}, et laquelle dépend de la coupure des lignes. Dans sa propre couleur ({{ownForegroundHex}}), il a un contraste de {{ownRatio}}:1, pour {{ownThreshold}}:1 requis ; dans la couleur de {{pseudoElement}} ({{pseudoForegroundHex}}), {{pseudoRatio}}:1, pour {{pseudoThreshold}}:1. L’une atteint son ratio et l’autre non.",
       "contrastMinimum_cantTell_textStroke": "Ce texte est dessiné avec un contour ({{blockerProperty}}={{blockerValue}}). Sa meilleure couleur, {{foregroundHex}}, a un contraste de {{ratio}}:1 par rapport à {{backgroundHex}}, ce qui atteint {{threshold}}:1, mais que les lettres soient perçues dans cette couleur dépend de la part qu’elle en dessine.",
       "contrastMinimum_cantTell_textShadow": "Ce texte est dessiné avec une ombre ({{blockerProperty}}={{blockerValue}}). Sa meilleure couleur, {{foregroundHex}}, a un contraste de {{ratio}}:1 par rapport à {{backgroundHex}}, ce qui atteint {{threshold}}:1, mais que les lettres soient perçues dans cette couleur dépend de la part qu’elle en dessine.",
+      "contrastMinimum_cantTell_onGradient": "Ce texte ({{foregroundHex}}) est placé sur un dégradé. Son contraste va de {{lowRatio}}:1 par rapport à {{lowBackgroundHex}} à {{highRatio}}:1 par rapport à {{highBackgroundHex}}, et il doit atteindre {{threshold}}:1 : cela dépend donc de la partie située derrière les lettres.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Redimensionnez la fenêtre pour voir quels mots {{pseudoElement}} peint, et vérifiez que chaque couleur y atteint son ratio ; si l’une n’y parvient pas, modifiez-la.",
       "contrastMinimum_hint_cantTell_outline": "Zoomez et mesurez la couleur qui forme l’essentiel de chaque lettre par rapport à l’arrière-plan ; elle doit atteindre {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Mesurez la couleur du texte par rapport aux parties du dégradé situées juste derrière les lettres ; chacune doit donner {{threshold}}:1.",
       "contrastEnhanced_title": "Le texte respecte le contraste renforcé (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio minimal pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
       "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, malvoyantes comprises, peuvent lire un texte au contraste minimal ; davantage de contraste ne fait que faciliter la lecture.",
@@ -58525,8 +58685,10 @@ const RUNTIME_CATALOG = {
       "contrastMinimum_cantTell_pseudoElementColor": "このテキストの一部は {{pseudoElement}} によって描画され、どの部分かは行の折り返しによって変わります。テキスト自身の色 ({{ownForegroundHex}}) ではコントラスト比は {{ownRatio}}:1 で、必要な比は {{ownThreshold}}:1 です。{{pseudoElement}} の色 ({{pseudoForegroundHex}}) では {{pseudoRatio}}:1 で、必要な比は {{pseudoThreshold}}:1 です。一方は必要な比に達し、もう一方は達していません。",
       "contrastMinimum_cantTell_textStroke": "このテキストは輪郭線で描画されています ({{blockerProperty}}={{blockerValue}})。最も良い色 {{foregroundHex}} の {{backgroundHex}} に対するコントラスト比は {{ratio}}:1 で {{threshold}}:1 に達していますが、文字がその色で見えるかどうかは、その色が文字のどれだけを描くかによります。",
       "contrastMinimum_cantTell_textShadow": "このテキストは影で描画されています ({{blockerProperty}}={{blockerValue}})。最も良い色 {{foregroundHex}} の {{backgroundHex}} に対するコントラスト比は {{ratio}}:1 で {{threshold}}:1 に達していますが、文字がその色で見えるかどうかは、その色が文字のどれだけを描くかによります。",
+      "contrastMinimum_cantTell_onGradient": "このテキスト ({{foregroundHex}}) はグラデーションの上にあります。コントラスト比は {{lowBackgroundHex}} に対する {{lowRatio}}:1 から {{highBackgroundHex}} に対する {{highRatio}}:1 までの範囲で、{{threshold}}:1 が必要なため、達しているかどうかは文字の背後にどの部分があるかによります。",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "ウィンドウの大きさを変えて {{pseudoElement}} がどの単語を描画するか確認し、そこでそれぞれの色が必要な比に達しているか確かめてください。達していない色があれば変更してください。",
       "contrastMinimum_hint_cantTell_outline": "拡大して、各文字の大部分を形作っている色を背景に対して測定してください。{{threshold}}:1 が必要です。",
+      "contrastMinimum_hint_cantTell_onGradient": "文字のすぐ背後にあるグラデーションの各部分に対してテキストの色を測定してください。どの部分でも {{threshold}}:1 が必要です。",
       "contrastEnhanced_title": "テキストが高度な色のコントラスト (AAA) を満たしていること",
       "contrastEnhanced_severity_meetsMinimum_when": "テキストは、そのサイズのテキストの最低コントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
       "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人を含むほとんどの人は、最低コントラストのテキストを読めます。コントラストが高いほど読みやすくなるだけです。",
@@ -88543,6 +88705,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         let blocker = __elBlockerCache.get(el);
         if (!blocker) {
           blocker = helpers.contrast.getComputabilityBlocker(el);
+          const onGradient =
+            blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
+              ? helpers.contrast.measureTextOnGradient(el, {
+                  contrast: { mode, rootCanvasFallback },
+                  collectStack: false
+                })
+              : null;
+          if (onGradient) {
+            blocker = null;
+            __elBgCache.set(el, onGradient);
+          }
           // Normalize to stable shape
           blocker = blocker || {
             ok: true,
@@ -89739,6 +89912,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       analysis = {
         computable: true,
         ratio,
+        onGradient: !!bg.gradient,
         bgAssumptionsApplied,
         bgAssumedRootCanvasColor,
         ratioStr: helpers.contrast.round2(ratio),
@@ -89827,6 +90001,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           let blocker = __elBlockerCache ? __elBlockerCache.get(el) : null;
           if (!blocker) {
             blocker = helpers.contrast.getComputabilityBlocker(el);
+            const onGradient =
+              blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
+                ? helpers.contrast.measureTextOnGradient(el, {
+                    contrast: { mode, rootCanvasFallback },
+                    collectStack: false
+                  })
+                : null;
+            if (onGradient) {
+              blocker = null;
+              __elBgCache.set(el, onGradient);
+            }
             blocker = blocker || {
               ok: true,
               reasonCode: null,
@@ -90030,6 +90215,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               ? { pseudoElementColor: analysis.pseudoElementColor }
               : {}),
             ...(analysis.selectField ? { selectField: analysis.selectField } : {}),
+            ...(analysis.onGradient ? { backgroundFillType: 'gradient' } : {}),
             ...(fade ? { fade: fade.detail } : {}),
             ...(backgroundFrom ? { backgroundFrom } : {}),
             ...(pseudo ? { generatedBy: pseudo } : {}),
@@ -90728,7 +90914,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           'cantTell',
           ask.reasonCode === 'PSEUDO_ELEMENT_COLOR'
             ? severityKeyOf(ask.own.ratio < ask.own.threshold ? ask.own.ratio : ask.pseudo.ratio)
-            : null,
+            : ask.low
+              ? severityKeyOf(ask.low.ratio)
+              : null,
           ask.reasonCode
         );
         return;
@@ -90775,6 +90963,30 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         summaryKey = 'contrastMinimum_cantTell_pseudoElementColor';
         hintKey = 'contrastMinimum_hint_cantTell_pseudoElementColor';
         severityKey = severityKeyOf(own.ratio < own.threshold ? own.ratio : part.ratio);
+      } else if (rc === 'BACKGROUND_IMAGE_OR_GRADIENT') {
+        params = {
+          reasonCode: rc,
+          threshold: String(ask.threshold),
+          foregroundHex: hex(ask.fg),
+          lowRatio: C.round2(ask.low.ratio),
+          lowBackgroundHex: hex(ask.low.bg),
+          highRatio: C.round2(ask.high.ratio),
+          highBackgroundHex: hex(ask.high.bg)
+        };
+        details = {
+          reasonCode: rc,
+          backgroundFillType: 'gradient',
+          metrics: { ratio: ask.low.ratio, threshold: ask.threshold },
+          colors: {
+            foregroundHex: params.foregroundHex,
+            backgroundHex: params.lowBackgroundHex
+          }
+        };
+        summary = `This text (${params.foregroundHex}) sits on a gradient. Its contrast goes from ${params.lowRatio}:1 against ${params.lowBackgroundHex} to ${params.highRatio}:1 against ${params.highBackgroundHex}, and it needs ${params.threshold}:1, so whether it reaches it depends on which part lies behind the letters.`;
+        hint = `Measure the text color against the parts of the gradient right behind the letters; each needs ${params.threshold}:1.`;
+        summaryKey = 'contrastMinimum_cantTell_onGradient';
+        hintKey = 'contrastMinimum_hint_cantTell_onGradient';
+        severityKey = severityKeyOf(ask.low.ratio);
       } else {
         params = {
           reasonCode: rc,
@@ -90813,7 +91025,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           needed:
             rc === 'PSEUDO_ELEMENT_COLOR'
               ? 'Which words the pseudo-element paints, and whether each color reaches its ratio there.'
-              : 'Which color forms the letters, and whether it reaches the ratio.',
+              : rc === 'BACKGROUND_IMAGE_OR_GRADIENT'
+                ? 'Which part of the gradient lies behind the letters, and whether the text reaches the ratio there.'
+                : 'Which color forms the letters, and whether it reaches the ratio.',
           evidence: { reasonCode: rc }
         },
         occurrenceOutcome: 'cantTell',
@@ -91133,9 +91347,31 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
             ? LARGE_TEXT_RATIO
             : NORMAL_TEXT_RATIO;
 
+      // At ratios of its own (a variant's settings), which contrast-computable
+      // doesn't decide by, a gradient can lie on both sides of them.
+      if (bg.gradient && SETTINGS_KEY !== '') {
+        const near = helpers.contrast.contrastRatio(fgOpaque, bg.gradient.nearest);
+        const far = helpers.contrast.contrastRatio(fgOpaque, bg.gradient.farthest);
+        if (near < threshold && far >= threshold) {
+          return {
+            computable: false,
+            ask: {
+              reasonCode: 'BACKGROUND_IMAGE_OR_GRADIENT',
+              threshold,
+              fg: fgOpaque,
+              low: { ratio: near, bg: bg.gradient.nearest },
+              high: { ratio: far, bg: bg.gradient.farthest }
+            }
+          };
+        }
+        bgOpaque = far < threshold ? bg.gradient.farthest : bg.gradient.nearest;
+        ratio = far < threshold ? far : near;
+      }
+
       analysis = {
         computable: true,
         ratio,
+        onGradient: !!bg.gradient,
         bgAssumptionsApplied,
         bgAssumedRootCanvasColor,
         ratioStr: helpers.contrast.round2(ratio),
@@ -91224,6 +91460,17 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           let blocker = __elBlockerCache ? __elBlockerCache.get(el) : null;
           if (!blocker) {
             blocker = helpers.contrast.getComputabilityBlocker(el);
+            const onGradient =
+              blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
+                ? helpers.contrast.measureTextOnGradient(el, {
+                    contrast: { mode, rootCanvasFallback },
+                    collectStack: false
+                  })
+                : null;
+            if (onGradient) {
+              blocker = null;
+              __elBgCache.set(el, onGradient);
+            }
             blocker = blocker || {
               ok: true,
               reasonCode: null,
@@ -91455,6 +91702,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               ? { pseudoElementColor: analysis.pseudoElementColor }
               : {}),
             ...(analysis.selectField ? { selectField: analysis.selectField } : {}),
+            ...(analysis.onGradient ? { backgroundFillType: 'gradient' } : {}),
             ...(fade ? { fade: fade.detail } : {}),
             ...(backgroundFrom ? { backgroundFrom } : {}),
             ...(pseudo ? { generatedBy: pseudo } : {}),
@@ -139556,8 +139804,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_cantTell_pseudoElementColor": "Ein Teil dieses Textes wird von {{pseudoElement}} gezeichnet; welcher, hängt vom Zeilenumbruch ab. In seiner eigenen Farbe ({{ownForegroundHex}}) hat er einen Kontrast von {{ownRatio}}:1, bei erforderlichen {{ownThreshold}}:1; in der Farbe von {{pseudoElement}} ({{pseudoForegroundHex}}) {{pseudoRatio}}:1, bei {{pseudoThreshold}}:1. Die eine erreicht ihr Verhältnis, die andere nicht.",
       "contrastMinimum_cantTell_textStroke": "Dieser Text wird mit einer Kontur gezeichnet ({{blockerProperty}}={{blockerValue}}). Seine beste Farbe, {{foregroundHex}}, hat gegenüber {{backgroundHex}} einen Kontrast von {{ratio}}:1 und erreicht damit {{threshold}}:1; ob die Buchstaben in dieser Farbe wahrgenommen werden, hängt aber davon ab, wie viel von ihnen sie zeichnet.",
       "contrastMinimum_cantTell_textShadow": "Dieser Text wird mit einem Schatten gezeichnet ({{blockerProperty}}={{blockerValue}}). Seine beste Farbe, {{foregroundHex}}, hat gegenüber {{backgroundHex}} einen Kontrast von {{ratio}}:1 und erreicht damit {{threshold}}:1; ob die Buchstaben in dieser Farbe wahrgenommen werden, hängt aber davon ab, wie viel von ihnen sie zeichnet.",
+      "contrastMinimum_cantTell_onGradient": "Dieser Text ({{foregroundHex}}) liegt auf einem Verlauf. Sein Kontrast reicht von {{lowRatio}}:1 gegenüber {{lowBackgroundHex}} bis {{highRatio}}:1 gegenüber {{highBackgroundHex}}, und er braucht {{threshold}}:1; ob er das erreicht, hängt davon ab, welcher Teil hinter den Buchstaben liegt.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Ändern Sie die Fenstergröße, um zu sehen, welche Wörter {{pseudoElement}} zeichnet, und prüfen Sie, ob jede Farbe dort ihr Verhältnis erreicht; ändern Sie eine Farbe, die es verfehlt.",
       "contrastMinimum_hint_cantTell_outline": "Zoomen Sie hinein und messen Sie die Farbe, die den Großteil jedes Buchstabens bildet, gegen den Hintergrund; sie braucht {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Messen Sie die Textfarbe gegen die Stellen des Verlaufs direkt hinter den Buchstaben; jede braucht {{threshold}}:1.",
       "contrastEnhanced_title": "Text erfüllt den erweiterten Farbkontrast (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "Der Text erreicht das Mindestkontrastverhältnis für Text seiner Größe, 4,5:1 oder 3:1 bei großem Text, aber nicht das erweiterte.",
       "contrastEnhanced_severity_meetsMinimum_why": "Die meisten Menschen, auch mit Sehbehinderung, können Text beim Mindestkontrast lesen; mehr Kontrast erleichtert es nur.",
@@ -141807,8 +142057,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_cantTell_pseudoElementColor": "Part of this text is painted by {{pseudoElement}}, and which part depends on how the lines break. In its own color ({{ownForegroundHex}}) it has a contrast of {{ownRatio}}:1, against {{ownThreshold}}:1 needed; in the {{pseudoElement}} color ({{pseudoForegroundHex}}), {{pseudoRatio}}:1, against {{pseudoThreshold}}:1. One reaches its ratio and the other does not.",
       "contrastMinimum_cantTell_textStroke": "This text is drawn with an outline ({{blockerProperty}}={{blockerValue}}). Its best color, {{foregroundHex}}, has a contrast of {{ratio}}:1 against {{backgroundHex}}, which reaches {{threshold}}:1, but whether the letters are seen in that color depends on how much of them it draws.",
       "contrastMinimum_cantTell_textShadow": "This text is drawn with a shadow ({{blockerProperty}}={{blockerValue}}). Its best color, {{foregroundHex}}, has a contrast of {{ratio}}:1 against {{backgroundHex}}, which reaches {{threshold}}:1, but whether the letters are seen in that color depends on how much of them it draws.",
+      "contrastMinimum_cantTell_onGradient": "This text ({{foregroundHex}}) sits on a gradient. Its contrast goes from {{lowRatio}}:1 against {{lowBackgroundHex}} to {{highRatio}}:1 against {{highBackgroundHex}}, and it needs {{threshold}}:1, so whether it reaches it depends on which part lies behind the letters.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Resize the window to see which words {{pseudoElement}} paints, and check that each color reaches its ratio there; if one falls short, change it.",
       "contrastMinimum_hint_cantTell_outline": "Zoom in and measure the color that forms most of each letter against the background; it needs {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Measure the text color against the parts of the gradient right behind the letters; each needs {{threshold}}:1.",
       "contrastEnhanced_title": "Text meets enhanced color contrast (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "The text meets the minimum ratio for text its size, 4.5:1 or 3:1 for large text, but not the enhanced ratio.",
       "contrastEnhanced_severity_meetsMinimum_why": "Most people, those with low vision included, can read text at the minimum contrast; more contrast only makes it easier.",
@@ -144058,8 +144310,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_cantTell_pseudoElementColor": "{{pseudoElement}} dibuja parte de este texto, y qué parte depende de los saltos de línea. En su propio color ({{ownForegroundHex}}) tiene un contraste de {{ownRatio}}:1, frente a los {{ownThreshold}}:1 necesarios; en el color de {{pseudoElement}} ({{pseudoForegroundHex}}), {{pseudoRatio}}:1, frente a {{pseudoThreshold}}:1. Uno alcanza su relación y el otro no.",
       "contrastMinimum_cantTell_textStroke": "Este texto se dibuja con un contorno ({{blockerProperty}}={{blockerValue}}). Su mejor color, {{foregroundHex}}, tiene un contraste de {{ratio}}:1 frente a {{backgroundHex}}, que alcanza {{threshold}}:1, pero que las letras se vean en ese color depende de cuánto de ellas dibuja.",
       "contrastMinimum_cantTell_textShadow": "Este texto se dibuja con una sombra ({{blockerProperty}}={{blockerValue}}). Su mejor color, {{foregroundHex}}, tiene un contraste de {{ratio}}:1 frente a {{backgroundHex}}, que alcanza {{threshold}}:1, pero que las letras se vean en ese color depende de cuánto de ellas dibuja.",
+      "contrastMinimum_cantTell_onGradient": "Este texto ({{foregroundHex}}) está sobre un degradado. Su contraste va de {{lowRatio}}:1 frente a {{lowBackgroundHex}} a {{highRatio}}:1 frente a {{highBackgroundHex}}, y necesita {{threshold}}:1, así que alcanzarlo depende de qué parte queda detrás de las letras.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Cambiar el tamaño de la ventana para ver qué palabras dibuja {{pseudoElement}} y comprobar que cada color alcanza allí su relación; si uno no la alcanza, cambiarlo.",
       "contrastMinimum_hint_cantTell_outline": "Ampliar y medir frente al fondo el color que forma la mayor parte de cada letra; necesita {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Medir el color del texto frente a las partes del degradado situadas justo detrás de las letras; cada una necesita {{threshold}}:1.",
       "contrastEnhanced_title": "El texto cumple el contraste de color mejorado (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "El texto alcanza la relación mínima para el texto de su tamaño, 4,5:1 o 3:1 para texto grande, pero no la mejorada.",
       "contrastEnhanced_severity_meetsMinimum_why": "La mayoría de las personas, incluidas las de baja visión, pueden leer texto con el contraste mínimo; más contraste solo lo facilita.",
@@ -146309,8 +146563,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_cantTell_pseudoElementColor": "Une partie de ce texte est peinte par {{pseudoElement}}, et laquelle dépend de la coupure des lignes. Dans sa propre couleur ({{ownForegroundHex}}), il a un contraste de {{ownRatio}}:1, pour {{ownThreshold}}:1 requis ; dans la couleur de {{pseudoElement}} ({{pseudoForegroundHex}}), {{pseudoRatio}}:1, pour {{pseudoThreshold}}:1. L’une atteint son ratio et l’autre non.",
       "contrastMinimum_cantTell_textStroke": "Ce texte est dessiné avec un contour ({{blockerProperty}}={{blockerValue}}). Sa meilleure couleur, {{foregroundHex}}, a un contraste de {{ratio}}:1 par rapport à {{backgroundHex}}, ce qui atteint {{threshold}}:1, mais que les lettres soient perçues dans cette couleur dépend de la part qu’elle en dessine.",
       "contrastMinimum_cantTell_textShadow": "Ce texte est dessiné avec une ombre ({{blockerProperty}}={{blockerValue}}). Sa meilleure couleur, {{foregroundHex}}, a un contraste de {{ratio}}:1 par rapport à {{backgroundHex}}, ce qui atteint {{threshold}}:1, mais que les lettres soient perçues dans cette couleur dépend de la part qu’elle en dessine.",
+      "contrastMinimum_cantTell_onGradient": "Ce texte ({{foregroundHex}}) est placé sur un dégradé. Son contraste va de {{lowRatio}}:1 par rapport à {{lowBackgroundHex}} à {{highRatio}}:1 par rapport à {{highBackgroundHex}}, et il doit atteindre {{threshold}}:1 : cela dépend donc de la partie située derrière les lettres.",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "Redimensionnez la fenêtre pour voir quels mots {{pseudoElement}} peint, et vérifiez que chaque couleur y atteint son ratio ; si l’une n’y parvient pas, modifiez-la.",
       "contrastMinimum_hint_cantTell_outline": "Zoomez et mesurez la couleur qui forme l’essentiel de chaque lettre par rapport à l’arrière-plan ; elle doit atteindre {{threshold}}:1.",
+      "contrastMinimum_hint_cantTell_onGradient": "Mesurez la couleur du texte par rapport aux parties du dégradé situées juste derrière les lettres ; chacune doit donner {{threshold}}:1.",
       "contrastEnhanced_title": "Le texte respecte le contraste renforcé (AAA)",
       "contrastEnhanced_severity_meetsMinimum_when": "Le texte atteint le ratio minimal pour un texte de sa taille, 4,5:1 ou 3:1 pour un texte de grande taille, mais pas le ratio renforcé.",
       "contrastEnhanced_severity_meetsMinimum_why": "La plupart des personnes, malvoyantes comprises, peuvent lire un texte au contraste minimal ; davantage de contraste ne fait que faciliter la lecture.",
@@ -148560,8 +148816,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "contrastMinimum_cantTell_pseudoElementColor": "このテキストの一部は {{pseudoElement}} によって描画され、どの部分かは行の折り返しによって変わります。テキスト自身の色 ({{ownForegroundHex}}) ではコントラスト比は {{ownRatio}}:1 で、必要な比は {{ownThreshold}}:1 です。{{pseudoElement}} の色 ({{pseudoForegroundHex}}) では {{pseudoRatio}}:1 で、必要な比は {{pseudoThreshold}}:1 です。一方は必要な比に達し、もう一方は達していません。",
       "contrastMinimum_cantTell_textStroke": "このテキストは輪郭線で描画されています ({{blockerProperty}}={{blockerValue}})。最も良い色 {{foregroundHex}} の {{backgroundHex}} に対するコントラスト比は {{ratio}}:1 で {{threshold}}:1 に達していますが、文字がその色で見えるかどうかは、その色が文字のどれだけを描くかによります。",
       "contrastMinimum_cantTell_textShadow": "このテキストは影で描画されています ({{blockerProperty}}={{blockerValue}})。最も良い色 {{foregroundHex}} の {{backgroundHex}} に対するコントラスト比は {{ratio}}:1 で {{threshold}}:1 に達していますが、文字がその色で見えるかどうかは、その色が文字のどれだけを描くかによります。",
+      "contrastMinimum_cantTell_onGradient": "このテキスト ({{foregroundHex}}) はグラデーションの上にあります。コントラスト比は {{lowBackgroundHex}} に対する {{lowRatio}}:1 から {{highBackgroundHex}} に対する {{highRatio}}:1 までの範囲で、{{threshold}}:1 が必要なため、達しているかどうかは文字の背後にどの部分があるかによります。",
       "contrastMinimum_hint_cantTell_pseudoElementColor": "ウィンドウの大きさを変えて {{pseudoElement}} がどの単語を描画するか確認し、そこでそれぞれの色が必要な比に達しているか確かめてください。達していない色があれば変更してください。",
       "contrastMinimum_hint_cantTell_outline": "拡大して、各文字の大部分を形作っている色を背景に対して測定してください。{{threshold}}:1 が必要です。",
+      "contrastMinimum_hint_cantTell_onGradient": "文字のすぐ背後にあるグラデーションの各部分に対してテキストの色を測定してください。どの部分でも {{threshold}}:1 が必要です。",
       "contrastEnhanced_title": "テキストが高度な色のコントラスト (AAA) を満たしていること",
       "contrastEnhanced_severity_meetsMinimum_when": "テキストは、そのサイズのテキストの最低コントラスト比（4.5:1、大きなテキストは 3:1）を満たしていますが、高度なコントラスト比には達していません。",
       "contrastEnhanced_severity_meetsMinimum_why": "ロービジョンの人を含むほとんどの人は、最低コントラストのテキストを読めます。コントラストが高いほど読みやすくなるだけです。",
@@ -157283,6 +157541,77 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return color;
   }
 
+  // The colors a gradient of opaque stops goes through, sampled between each
+  // two, or null where one can't be read or they don't blend in sRGB.
+  const __gradientColorsCache = new Map();
+  function __gradientColors(layer) {
+    if (!__gradientColorsCache.has(layer))
+      __gradientColorsCache.set(layer, __readGradientColors(layer));
+    return __gradientColorsCache.get(layer);
+  }
+  function __readGradientColors(layer) {
+    const m = /^(?:repeating-)?(?:linear|radial|conic)-gradient\(([\s\S]*)\)$/i.exec(layer);
+    if (!m) return null;
+    const stops = [];
+    for (const arg of __splitTopLevel(m[1])) {
+      for (const tok of __splitTopLevelSpace(arg)) {
+        // Stops in the newer color functions blend in Oklab.
+        if (/^(?:in|currentcolor)$|^(?:oklab|oklch|lab|lch|color|color-mix)\(/i.test(tok))
+          return null;
+        const c = parseCssColorToRgba(tok);
+        if (c) {
+          if (c.a !== 1) return null;
+          stops.push(c);
+        } else if (!__gradientNonColor(tok)) return null;
+      }
+    }
+    if (stops.length < 2) return null;
+    const colors = [stops[0]];
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1];
+      const b = stops[i];
+      for (let k = 1; k <= 16; k++) {
+        const mix = (x, y) => x + ((y - x) * k) / 16;
+        colors.push({ r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: 1 });
+      }
+    }
+    return colors;
+  }
+
+  // The colors of a gradient nearest to and farthest from el's text in
+  // contrast, and the one that decides it: the nearest where every color
+  // reaches the same WCAG ratios, the farthest where none reaches AA. null
+  // where they disagree.
+  const __gradientVerdicts = new Map();
+  function __gradientVerdict(layer, el) {
+    const fg = computeEffectiveForeground(el);
+    if (!fg || !fg.rgba || fg.alpha !== 1 || fg.opacityProduct !== 1) return null;
+    const cs = textStyleOf(el);
+    if (!cs) return null;
+    const px = parsePx(cs.fontSize) * renderedTextScale(el, cs);
+    const large = isLargeText(px, normalizeFontWeight(cs.fontWeight));
+    const key = `${fg.rgba.r},${fg.rgba.g},${fg.rgba.b}${large ? 'L' : ''}|${layer}`;
+    if (__gradientVerdicts.has(key)) return __gradientVerdicts.get(key);
+    let out = null;
+    const colors = __gradientColors(layer);
+    if (colors) {
+      let near = null;
+      let far = null;
+      for (const color of colors) {
+        const ratio = contrastRatio(fg.rgba, color);
+        if (!near || ratio < near.ratio) near = { ratio, color };
+        if (!far || ratio > far.ratio) far = { ratio, color };
+      }
+      const aa = requiredRatio('AA', large);
+      const aaa = requiredRatio('AAA', large);
+      const fails = far.ratio < aa;
+      if (fails || near.ratio >= aaa || (near.ratio >= aa && far.ratio < aaa))
+        out = { color: (fails ? far : near).color, nearest: near.color, farthest: far.color };
+    }
+    __gradientVerdicts.set(key, out);
+    return out;
+  }
+
   // Each background-image layer of el, topmost first, as { kind, color,
   // full, size, pos, rep, origin }: kind 'none' (paints nothing), 'thin'
   // (an underline), 'solid' (one color, `full` when it covers the whole
@@ -157348,20 +157677,22 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
           if (color && color.a === 0) return { kind: 'none' };
           if ((h <= 2 && rep[1] === 'no-repeat') || (w <= 2 && rep[0] === 'no-repeat'))
             return { kind: 'thin', color };
-          if (!color) return { kind: 'image' };
+          if (!color && (blended || !/-gradient\(/i.test(layer))) return { kind: 'image' };
+          // A gradient of several colors is an image to every reader but
+          // measureTextOnGradient.
+          const paint = color ? { kind: 'solid', color } : { kind: 'image', gradient: layer };
           const tiles = (axis) => rep[axis] === 'repeat' || rep[axis] === 'round';
           // A fixed layer is placed against the viewport, so only one that
           // tiles both ways is known to cover the element.
           if (attachment === 'fixed')
-            return tiles(0) && tiles(1) ? { kind: 'solid', color, full: true } : { kind: 'image' };
+            return tiles(0) && tiles(1) ? { ...paint, full: true } : { kind: 'image' };
           const covers = (axis) =>
             tiles(axis) || (whole(size[axis]) && (/%$/.test(pos[axis]) || px(pos[axis]) === 0));
           // `space` spreads whole tiles across the area with gaps between,
           // so a tile smaller than the area leaves stripes it can't place.
           if (rep.some((r, axis) => r === 'space' && !whole(size[axis]))) return { kind: 'image' };
           return {
-            kind: 'solid',
-            color,
+            ...paint,
             full: covers(0) && covers(1),
             size,
             pos,
@@ -157504,19 +157835,29 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
   // topmost first, as { colors }, or { blocked: true } when a layer paints
   // an image, a gradient, or a color under part of it. null when el has no
   // image layer.
+  // While measureTextOnGradient runs, the gradients it has decided; else null,
+  // and a gradient blocks as an image does.
+  let __gradientPass = null;
   function __bgLayersUnder(el, cs, textEl) {
     const kinds = __bgLayerKinds(el, cs);
     if (!kinds) return null;
     const colors = [];
     for (const k of kinds) {
       if (k.kind === 'none' || k.kind === 'thin') continue;
-      if (k.kind === 'image') return { blocked: true };
+      if (k.kind === 'image' && !(__gradientPass && k.gradient)) return { blocked: true };
       const cover = k.full ? 'all' : __layerCoverOfText(el, cs, k, textEl);
       if (cover === 'none') continue;
       if (cover !== 'all') return { blocked: true };
-      colors.push(k.color);
+      let color = k.color;
+      if (k.kind === 'image') {
+        const verdict = __gradientVerdict(k.gradient, textEl);
+        if (!verdict) return { blocked: true };
+        __gradientPass.push(verdict);
+        color = verdict.color;
+      }
+      colors.push(color);
       // What lies under an opaque layer is hidden by it.
-      if (k.color.a >= 1) break;
+      if (color.a >= 1) break;
     }
     return { colors };
   }
@@ -157832,6 +158173,23 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return out;
   }
 
+  // Whether an image or a gradient lies behind el's text, in front of any
+  // opaque background color: computeEffectiveBackground looks past it.
+  function __overUnmeasuredLayer(el) {
+    const ordered = __paintBackdropOf(el);
+    if (ordered && ordered.rgba) return false;
+    if (ordered && ordered.blocked) return true;
+    for (let cur = el; cur && dom.nodeType(cur) === 1; cur = composedParent(cur)) {
+      const cs = __contrastComputedStyle(cur);
+      const under = __hasBackgroundImageOrGradientEl(cur, cs) ? __bgLayersUnder(cur, cs, el) : null;
+      if (under && under.blocked) return true;
+      if (under && under.colors && under.colors.some((c) => c.a >= 1)) return false;
+      const bg = parseCssColorToRgba(cs && cs.backgroundColor);
+      if (bg && bg.a >= 1) return false;
+    }
+    return false;
+  }
+
   // Text drawn by a stroke or a shadow, measured by the best of the colors
   // it is drawn in against a flat background, its fill among them when the
   // fill is seen: { ratio, drawn, background, isLargeText, drawnBy, bg }, or
@@ -157845,6 +158203,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     try {
       const cs = __contrastComputedStyle(el);
       if (!cs || !__drawsOutlineEl(el, cs)) return null;
+      if (__overUnmeasuredLayer(el)) return null;
       const bg = computeEffectiveBackground(el, bgOpts || {});
       if (!bg || bg.ok === false || !bg.rgba || bg.alpha !== 1) return null;
       const fg = computeEffectiveForeground(el);
@@ -158748,7 +159107,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
 
     // Cache key must include any input that can affect computed background.
     // Note: we only cache when collectStack is false.
-    return `${mode}|${rootCanvasFallback}|${named}|${scheme}`;
+    return `${mode}|${rootCanvasFallback}|${named}|${scheme}${__gradientPass ? '|gradient' : ''}`;
   }
 
   // The canvas the browser paints behind the root: the Canvas system color
@@ -161281,6 +161640,56 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     return out;
   }
 
+  // The background of el's own text where all that stops its contrast being
+  // measured is a gradient, every color of which gives the same answer at
+  // WCAG's ratios: as computeEffectiveBackground gives it, with the color
+  // that decides, and `gradient`, the colors nearest to and farthest from
+  // the text in contrast. null otherwise.
+  const __onGradientCache = new WeakMap();
+  function measureTextOnGradient(el, bgOpts) {
+    if (!el) return null;
+    if (__onGradientCache.has(el)) return __onGradientCache.get(el);
+    let out = null;
+    const blocker = getComputabilityBlocker(el);
+    if (
+      blocker &&
+      blocker.ok === false &&
+      blocker.reasonCode === 'BACKGROUND_IMAGE_OR_GRADIENT' &&
+      blocker.blockerProperty === 'background-image' &&
+      blocker.backgroundFillType === 'gradient' &&
+      computeOpacityProduct(el) === 1
+    ) {
+      const backdrop = __paintBackdropCache.get(el);
+      __paintBackdropCache.delete(el);
+      __gradientPass = [];
+      try {
+        const rest = __computabilityBlockerOf(el, false);
+        const bg = rest && rest.ok === true ? computeEffectiveBackground(el, bgOpts || {}) : null;
+        // Paint blended over the gradient leaves another color than the
+        // one decided on.
+        const hit =
+          bg && bg.ok && bg.rgba && bg.alpha === 1
+            ? __gradientPass.find(
+                (v) =>
+                  Math.abs(v.color.r - bg.rgba.r) < 0.01 &&
+                  Math.abs(v.color.g - bg.rgba.g) < 0.01 &&
+                  Math.abs(v.color.b - bg.rgba.b) < 0.01
+              )
+            : null;
+        if (hit) out = { ...bg, gradient: { nearest: hit.nearest, farthest: hit.farthest } };
+      } catch {
+        out = null;
+      } finally {
+        __gradientPass = null;
+        __computabilityBlockerCache.set(el, blocker);
+        if (backdrop === undefined) __paintBackdropCache.delete(el);
+        else __paintBackdropCache.set(el, backdrop);
+      }
+    }
+    __onGradientCache.set(el, out);
+    return out;
+  }
+
   // The colors of the ::first-line or ::first-letter style that differs
   // from el's own, for measurePseudoElementText: null when both differ (the
   // first letter is then drawn in one or the other, by rules this does not
@@ -163207,7 +163616,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
       let measured = null;
       try {
         const bg = computeEffectiveBackground(el, {});
-        measured = bg && bg.ok && bg.rgba ? bg.rgba : null;
+        measured = !__gradientPass && bg && bg.ok && bg.rgba ? bg.rgba : null;
       } catch {}
       const sameAsMeasured = (value) => {
         const c = measured && parseCssColorToRgba(value);
@@ -164446,6 +164855,7 @@ const createContrastHelpers = (function createContrastHelpers(opts, shared) {
     textFillColor,
     computeEffectiveBackground,
     getComputabilityBlocker,
+    measureTextOnGradient,
     getOutlineColors,
     measureOutlineOnlyText,
     measurePseudoElementText,

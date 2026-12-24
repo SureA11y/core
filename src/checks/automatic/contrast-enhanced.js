@@ -87,6 +87,10 @@
  *     `bold` (700 or more) or `normal`, and whether it counts as bold.
  *   - `typography.isLargeText` (a FAIL): whether the text counts as large,
  *     which sets the threshold.
+ *   - `backgroundFillType` (a FAIL on a gradient every
+ *     color of which falls short): `gradient`.
+ *     `metrics.ratio` and `colors.backgroundHex` are then those of its color
+ *     with the best contrast.
  *   - The ratio, threshold and typography fields above are a stable
  *     contract, unlike the rest of `data.details`.
  *   - `assumptionsApplied`, `assumedRootCanvasColor` (a FAIL): `null` unless
@@ -1131,6 +1135,7 @@ function runInPage(ctx) {
       analysis = {
         computable: true,
         ratio,
+        onGradient: !!bg.gradient,
         bgAssumptionsApplied,
         bgAssumedRootCanvasColor,
         ratioStr: helpers.contrast.round2(ratio),
@@ -1219,6 +1224,17 @@ function runInPage(ctx) {
           let blocker = __elBlockerCache ? __elBlockerCache.get(el) : null;
           if (!blocker) {
             blocker = helpers.contrast.getComputabilityBlocker(el);
+            const onGradient =
+              blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
+                ? helpers.contrast.measureTextOnGradient(el, {
+                    contrast: { mode, rootCanvasFallback },
+                    collectStack: false
+                  })
+                : null;
+            if (onGradient) {
+              blocker = null;
+              __elBgCache.set(el, onGradient);
+            }
             blocker = blocker || {
               ok: true,
               reasonCode: null,
@@ -1422,6 +1438,7 @@ function runInPage(ctx) {
               ? { pseudoElementColor: analysis.pseudoElementColor }
               : {}),
             ...(analysis.selectField ? { selectField: analysis.selectField } : {}),
+            ...(analysis.onGradient ? { backgroundFillType: 'gradient' } : {}),
             ...(fade ? { fade: fade.detail } : {}),
             ...(backgroundFrom ? { backgroundFrom } : {}),
             ...(pseudo ? { generatedBy: pseudo } : {}),

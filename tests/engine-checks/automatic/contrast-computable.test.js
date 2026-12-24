@@ -189,7 +189,7 @@ test(`${RULE_ID}: text matching the page color over an ancestor gradient => cant
 <html style="background-color: rgb(255, 255, 255)">
 <head></head>
 <body style="background-color: rgb(255, 255, 255)">
-  <div style="background: linear-gradient(rgb(0, 0, 0), rgb(51, 51, 51))">
+  <div style="background: linear-gradient(rgb(0, 0, 0), rgb(204, 204, 204))">
     <p id="white_on_gradient" style="color: rgb(255, 255, 255)">Hello</p>
   </div>
 </body></html>`;

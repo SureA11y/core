@@ -392,6 +392,7 @@ const PROCEDURES = {
         tools: ['devtools'],
         variants: {
           'contrast-minimum': [
+            'BACKGROUND_IMAGE_OR_GRADIENT',
             'CONTRAST_SWITCH_OFFERED',
             'ENGINE_EXCEPTION',
             'LOGO_TEXT_BELOW_THRESHOLD',

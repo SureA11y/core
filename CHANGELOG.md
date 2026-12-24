@@ -15,6 +15,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
+- **The contrast rules measure text on a simple gradient** where every color of it gives the same answer: it passes where all reach the ratio and fails where none does (`backgroundFillType: 'gradient'`, reported against the color with the best contrast). `contrast-computable` no longer asks about such text. Text that was a question can now fail; a gradient on both sides of a ratio is still asked about.
 - **The contrast rules list up to 500 elements each, not 50** (`contrast-minimum`, `contrast-enhanced`, `contrast-computable`): the rest are still counted in `data.details`. Outcomes don't change, but a page with more than 50 lists more, so its result is larger and a saved baseline sees the added ones as new. `output.maxOccurrencesPerRule: 50` keeps at most 50, and applies to every rule.
 - **Best practices are optional**: a scan that selects no rules no longer runs them. Ask for them with `runOnly: { bestPractices: true }`, beside `wcag` or a profile, by the `best-practice` tag, or by a rule's id. `runOnly: { tags: ['a11ycore'] }` runs every rule, as no selection did.
 - **Eighteen best-practice rules fail on what the page states**, where they asked: `accesskeys`, `aria-text`, `empty-table-header` (a name only from ARIA), `heading-order`, `label-for-valid`, `landmark-banner-is-top-level`, `landmark-contentinfo-is-top-level`, `landmark-main-is-top-level`, `landmark-no-duplicate-banner`, `landmark-no-duplicate-contentinfo`, `landmark-no-duplicate-main`, `landmark-one-main`, `landmark-role-name-present`, `meta-viewport-large`, `page-has-heading-one`, `region` (an iframe is still asked about), `scope-attr-valid` and `table-duplicate-name`. None maps to a WCAG criterion, so no WCAG result changes. Reason codes are the same.
@@ -27,6 +28,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- **Text drawn by a shadow or an outline is no longer measured against what lies under a gradient or an image**: white text with a pale shadow on a dark gradient failed as white on the white page beneath. `contrast-computable` asks about it.
 - **The contrast rules no longer measure fallback text that is never drawn**: text inside a `<video>`, `<audio>`, `<canvas>`, `<progress>` or `<meter>`, and in a browser that of an `<object>` that shows its data. A `<video>` saying "Your browser does not support the video tag" could fail.
 - **Contrast is measured on a page with no background when a style sheet can't be read**: one of another origin made every text on the page's canvas `BACKGROUND_NOT_OPAQUE_AT_ROOT`, so a failure there was asked about rather than reported.
 - **`link-in-text-block` counts a border or an outline as it does an underline**: one under 3:1 from the background was ignored, and the link failed as told apart by color alone. WCAG 1.4.1 sets no contrast for such a line. One in the background's own color is still no cue, and a background highlight, with any line in its own color, still needs 3:1.
