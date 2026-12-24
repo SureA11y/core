@@ -3359,7 +3359,8 @@ function createContrastHelpers(opts, shared) {
   // Each background-image layer of el, topmost first, as { kind, color,
   // full, size, pos, rep, origin }: kind 'none' (paints nothing), 'thin'
   // (an underline), 'solid' (one color, `full` when it covers the whole
-  // background) or 'image'. null when el has no image layer.
+  // background) or 'image', with its size and place where they can tell it
+  // lies beside the text. null when el has no image layer.
   const __bgLayerKindsCache = new WeakMap();
   function __bgLayerKinds(el, cs) {
     if (el && __bgLayerKindsCache.has(el)) return __bgLayerKindsCache.get(el);
@@ -3421,7 +3422,11 @@ function createContrastHelpers(opts, shared) {
           if (color && color.a === 0) return { kind: 'none' };
           if ((h <= 2 && rep[1] === 'no-repeat') || (w <= 2 && rep[0] === 'no-repeat'))
             return { kind: 'thin', color };
-          if (!color && (blended || !/-gradient\(/i.test(layer))) return { kind: 'image' };
+          if (!color && (blended || !/-gradient\(/i.test(layer))) {
+            return attachment === 'fixed' || rep.includes('space')
+              ? { kind: 'image' }
+              : { kind: 'image', size, pos, rep, origin, attachment };
+          }
           // A gradient of several colors is an image to every reader but
           // measureTextOnGradient.
           const paint = color ? { kind: 'solid', color } : { kind: 'image', gradient: layer };
@@ -3506,13 +3511,25 @@ function createContrastHelpers(opts, shared) {
     return out;
   }
 
-  // Where a solid layer of el's background that covers part of it lies
-  // against textEl's line boxes: 'none', 'all', or null when it meets part
-  // of them or that can't be worked out (no layout, an inline box, a size or
+  // Where a layer of el's background that covers part of it lies against
+  // textEl's line boxes: 'none', 'all', or null when it meets part of them
+  // or that can't be worked out (no layout, an inline box, a size or
   // position it can't resolve, a scaled or rotated box, a layer that scrolls
-  // with a scroll container's content).
+  // with a scroll container's content). An image is placed in an inline box
+  // too, on one line, but not in a scroll container, whose text moves over
+  // it, nor on the canvas; its size known on one axis only, it is taken to
+  // fill the other.
   function __layerCoverOfText(el, cs, k, textEl) {
-    if (String(cs.display || '') === 'inline') return null;
+    const image = k.kind === 'image' && !k.gradient;
+    if (image) {
+      if (/^(html|body)$/.test(__lname(el))) return null;
+      if (/auto|scroll/.test(`${cs.overflowX} ${cs.overflowY}`)) return null;
+      try {
+        if (dom.getClientRects(el).length !== 1) return null;
+      } catch {
+        return null;
+      }
+    } else if (String(cs.display || '') === 'inline') return null;
     if (__scaledOrRotated(el)) return null;
     const scrolls = (v) => !!v && v !== 'visible' && v !== 'clip';
     if (k.attachment === 'local' && (scrolls(cs.overflowX) || scrolls(cs.overflowY))) return null;
@@ -3525,6 +3542,14 @@ function createContrastHelpers(opts, shared) {
       return null;
     }
     if (!box || !(box.width > 0) || !(box.height > 0)) return null;
+    // Text moved out of the box leaves the image to stand for it
+    // (text-indent: -9999px).
+    const inBox = (r) => {
+      const x = (r.left + r.right) / 2;
+      const y = (r.top + r.bottom) / 2;
+      return x > box.left && x < box.right && y > box.top && y < box.bottom;
+    };
+    if (image && !rects.every(inBox)) return null;
     const side = (prop) => {
       const v = parsePx(cs[prop]);
       return Number.isFinite(v) ? v : 0;
@@ -3556,6 +3581,8 @@ function createContrastHelpers(opts, shared) {
     };
     const span = (axis, from, to) => {
       const area = to - from;
+      if (image && (k.rep[axis] !== 'no-repeat' || /^(auto|cover|contain)$/.test(k.size[axis])))
+        return [-1e9, 1e9];
       if (k.rep[axis] === 'repeat' || k.rep[axis] === 'round') return [from, to];
       const sz = /^(auto|cover|contain)$/.test(k.size[axis]) ? area : resolve(k.size[axis], area);
       // A percentage of the position is of the room the layer leaves.
@@ -3575,6 +3602,11 @@ function createContrastHelpers(opts, shared) {
     return null;
   }
 
+  // Whether an image layer lies wholly beside textEl's text, as an icon in
+  // a link's padding does.
+  const __imageBesideText = (el, cs, k, textEl) =>
+    !!k.size && !k.gradient && __layerCoverOfText(el, cs, k, textEl) === 'none';
+
   // The solid colors el's background images paint under textEl's text,
   // topmost first, as { colors }, or { blocked: true } when a layer paints
   // an image, a gradient, or a color under part of it. null when el has no
@@ -3588,7 +3620,10 @@ function createContrastHelpers(opts, shared) {
     const colors = [];
     for (const k of kinds) {
       if (k.kind === 'none' || k.kind === 'thin') continue;
-      if (k.kind === 'image' && !(__gradientPass && k.gradient)) return { blocked: true };
+      if (k.kind === 'image' && !(__gradientPass && k.gradient)) {
+        if (__imageBesideText(el, cs, k, textEl)) continue;
+        return { blocked: true };
+      }
       const cover = k.full ? 'all' : __layerCoverOfText(el, cs, k, textEl);
       if (cover === 'none') continue;
       if (cover !== 'all') return { blocked: true };
