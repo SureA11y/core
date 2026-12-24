@@ -49,8 +49,51 @@ const P = (style, text = 'Some text here') =>
   `<p id="t" style="margin:0; padding:10px; font-size:16px; line-height:20px; ${style}">${text}</p>`;
 const LONG = 'Line one of text that wraps onto line two '.repeat(6);
 
+const ICON =
+  "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22/%3E')";
+const LINK = (style, text = 'External link') =>
+  `<p style="margin:0; font-size:16px"><a id="t" href="#" style="color:#000; padding-right:20px; background-image:${ICON}; background-repeat:no-repeat; background-position:100% 50%; background-size:12px; ${style}">${text}</a></p>`;
+
 // [description, markup, expected background ('#rrggbb') or blocker reason]
 const CASES = [
+  ["an icon in a link's end padding is beside its text", LINK(''), '#ffffff'],
+  [
+    'an icon in the start padding',
+    LINK('padding:0 0 0 20px; background-position:0 50%'),
+    '#ffffff'
+  ],
+  [
+    "an icon in a block's padding",
+    P(`color:#000; background:#eee ${ICON} no-repeat right 10px center / 16px; padding-right:40px`),
+    '#eeeeee'
+  ],
+  ['an icon under the text', LINK('padding:0'), 'BACKGROUND_IMAGE_OR_GRADIENT'],
+  ['an icon of unknown size', LINK('background-size:auto'), 'BACKGROUND_IMAGE_OR_GRADIENT'],
+  ['an image that repeats', LINK('background-repeat:repeat'), 'BACKGROUND_IMAGE_OR_GRADIENT'],
+  [
+    'an image placed against the window',
+    LINK('background-attachment:fixed'),
+    'BACKGROUND_IMAGE_OR_GRADIENT'
+  ],
+  [
+    'an icon on a link that wraps',
+    `<div style="width:120px">${LINK('', LONG)}</div>`,
+    'BACKGROUND_IMAGE_OR_GRADIENT'
+  ],
+  [
+    'an icon that stands for text moved out of its box',
+    LINK(
+      'display:block; width:20px; height:20px; padding:0; overflow:hidden; white-space:nowrap; text-indent:-200px; margin-left:300px'
+    ),
+    'BACKGROUND_IMAGE_OR_GRADIENT'
+  ],
+  [
+    'an icon on a box that scrolls',
+    P(
+      `color:#000; background:#eee ${ICON} no-repeat right 10px center / 16px; padding-right:40px; overflow:auto`
+    ),
+    'BACKGROUND_IMAGE_OR_GRADIENT'
+  ],
   [
     'a solid gradient over the whole background is its color',
     P('color:#fff; background:linear-gradient(#000, #000)'),

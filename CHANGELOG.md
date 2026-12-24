@@ -11,6 +11,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Changed
 
 - **`table-th-has-data-cells` fails a header its own cells leave out.** When every cell in a header's column or row names other headers of the table in its `headers` attribute, the header describes nothing (WCAG failure F90). This was a question; a baseline from 1.21 reports it as new.
+- **An icon beside the text no longer stops its contrast from being measured.** The contrast rules asked about any text whose box, or one around it, has a background image. They now measure it when the image's size and place show that it lies wholly beside the text, as the arrow after an external link does. In a browser only. Text that was asked about may now pass or fail.
 - **Text in a sticky sidebar is measured.** The contrast rules asked about any text in a sticky box with no background. They now measure it when nothing else on the page can pass under the box, such as a table of contents in its own column.
 - **`css-hidden-focus` looks at the element while it has focus.** In a browser, it no longer asks about a skip link that comes into view on focus when the CSS that shows it can't be read, as with a style sheet from another domain.
 - **Faster scans on pages with a lot of CSS**, with the same findings. `css-focus-indicator-suppressed` and `css-hidden-focus` no longer read the properties of style rules that can't affect them. In Chromium, whole scans of three CSS-heavy pages took 15 to 21% less time.
