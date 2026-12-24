@@ -1588,6 +1588,8 @@
   "linkInTextBlock_hint_cantTell": "リンクに下線、font-weight や font-style の違い、または色以外の手がかりがあるかを目視で確認してください。それらがない場合は、周囲のテキストとのコントラストが 3:1 以上で、ホバー時とフォーカス時に色以外の手がかりがあることを確認してください。DOM エミュレーターではなく実際のブラウザーでエンジンを実行すると、ほとんどのケースを自動的に解決できます。",
   "linkInTextBlock_summary_cantTell_contrastOnly": "文中のこのリンクは、周囲のテキストと色だけで区別されています (コントラスト {{ratio}}:1)。これで十分なのは、ホバー時とフォーカス時にも下線などの色以外の手がかりが表示される場合に限られます。",
   "linkInTextBlock_hint_cantTell_contrastOnly": "リンクにマウスを重ね、キーボードフォーカスを移して、それぞれの状態で色以外の手がかり (下線、枠線、太さの変化) が加わるか確認してください。加わらない場合は、通常の状態でリンクに下線を付けてください。",
+  "linkInTextBlock_summary_cantTell_slightlyHeavier": "文中のこのリンクを周囲のテキストと区別しているのは、3:1 未満の色の差のほかには、わずかに太いフォント ({{textWeight}} に対して {{linkWeight}}) だけです。",
+  "linkInTextBlock_hint_cantTell_slightlyHeavier": "リンクが周囲のテキストより太く見えるか、目で確認してください。見えなければ、下線を付けるか、700 など明らかに太いフォントにしてください。",
   "linkInTextBlock_lean_why_sameColor": "リンクは周囲のテキストと同じ色で描画され、下線などの印もないため、何によっても区別されません。",
   "linkInTextBlock_lean_caution_effect": "色の測定を妨げた効果はリンクにもテキストにも同じようにかかっていますが、それらがどう描画されるかはモデル化していません。",
   "linkInTextBlock_lean_why_ownBackground": "リンクには周囲とは異なる不透明な独自の背景色があり、テキストの色に頼らずにリンクを示しています。",

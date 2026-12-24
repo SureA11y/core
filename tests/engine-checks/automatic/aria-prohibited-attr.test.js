@@ -41,7 +41,7 @@ test(`${RULE_ID}: pass when a naming-prohibited role has no naming attribute`, (
 });
 
 test(`${RULE_ID}: fail when aria-label is present on a naming-prohibited role`, () => {
-  const html = `<!doctype html><html><body><div id="a" role="generic" aria-label="Something"></div></body></html>`;
+  const html = `<!doctype html><html><body><div id="a" tabindex="0" role="generic" aria-label="Something"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
   assert.ok(hasOccurrenceForId(rule, 'a'));
@@ -51,7 +51,7 @@ test(`${RULE_ID}: fail when aria-label is present on a naming-prohibited role`, 
 });
 
 test(`${RULE_ID}: fail when aria-labelledby is present on a naming-prohibited role`, () => {
-  const html = `<!doctype html><html><body><span id="lbl">Label</span><strong id="a" role="strong" aria-labelledby="lbl"></strong></body></html>`;
+  const html = `<!doctype html><html><body><span id="lbl">Label</span><strong id="a" tabindex="0" role="strong" aria-labelledby="lbl"></strong></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
   assert.ok(hasOccurrenceForId(rule, 'a'));
@@ -59,28 +59,28 @@ test(`${RULE_ID}: fail when aria-labelledby is present on a naming-prohibited ro
 });
 
 test(`${RULE_ID}: fail when aria-label is present on role="mark"`, () => {
-  const html = `<!doctype html><html><body><div id="a" role="mark" aria-label="Highlighted"></div></body></html>`;
+  const html = `<!doctype html><html><body><div id="a" tabindex="0" role="mark" aria-label="Highlighted"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
   assert.equal(rule.occurrences[0].data.details.role, 'mark');
 });
 
 test(`${RULE_ID}: fail when aria-label is present on role="presentation"`, () => {
-  const html = `<!doctype html><html><body><div id="a" role="presentation" aria-label="Something"></div></body></html>`;
+  const html = `<!doctype html><html><body><div id="a" onclick="openMenu()" role="presentation" aria-label="Something"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
   assert.equal(rule.occurrences[0].data.details.role, 'presentation');
 });
 
 test(`${RULE_ID}: fail when aria-labelledby is present on role="none" ("none" is "presentation"'s ARIA 1.2 alias)`, () => {
-  const html = `<!doctype html><html><body><span id="lbl">Label</span><div id="a" role="none" aria-labelledby="lbl"></div></body></html>`;
+  const html = `<!doctype html><html><body><span id="lbl">Label</span><div id="a" onclick="openMenu()" role="none" aria-labelledby="lbl"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
   assert.equal(rule.occurrences[0].data.details.role, 'none');
 });
 
 test(`${RULE_ID}: reports one occurrence per prohibited naming attribute on the same element`, () => {
-  const html = `<!doctype html><html><body><span id="lbl">Label</span><div id="a" role="paragraph" aria-label="Something" aria-labelledby="lbl"></div></body></html>`;
+  const html = `<!doctype html><html><body><span id="lbl">Label</span><div id="a" tabindex="0" role="paragraph" aria-label="Something" aria-labelledby="lbl"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
   const attrs = rule.occurrences.map((o) => o.data.details.attr).sort();
@@ -225,7 +225,7 @@ test(`${RULE_ID}: notApplicable when the SAME roleless element instead has a pla
 });
 
 test(`${RULE_ID}: i18n default is English`, () => {
-  const html = `<!doctype html><html><body><div id="a" role="generic" aria-label="Something"></div></body></html>`;
+  const html = `<!doctype html><html><body><div id="a" tabindex="0" role="generic" aria-label="Something"></div></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1 });
   assert.strictEqual(
@@ -262,9 +262,9 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-prohibited-attr-all-scen
   const fixtureHtml = fs.readFileSync(fixturePath, 'utf8');
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
 
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 11, maxOccurrences: 11 });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 12, maxOccurrences: 12 });
 
-  const expectedFailIds = [
+  const expectedIds = [
     'apa_case_03',
     'apa_case_04',
     'apa_case_05',
@@ -274,7 +274,8 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-prohibited-attr-all-scen
     'apa_case_10',
     'apa_case_11',
     'apa_case_16',
-    'apa_case_17'
+    'apa_case_17',
+    'apa_case_18'
   ];
   const expectedNoOccIds = [
     'apa_case_01',
@@ -285,12 +286,17 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-prohibited-attr-all-scen
     'apa_case_14'
   ];
 
-  for (const id of expectedFailIds) {
+  for (const id of expectedIds) {
     assert.ok(hasOccurrenceForId(rule, id), `Expected occurrence for id="${id}"`);
   }
   for (const id of expectedNoOccIds) {
     assert.ok(!hasOccurrenceForId(rule, id), `Did not expect occurrence for id="${id}"`);
   }
+  const failed = rule.occurrences.filter((o) => o.occurrenceOutcome === 'fail');
+  assert.deepEqual(
+    failed.map((o) => o.html.match(/id="(\w+)"/)[1]),
+    ['apa_case_18']
+  );
 });
 
 test(`${RULE_ID}: a role description on an element with no role, or the generic role, is asked about whatever its content (WAI-ARIA 1.3; ACT kb1m8s)`, () => {
@@ -306,10 +312,10 @@ test(`${RULE_ID}: a role description on an element with no role, or the generic 
 test(`${RULE_ID}: aria-braillelabel is prohibited where a name is (WAI-ARIA 1.3; ACT kb1m8s)`, () => {
   const html = `<!doctype html><html><body>
     <span role="code" aria-braillelabel="x">x</span>
-    <span role="code" aria-braillelabel="y"></span>
+    <span role="code" tabindex="0" aria-braillelabel="y"></span>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  // Asked about where the element's text names it, failed where nothing does.
+  // Asked about where the element's text names it, failed on a control nothing names.
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
   assert.deepEqual(rule.occurrences.map((o) => o.occurrenceOutcome).sort(), ['cantTell', 'fail']);
 });
@@ -356,11 +362,11 @@ test(`${RULE_ID}: no lean when the label's words are all in the text, in another
 
 // A prohibited label on an element whose own text already names it loses
 // nothing WCAG requires for certain: the explicit-role path is graded as the
-// path for elements with no role is. With no other name it still fails.
-test(`${RULE_ID}: a prohibited label is asked about where the element's text names it, and fails where nothing does`, () => {
+// path for elements with no role is.
+test(`${RULE_ID}: a prohibited label is asked about where the element's text names it, and fails on a control nothing names`, () => {
   const html = `<!doctype html><html lang="en"><head><title>t</title></head><body>
     <p role="paragraph" id="a" aria-label="Intro">Welcome to the shop</p>
-    <span role="presentation" id="b" aria-label="Rating 4 of 5"></span>
+    <span role="presentation" onclick="rate()" id="b" aria-label="Rating 4 of 5"></span>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 2, maxOccurrences: 2 });
@@ -439,7 +445,7 @@ test(`${RULE_ID}: a text-level tag is judged by its implicit role, which the mes
   for (const [id, [tag, role]] of Object.entries(expected)) {
     const o = byId(id);
     assert.ok(o, id);
-    assert.strictEqual(o.data.details.reasonCode, 'ARIA_ATTR_PROHIBITED');
+    assert.strictEqual(o.data.details.reasonCode, 'ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN');
     assert.strictEqual(o.data.details.role, role);
     assert.strictEqual(o.i18n.summaryKey, 'ariaProhibitedAttr_summary_fail_implicitRole');
     assert.strictEqual(
@@ -536,6 +542,27 @@ test(`${RULE_ID}: an empty labelled element that draws an image leans fail`, () 
   assert.deepEqual(roleless(`<span aria-label="Stack of images">${svg}</span>`), lean);
   assert.deepEqual(
     roleless('<span style="background-image: url(star.png)" aria-label="Star"></span>'),
+    lean
+  );
+});
+
+test(`${RULE_ID}: an empty labelled element whose role can't be named fails only where something shows it is a control`, () => {
+  const fail = ['fail', 'ARIA_ATTR_PROHIBITED', undefined];
+  const ask = ['cantTell', 'ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN', undefined];
+  const lean = ['cantTell', 'ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN', 'fail'];
+  for (const role of ['presentation', 'none', 'generic', 'paragraph']) {
+    assert.deepEqual(roleless(`<div role="${role}" aria-label="Open"></div>`), ask, role);
+    assert.deepEqual(
+      roleless(`<div role="${role}" onclick="openMenu()" aria-label="Open"></div>`),
+      fail,
+      role
+    );
+  }
+  assert.deepEqual(roleless('<button role="generic" aria-label="Open"></button>'), fail);
+  assert.deepEqual(roleless('<p aria-label="Intro"></p>'), ask);
+  assert.deepEqual(roleless('<p tabindex="0" aria-label="Intro"></p>'), fail);
+  assert.deepEqual(
+    roleless('<div role="presentation" aria-label="Star"><svg aria-hidden="true"></svg></div>'),
     lean
   );
 });

@@ -13,10 +13,11 @@
  * @expectation
  *   At least one role token names a concrete, non-abstract ARIA role.
  *   Graded by what the element falls back to when none does:
- *   - FAIL on a roleless host (div, span, custom element) that takes focus,
- *     which is left exposed as generic: a control whose role is not
- *     programmatically determinable (SC 4.1.2, F59).
- *   - CANTTELL on a roleless host that takes no focus. The WAI-ARIA
+ *   - FAIL on a roleless host (div, span, custom element) that takes focus or
+ *     has a click handler that does something, which is left exposed as
+ *     generic: a control whose role is not programmatically determinable (SC
+ *     4.1.2, F59).
+ *   - CANTTELL on any other roleless host. The WAI-ARIA
  *     violation is certain, but whether losing the role the author meant
  *     fails a criterion depends on the page: `<div role="heding">` fails SC
  *     1.3.1 only if it is shown as a heading. ACT 674b10 maps the rule to
@@ -33,17 +34,16 @@
  *     assistive technology keeps using.
  * @reason-codes
  *   - `ARIA_ROLE_INVALID` (fail, cantTell): no token of the role attribute is a
- *     known ARIA role; it fails on a focusable element left with no role, and
- *     is asked about where the element keeps its native role or takes no
- *     focus.
+ *     known ARIA role; it fails on an element left with no role that takes
+ *     focus or acts on a click, and is asked about otherwise.
  *     Where it keeps its native role, it leans pass when the value is a near misspelling of
  *     the native role and fail when it is one of another role.
  *     Basis: WAI-ARIA 1.2 role attribute; ACT 674b10; F59; WCAG 1.3.1; WCAG
  *     4.1.2.
  *   - `ARIA_ROLE_ABSTRACT` (fail, cantTell): the role attribute names only
- *     abstract roles, which authors must not use; it fails on a focusable
- *     element left with no role, and is asked about where the element keeps
- *     its native role or takes no focus.
+ *     abstract roles, which authors must not use; it fails on an element left
+ *     with no role that takes focus or acts on a click, and is asked about
+ *     otherwise.
  *     Where it keeps its native role, it leans pass when the native role is a kind of the
  *     abstract role named, and fail when it is not.
  *     Basis: WAI-ARIA 1.2 abstract roles (MUST); ACT 674b10; F59; WCAG
@@ -270,6 +270,16 @@ function runInPage(ctx) {
     };
   }
 
+  // Whether el has a click handler that does something, inline or seen by the
+  // listener hook.
+  let clickListeners = null;
+  function actsOnClick(el) {
+    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
+    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
+    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
+    return clickListeners.has(el);
+  }
+
   for (const el of nodes) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
 
@@ -373,10 +383,9 @@ function runInPage(ctx) {
       continue;
     }
 
-    // A roleless host that takes focus is operated as a control, and is left
-    // exposed with no role at all: a control whose role is not
-    // programmatically determinable (SC 4.1.2, F59). One that takes no focus
-    // may be a heading, a list or plain text the author meant to mark up: the
+    // A roleless host that takes focus or acts on a click is operated as a
+    // control, and is left exposed with no role at all: a control whose role
+    // is not programmatically determinable (SC 4.1.2, F59). Any other may be a heading, a list or plain text the author meant to mark up: the
     // WAI-ARIA violation is certain, the WCAG effect is for a person.
     let focusable;
     try {
@@ -388,10 +397,12 @@ function runInPage(ctx) {
       focusable = false;
     }
 
-    (focusable ? failOccurrences : cantTellOccurrences).push(
+    const operable = focusable || actsOnClick(el);
+
+    (operable ? failOccurrences : cantTellOccurrences).push(
       helpers.reportOccurrence(el, {
-        occurrenceOutcome: focusable ? 'fail' : 'cantTell',
-        ...(focusable
+        occurrenceOutcome: operable ? 'fail' : 'cantTell',
+        ...(operable
           ? {}
           : {
               uncertainty: {

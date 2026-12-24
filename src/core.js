@@ -50681,6 +50681,8 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_hint_cantTell": "Prüfen Sie visuell, ob der Link eine Unterstreichung, einen Unterschied bei font-weight oder font-style oder ein anderes Merkmal außer der Farbe aufweist. Alternativ braucht er mindestens 3:1 Kontrast zum umgebenden Text sowie ein Merkmal außer der Farbe bei Hover und Fokus. Wenn Sie die Engine in einem echten Browser statt in einem DOM-Emulator ausführen, lassen sich die meisten Fälle automatisch klären.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "Dieser Link in einem Textblock unterscheidet sich vom umgebenden Text nur durch seine Farbe (Kontrast {{ratio}}:1). Das genügt nur, wenn Hover und Fokus auf dem Link auch ein Merkmal außer der Farbe zeigen, etwa eine Unterstreichung.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Fahren Sie mit der Maus über den Link und setzen Sie den Tastaturfokus darauf: Prüfen Sie, ob jeder Zustand ein Merkmal außer der Farbe hinzufügt (eine Unterstreichung, einen Rahmen, eine Änderung des Schriftgewichts). Andernfalls unterstreichen Sie den Link im Ruhezustand.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Neben seiner Farbe, mit weniger als 3:1 zum umgebenden Text, hebt nur ein etwas höheres Schriftgewicht ({{linkWeight}} gegenüber {{textWeight}}) diesen Link in einem Textblock ab.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Prüfen Sie mit bloßem Auge, ob der Link fetter wirkt als der Text um ihn herum. Andernfalls unterstreichen Sie ihn oder geben Sie ihm ein deutlich höheres Gewicht, etwa 700.",
       "linkInTextBlock_lean_why_sameColor": "Der Link ist in derselben Farbe wie der umgebende Text gezeichnet, ohne Unterstreichung oder eine andere Markierung, sodass ihn nichts abhebt.",
       "linkInTextBlock_lean_caution_effect": "Der Effekt, der das Messen der Farben verhindert hat, wirkt auf den Link und den Text gleich, aber wie er sie zeichnet, wird nicht nachgebildet.",
       "linkInTextBlock_lean_why_ownBackground": "Der Link hat eine eigene, deckende Hintergrundfarbe, anders als die um ihn herum; das hebt ihn hervor, ohne von seiner Textfarbe abzuhängen.",
@@ -52930,6 +52932,8 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_hint_cantTell": "Confirm by eye that the link carries an underline, a font-weight or font-style difference or another non-color mark, or at least 3:1 contrast against the surrounding text together with a non-color cue on hover and focus. Running the engine in a real browser rather than a DOM emulator resolves most cases automatically.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "This link in a block of text is distinguished from the surrounding text only by its color (contrast {{ratio}}:1). That is enough only if hovering and focusing it also show a non-color cue, such as an underline.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Hover over the link and move keyboard focus to it: confirm that each state adds a non-color cue (an underline, a border, a weight change). Otherwise underline the link at rest.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Besides its color, under 3:1 from the surrounding text, only a slightly heavier font weight ({{linkWeight}} against {{textWeight}}) sets this link in a block of text apart.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Check by eye that the link looks bolder than the text around it. Otherwise underline it, or give it a weight that is clearly bolder, such as 700.",
       "linkInTextBlock_lean_why_sameColor": "The link is drawn in the same color as the text around it, with no underline or other mark, so nothing sets it apart.",
       "linkInTextBlock_lean_caution_effect": "The effect that kept the colors from being measured applies to the link and the text alike, but how it draws them is not modeled.",
       "linkInTextBlock_lean_why_ownBackground": "The link has an opaque background color of its own, unlike the one around it, which marks it without relying on its text color.",
@@ -55179,6 +55183,8 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_hint_cantTell": "Comprobar visualmente que el enlace tiene un subrayado, una diferencia de font-weight o font-style u otra señal distinta del color. Si no la tiene, debe tener un contraste de al menos 3:1 respecto al texto que lo rodea y una señal distinta del color al pasar el cursor y al recibir el foco. Ejecutar el motor en un navegador real, en lugar de un emulador del DOM, permite resolver la mayoría de los casos automáticamente.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "Este enlace dentro de un bloque de texto solo se distingue del texto circundante por su color (contraste {{ratio}}:1). Eso solo basta si al pasar el cursor y al recibir el foco también muestra una señal distinta del color, como un subrayado.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Pasar el cursor sobre el enlace y mover el foco del teclado hasta él: comprobar que cada estado añade una señal distinta del color (un subrayado, un borde, un cambio de grosor). Si no, subrayar el enlace en reposo.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Además de su color, a menos de 3:1 del texto circundante, solo un grosor de fuente ligeramente mayor ({{linkWeight}} frente a {{textWeight}}) distingue este enlace dentro de un bloque de texto.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Comprobar a simple vista que el enlace se ve más grueso que el texto que lo rodea. Si no, subrayarlo o darle un grosor claramente mayor, como 700.",
       "linkInTextBlock_lean_why_sameColor": "El enlace se dibuja del mismo color que el texto que lo rodea, sin subrayado ni otra marca, así que nada lo distingue.",
       "linkInTextBlock_lean_caution_effect": "El efecto que impidió medir los colores se aplica por igual al enlace y al texto, pero no se modela cómo los dibuja.",
       "linkInTextBlock_lean_why_ownBackground": "El enlace tiene un color de fondo opaco propio, distinto del que lo rodea, que lo señala sin depender del color de su texto.",
@@ -57428,6 +57434,8 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_hint_cantTell": "Vérifiez visuellement que le lien présente un soulignement, une différence de font-weight ou de font-style, ou un autre indice que la couleur. À défaut, il doit présenter un contraste d’au moins 3:1 avec le texte environnant, ainsi qu’un indice autre que la couleur au survol et au focus. Exécuter le moteur dans un navigateur réel plutôt que dans un émulateur du DOM permet de résoudre automatiquement la plupart des cas.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "Ce lien dans un bloc de texte se distingue du texte environnant uniquement par sa couleur (contraste {{ratio}}:1). Cela ne suffit que si le survol et le focus du lien affichent aussi un indice autre que la couleur, comme un soulignement.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Survolez le lien et déplacez le focus clavier dessus : vérifiez que chaque état ajoute un indice autre que la couleur (un soulignement, une bordure, un changement de graisse). Sinon, soulignez le lien au repos.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Outre sa couleur, à moins de 3:1 du texte environnant, seule une graisse légèrement plus forte ({{linkWeight}} contre {{textWeight}}) distingue ce lien dans un bloc de texte.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Vérifiez à l’œil que le lien paraît plus gras que le texte voisin. Sinon, soulignez-le ou donnez-lui une graisse nettement plus forte, comme 700.",
       "linkInTextBlock_lean_why_sameColor": "Le lien est affiché dans la même couleur que le texte qui l’entoure, sans soulignement ni autre marque : rien ne le distingue.",
       "linkInTextBlock_lean_caution_effect": "L’effet qui a empêché de mesurer les couleurs s’applique de la même façon au lien et au texte, mais la manière dont il les dessine n’est pas modélisée.",
       "linkInTextBlock_lean_why_ownBackground": "Le lien a sa propre couleur d’arrière-plan opaque, différente de celle qui l’entoure, ce qui le signale sans dépendre de la couleur de son texte.",
@@ -59677,6 +59685,8 @@ const RUNTIME_CATALOG = {
       "linkInTextBlock_hint_cantTell": "リンクに下線、font-weight や font-style の違い、または色以外の手がかりがあるかを目視で確認してください。それらがない場合は、周囲のテキストとのコントラストが 3:1 以上で、ホバー時とフォーカス時に色以外の手がかりがあることを確認してください。DOM エミュレーターではなく実際のブラウザーでエンジンを実行すると、ほとんどのケースを自動的に解決できます。",
       "linkInTextBlock_summary_cantTell_contrastOnly": "文中のこのリンクは、周囲のテキストと色だけで区別されています (コントラスト {{ratio}}:1)。これで十分なのは、ホバー時とフォーカス時にも下線などの色以外の手がかりが表示される場合に限られます。",
       "linkInTextBlock_hint_cantTell_contrastOnly": "リンクにマウスを重ね、キーボードフォーカスを移して、それぞれの状態で色以外の手がかり (下線、枠線、太さの変化) が加わるか確認してください。加わらない場合は、通常の状態でリンクに下線を付けてください。",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "文中のこのリンクを周囲のテキストと区別しているのは、3:1 未満の色の差のほかには、わずかに太いフォント ({{textWeight}} に対して {{linkWeight}}) だけです。",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "リンクが周囲のテキストより太く見えるか、目で確認してください。見えなければ、下線を付けるか、700 など明らかに太いフォントにしてください。",
       "linkInTextBlock_lean_why_sameColor": "リンクは周囲のテキストと同じ色で描画され、下線などの印もないため、何によっても区別されません。",
       "linkInTextBlock_lean_caution_effect": "色の測定を妨げた効果はリンクにもテキストにも同じようにかかっていますが、それらがどう描画されるかはモデル化していません。",
       "linkInTextBlock_lean_why_ownBackground": "リンクには周囲とは異なる不透明な独自の背景色があり、テキストの色に頼らずにリンクを示しています。",
@@ -80302,30 +80312,85 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const cantTellOccurrences = [];
   let applicableCount = 0;
 
+  const NATIVE_CONTROLS = new Set(['button', 'input', 'select', 'summary', 'textarea']);
+
+  // Whether something shows that el is a control: its tag, a click handler
+  // that does something, inline or seen by the listener hook, or a place in
+  // the tab order.
+  let clickListeners = null;
+  function looksOperable(el) {
+    const tag = String(dom.localName(el) || '').toLowerCase();
+    if (NATIVE_CONTROLS.has(tag) || (tag === 'a' && dom.hasAttribute(el, 'href'))) return true;
+    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
+    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
+    const tabindex = helpers.parseHtmlInteger(dom.getAttribute(el, 'tabindex'));
+    if (tabindex !== null && tabindex >= 0) return true;
+    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
+    return clickListeners.has(el);
+  }
+
+  // Whether el draws a picture: one inside it, or a background or mask image.
+  function drawsImage(el) {
+    try {
+      if (/^(svg|img|canvas)$/i.test(dom.localName(el))) return true;
+      if (dom.querySelector(el, 'svg,img,canvas')) return true;
+      const cs = helpers.computedStyle(el);
+      return !!cs && /url\(/.test(`${cs.backgroundImage || ''} ${cs.maskImage || ''}`);
+    } catch {
+      return false;
+    }
+  }
+
   // The findings for an element whose role, explicit or implicit, prohibits
-  // the attributes in `present`: a fail, or, where its own text already names
-  // it or the attribute is a role description, a question.
+  // the attributes in `present`: a fail where something shows it is a control
+  // with no other name, else a question.
   // `implicitTag` names the element when the role is its tag's (a <p> is a
   // paragraph), which the message says, as no role attribute shows it.
   function reportProhibited(el, role, present, hasOwnContent, implicitTag) {
+    const unnamed = !hasOwnContent && !looksOperable(el);
+    const drawn = unnamed && drawsImage(el);
     for (const attr of present) {
       const roleDescription = PROHIBITED_ROLE_DESCRIPTION_ATTRS.includes(attr);
-      const asked = roleDescription || hasOwnContent;
+      const controlUnknown = unnamed && !roleDescription;
+      const asked = roleDescription || hasOwnContent || controlUnknown;
       (asked ? cantTellOccurrences : failOccurrences).push(
         helpers.reportOccurrence(el, {
           occurrenceOutcome: asked ? 'cantTell' : 'fail',
           summary: implicitTag
             ? `${attr} is prohibited on a <${implicitTag}>, whose role, ${role}, can't be named.`
             : 'This attribute is prohibited on this element’s role.',
-          hint: "Remove this attribute. Elements with this role can't be named, so assistive technology may ignore it.",
+          hint: controlUnknown
+            ? `If it shows something users need, such as an icon, give it role="img"; if it groups content, role="group"; if users can operate it, that control’s role. Otherwise remove ${attr}.`
+            : "Remove this attribute. Elements with this role can't be named, so assistive technology may ignore it.",
           i18n: {
             summaryKey: implicitTag
               ? 'ariaProhibitedAttr_summary_fail_implicitRole'
               : 'ariaProhibitedAttr_summary_fail',
-            hintKey: 'ariaProhibitedAttr_hint_fail',
+            hintKey: controlUnknown
+              ? 'ariaProhibitedAttr_hint_controlUnknown'
+              : 'ariaProhibitedAttr_hint_fail',
             params: implicitTag ? { attr, role, element: implicitTag } : { attr, role }
           },
-          ...(asked
+          ...(controlUnknown
+            ? {
+                uncertainty: {
+                  code: 'judgement-required',
+                  needed: 'What the element shows or does, and whether its label is needed for it.',
+                  evidence: { attribute: attr, role, drawsImage: drawn }
+                }
+              }
+            : {}),
+          ...(controlUnknown && drawn
+            ? {
+                lean: {
+                  toward: 'fail',
+                  why: 'The element draws an image and has no text, so what its label says may not reach someone who can’t see it.',
+                  signals: [{ signal: 'draws-image', value: true }],
+                  i18n: { whyKey: 'ariaProhibitedAttr_lean_why_drawsImage' }
+                }
+              }
+            : {}),
+          ...(asked && !controlUnknown
             ? {
                 uncertainty: {
                   code: 'spec-only',
@@ -80337,7 +80402,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
               }
             : {}),
           data: {
-            details: { reasonCode: 'ARIA_ATTR_PROHIBITED', attr, role }
+            details: {
+              reasonCode: controlUnknown
+                ? 'ARIA_ATTR_PROHIBITED_CONTROL_UNKNOWN'
+                : 'ARIA_ATTR_PROHIBITED',
+              attr,
+              role
+            }
           }
         })
       );
@@ -80382,8 +80453,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // As for an element with no role (Tier 2): where the element's own text
     // already gives it a name, an ignored label loses nothing WCAG requires
     // for certain, and a role description describes no control. Both are
-    // WAI-ARIA violations asked about; a label on an element with no other
-    // name still fails.
+    // WAI-ARIA violations asked about; a label on a control with no other
+    // name fails.
     const tier1NameInfo = helpers.getContentNameInfo ? helpers.getContentNameInfo(el, ctx) : null;
     const tier1HasContent = !!(
       tier1NameInfo &&
@@ -80498,30 +80569,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       !dom.hasAttribute(el, 'href') &&
       dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml'
     );
-  }
-
-  // Whether something shows that el is a control: a click handler that does
-  // something, inline or seen by the listener hook, or a place in the tab
-  // order.
-  let clickListeners = null;
-  function looksOperable(el) {
-    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
-    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
-    const tabindex = helpers.parseHtmlInteger(dom.getAttribute(el, 'tabindex'));
-    if (tabindex !== null && tabindex >= 0) return true;
-    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
-    return clickListeners.has(el);
-  }
-
-  // Whether el draws a picture: one inside it, or a background or mask image.
-  function drawsImage(el) {
-    try {
-      if (dom.querySelector(el, 'svg,img,canvas')) return true;
-      const cs = helpers.computedStyle(el);
-      return !!cs && /url\(/.test(`${cs.backgroundImage || ''} ${cs.maskImage || ''}`);
-    } catch {
-      return false;
-    }
   }
 
   const getComposedParent =
@@ -83051,6 +83098,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     };
   }
 
+  // Whether el has a click handler that does something, inline or seen by the
+  // listener hook.
+  let clickListeners = null;
+  function actsOnClick(el) {
+    const onclick = String(dom.getAttribute(el, 'onclick') || '').trim();
+    if (onclick && !helpers.isNoOpHandler(onclick)) return true;
+    if (!clickListeners) clickListeners = new Set(helpers.getListenerElements(['click']));
+    return clickListeners.has(el);
+  }
+
   for (const el of nodes) {
     if (!el || !dom.get(el, 'getAttribute')) continue;
 
@@ -83154,10 +83211,9 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       continue;
     }
 
-    // A roleless host that takes focus is operated as a control, and is left
-    // exposed with no role at all: a control whose role is not
-    // programmatically determinable (SC 4.1.2, F59). One that takes no focus
-    // may be a heading, a list or plain text the author meant to mark up: the
+    // A roleless host that takes focus or acts on a click is operated as a
+    // control, and is left exposed with no role at all: a control whose role
+    // is not programmatically determinable (SC 4.1.2, F59). Any other may be a heading, a list or plain text the author meant to mark up: the
     // WAI-ARIA violation is certain, the WCAG effect is for a person.
     let focusable;
     try {
@@ -83169,10 +83225,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       focusable = false;
     }
 
-    (focusable ? failOccurrences : cantTellOccurrences).push(
+    const operable = focusable || actsOnClick(el);
+
+    (operable ? failOccurrences : cantTellOccurrences).push(
       helpers.reportOccurrence(el, {
-        occurrenceOutcome: focusable ? 'fail' : 'cantTell',
-        ...(focusable
+        occurrenceOutcome: operable ? 'fail' : 'cantTell',
+        ...(operable
           ? {}
           : {
               uncertainty: {
@@ -104955,6 +105013,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     return normalizeWs(text);
   }
 
+  // The nearest link or button that n is, or is in.
+  function controlAround(n) {
+    for (let a = n, i = 0; a && i < 50; a = dom.parentElement(a), i++) {
+      const role = helpers.aria.getExplicitRole(a) || helpers.aria.getNativeRoleForElement(a);
+      if (role === 'link' || role === 'button') return a;
+    }
+    return null;
+  }
+
   const nodes = helpers.queryAllSmart
     ? helpers.queryAllSmart('img[alt]')
     : helpers.queryAll('img[alt]');
@@ -104981,12 +105048,14 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     const parent = dom.parentElement(el);
     if (!parent) continue;
 
-    const otherText = getOwnTextExcludingImg(parent);
-    if (!otherText) continue;
+    const control = controlAround(parent);
+    const texts = [getOwnTextExcludingImg(parent)];
+    if (control && control !== parent) texts.push(getOwnTextExcludingImg(control));
+    if (!texts.some(Boolean)) continue;
 
     applicableCount += 1;
 
-    if (otherText.toLowerCase() !== alt.toLowerCase()) continue;
+    if (!texts.some((text) => text.toLowerCase() === alt.toLowerCase())) continue;
 
     // The repetition is a fact the page states; this best practice never
     // fails, so it leans fail. A presentational role may take the image's
@@ -110973,6 +111042,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const occurrences = [];
   const undecided = [];
   const contrastOnly = [];
+  const heavierOnly = [];
   let applicableCount = 0;
   let decidedCount = 0;
   // Links whose only cue is color, compared with the surrounding text.
@@ -111316,6 +111386,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       }
       if (underlined !== false) return null;
       if (ownBg && ownBg.a > 0) return null;
+      if (c.normalizeFontWeight(linkCs.fontWeight) > c.normalizeFontWeight(parentCs.fontWeight))
+        return null;
       if (!SAME_COLOR.has(reasonCode)) return null;
       const linkFill = fillOf(linkCs, el);
       const textFill = fillOf(parentCs, textEl);
@@ -112247,6 +112319,21 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       return;
     }
 
+    // A weight not clearly bolder than the text's may still be seen.
+    if (flagged && linkWeight > parentWeight) {
+      const fontWeights = { link: linkWeight, surroundingText: parentWeight };
+      heavierOnly.push({
+        el,
+        ratio,
+        fgLinkHex,
+        fgParentHex,
+        beforeOpacity,
+        schemeDetail,
+        fontWeights
+      });
+      return;
+    }
+
     // Color is the only cue at rest. At 3:1 or more, G183 also needs a
     // non-color cue on hover and focus, which a static scan cannot see.
     colorCompared += 1;
@@ -112408,6 +112495,41 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
   );
 
+  const heavierOnlyOccurrences = heavierOnly.map(
+    ({ el, ratio, fgLinkHex, fgParentHex, beforeOpacity, schemeDetail, fontWeights }) =>
+      helpers.reportOccurrence(el, {
+        occurrenceOutcome: 'cantTell',
+        severityBasis: { key: 'notMeasured' },
+        summary: `Besides its color, under 3:1 from the surrounding text, only a slightly heavier font weight (${fontWeights.link} against ${fontWeights.surroundingText}) sets this link in a block of text apart.`,
+        hint: 'Check by eye that the link looks bolder than the text around it. Otherwise underline it, or give it a weight that is clearly bolder, such as 700.',
+        i18n: {
+          summaryKey: 'linkInTextBlock_summary_cantTell_slightlyHeavier',
+          hintKey: 'linkInTextBlock_hint_cantTell_slightlyHeavier',
+          params: {
+            linkWeight: String(fontWeights.link),
+            textWeight: String(fontWeights.surroundingText)
+          }
+        },
+        uncertainty: {
+          code: 'judgement-required',
+          needed: 'Whether the difference in font weight can be seen.',
+          evidence: { reasonCode: 'LINK_WEIGHT_SLIGHTLY_HEAVIER', fontWeights }
+        },
+        data: {
+          visibilityFilter: eligibilityInfoOf(el),
+          details: {
+            reasonCode: 'LINK_WEIGHT_SLIGHTLY_HEAVIER',
+            fontWeights,
+            metrics: beforeOpacity
+              ? { ratioBeforeOpacity: ratio, threshold: 3 }
+              : { ratio, threshold: 3 },
+            colors: { linkForegroundHex: fgLinkHex, surroundingTextForegroundHex: fgParentHex },
+            ...(schemeDetail || {})
+          }
+        }
+      })
+  );
+
   // Links told apart by color alone that reach 3:1 against the surrounding
   // text: the closest is the result's margin (src/core/margin.js).
   const margin = {
@@ -112422,10 +112544,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   // violation outranks an undecided candidate for the rule's own outcome, but
   // never discards it, so an unevaluable link survives a failure elsewhere in
   // the same run.
-  if (occurrences.length || cantTellOccurrences.length || contrastOnlyOccurrences.length) {
+  const asked = contrastOnlyOccurrences.concat(heavierOnlyOccurrences, cantTellOccurrences);
+  if (occurrences.length || asked.length) {
     const resolved = helpers.resolveTieredOutcome(
       occurrences,
-      contrastOnlyOccurrences.concat(cantTellOccurrences),
+      asked,
       rule.defaultSeverity || 'serious'
     );
     return {
@@ -140589,6 +140712,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_hint_cantTell": "Prüfen Sie visuell, ob der Link eine Unterstreichung, einen Unterschied bei font-weight oder font-style oder ein anderes Merkmal außer der Farbe aufweist. Alternativ braucht er mindestens 3:1 Kontrast zum umgebenden Text sowie ein Merkmal außer der Farbe bei Hover und Fokus. Wenn Sie die Engine in einem echten Browser statt in einem DOM-Emulator ausführen, lassen sich die meisten Fälle automatisch klären.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "Dieser Link in einem Textblock unterscheidet sich vom umgebenden Text nur durch seine Farbe (Kontrast {{ratio}}:1). Das genügt nur, wenn Hover und Fokus auf dem Link auch ein Merkmal außer der Farbe zeigen, etwa eine Unterstreichung.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Fahren Sie mit der Maus über den Link und setzen Sie den Tastaturfokus darauf: Prüfen Sie, ob jeder Zustand ein Merkmal außer der Farbe hinzufügt (eine Unterstreichung, einen Rahmen, eine Änderung des Schriftgewichts). Andernfalls unterstreichen Sie den Link im Ruhezustand.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Neben seiner Farbe, mit weniger als 3:1 zum umgebenden Text, hebt nur ein etwas höheres Schriftgewicht ({{linkWeight}} gegenüber {{textWeight}}) diesen Link in einem Textblock ab.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Prüfen Sie mit bloßem Auge, ob der Link fetter wirkt als der Text um ihn herum. Andernfalls unterstreichen Sie ihn oder geben Sie ihm ein deutlich höheres Gewicht, etwa 700.",
       "linkInTextBlock_lean_why_sameColor": "Der Link ist in derselben Farbe wie der umgebende Text gezeichnet, ohne Unterstreichung oder eine andere Markierung, sodass ihn nichts abhebt.",
       "linkInTextBlock_lean_caution_effect": "Der Effekt, der das Messen der Farben verhindert hat, wirkt auf den Link und den Text gleich, aber wie er sie zeichnet, wird nicht nachgebildet.",
       "linkInTextBlock_lean_why_ownBackground": "Der Link hat eine eigene, deckende Hintergrundfarbe, anders als die um ihn herum; das hebt ihn hervor, ohne von seiner Textfarbe abzuhängen.",
@@ -142838,6 +142963,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_hint_cantTell": "Confirm by eye that the link carries an underline, a font-weight or font-style difference or another non-color mark, or at least 3:1 contrast against the surrounding text together with a non-color cue on hover and focus. Running the engine in a real browser rather than a DOM emulator resolves most cases automatically.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "This link in a block of text is distinguished from the surrounding text only by its color (contrast {{ratio}}:1). That is enough only if hovering and focusing it also show a non-color cue, such as an underline.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Hover over the link and move keyboard focus to it: confirm that each state adds a non-color cue (an underline, a border, a weight change). Otherwise underline the link at rest.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Besides its color, under 3:1 from the surrounding text, only a slightly heavier font weight ({{linkWeight}} against {{textWeight}}) sets this link in a block of text apart.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Check by eye that the link looks bolder than the text around it. Otherwise underline it, or give it a weight that is clearly bolder, such as 700.",
       "linkInTextBlock_lean_why_sameColor": "The link is drawn in the same color as the text around it, with no underline or other mark, so nothing sets it apart.",
       "linkInTextBlock_lean_caution_effect": "The effect that kept the colors from being measured applies to the link and the text alike, but how it draws them is not modeled.",
       "linkInTextBlock_lean_why_ownBackground": "The link has an opaque background color of its own, unlike the one around it, which marks it without relying on its text color.",
@@ -145087,6 +145214,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_hint_cantTell": "Comprobar visualmente que el enlace tiene un subrayado, una diferencia de font-weight o font-style u otra señal distinta del color. Si no la tiene, debe tener un contraste de al menos 3:1 respecto al texto que lo rodea y una señal distinta del color al pasar el cursor y al recibir el foco. Ejecutar el motor en un navegador real, en lugar de un emulador del DOM, permite resolver la mayoría de los casos automáticamente.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "Este enlace dentro de un bloque de texto solo se distingue del texto circundante por su color (contraste {{ratio}}:1). Eso solo basta si al pasar el cursor y al recibir el foco también muestra una señal distinta del color, como un subrayado.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Pasar el cursor sobre el enlace y mover el foco del teclado hasta él: comprobar que cada estado añade una señal distinta del color (un subrayado, un borde, un cambio de grosor). Si no, subrayar el enlace en reposo.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Además de su color, a menos de 3:1 del texto circundante, solo un grosor de fuente ligeramente mayor ({{linkWeight}} frente a {{textWeight}}) distingue este enlace dentro de un bloque de texto.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Comprobar a simple vista que el enlace se ve más grueso que el texto que lo rodea. Si no, subrayarlo o darle un grosor claramente mayor, como 700.",
       "linkInTextBlock_lean_why_sameColor": "El enlace se dibuja del mismo color que el texto que lo rodea, sin subrayado ni otra marca, así que nada lo distingue.",
       "linkInTextBlock_lean_caution_effect": "El efecto que impidió medir los colores se aplica por igual al enlace y al texto, pero no se modela cómo los dibuja.",
       "linkInTextBlock_lean_why_ownBackground": "El enlace tiene un color de fondo opaco propio, distinto del que lo rodea, que lo señala sin depender del color de su texto.",
@@ -147336,6 +147465,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_hint_cantTell": "Vérifiez visuellement que le lien présente un soulignement, une différence de font-weight ou de font-style, ou un autre indice que la couleur. À défaut, il doit présenter un contraste d’au moins 3:1 avec le texte environnant, ainsi qu’un indice autre que la couleur au survol et au focus. Exécuter le moteur dans un navigateur réel plutôt que dans un émulateur du DOM permet de résoudre automatiquement la plupart des cas.",
       "linkInTextBlock_summary_cantTell_contrastOnly": "Ce lien dans un bloc de texte se distingue du texte environnant uniquement par sa couleur (contraste {{ratio}}:1). Cela ne suffit que si le survol et le focus du lien affichent aussi un indice autre que la couleur, comme un soulignement.",
       "linkInTextBlock_hint_cantTell_contrastOnly": "Survolez le lien et déplacez le focus clavier dessus : vérifiez que chaque état ajoute un indice autre que la couleur (un soulignement, une bordure, un changement de graisse). Sinon, soulignez le lien au repos.",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "Outre sa couleur, à moins de 3:1 du texte environnant, seule une graisse légèrement plus forte ({{linkWeight}} contre {{textWeight}}) distingue ce lien dans un bloc de texte.",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "Vérifiez à l’œil que le lien paraît plus gras que le texte voisin. Sinon, soulignez-le ou donnez-lui une graisse nettement plus forte, comme 700.",
       "linkInTextBlock_lean_why_sameColor": "Le lien est affiché dans la même couleur que le texte qui l’entoure, sans soulignement ni autre marque : rien ne le distingue.",
       "linkInTextBlock_lean_caution_effect": "L’effet qui a empêché de mesurer les couleurs s’applique de la même façon au lien et au texte, mais la manière dont il les dessine n’est pas modélisée.",
       "linkInTextBlock_lean_why_ownBackground": "Le lien a sa propre couleur d’arrière-plan opaque, différente de celle qui l’entoure, ce qui le signale sans dépendre de la couleur de son texte.",
@@ -149585,6 +149716,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "linkInTextBlock_hint_cantTell": "リンクに下線、font-weight や font-style の違い、または色以外の手がかりがあるかを目視で確認してください。それらがない場合は、周囲のテキストとのコントラストが 3:1 以上で、ホバー時とフォーカス時に色以外の手がかりがあることを確認してください。DOM エミュレーターではなく実際のブラウザーでエンジンを実行すると、ほとんどのケースを自動的に解決できます。",
       "linkInTextBlock_summary_cantTell_contrastOnly": "文中のこのリンクは、周囲のテキストと色だけで区別されています (コントラスト {{ratio}}:1)。これで十分なのは、ホバー時とフォーカス時にも下線などの色以外の手がかりが表示される場合に限られます。",
       "linkInTextBlock_hint_cantTell_contrastOnly": "リンクにマウスを重ね、キーボードフォーカスを移して、それぞれの状態で色以外の手がかり (下線、枠線、太さの変化) が加わるか確認してください。加わらない場合は、通常の状態でリンクに下線を付けてください。",
+      "linkInTextBlock_summary_cantTell_slightlyHeavier": "文中のこのリンクを周囲のテキストと区別しているのは、3:1 未満の色の差のほかには、わずかに太いフォント ({{textWeight}} に対して {{linkWeight}}) だけです。",
+      "linkInTextBlock_hint_cantTell_slightlyHeavier": "リンクが周囲のテキストより太く見えるか、目で確認してください。見えなければ、下線を付けるか、700 など明らかに太いフォントにしてください。",
       "linkInTextBlock_lean_why_sameColor": "リンクは周囲のテキストと同じ色で描画され、下線などの印もないため、何によっても区別されません。",
       "linkInTextBlock_lean_caution_effect": "色の測定を妨げた効果はリンクにもテキストにも同じようにかかっていますが、それらがどう描画されるかはモデル化していません。",
       "linkInTextBlock_lean_why_ownBackground": "リンクには周囲とは異なる不透明な独自の背景色があり、テキストの色に頼らずにリンクを示しています。",

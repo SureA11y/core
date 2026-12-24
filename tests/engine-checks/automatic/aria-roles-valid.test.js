@@ -388,3 +388,15 @@ test(`${RULE_ID}: a word written for a role is answered with the ARIA role for i
   const none = assertRule(run('<span role="zzzz">x</span>'), RULE_ID, 'cantTell').occurrences[0];
   assert.strictEqual(none.i18n.hintKey, 'ariaRolesValid_hint_invalid');
 });
+
+for (const [name, attrs, outcome] of [
+  ['a click handler that does something', `onclick="location.href='/x'"`, 'fail'],
+  ['a click handler that does nothing', 'onclick="return false"', 'cantTell'],
+  ['no click handler', '', 'cantTell']
+]) {
+  test(`${RULE_ID}: ${outcome} on an unknown role left with none, with ${name}`, () => {
+    const html = `<!doctype html><html><body><span role="lnik" ${attrs}>Rules</span></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    assertRule(result, RULE_ID, outcome, { minOccurrences: 1, maxOccurrences: 1 });
+  });
+}

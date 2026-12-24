@@ -124,3 +124,34 @@ test(`${RULE_ID}: leans fail, except on an image with role="presentation"`, () =
   assert.strictEqual(o.lean.i18n.whyKey, 'imageRedundantAlt_lean_why');
   assert.strictEqual(run('<img alt="Home" role="presentation">').lean, undefined);
 });
+
+for (const [name, body, found] of [
+  [
+    'the link around both',
+    '<a href="/"><span><img id="i" alt="Home"></span><span>Home</span></a>',
+    true
+  ],
+  ['the button around both', '<button><span><img id="i" alt="Home"></span> Home</button>', true],
+  [
+    'a block that is no control',
+    '<div><span><img id="i" alt="Home"></span><span>Home</span></div>',
+    false
+  ],
+  [
+    'a link that says more',
+    '<a href="/"><span><img id="i" alt="Home"></span><span>Home page</span></a>',
+    false
+  ]
+]) {
+  test(`${RULE_ID}: ${found ? 'cantTell' : 'notApplicable'} when the text is in ${name}`, () => {
+    const result = runa11yCoreOnHtml(`<!doctype html><html><body>${body}</body></html>`, {
+      runOnly: [RULE_ID]
+    });
+    const n = found ? 1 : 0;
+    const rule = assertRule(result, RULE_ID, found ? 'cantTell' : 'notApplicable', {
+      minOccurrences: n,
+      maxOccurrences: n
+    });
+    if (found) assert.ok(hasOccurrenceForId(rule, 'i'));
+  });
+}

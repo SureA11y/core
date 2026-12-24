@@ -54,6 +54,9 @@
  *   Where the background can't be computed, or something other than the
  *   link's ancestors is painted behind it, a mark in any color but
  *   transparent counts, an underline too.
+ *   A link heavier than the text by less than that (500 against 400) and
+ *   otherwise told apart by less than 3:1 is reported as cantTell: whether
+ *   the difference can be seen depends on the font.
  *   Shape cues are not weighed by color: an underline where the
  *   surrounding text has none, a border or an outline (only one drawn in a
  *   transparent color or the one behind the link shows nothing), a weight
@@ -88,6 +91,8 @@
  *   - `colors.linkForegroundHex`, `colors.surroundingTextForegroundHex` (a
  *     link set apart by color only): the link's text color and the
  *     surrounding text's, as hex.
+ *   - `fontWeights` (`LINK_WEIGHT_SLIGHTLY_HEAVIER`): the weights of the
+ *     `link` and of the `surroundingText`.
  *   - `colorScheme` (a link with a background color of its own, on the
  *     canvas of a page that supports light and dark): `'light'` or
  *     `'dark'`, the scheme in which that background doesn't set it apart
@@ -113,6 +118,11 @@
  *     drawn may be below 3:1), and fail when every sheet could be read and none gives it one
  *     on :hover.
  *     Basis: WCAG 1.4.1 (not settled); G183 (not settled).
+ *   - `LINK_WEIGHT_SLIGHTLY_HEAVIER` (cantTell): a link under 3:1 from the
+ *     surrounding text whose only other mark is a slightly heavier font
+ *     weight, both under 600 or both from 600 up. Whether it can be seen
+ *     depends on the font.
+ *     Basis: WCAG 1.4.1 (not settled).
  *   - `TEXT_DECORATION_NOT_RESOLVABLE` (cantTell): whether the link is
  *     underlined could not be read, so whether color is its only cue is
  *     unknown.
@@ -1464,6 +1474,7 @@ function runInPage(ctx) {
   const occurrences = [];
   const undecided = [];
   const contrastOnly = [];
+  const heavierOnly = [];
   let applicableCount = 0;
   let decidedCount = 0;
   // Links whose only cue is color, compared with the surrounding text.
@@ -1807,6 +1818,8 @@ function runInPage(ctx) {
       }
       if (underlined !== false) return null;
       if (ownBg && ownBg.a > 0) return null;
+      if (c.normalizeFontWeight(linkCs.fontWeight) > c.normalizeFontWeight(parentCs.fontWeight))
+        return null;
       if (!SAME_COLOR.has(reasonCode)) return null;
       const linkFill = fillOf(linkCs, el);
       const textFill = fillOf(parentCs, textEl);
@@ -2738,6 +2751,21 @@ function runInPage(ctx) {
       return;
     }
 
+    // A weight not clearly bolder than the text's may still be seen.
+    if (flagged && linkWeight > parentWeight) {
+      const fontWeights = { link: linkWeight, surroundingText: parentWeight };
+      heavierOnly.push({
+        el,
+        ratio,
+        fgLinkHex,
+        fgParentHex,
+        beforeOpacity,
+        schemeDetail,
+        fontWeights
+      });
+      return;
+    }
+
     // Color is the only cue at rest. At 3:1 or more, G183 also needs a
     // non-color cue on hover and focus, which a static scan cannot see.
     colorCompared += 1;
@@ -2899,6 +2927,41 @@ function runInPage(ctx) {
     }
   );
 
+  const heavierOnlyOccurrences = heavierOnly.map(
+    ({ el, ratio, fgLinkHex, fgParentHex, beforeOpacity, schemeDetail, fontWeights }) =>
+      helpers.reportOccurrence(el, {
+        occurrenceOutcome: 'cantTell',
+        severityBasis: { key: 'notMeasured' },
+        summary: `Besides its color, under 3:1 from the surrounding text, only a slightly heavier font weight (${fontWeights.link} against ${fontWeights.surroundingText}) sets this link in a block of text apart.`,
+        hint: 'Check by eye that the link looks bolder than the text around it. Otherwise underline it, or give it a weight that is clearly bolder, such as 700.',
+        i18n: {
+          summaryKey: 'linkInTextBlock_summary_cantTell_slightlyHeavier',
+          hintKey: 'linkInTextBlock_hint_cantTell_slightlyHeavier',
+          params: {
+            linkWeight: String(fontWeights.link),
+            textWeight: String(fontWeights.surroundingText)
+          }
+        },
+        uncertainty: {
+          code: 'judgement-required',
+          needed: 'Whether the difference in font weight can be seen.',
+          evidence: { reasonCode: 'LINK_WEIGHT_SLIGHTLY_HEAVIER', fontWeights }
+        },
+        data: {
+          visibilityFilter: eligibilityInfoOf(el),
+          details: {
+            reasonCode: 'LINK_WEIGHT_SLIGHTLY_HEAVIER',
+            fontWeights,
+            metrics: beforeOpacity
+              ? { ratioBeforeOpacity: ratio, threshold: 3 }
+              : { ratio, threshold: 3 },
+            colors: { linkForegroundHex: fgLinkHex, surroundingTextForegroundHex: fgParentHex },
+            ...(schemeDetail || {})
+          }
+        }
+      })
+  );
+
   // Links told apart by color alone that reach 3:1 against the surrounding
   // text: the closest is the result's margin (src/core/margin.js).
   const margin = {
@@ -2913,10 +2976,11 @@ function runInPage(ctx) {
   // violation outranks an undecided candidate for the rule's own outcome, but
   // never discards it, so an unevaluable link survives a failure elsewhere in
   // the same run.
-  if (occurrences.length || cantTellOccurrences.length || contrastOnlyOccurrences.length) {
+  const asked = contrastOnlyOccurrences.concat(heavierOnlyOccurrences, cantTellOccurrences);
+  if (occurrences.length || asked.length) {
     const resolved = helpers.resolveTieredOutcome(
       occurrences,
-      contrastOnlyOccurrences.concat(cantTellOccurrences),
+      asked,
       rule.defaultSeverity || 'serious'
     );
     return {

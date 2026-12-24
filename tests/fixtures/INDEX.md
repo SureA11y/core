@@ -34,7 +34,7 @@ Total rules: **155**. With fixture: **149**. Without fixture: **6**.
 | aria-hidden-body | automatic | `tests/fixtures/aria-hidden-body-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | aria-hidden-focus | automatic | `tests/fixtures/aria-hidden-focus-all-scenarios.html` | 38 | 16 | 22 | 0 | 0 |
 | aria-owns-valid | automatic | `tests/fixtures/aria-owns-valid-all-scenarios.html` | 7 | 2 | 1 | 2 | 2 |
-| aria-prohibited-attr | automatic | `tests/fixtures/aria-prohibited-attr-all-scenarios.html` | 16 | 2 | 6 | 4 | 4 |
+| aria-prohibited-attr | automatic | `tests/fixtures/aria-prohibited-attr-all-scenarios.html` | 17 | 2 | 1 | 10 | 4 |
 | aria-prohibited-children | automatic | `tests/fixtures/aria-prohibited-children-all-scenarios.html` | 20 | 8 | 9 | 1 | 2 |
 | aria-required-attr | automatic | `tests/fixtures/aria-required-attr-all-scenarios.html` | 18 | 5 | 5 | 2 | 6 |
 | aria-required-children | automatic | `tests/fixtures/aria-required-children-all-scenarios.html` | 10 | 3 | 2 | 1 | 4 |
@@ -107,7 +107,7 @@ Total rules: **155**. With fixture: **149**. Without fixture: **6**.
 | landmark-one-main | automatic | `tests/fixtures/landmark-one-main-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | landmark-role-name-present | automatic | `tests/fixtures/landmark-role-name-present-all-scenarios.html` | 14 | 3 | 6 | 0 | 5 |
 | landmark-unique | manual | `tests/fixtures/landmark-unique-all-scenarios.html` | 14 | 3 | 0 | 8 | 3 |
-| link-in-text-block | automatic | `tests/fixtures/link-in-text-block-all-scenarios.html` | 14 | 5 | 4 | 2 | 3 |
+| link-in-text-block | automatic | `tests/fixtures/link-in-text-block-all-scenarios.html` | 15 | 5 | 4 | 3 | 3 |
 | link-name-present | automatic | `tests/fixtures/link-name-present-all-scenarios.html` | 21 | 12 | 5 | 0 | 4 |
 | link-name-quality | manual | `tests/fixtures/link-name-quality-all-scenarios.html` | 14 | 0 | 0 | 8 | 6 |
 | link-name-quality-link-only | manual | `tests/fixtures/link-name-quality-link-only-all-scenarios.html` | 6 | 0 | 0 | 3 | 3 |

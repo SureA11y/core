@@ -244,9 +244,15 @@ role="generic" cannot be named, and none of the naming attributes are present.
 
 **Failed**
 ```html
+<div role="generic" tabindex="0" aria-label="Something"></div>
+```
+`aria-label` is set on a control whose role WAI-ARIA prohibits from being named, and nothing else names it.
+
+**Flagged (cantTell)**
+```html
 <div role="generic" aria-label="Something"></div>
 ```
-`aria-label` is set on a role that WAI-ARIA prohibits from being named.
+The role can't be named, but nothing shows that the element is a control or that its label is needed.
 
 ## aria-prohibited-children
 

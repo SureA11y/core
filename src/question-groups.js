@@ -27,7 +27,7 @@ const SHARED = {
       : null,
   'link-in-text-block': (d) =>
     d.colors && d.colors.linkForegroundHex && d.colors.surroundingTextForegroundHex
-      ? [d.colors.linkForegroundHex, d.colors.surroundingTextForegroundHex]
+      ? [d.colors.linkForegroundHex, d.colors.surroundingTextForegroundHex, d.fontWeights]
       : null,
   'link-line-contrast': (d) =>
     d.line && d.lineColor && d.background ? [d.line, d.lineColor, d.background] : null

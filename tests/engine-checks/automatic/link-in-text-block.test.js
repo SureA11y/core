@@ -126,11 +126,9 @@ test(`${RULE_ID}: a weight difference is a cue only across 600 (round 8, LY-9)`,
   const page = (pWeight, aWeight) =>
     `<!doctype html><html><head><style>body { background: #ffffff; }</style></head><body><p style="color:#333333;font-weight:${pWeight}">Read the <a href="#" style="color:#444444;text-decoration:none;font-weight:${aWeight}">terms</a> before you sign up.</p></body></html>`;
   for (const [pWeight, aWeight] of [
-    [400, 500],
     [500, 400],
-    [300, 400],
-    [600, 700],
-    [700, 900]
+    [400, 300],
+    [900, 700]
   ]) {
     const rule = assertRule(
       runa11yCoreOnHtml(page(pWeight, aWeight), { runOnly: [RULE_ID] }),
@@ -143,6 +141,22 @@ test(`${RULE_ID}: a weight difference is a cue only across 600 (round 8, LY-9)`,
       'COLOR_ONLY_DIFFERENTIATION',
       `${pWeight} / ${aWeight}`
     );
+  }
+  for (const [pWeight, aWeight] of [
+    [400, 500],
+    [300, 400],
+    [600, 700]
+  ]) {
+    const rule = assertRule(
+      runa11yCoreOnHtml(page(pWeight, aWeight), { runOnly: [RULE_ID] }),
+      RULE_ID,
+      'cantTell',
+      { minOccurrences: 1, maxOccurrences: 1 }
+    );
+    const { details } = rule.occurrences[0].data;
+    assert.strictEqual(details.reasonCode, 'LINK_WEIGHT_SLIGHTLY_HEAVIER');
+    assert.deepStrictEqual(details.fontWeights, { link: aWeight, surroundingText: pWeight });
+    assert.strictEqual(rule.occurrences[0].lean, undefined);
   }
   for (const [pWeight, aWeight] of [
     [400, 600],
@@ -508,7 +522,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/link-in-text-block-all-scenar
 
   // Cases 04, 07b and 11 are cantTell-tier occurrences reported alongside
   // the confident fails rather than discarded by them.
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 11, maxOccurrences: 11 });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 12, maxOccurrences: 12 });
 
   // Asked about, each leaning: 04 has no hover cue in the style sheet, 07b
   // is drawn in the text's own translucent color under the same image, 11
