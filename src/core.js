@@ -77524,6 +77524,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       return dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml' ? { roleless: true } : null;
     }
     if (tag === 'area') return dom.hasAttribute(el, 'href') ? { role: 'link' } : null;
+    // An <li> is a listitem only where its parent is still a list.
+    if (tag === 'li') {
+      const parent = dom.parentElement(el);
+      if (!parent) return null;
+      const parentRole =
+        ariaHelpers.getContainmentRole(parent) ||
+        (String(dom.tagName(parent) || '').toLowerCase() === 'menu' ? 'list' : '');
+      return parentRole === 'list' ? { role: 'listitem' } : null;
+    }
     if (tag === 'img') {
       const alt = dom.getAttribute(el, 'alt');
       const named = ['aria-label', 'aria-labelledby', 'title'].some(

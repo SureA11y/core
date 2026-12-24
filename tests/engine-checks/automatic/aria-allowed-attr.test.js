@@ -385,12 +385,33 @@ test(`${RULE_ID}: elements whose implicit role depends on context stay out of sc
   for (const markup of [
     `<table><tr><th aria-pressed="true">x</th></tr></table>`,
     `<section aria-checked="true">x</section>`,
-    `<ul><li aria-checked="true">x</li></ul>`
+    `<div><li aria-checked="true">x</li></div>`,
+    `<ul role="menu"><li aria-expanded="true">x</li></ul>`,
+    `<ul role="presentation"><li aria-expanded="true">x</li></ul>`
   ]) {
     const result = runa11yCoreOnHtml(`<!doctype html><html><body>${markup}</body></html>`, {
       runOnly: [RULE_ID]
     });
     assertRule(result, RULE_ID, 'notApplicable', { minOccurrences: 0, maxOccurrences: 0 });
+  }
+});
+
+test(`${RULE_ID}: an <li> directly inside a list is judged as a listitem`, () => {
+  for (const [markup, outcome] of [
+    ['<ul><li aria-expanded="false">x</li></ul>', 'cantTell'],
+    ['<ol><li aria-expanded="false">x</li></ol>', 'cantTell'],
+    ['<menu><li aria-expanded="false">x</li></menu>', 'cantTell'],
+    ['<ul role="list"><li aria-expanded="false">x</li></ul>', 'cantTell'],
+    ['<div role="list"><li aria-expanded="false">x</li></div>', 'cantTell'],
+    ['<ul><li aria-posinset="1" aria-setsize="3">x</li></ul>', 'pass'],
+    ['<ul><li role="treeitem" aria-expanded="false">x</li></ul>', 'pass']
+  ]) {
+    const result = runa11yCoreOnHtml(`<!doctype html><html><body>${markup}</body></html>`, {
+      runOnly: [RULE_ID]
+    });
+    const n = outcome === 'cantTell' ? 1 : 0;
+    const rule = assertRule(result, RULE_ID, outcome, { minOccurrences: n, maxOccurrences: n });
+    if (n) assert.equal(rule.occurrences[0].data.details.role, 'listitem');
   }
 });
 

@@ -84,9 +84,9 @@
  *   makes it. A `<td>` is judged by its
  *   table, as HTML-AAM maps it: `cell` in a table, `gridcell` in a grid or
  *   treegrid, and no role (only global attributes) in a presentational
- *   table. Any other element whose role depends on where it is
- *   (`<section>`, `<th>`, `<li>`, ...), or `<area>` without `href`, is still
- *   skipped rather than guessed at.
+ *   table. An `<li>` directly inside a list is a `listitem`; anywhere else it
+ *   is skipped, as is any other element whose role depends on where it is
+ *   (`<section>`, `<th>`, ...) and `<area>` without `href`.
  * - `<div>`/`<span>` resolve to `generic`, whose supported set is empty, so
  *   `<div aria-expanded="true">` is reported: the attribute announces
  *   nothing on an element with no widget semantics, which is a real defect
@@ -1096,6 +1096,15 @@ function runInPage(ctx) {
       return dom.namespaceURI(el) === 'http://www.w3.org/1999/xhtml' ? { roleless: true } : null;
     }
     if (tag === 'area') return dom.hasAttribute(el, 'href') ? { role: 'link' } : null;
+    // An <li> is a listitem only where its parent is still a list.
+    if (tag === 'li') {
+      const parent = dom.parentElement(el);
+      if (!parent) return null;
+      const parentRole =
+        ariaHelpers.getContainmentRole(parent) ||
+        (String(dom.tagName(parent) || '').toLowerCase() === 'menu' ? 'list' : '');
+      return parentRole === 'list' ? { role: 'listitem' } : null;
+    }
     if (tag === 'img') {
       const alt = dom.getAttribute(el, 'alt');
       const named = ['aria-label', 'aria-labelledby', 'title'].some(
