@@ -15,6 +15,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`css-hidden-focus` looks at the element while it has focus.** In a browser, it no longer asks about a skip link that comes into view on focus when the CSS that shows it can't be read, as with a style sheet from another domain.
 - **Faster scans on pages with a lot of CSS**, with the same findings. `css-focus-indicator-suppressed` and `css-hidden-focus` no longer read the properties of style rules that can't affect them. In Chromium, whole scans of three CSS-heavy pages took 15 to 21% less time.
 - **Faster contrast checks on large pages**, with the same findings. `contrast-computable` skips work whose result it never used. In Chromium, it took 12 to 15% less time on two pages with thousands of elements.
+- **Faster focus checks on pages with large sticky or fixed areas**, with the same findings. `focus-not-obscured-minimum` and `focus-not-obscured-enhanced` work out where each box clips its content once, not once per element inside it.
 
 ## [1.21.0] - 2026-12-24
 
