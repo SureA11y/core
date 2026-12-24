@@ -13,9 +13,10 @@ const { JSDOM } = require('jsdom');
 
 const { runa11yCoreOnDom } = require('../../src/testing.js');
 
-function counted(depth) {
+function counted(depth, before = '') {
   const html =
     '<!doctype html><html lang="en"><head><title>t</title></head><body><main>' +
+    before +
     '<span>t '.repeat(depth) +
     '<a href="/x">link</a>' +
     '</span>'.repeat(depth) +
@@ -61,16 +62,20 @@ function counted(depth) {
   return { counts, result };
 }
 
-test('the walks up a deep page read each ancestor once per run', () => {
-  const depth = 300;
-  const { counts, result } = counted(depth);
-  // Before: each of the 300 elements read up to 200 ancestors in each walk
-  // (about 250,000 opacity reads, 80,000 background reads, 200,000 steps up,
-  // and a closest() per element and walk).
-  assert.equal(counts.closest, 0, 'closest() is worked out from the parent');
-  assert.ok(counts.opacity < depth * 10, `${counts.opacity} opacity reads`);
-  assert.ok(counts.backgroundColor < depth * 3, `${counts.backgroundColor} background reads`);
-  assert.ok(counts.assignedSlot < depth * 5, `${counts.assignedSlot} steps up`);
-  const computable = result.checksResults.find((r) => r.ruleId === 'contrast-computable');
-  assert.equal(computable.outcome, 'pass');
-});
+for (const [name, before] of [
+  ['a deep page', ''],
+  ['a deep page with a video', '<video>No video support</video>']
+])
+  test(`the walks up ${name} read each ancestor once per run`, () => {
+    const depth = 300;
+    const { counts, result } = counted(depth, before);
+    // Before: each of the 300 elements read up to 200 ancestors in each walk
+    // (about 250,000 opacity reads, 80,000 background reads, 200,000 steps up,
+    // and a closest() per element and walk).
+    assert.equal(counts.closest, 0, 'closest() is worked out from the parent');
+    assert.ok(counts.opacity < depth * 10, `${counts.opacity} opacity reads`);
+    assert.ok(counts.backgroundColor < depth * 3, `${counts.backgroundColor} background reads`);
+    assert.ok(counts.assignedSlot < depth * 5, `${counts.assignedSlot} steps up`);
+    const computable = result.checksResults.find((r) => r.ruleId === 'contrast-computable');
+    assert.equal(computable.outcome, 'pass');
+  });

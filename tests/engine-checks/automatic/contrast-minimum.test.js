@@ -1652,3 +1652,14 @@ test('contrast-minimum: text past the listing cap still grades the result', () =
   assert.equal(check.severity, 'serious');
   assert.ok(!('unlistedSeverity' in check));
 });
+
+for (const name of ['video', 'audio', 'canvas', 'progress', 'meter']) {
+  test(`contrast-minimum: the fallback text of <${name}> is never drawn, so it is not checked`, () => {
+    const html = (text) =>
+      `<!doctype html><html lang="en"><body style="background:#fff;color:#ddd"><${name}>${text}</${name}></body></html>`;
+    for (const text of ['Fallback text', '<p>Fallback text</p>']) {
+      const result = runa11yCoreOnHtml(html(text), { runOnly: ['contrast-minimum'] });
+      assert.equal(result.checksResults[0].outcome, 'notApplicable', text);
+    }
+  });
+}
