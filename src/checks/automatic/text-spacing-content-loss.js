@@ -536,13 +536,34 @@ function runInPage(ctx) {
       } catch {}
       return { start: r.start || '', end: r.end || '', owner };
     }
+    function forcesSpacing(style) {
+      if (!style) return false;
+      try {
+        return SPACING_PROPS.some((prop) => style.getPropertyPriority(prop) === 'important');
+      } catch {
+        return true;
+      }
+    }
+    function holdsRules(r) {
+      try {
+        return !!r.cssRules && r.cssRules.length > 0;
+      } catch {
+        return false;
+      }
+    }
     function walk(rules, depth, parent, scopes, parentShown) {
       if (!rules || depth > 8) return;
       for (const r of rules) {
-        if (!r || !applies(r)) continue;
+        if (!r) continue;
+        const type = r.type;
+        // Most rules set no spacing with !important and hold no other rule:
+        // their selector is not needed.
+        if (type === CSS_STYLE_RULE) {
+          if (!forcesSpacing(r.style) && !holdsRules(r)) continue;
+        } else if (!applies(r)) continue;
         let selector = parent;
         let shown = parentShown;
-        if (r.type === CSS_STYLE_RULE && r.selectorText && r.style) {
+        if (type === CSS_STYLE_RULE && r.selectorText && r.style) {
           selector = nestedSelector(String(r.selectorText), parent);
           shown = r.selectorText;
           check(r.style, selector, scopes, r.selectorText);
@@ -556,7 +577,7 @@ function runInPage(ctx) {
         let nested = null;
         try {
           // An @import's sheet holds rules of its own.
-          nested = r.type === CSS_IMPORT_RULE ? r.styleSheet && r.styleSheet.cssRules : r.cssRules;
+          nested = type === CSS_IMPORT_RULE ? r.styleSheet && r.styleSheet.cssRules : r.cssRules;
         } catch {}
         if (nested)
           walk(nested, depth + 1, selector, isScope ? scopes.concat(scopeOf(r)) : scopes, shown);
