@@ -22,8 +22,8 @@ const {
 // in-page banner comment, which is decorative only.
 function fakeCoreSource({ includeInPageSignature = true, includeCrossFrameBanner = true } = {}) {
   const inPageFn = includeInPageSignature
-    ? 'function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {\n  return { url: pageUrl, checksResults: [] };\n}'
-    : 'function renamedForThisTest(pageUrl, contextSelector, engineOptions, runOnly) {\n  return { url: pageUrl, checksResults: [] };\n}';
+    ? 'function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {\n  function startScan() {\n    return { url: pageUrl, checksResults: [] };\n  }\n  return startScan();\n}'
+    : 'function renamedForThisTest(pageUrl, contextSelector, engineOptions, runOnly) {\n  function startScan() {\n    return { url: pageUrl, checksResults: [] };\n  }\n  return startScan();\n}';
 
   const crossFrameBanner = includeCrossFrameBanner
     ? '// SELF-CONTAINED cross-frame scanning for the "plain script injection"'
@@ -123,6 +123,28 @@ test('generateBrowserBundle produces a self-executing IIFE assigning window.a11y
     bundle,
     /if \(typeof module === 'object' && module && typeof module\.exports === 'object'\) \{/
   );
+});
+
+test('generateBrowserBundle starts the scan after the engine function has returned', () => {
+  const source = fakeCoreSource().replace(
+    '  function startScan() {\n',
+    '  function startScan() {\n    if (!globalThis.returned) throw new Error("still running");\n'
+  );
+  const bundle = generateBrowserBundle(source).replace(
+    /return prepareScan\((.*)\)\(\);/,
+    'const scan = prepareScan($1); globalThis.returned = true; return scan();'
+  );
+  const window = {};
+  require('node:vm').runInNewContext(
+    bundle.replace(/\}\)\([^()]*\);\s*$/, '})(globalThis.page);'),
+    { page: window }
+  );
+  assert.equal(window.a11ycore.runa11yCoreInPage('https://x.test/').url, 'https://x.test/');
+});
+
+test('generateBrowserBundle throws if the engine no longer ends by starting the scan', () => {
+  const source = fakeCoreSource().replace('return startScan();', 'return null;');
+  assert.throws(() => generateBrowserBundle(source), /no longer ends with startScan\(\)/);
 });
 
 test('generateLocaleSideFile registers its dictionary and refuses to run alone', () => {

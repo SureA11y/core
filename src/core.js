@@ -184908,66 +184908,82 @@ const noteProfileNotApplied = (function noteProfileNotApplied(result, reason) {
       );
     } catch {}
   }
-  if (packProblem) {
-    const named = engineOptions.packs.filter((n, i) => engineOptions.packs.indexOf(n) === i);
-    const message = 'engineOptions.packs: ' + named.join(', ') + ' not run: ' + packProblem;
-    if (strictOf(engineOptions)) {
-      const err = new Error(message + '. (strictOptions)');
-      err.code = 'INVALID_ENGINE_OPTIONS';
-      throw err;
-    }
-    try {
-      console.warn('[surea11y] ' + message + '.');
-    } catch {}
-    const withoutPacks = Object.assign(Object.create(null), engineOptions);
-    delete withoutPacks.packs;
-    const note = (r) =>
-      r && typeof r === 'object'
-        ? {
-            ...r,
-            skippedPacks: named.map((name) => ({ name: name, reason: packProblem }))
-          }
-        : r;
-    // The profiles the skipped packs declare, where a packScript in the
-    // page registered them in some other set: those not built in, of the
-    // skipped packs themselves and not of the others in that set. A set
-    // that doesn't say which pack has which (a script of an older core)
-    // gives its profiles for a set of one pack only; for the others the
-    // packs' namespaces are all there is to go by.
-    const declared = [];
-    const sets = packRegistry && typeof packRegistry === 'object' ? packRegistry : {};
-    for (const key of Object.keys(sets)) {
-      const entry = sets[key] && typeof sets[key] === 'object' ? Object.assign(Object.create(null), sets[key]) : null;
-      if (!entry || !Array.isArray(entry.packs) || !entry.packs.some((n) => named.includes(n))) continue;
-      const own = Array.isArray(entry.packProfiles)
-        ? entry.packProfiles
-            .filter((p) => Array.isArray(p) && named.includes(p[0]) && Array.isArray(p[1]))
-            .flatMap((p) => p[1])
-        : entry.packs.length === 1
-          ? Object.keys(entry.profileTags || {})
-          : [];
-      for (const name of own) {
-        if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(entry.profileTags || {}, name)) continue;
-        if (Object.prototype.hasOwnProperty.call(BUILT_IN_CATALOG.profileTags || {}, name)) continue;
-        if (!declared.includes(name.toLowerCase())) declared.push(name.toLowerCase());
+  // What runs once the engine is set up. The browser bundle calls it after
+  // this function has returned (scripts/build-browser.js).
+  function startScan() {
+    if (packProblem) {
+      const named = engineOptions.packs.filter((n, i) => engineOptions.packs.indexOf(n) === i);
+      const message = 'engineOptions.packs: ' + named.join(', ') + ' not run: ' + packProblem;
+      if (strictOf(engineOptions)) {
+        const err = new Error(message + '. (strictOptions)');
+        err.code = 'INVALID_ENGINE_OPTIONS';
+        throw err;
       }
+      try {
+        console.warn('[surea11y] ' + message + '.');
+      } catch {}
+      const withoutPacks = Object.assign(Object.create(null), engineOptions);
+      delete withoutPacks.packs;
+      const note = (r) =>
+        r && typeof r === 'object'
+          ? {
+              ...r,
+              skippedPacks: named.map((name) => ({ name: name, reason: packProblem }))
+            }
+          : r;
+      // The profiles the skipped packs declare, where a packScript in the
+      // page registered them in some other set: those not built in, of the
+      // skipped packs themselves and not of the others in that set. A set
+      // that doesn't say which pack has which (a script of an older core)
+      // gives its profiles for a set of one pack only; for the others the
+      // packs' namespaces are all there is to go by.
+      const declared = [];
+      const sets = packRegistry && typeof packRegistry === 'object' ? packRegistry : {};
+      for (const key of Object.keys(sets)) {
+        const entry = sets[key] && typeof sets[key] === 'object' ? Object.assign(Object.create(null), sets[key]) : null;
+        if (!entry || !Array.isArray(entry.packs) || !entry.packs.some((n) => named.includes(n))) continue;
+        const own = Array.isArray(entry.packProfiles)
+          ? entry.packProfiles
+              .filter((p) => Array.isArray(p) && named.includes(p[0]) && Array.isArray(p[1]))
+              .flatMap((p) => p[1])
+          : entry.packs.length === 1
+            ? Object.keys(entry.profileTags || {})
+            : [];
+        for (const name of own) {
+          if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(entry.profileTags || {}, name)) continue;
+          if (Object.prototype.hasOwnProperty.call(BUILT_IN_CATALOG.profileTags || {}, name)) continue;
+          if (!declared.includes(name.toLowerCase())) declared.push(name.toLowerCase());
+        }
+      }
+      // Each profile scanned as without the packs (a list of them too), each
+      // result naming the packs skipped, so a scan of several says which of
+      // its profiles did not run because of them: one a skipped pack may
+      // have, and not any name no profile has.
+      return runProfiles(withoutPacks, (eo) => {
+        const selection = resolveEffectiveRunOnly(eo, runOnly);
+        const one = runCore(pageUrl, contextSelector, eo, selection, CHECK_DEFS, RULE_IMPLS, ENGINE_TAG, SCHEMA_VERSION, COMPOSITE_RULES);
+        const why = selection && selection.profileNotApplied;
+        return noteProfileNotApplied(
+          isThenable(one) ? one.then(note) : note(one),
+          why === 'unknown' && mayBeSkippedPackProfile(eo && eo.profile, named, declared) ? 'pack-skipped' : why
+        );
+      });
     }
-    // Each profile scanned as without the packs (a list of them too), each
-    // result naming the packs skipped, so a scan of several says which of
-    // its profiles did not run because of them: one a skipped pack may
-    // have, and not any name no profile has.
-    return runProfiles(withoutPacks, (eo) => {
-      const selection = resolveEffectiveRunOnly(eo, runOnly);
-      const one = runCore(pageUrl, contextSelector, eo, selection, CHECK_DEFS, RULE_IMPLS, ENGINE_TAG, SCHEMA_VERSION, COMPOSITE_RULES);
-      const why = selection && selection.profileNotApplied;
-      return noteProfileNotApplied(
-        isThenable(one) ? one.then(note) : note(one),
-        why === 'unknown' && mayBeSkippedPackProfile(eo && eo.profile, named, declared) ? 'pack-skipped' : why
+    if (!PACK_ENTRY) {
+      return runProfiles(engineOptions, (eo) => {
+        const selection = resolveEffectiveRunOnly(eo, runOnly);
+        return noteProfileNotApplied(
+          runCore(pageUrl, contextSelector, eo, selection, CHECK_DEFS, RULE_IMPLS, ENGINE_TAG, SCHEMA_VERSION, COMPOSITE_RULES),
+          selection && selection.profileNotApplied
+        );
+      }
       );
-    });
-  }
-  if (!PACK_ENTRY) {
-    return runProfiles(engineOptions, (eo) => {
+    }
+    // A scan with registered packs: the options without them, and a result
+    // that names them and lists the core rules they replace.
+    const scanOptions = Object.assign(Object.create(null), engineOptions);
+    delete scanOptions.packs;
+    const result = runProfiles(scanOptions, (eo) => {
       const selection = resolveEffectiveRunOnly(eo, runOnly);
       return noteProfileNotApplied(
         runCore(pageUrl, contextSelector, eo, selection, CHECK_DEFS, RULE_IMPLS, ENGINE_TAG, SCHEMA_VERSION, COMPOSITE_RULES),
@@ -184975,29 +184991,18 @@ const noteProfileNotApplied = (function noteProfileNotApplied(result, reason) {
       );
     }
     );
+    const stamp = (r) => {
+      if (!r || typeof r !== 'object') return r;
+      const out = { ...r, engine: { ...r.engine, packs: PACK_ENTRY.packs.slice() } };
+      if (PACK_ENTRY.overrides.length) {
+        const ids = (Array.isArray(r.overriddenBuiltinIds) ? r.overriddenBuiltinIds : []).concat(PACK_ENTRY.overrides);
+        out.overriddenBuiltinIds = ids.filter((id, i) => ids.indexOf(id) === i).sort();
+      }
+      return out;
+    };
+    return isThenable(result) ? result.then(stamp) : stamp(result);
   }
-  // A scan with registered packs: the options without them, and a result
-  // that names them and lists the core rules they replace.
-  const scanOptions = Object.assign(Object.create(null), engineOptions);
-  delete scanOptions.packs;
-  const result = runProfiles(scanOptions, (eo) => {
-    const selection = resolveEffectiveRunOnly(eo, runOnly);
-    return noteProfileNotApplied(
-      runCore(pageUrl, contextSelector, eo, selection, CHECK_DEFS, RULE_IMPLS, ENGINE_TAG, SCHEMA_VERSION, COMPOSITE_RULES),
-      selection && selection.profileNotApplied
-    );
-  }
-  );
-  const stamp = (r) => {
-    if (!r || typeof r !== 'object') return r;
-    const out = { ...r, engine: { ...r.engine, packs: PACK_ENTRY.packs.slice() } };
-    if (PACK_ENTRY.overrides.length) {
-      const ids = (Array.isArray(r.overriddenBuiltinIds) ? r.overriddenBuiltinIds : []).concat(PACK_ENTRY.overrides);
-      out.overriddenBuiltinIds = ids.filter((id, i) => ids.indexOf(id) === i).sort();
-    }
-    return out;
-  };
-  return isThenable(result) ? result.then(stamp) : stamp(result);
+  return startScan();
 }
 
 // =======================
