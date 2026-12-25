@@ -156,7 +156,7 @@ about what crosses the wire.
 
 A binding that sends the engine with each call, rather than loading the bundle, can send less. `@surea11y/core/in-page-engine` (since 1.19.0) is `runa11yCoreInPage` built for that: minified, ASCII only, English built in, 2.1 million characters against `.toString()`'s 5.7 million, and the same results.
 
-- `inPageEngine.source()` evaluates to `runa11yCoreInPage`. Embed it as it is, as an expression (`const run = <source>;`), or `(0, eval)` it as data: another function wrapped around it makes V8 parse it twice.
+- `inPageEngine.source()` evaluates to `runa11yCoreInPage`. Embed it as it is, as an expression (`const run = <source>;`), or `(0, eval)` it as data: another function wrapped around it makes V8 parse it twice. Loaded as data, it also scans faster where a style sheet of another origin can't be read: with a driver attached, Chromium then reads again every function that is running, and a function with the engine in its source is one of them.
 - `inPageEngine.id` names the build. Keep the evaluated engine in the page under that id, and send it again only when the page doesn't hold it.
 - A scan in another language takes `JSON.parse(inPageEngine.localeSource(locale))` as the engine's fifth argument, not through `engineOptions.messages`, which layers differently. `localeSource` is null for English and for a locale with no dictionary. Send it once per document too.
 

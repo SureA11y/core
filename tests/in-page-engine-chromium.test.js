@@ -40,6 +40,15 @@ test('the engine and every locale table are ASCII only', () => {
   for (const locale of LOCALES) assert.ok(isAscii(inPageEngine.localeSource(locale)), locale);
 });
 
+test('the engine function returns before the scan starts', () => {
+  // Minified: `return prepareScan(...)()`, in the function source() evaluates to.
+  assert.match(
+    inPageEngine.source(),
+    /return function\(([\w$,]+)\)\{return [\w$]+\(\1\)\(\)\}\}\)\(\)\)$/
+  );
+  assert.equal((0, eval)(inPageEngine.source()).length, 5);
+});
+
 test('the id carries the package version', () => {
   assert.ok(inPageEngine.id.startsWith(`${version}-`), inPageEngine.id);
   assert.match(inPageEngine.id.slice(version.length + 1), /^[0-9a-f]{16}$/);
@@ -70,10 +79,8 @@ test('non-ASCII outside a regular expression literal fails the build', () => {
 
 // Parenthesized, V8 compiles the function as it parses the source; bare, it
 // preparses all 2 MB first and parses them again on the first call.
-test('the source is one parenthesized function, with no wrapper of its own', () => {
-  const source = inPageEngine.source();
-  assert.match(source, /^\(function\s*[\w$]*\(/);
-  assert.ok(source.endsWith('})'));
+test('the engine function and the one around it are parenthesized', () => {
+  assert.match(inPageEngine.source(), /^\(\(\(\)=>\{const [\w$]+=\(function\s*[\w$]*\(/);
 });
 
 test('the source evaluates to a function and defines no globals', () => {
