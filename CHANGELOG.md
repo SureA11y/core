@@ -4,29 +4,22 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
-### Added
-
-- **`aria-allowed-attr` checks a plain `<li>` inside a list.** It now asks about attributes a list item doesn't support, such as `aria-expanded`, as it already did for `<li role="listitem">`.
+## [1.21.1] - 2026-12-25
 
 ### Changed
 
+- **Faster scans.** Over 12 real pages in Chromium, scanning took 19% less time than with 1.21.0. The gain is largest on pages with a lot of CSS: the checks that read style sheets skip rules that can't affect them, and each `@media` query is asked once per scan.
+- **Faster first scan with the standalone bundle and `@surea11y/core/in-page-engine`.** A browser compiles the bundle once. When a tool such as Playwright drives the browser and a style sheet comes from another site, a first scan took about 17 ms less on three pages.
+- **Fewer contrast questions.** The contrast rules now measure text they asked about, which may now pass or fail:
+  - beside an icon or another background image that lies wholly beside the text, in a browser only;
+  - in a sticky sidebar nothing else on the page can pass under;
+  - with a shadow that leaves it at 7:1 or more however its colors mix with a flat background, which passes.
 - **`table-th-has-data-cells` fails a header its own cells leave out.** When every cell in a header's column or row names other headers of the table in its `headers` attribute, the header describes nothing (WCAG failure F90). This was a question; a baseline from 1.21 reports it as new.
-- **An icon beside the text no longer stops its contrast from being measured.** The contrast rules asked about any text whose box, or one around it, has a background image. They now measure it when the image's size and place show that it lies wholly beside the text, as the arrow after an external link does. In a browser only. Text that was asked about may now pass or fail.
-- **Text in a sticky sidebar is measured.** The contrast rules asked about any text in a sticky box with no background. They now measure it when nothing else on the page can pass under the box, such as a table of contents in its own column.
-- **`css-hidden-focus` looks at the element while it has focus.** In a browser, it no longer asks about a skip link that comes into view on focus when the CSS that shows it can't be read, as with a style sheet from another domain.
-- **Faster scans on pages with a lot of CSS**, with the same findings. `css-focus-indicator-suppressed` and `css-hidden-focus` no longer read the properties of style rules that can't affect them. In Chromium, whole scans of three CSS-heavy pages took 15 to 21% less time.
-- **Faster contrast checks on large pages**, with the same findings. `contrast-computable` skips work whose result it never used. In Chromium, it took 12 to 15% less time on two pages with thousands of elements.
-- **Faster focus checks on pages with large sticky or fixed areas**, with the same findings. `focus-not-obscured-minimum` and `focus-not-obscured-enhanced` work out where each box clips its content once, not once per element inside it.
-- **Faster first scan with the standalone bundle**, with the same findings. A browser now compiles `surea11y.browser.js` once, as it loads, and the checks that read style sheets skip more rules that can't affect them. In Chromium, loading it and scanning once took 6 to 10 ms less on four pages.
-- **Faster first scan where a style sheet comes from another site**, with the same findings, when a tool such as Playwright drives the browser. It applies to the standalone bundle and to `@surea11y/core/in-page-engine`. In Chromium, a first scan took about 17 ms less on three pages.
-- **Faster scans of pages with many `@media` rules**, with the same findings: a scan asks the browser each media query once. On a page with about 3,800 such questions, a scan took 3 to 4 ms less.
-- **Faster `css-hidden-focus` on pages with a lot of CSS**, with the same findings: it reads the `!important` rules only for the properties a focus rule sets. On three pages, a scan took 8 to 18 ms less.
-- **Faster `text-spacing-content-loss`, `css-orientation-lock` and `css-focus-indicator-suppressed` on pages with a lot of CSS**, with the same findings: they do less work for each style rule. On three pages, a first scan took 3 to 8 ms less.
-- **Fewer contrast questions about text with a shadow**: where opaque text keeps at least 7:1 however the shadow's colors mix with a flat background, the contrast rules now measure it and it passes. Any other shadow is still asked about.
 
 ### Fixed
 
-- **`css-hidden-focus` asks about an element that stays out of view though its focus rule changes it**, such as a skip link above the page whose `:focus` rule sets only `left` or `width`. In a browser, it now looks at the element while focused, and asks only when it is clearly out of view.
+- **`aria-allowed-attr` checks a plain `<li>` inside a list.** It now asks about attributes a list item doesn't support, such as `aria-expanded`, as it already did for `<li role="listitem">`.
+- **`css-hidden-focus` looks at the element while it has focus**, in a browser. It no longer asks about a skip link that comes into view on focus when the CSS that shows it can't be read, and now asks about one that stays out of view though its focus rule changes it, such as one whose `:focus` rule sets only `left` or `width`.
 
 ## [1.21.0] - 2026-12-24
 
