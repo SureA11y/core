@@ -18728,6 +18728,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
     if (!ruleOrSheet) return true;
     const view = window || (document && dom.defaultView(document));
     try {
+      // A plain style rule (type 1) has no condition of its own.
+      if (ruleOrSheet.type === 1) return true;
       if (ruleOrSheet.disabled === true) return false;
       if (ruleOrSheet.constructor && ruleOrSheet.constructor.name === 'CSSStartingStyleRule')
         return false;
@@ -135676,12 +135678,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         let value;
         let priority;
         try {
-          value = String(style.getPropertyValue(prop) || '').trim();
           priority = String(style.getPropertyPriority(prop) || '');
+          if (priority !== 'important') continue;
+          value = String(style.getPropertyValue(prop) || '').trim();
         } catch {
           continue;
         }
-        if (!value || priority !== 'important') continue;
+        if (!value) continue;
         if (/^(inherit|initial|unset|revert|revert-layer)$/i.test(value)) continue;
         // Inert text is still drawn, so it is judged (isHiddenContent).
         let targets;
@@ -169982,6 +169985,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
     if (!ruleOrSheet) return true;
     const view = window || (document && dom.defaultView(document));
     try {
+      // A plain style rule (type 1) has no condition of its own.
+      if (ruleOrSheet.type === 1) return true;
       if (ruleOrSheet.disabled === true) return false;
       if (ruleOrSheet.constructor && ruleOrSheet.constructor.name === 'CSSStartingStyleRule')
         return false;

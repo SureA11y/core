@@ -428,12 +428,13 @@ function runInPage(ctx) {
         let value;
         let priority;
         try {
-          value = String(style.getPropertyValue(prop) || '').trim();
           priority = String(style.getPropertyPriority(prop) || '');
+          if (priority !== 'important') continue;
+          value = String(style.getPropertyValue(prop) || '').trim();
         } catch {
           continue;
         }
-        if (!value || priority !== 'important') continue;
+        if (!value) continue;
         if (/^(inherit|initial|unset|revert|revert-layer)$/i.test(value)) continue;
         // Inert text is still drawn, so it is judged (isHiddenContent).
         let targets;
