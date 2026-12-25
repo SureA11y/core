@@ -3,8 +3,8 @@
 'use strict';
 
 /**
- * Gathers the routine image questions of a result into at most three tasks,
- * so a review lists "28 images to check" once and not 28 questions.
+ * Gathers the routine image and contrast questions of a result into at most
+ * six tasks, so a review lists "28 images to check" once and not 28 questions.
  */
 
 const { framesOf, omittedOf } = require('./scan-result.js');
@@ -12,6 +12,8 @@ const { questionGroups } = require('./question-groups.js');
 
 const DESCRIBED = 'images-described';
 const CONTROL = 'images-in-controls';
+const OVER_ELEMENT = 'text-over-element';
+const EFFECT = 'text-with-effect';
 
 // The task each rule's reason codes go to.
 const TASK_OF = {
@@ -23,9 +25,19 @@ const TASK_OF = {
   },
   'canvas-text-alternative-quality': { TEXT_ALTERNATIVE_REVIEW: DESCRIBED },
   'area-alt-quality': { TEXT_ALTERNATIVE_REVIEW: CONTROL },
-  'input-image-alt-quality': { TEXT_ALTERNATIVE_REVIEW: CONTROL }
+  'input-image-alt-quality': { TEXT_ALTERNATIVE_REVIEW: CONTROL },
+  'contrast-computable': {
+    BACKGROUND_IMAGE_OR_GRADIENT: 'text-over-image',
+    BACKGROUND_OVERLAP: OVER_ELEMENT,
+    ANCESTOR_OPACITY: EFFECT,
+    BACKGROUND_FILTER_OR_BACKDROP_FILTER: EFFECT,
+    ELEMENT_OPACITY: EFFECT,
+    MIX_BLEND_MODE: EFFECT,
+    TEXT_SHADOW: EFFECT,
+    TEXT_STROKE: EFFECT
+  }
 };
-const TASKS = ['images-hidden', DESCRIBED, CONTROL];
+const TASKS = ['images-hidden', DESCRIBED, CONTROL, 'text-over-image', OVER_ELEMENT, EFFECT];
 
 const own = (object, key) =>
   Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
@@ -42,7 +54,7 @@ function taskOf({ ruleId, reasonCode, reviewGroup, occurrences }) {
 }
 
 // The tasks a rule's own limit, or output.maxOccurrencesPerRule, may have
-// left images out of, in some check results.
+// left findings out of, in some check results.
 function incompleteTasks(checks) {
   const out = new Set();
   for (const check of checks) {

@@ -1028,9 +1028,9 @@ test('renderHtmlReport: image checks of several rules are one card that lists ev
   );
   const card = taskCard(html, 'Images with a description');
   assert.deepEqual(card.match(/#[abc](?=<)/g), ['#a', '#b', '#c']);
-  assert.match(card, /Images to check: 3/);
+  assert.match(card, /To check: 3/);
   assert.match(card, /Rules: img-alt-quality, svg-text-alternative-quality/);
-  assert.doesNotMatch(card, /There may be more images/);
+  assert.doesNotMatch(card, /There may be more than these/);
   assert.doesNotMatch(html, /<strong>img-alt-quality<\/strong>/);
   assert.match(html, /Questions for a person: 1, about 3 elements/);
 });
@@ -1056,8 +1056,8 @@ test('renderHtmlReport: a task card counts the images it does not show, and says
   );
   const hidden = taskCard(html, 'Images hidden from screen readers');
   assert.equal(hidden.match(/<li><code>/g).length, 100);
-  assert.match(hidden, /Images not shown here: 3\./);
-  assert.match(taskCard(html, 'Images with a description'), /There may be more images/);
+  assert.match(hidden, /Not shown here: 3\./);
+  assert.match(taskCard(html, 'Images with a description'), /There may be more than these/);
 });
 
 test('renderHtmlReport: a report with only failures counts no questions', () => {
@@ -1086,4 +1086,52 @@ test('renderHtmlReport: a task card gives the description of an image with long 
   assert.match(card, /<li><strong>A red &amp; blue boat<\/strong> <code>/);
   assert.match(card, /<li><strong>Sales in May<\/strong> <code>/);
   assert.match(taskCard(html, 'Images hidden from screen readers'), /<li><code>/);
+});
+
+test('renderHtmlReport: contrast questions are a card per task, each text with what is behind it', () => {
+  const asked = (id, reasonCode, details) =>
+    makeOccurrence({
+      occurrenceOutcome: 'cantTell',
+      selector: `#${id}`,
+      html: `<p id="${id}">t</p>`,
+      howToCheck: { steps: [`steps for ${reasonCode}`] },
+      data: { details: { reasonCode, ...details } }
+    });
+  const html = renderHtmlReport(
+    makeScanResult([
+      makeCheckResult({
+        ruleId: 'contrast-computable',
+        outcome: 'cantTell',
+        occurrences: [
+          asked('a', 'BACKGROUND_IMAGE_OR_GRADIENT', {
+            blockerProperty: 'background-image',
+            blockerValue: 'url("/sea.jpg")'
+          }),
+          asked('b', 'BACKGROUND_OVERLAP', {
+            blockerProperty: 'element',
+            blockerValue: 'img',
+            blockerElement: '<img class="hero">'
+          }),
+          asked('c', 'TEXT_SHADOW', {
+            blockerProperty: 'text-shadow',
+            blockerValue: '0 0 1px red'
+          }),
+          asked('d', 'ELEMENT_OPACITY', { blockerProperty: 'opacity', blockerValue: '0.5' })
+        ]
+      })
+    ])
+  );
+  assert.match(
+    taskCard(html, 'Text over an image or gradient'),
+    /#a<\/code> — <code>background-image: url\(&quot;\/sea\.jpg&quot;\)<\/code>/
+  );
+  assert.match(
+    taskCard(html, 'Text over another element'),
+    /#b<\/code> — <code>&lt;img class=&quot;hero&quot;&gt;<\/code>/
+  );
+  const effect = taskCard(html, 'Text with an effect');
+  assert.match(effect, /How to check \(text-shadow\)<\/summary><ol><li>steps for TEXT_SHADOW/);
+  assert.match(effect, /How to check \(opacity\)<\/summary><ol><li>steps for ELEMENT_OPACITY/);
+  assert.doesNotMatch(html, /<strong>contrast-computable<\/strong>/);
+  assert.match(html, /Questions for a person: 3, about 4 elements/);
 });

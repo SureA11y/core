@@ -367,9 +367,9 @@ Each group is `{ ruleId, reasonCode, reviewGroup, occurrences, frame? }`, in the
 
 Any other finding is a group of its own. One answer usually fits a whole group, not always: an icon can decorate one place and carry meaning in another. So let a reader open a group and answer one element apart. A scan of several frames is grouped frame by frame.
 
-### Image checks as tasks
+### Checks as tasks
 
-A page with 28 images can ask 28 times whether an image's text is right. `reviewTasks(result)`, from `@surea11y/core`, gathers those checks into at most three tasks, so a review lists each once:
+A page with 28 images can ask 28 times whether an image's text is right, and as often about text over a picture. `reviewTasks(result)`, from `@surea11y/core`, gathers those checks into at most six tasks, three for images and three for contrast, so a review lists each once:
 
 ```js
 const { reviewTasks } = require('@surea11y/core');
@@ -385,13 +385,16 @@ for (const { task, questions, complete } of reviewTasks(result)) {
 | `images-hidden`      | Does any of them say something the page doesn't say in text?       |
 | `images-described`   | Does each description fit its image, where it is used?             |
 | `images-in-controls` | Does each say where its link goes, or what its button does?        |
+| `text-over-image`    | Does each text have enough contrast with the image or gradient behind it? |
+| `text-over-element`  | Does each have enough contrast with the other element behind it?   |
+| `text-with-effect`   | Does each have enough contrast with its shadow, filter or transparency? |
 | `null`               | A question in no task, alone in its entry                          |
 
 Each entry is `{ task, reviewGroup, questions, complete }`, and `questions` holds groups as `questionGroups` gives them. Every group is in exactly one entry: first the questions in no task, in the result's order, then the tasks. The result itself is not changed.
 
-- **Each image needs its own answer.** Unlike a question group, a task holds different images, so show how many it holds, not only that it is one task.
-- **An image with a sign of a problem is in no task**, such as one whose text is a file name.
-- **`complete` is `false`** when a rule listed only some of its findings, by its own limit or by `output.maxOccurrencesPerRule`, so images may be missing from the task.
+- **Each element needs its own answer.** Unlike a question group, a task holds different images or texts, so show how many it holds, not only that it is one task.
+- **An image with a sign of a problem is in no task**, such as one whose text is a file name. So is a contrast question that leans one way, or about a text CSS generates or the options of a drop-down.
+- **`complete` is `false`** when a rule listed only some of its findings, by its own limit or by `output.maxOccurrencesPerRule`, so some may be missing from the task.
 - **A scan of several frames** gives one list. A question from a child frame carries its `frame`.
 
 ### How to check

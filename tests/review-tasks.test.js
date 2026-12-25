@@ -1,6 +1,6 @@
 'use strict';
 
-// reviewTasks: a result's questions, with the routine image ones in tasks.
+// reviewTasks: a result's questions, with the routine image and contrast ones in tasks.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -152,4 +152,30 @@ test('a rule named after an object property is in no task', () => {
 
 test('nothing to review is an empty list', () => {
   assert.deepEqual(reviewTasks(makeScanResult([])), []);
+});
+
+test('contrast questions go to a task by what stops the measure', () => {
+  const contrast = (reasonCode, more) => asked('contrast-computable', { reasonCode }, more);
+  const entries = reviewTasks(
+    makeScanResult([
+      contrast('BACKGROUND_IMAGE_OR_GRADIENT'),
+      contrast('BACKGROUND_OVERLAP'),
+      contrast('TEXT_SHADOW'),
+      contrast('MIX_BLEND_MODE'),
+      contrast('GENERATED_TEXT_UNREADABLE'),
+      contrast('SELECT_OPTION_COLOR'),
+      contrast('BACKGROUND_OVERLAP', { lean: { toward: 'pass', why: 'w', signals: [] } })
+    ])
+  );
+  assert.deepEqual(
+    entries.map((e) => [e.task, e.questions.map((q) => q.reasonCode)]),
+    [
+      [null, ['GENERATED_TEXT_UNREADABLE']],
+      [null, ['SELECT_OPTION_COLOR']],
+      [null, ['BACKGROUND_OVERLAP']],
+      ['text-over-image', ['BACKGROUND_IMAGE_OR_GRADIENT']],
+      ['text-over-element', ['BACKGROUND_OVERLAP']],
+      ['text-with-effect', ['TEXT_SHADOW', 'MIX_BLEND_MODE']]
+    ]
+  );
 });
