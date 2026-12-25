@@ -957,40 +957,51 @@ function runInPage(ctx) {
     return any;
   }
 
+  // Whether a keyframe animation runs on any of them: it may still bring the
+  // element into view.
+  function isAnimated(nodes) {
+    return nodes.some(
+      (n) =>
+        typeof dom.get(n, 'getAnimations') === 'function' &&
+        dom.getAnimations(n).some((a) => !a.transitionProperty)
+    );
+  }
+
   // In a browser: whether the element is in view while it has focus, by
   // focusing it. This sees what the page's CSS does where its rules can't
-  // be read, as in a style sheet from another origin.
-  function shownWhileFocused(el) {
-    if (!pageGeometry().layout) return false;
+  // be read, as in a style sheet from another origin. 'shown', 'hidden' where
+  // its box is out of view, or null where the look can't say.
+  function lookWhileFocused(el) {
+    if (!pageGeometry().layout) return null;
     const before = getDeepActiveElement(document);
-    if (before === el) return false;
+    if (before === el) return null;
     const nodes = [el, ...containersOf(el)];
     try {
       return withoutFocusListeners(() => {
         let moved = false;
         try {
-          if (!focusElementSafe(el) || getDeepActiveElement(document) !== el) return false;
+          if (!focusElementSafe(el) || getDeepActiveElement(document) !== el) return null;
           moved = finishTransitions(nodes);
           if (nodes.some((n) => hintsFromStyle(getComputedStyleSafe(n), null, n).length))
-            return false;
+            return isAnimated(nodes) ? null : 'hidden';
           const r = dom.getBoundingClientRect(el);
-          if (!r || r.width < 2 || r.height < 2) return false;
+          if (!r || r.width < 2 || r.height < 2) return null;
           const chain = chainOf(el);
           if (outOfReachByLayout(el, { ...chain, box: null }) || outsideClipBox(el, chain))
-            return false;
+            return isAnimated(nodes) ? null : 'hidden';
           const g = pageGeometry();
           const x = r.left + r.width / 2;
           const y = r.top + r.height / 2;
-          if (x < 0 || y < 0 || x >= g.vw || y >= g.vh) return true;
+          if (x < 0 || y < 0 || x >= g.vw || y >= g.vh) return 'shown';
           const hit = dom.elementFromPoint(dom.getRootNode(el), x, y);
-          return !!hit && (hit === el || dom.contains(el, hit));
+          return hit && (hit === el || dom.contains(el, hit)) ? 'shown' : null;
         } finally {
           restoreFocus(before);
           if (moved) finishTransitions(nodes);
         }
       });
     } catch {
-      return false;
+      return null;
     }
   }
 
@@ -1498,6 +1509,7 @@ function runInPage(ctx) {
 
     let hints = getVisibilityHints(el);
     let cause = null;
+    let mayShow = false;
     if (hints.length) {
       // Brought back into view when it takes focus: visible while focused.
       const whenFocused = focusedVisibilityHints(el);
@@ -1509,20 +1521,18 @@ function runInPage(ctx) {
       if (containerShownOnFocus(byContainer.containers)) continue;
       // Its own focus rule may move it into view (a skip link slid in with
       // `:focus { transform: none }`), which its hints can't show, unless
-      // an !important declaration keeps every property it sets.
+      // an !important declaration keeps every property it sets: a look at it
+      // while focused decides.
       const inlineHas = inlineHasOf(el);
-      if (
-        getFocusRules().some(
-          (r) =>
-            ruleReaches(el, r, r.base) &&
-            (r.kind !== 'focus' || r.props.some((p) => focusRuleSets(el, r, p, inlineHas)))
-        )
-      )
-        continue;
+      mayShow = getFocusRules().some(
+        (r) =>
+          ruleReaches(el, r, r.base) &&
+          (r.kind !== 'focus' || r.props.some((p) => focusRuleSets(el, r, p, inlineHas)))
+      );
       hints = byContainer.hints;
       cause = byContainer.cause;
     }
-    flagged.push({ el, hints, cause });
+    flagged.push({ el, hints, cause, mayShow });
   }
 
   // Each look makes the browser lay the page out again, so they stop once
@@ -1532,13 +1542,25 @@ function runInPage(ctx) {
   const maxFocusMisses = 4;
   let focusLooks = 0;
   let focusMisses = 0;
+  // An element its own focus rule may show is asked about only when a look
+  // finds it hidden. These looks are counted apart.
+  const maxMayShowLooks = 10;
+  let mayShowLooks = 0;
   const isCheckboxOrRadio = (el) =>
     lower(dom.tagName(el)) === 'input' &&
     /^(checkbox|radio)$/.test(lower(dom.getAttribute(el, 'type')));
-  for (const { el, hints, cause } of flagged) {
-    if (focusLooks < maxFocusLooks && focusMisses < maxFocusMisses && !isCheckboxOrRadio(el)) {
+  for (const { el, hints, cause, mayShow } of flagged) {
+    if (mayShow) {
+      if (mayShowLooks >= maxMayShowLooks || isCheckboxOrRadio(el)) continue;
+      mayShowLooks++;
+      if (lookWhileFocused(el) !== 'hidden') continue;
+    } else if (
+      focusLooks < maxFocusLooks &&
+      focusMisses < maxFocusMisses &&
+      !isCheckboxOrRadio(el)
+    ) {
       focusLooks++;
-      if (shownWhileFocused(el)) continue;
+      if (lookWhileFocused(el) === 'shown') continue;
       focusMisses++;
     }
     const tagName = (() => {
