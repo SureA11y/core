@@ -354,6 +354,8 @@ One existing test changed meaning with it: a bare `<option>` under `role="listbo
 
 **Decision (2026-08-19):** added a `text-shadow` check to `getComputabilityBlocker`, scoped to the text element itself (a foreground property already resolved by inheritance, unlike the ancestor-walked background properties). A declared shadow with non-zero alpha now reports `cantTell` with `reasonCode: 'TEXT_SHADOW'` instead of asserting pass/fail. Implementing this surfaced a confirmed jsdom (29.1.1) bug: reading computed `text-shadow` a second time on the same element silently returns a different, wrong value, worked around by reading it exactly once per element and caching the result (see `docs/LIMITATIONS.md`).
 
+**Later narrowed:** a shadow that can't matter is no longer asked about. Any mix of the shadow's colors with a flat background lies, channel by channel, between their darkest and lightest values, so where opaque, unfaded text keeps 7:1 against both bounds it passes at every level. Anything less certain is still `cantTell`.
+
 **Status:** resolved 2026-08-19. `afw4f7` drops from 5 to 4 mismatches, `09o5cg` from 5 to 4 (the remaining mismatches on both are the unrelated gradient-background and shadow-DOM-via-script cases, see `docs/ACT_RULE_MAPPING.md`).
 
 ### `identical-links-same-purpose` was filed as a permanent structural gap for `role="link"` elements, actually fixable, now fixed

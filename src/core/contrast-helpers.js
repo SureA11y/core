@@ -4029,6 +4029,70 @@ function createContrastHelpers(opts, shared) {
     }
   }
 
+  // The background of el's own text where all that stops its contrast being
+  // measured is a text-shadow that can't take it below 7:1, WCAG's highest
+  // ratio, however its colors mix with the background. null otherwise, and
+  // where a page's other color scheme would change the background.
+  const __underShadowCache = new WeakMap();
+  function measureTextUnderShadow(el, bgOpts) {
+    if (!el) return null;
+    if (__underShadowCache.has(el)) return __underShadowCache.get(el);
+    let out = null;
+    const blocker = getComputabilityBlocker(el);
+    if (
+      blocker &&
+      blocker.ok === false &&
+      blocker.reasonCode === 'TEXT_SHADOW' &&
+      !isPlaceholderText(el)
+    ) {
+      try {
+        const shadow = getOutlineColors(el);
+        const fg = computeEffectiveForeground(el);
+        // Fading mixes in what is behind the box, which the bounds don't hold.
+        const opaque = fg && fg.rgba && fg.rgba.a === 1 && computeOpacityProduct(el) === 1;
+        if (opaque && shadow.complete && shadow.colors.length) {
+          const rest = __computabilityBlockerOf(el, false, true);
+          const bg = rest && rest.ok === true ? computeEffectiveBackground(el, bgOpts || {}) : null;
+          const flat = bg && bg.ok && bg.rgba && bg.alpha === 1;
+          const schemes = bg && bg.canvas && bg.canvas.supported;
+          if (flat && !(Array.isArray(schemes) && schemes.length > 1)) {
+            const lowest = __lowestRatioOverMix(fg.rgba, [bg.rgba, ...shadow.colors]);
+            if (lowest >= requiredRatio('AAA', false)) out = bg;
+          }
+        }
+      } catch {
+        out = null;
+      } finally {
+        __computabilityBlockerCache.set(el, blocker);
+      }
+    }
+    __underShadowCache.set(el, out);
+    return out;
+  }
+
+  // The lowest contrast text can have with any mix of the colors. A mix can be
+  // darker than each of them (red with green), so the bounds are taken channel
+  // by channel.
+  function __lowestRatioOverMix(text, colors) {
+    const bound = (pick) => ({
+      r: pick(...colors.map((c) => c.r)),
+      g: pick(...colors.map((c) => c.g)),
+      b: pick(...colors.map((c) => c.b))
+    });
+    const darkest = bound(Math.min);
+    const lightest = bound(Math.max);
+    const own = relativeLuminance(text);
+    if (own > relativeLuminance(lightest)) return contrastRatio(text, lightest);
+    if (own < relativeLuminance(darkest)) return contrastRatio(text, darkest);
+    return 1;
+  }
+
+  // The background of text one thing stops from being measured, where every
+  // color it can give leads to the same answer: a gradient, or a shadow.
+  function measureSettledBackground(el, bgOpts) {
+    return measureTextOnGradient(el, bgOpts) || measureTextUnderShadow(el, bgOpts);
+  }
+
   // An element as a message names it: its tag with its id, or else with its
   // class, as in <div class="card is-disabled">.
   function describeElement(el) {
@@ -7636,7 +7700,7 @@ function createContrastHelpers(opts, shared) {
   // The walk behind getComputabilityBlocker. skipPseudo: the
   // ::first-line/::first-letter check is left out, to see what else
   // stands in the way.
-  function __computabilityBlockerOf(el, skipPseudo) {
+  function __computabilityBlockerOf(el, skipPseudo, skipShadow) {
     // An option of a drop-down select, other than the shown one, with
     // colors that aren't the select's: it is shown only in the list the
     // select opens, which the platform draws in those colors or in its
@@ -7836,7 +7900,7 @@ function createContrastHelpers(opts, shared) {
       // review, the same shape as every other computability blocker here.
       // A placeholder's shadow is the ::placeholder one.
       const textShadowInfo =
-        cur !== el
+        cur !== el || skipShadow
           ? null
           : placeholder
             ? {
@@ -10709,6 +10773,7 @@ function createContrastHelpers(opts, shared) {
     computeEffectiveBackground,
     getComputabilityBlocker,
     measureTextOnGradient,
+    measureSettledBackground,
     getOutlineColors,
     measureOutlineOnlyText,
     measurePseudoElementText,

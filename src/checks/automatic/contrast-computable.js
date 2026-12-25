@@ -70,7 +70,9 @@
  *   ancestor's would), mix-blend-mode, a filter
  *   (other than drop-shadow() alone over an opaque background under all of
  *   the text, which hides the shadow) or backdrop-filter, a text-shadow (which may add contrast
- *   this engine has no glyph-rendering model to account for), a
+ *   this engine has no glyph-rendering model to account for; one that leaves
+ *   opaque text at 7:1 or more however its colors mix with a flat background
+ *   is measured by that background), a
  *   -webkit-text-stroke
  *   outline (drawn in its own color, often most of the glyph), a
  *   ::first-line or ::first-letter in a color of its own (where the
@@ -210,8 +212,8 @@
  *     It leans fail when, before any fading, its opaque text color is below
  *     the AA ratio against that background.
  *     Basis: WCAG 1.4.3 (not settled); WCAG 1.4.6 (not settled).
- *   - `TEXT_SHADOW` (cantTell): a text-shadow may add contrast the colors
- *     alone do not show, so the ratio is for a person to measure.
+ *   - `TEXT_SHADOW` (cantTell): a text-shadow may add or take away contrast
+ *     the colors alone do not show, so the ratio is for a person to measure.
  *     Basis: WCAG 1.4.3 (not settled); WCAG 1.4.6 (not settled).
  *   - `TEXT_STROKE` (cantTell): a -webkit-text-stroke draws the text in a
  *     color of its own, so the ratio is for a person to measure.
@@ -940,16 +942,16 @@ function runInPage(ctx) {
         let blocker = __elBlockerCache.get(el);
         if (!blocker) {
           blocker = helpers.contrast.getComputabilityBlocker(el);
-          const onGradient =
-            blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
-              ? helpers.contrast.measureTextOnGradient(el, {
+          const settled =
+            blocker && blocker.ok === false && helpers.contrast.measureSettledBackground
+              ? helpers.contrast.measureSettledBackground(el, {
                   contrast: { mode, rootCanvasFallback },
                   collectStack: false
                 })
               : null;
-          if (onGradient) {
+          if (settled) {
             blocker = null;
-            __elBgCache.set(el, onGradient);
+            __elBgCache.set(el, settled);
           }
           // Normalize to stable shape
           blocker = blocker || {

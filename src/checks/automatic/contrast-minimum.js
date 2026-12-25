@@ -1443,16 +1443,16 @@ function runInPage(ctx) {
           let blocker = __elBlockerCache ? __elBlockerCache.get(el) : null;
           if (!blocker) {
             blocker = helpers.contrast.getComputabilityBlocker(el);
-            const onGradient =
-              blocker && blocker.ok === false && helpers.contrast.measureTextOnGradient
-                ? helpers.contrast.measureTextOnGradient(el, {
+            const settled =
+              blocker && blocker.ok === false && helpers.contrast.measureSettledBackground
+                ? helpers.contrast.measureSettledBackground(el, {
                     contrast: { mode, rootCanvasFallback },
                     collectStack: false
                   })
                 : null;
-            if (onGradient) {
+            if (settled) {
               blocker = null;
-              __elBgCache.set(el, onGradient);
+              __elBgCache.set(el, settled);
             }
             blocker = blocker || {
               ok: true,
