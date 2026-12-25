@@ -2325,6 +2325,9 @@ function createDomHelpers(opts) {
   // screen ("print", "speech") is known not to apply. Any other rule,
   // @container among them (it depends on the element), is taken to apply.
   const __OTHER_MEDIA = /^(print|speech|aural|braille|embossed|handheld|projection|tty|tv)$/;
+  // Each media list's answer, kept for the scan: a style sheet repeats the
+  // same few in many @media rules.
+  const __mediaMatches = new Map();
   function cssConditionApplies(ruleOrSheet) {
     if (!ruleOrSheet) return true;
     const view = window || (document && dom.defaultView(document));
@@ -2338,7 +2341,12 @@ function createDomHelpers(opts) {
       const text = media ? String(media.mediaText || '').trim() : '';
       if (text) {
         if (view && typeof view.matchMedia === 'function') {
-          if (!dom.get(view.matchMedia(text), 'matches')) return false;
+          let matches = __mediaMatches.get(text);
+          if (matches === undefined) {
+            matches = !!dom.get(view.matchMedia(text), 'matches');
+            __mediaMatches.set(text, matches);
+          }
+          if (!matches) return false;
         } else {
           const queries = text.split(',').map((q) => q.trim().toLowerCase());
           if (queries.every((q) => __OTHER_MEDIA.test(q.replace(/^only\s+/, '').split(/\s/)[0])))
