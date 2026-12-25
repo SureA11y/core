@@ -2329,6 +2329,8 @@ function createDomHelpers(opts) {
     if (!ruleOrSheet) return true;
     const view = window || (document && dom.defaultView(document));
     try {
+      // A plain style rule (type 1) has no condition of its own.
+      if (ruleOrSheet.type === 1) return true;
       if (ruleOrSheet.disabled === true) return false;
       if (ruleOrSheet.constructor && ruleOrSheet.constructor.name === 'CSSStartingStyleRule')
         return false;
