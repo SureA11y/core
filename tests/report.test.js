@@ -997,3 +997,93 @@ test('renderHtmlReport: a failing card lists no questions', () => {
   );
   assert.doesNotMatch(card, /questions? for/i);
 });
+
+const imageCheck = (ruleId, reasonCode, names, more = {}) =>
+  makeCheckResult({
+    ruleId,
+    outcome: 'cantTell',
+    occurrences: names.map((name) =>
+      makeOccurrence({
+        occurrenceOutcome: 'cantTell',
+        selector: `#${name}`,
+        html: `<img src="/${name}.png">`,
+        data: { details: { reasonCode } }
+      })
+    ),
+    ...more
+  });
+const names = (n) => Array.from({ length: n }, (_, i) => `i${i}`);
+const taskCard = (html, title) => {
+  const from = html.indexOf(`<strong>${title}</strong>`);
+  assert.ok(from > 0, `no card "${title}"`);
+  return html.slice(from, html.indexOf('</div>\n    </div>', from));
+};
+
+test('renderHtmlReport: image checks of several rules are one card that lists every image', () => {
+  const html = renderHtmlReport(
+    makeScanResult([
+      imageCheck('img-alt-quality', 'TEXT_ALTERNATIVE_REVIEW', ['a', 'b']),
+      imageCheck('svg-text-alternative-quality', 'TEXT_ALTERNATIVE_REVIEW', ['c'])
+    ])
+  );
+  const card = taskCard(html, 'Images with a description');
+  assert.deepEqual(card.match(/#[abc](?=<)/g), ['#a', '#b', '#c']);
+  assert.match(card, /Images to check: 3/);
+  assert.match(card, /Rules: img-alt-quality, svg-text-alternative-quality/);
+  assert.doesNotMatch(card, /There may be more images/);
+  assert.doesNotMatch(html, /<strong>img-alt-quality<\/strong>/);
+  assert.match(html, /Questions for a person: 1, about 3 elements/);
+});
+
+test('renderHtmlReport: an image with a sign of a problem keeps its rule card', () => {
+  const check = imageCheck('img-alt-quality', 'TEXT_ALTERNATIVE_REVIEW', ['a', 'b']);
+  check.occurrences[1].data.details.altSignal = 'file-name';
+  check.occurrences[1].lean = { toward: 'fail', why: 'w', signals: [] };
+  const html = renderHtmlReport(makeScanResult([check]));
+  assert.doesNotMatch(taskCard(html, 'Images with a description'), /#b</);
+  assert.match(html.slice(html.indexOf('<strong>img-alt-quality</strong>')), /#b</);
+  assert.match(html, /Questions for a person: 2, about 2 elements/);
+});
+
+test('renderHtmlReport: a task card counts the images it does not show, and says when a rule left some out', () => {
+  const html = renderHtmlReport(
+    makeScanResult([
+      imageCheck('img-alt-decorative', 'EXCLUDED_ELEMENT_REVIEW', names(103)),
+      imageCheck('img-alt-quality', 'TEXT_ALTERNATIVE_REVIEW', ['a'], {
+        data: { details: { truncated: true } }
+      })
+    ])
+  );
+  const hidden = taskCard(html, 'Images hidden from screen readers');
+  assert.equal(hidden.match(/<li><code>/g).length, 100);
+  assert.match(hidden, /Images not shown here: 3\./);
+  assert.match(taskCard(html, 'Images with a description'), /There may be more images/);
+});
+
+test('renderHtmlReport: a report with only failures counts no questions', () => {
+  const html = renderHtmlReport(
+    makeScanResult([
+      makeCheckResult({
+        ruleId: 'img-alt-present',
+        outcome: 'fail',
+        occurrences: [makeOccurrence({ occurrenceOutcome: 'fail' })]
+      })
+    ])
+  );
+  assert.doesNotMatch(html, /Questions for a person/);
+});
+
+test('renderHtmlReport: a task card gives the description of an image with long markup', () => {
+  const long = 'x'.repeat(300);
+  const result = runa11yCoreOnHtml(
+    `<!doctype html><html lang="en"><head><title>t</title></head><body><main><h1>t</h1><img class="${long}" src="/a.png" alt="A red &amp; blue boat"><canvas class="${long}">Sales in May</canvas><img src="/b.png" alt=""></main></body></html>`,
+    {
+      runOnly: ['img-alt-quality', 'canvas-text-alternative-quality', 'img-alt-decorative']
+    }
+  );
+  const html = renderHtmlReport(result);
+  const card = taskCard(html, 'Images with a description');
+  assert.match(card, /<li><strong>A red &amp; blue boat<\/strong> <code>/);
+  assert.match(card, /<li><strong>Sales in May<\/strong> <code>/);
+  assert.match(taskCard(html, 'Images hidden from screen readers'), /<li><code>/);
+});

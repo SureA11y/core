@@ -42,17 +42,15 @@ function taskOf({ ruleId, reasonCode, reviewGroup, occurrences }) {
 }
 
 // The tasks a rule's own limit, or output.maxOccurrencesPerRule, may have
-// left images out of.
-function incompleteTasks(result) {
+// left images out of, in some check results.
+function incompleteTasks(checks) {
   const out = new Set();
-  for (const { result: frameResult } of framesOf(result, 'reviewTasks')) {
-    for (const check of (frameResult && frameResult.checksResults) || []) {
-      const codes = check && own(TASK_OF, check.ruleId);
-      if (!codes) continue;
-      const details = check.data && check.data.details;
-      if (!(details && details.truncated) && !omittedOf(check).total) continue;
-      Object.values(codes).forEach((task) => out.add(task));
-    }
+  for (const check of checks) {
+    const codes = check && own(TASK_OF, check.ruleId);
+    if (!codes) continue;
+    const details = check.data && check.data.details;
+    if (!(details && details.truncated) && !omittedOf(check).total) continue;
+    Object.values(codes).forEach((task) => out.add(task));
   }
   return out;
 }
@@ -62,7 +60,9 @@ function incompleteTasks(result) {
 // order, then the tasks: [{ task, reviewGroup, questions, complete }]. Every
 // group questionGroups gives is in exactly one entry.
 function reviewTasks(result) {
-  const incomplete = incompleteTasks(result);
+  const incomplete = incompleteTasks(
+    framesOf(result, 'reviewTasks').flatMap((f) => (f.result && f.result.checksResults) || [])
+  );
   const out = [];
   const tasks = new Map(TASKS.map((task) => [task, []]));
   for (const question of questionGroups(result)) {
@@ -80,4 +80,4 @@ function reviewTasks(result) {
   return out;
 }
 
-module.exports = { reviewTasks };
+module.exports = { TASKS, incompleteTasks, reviewTasks, taskOf };

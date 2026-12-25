@@ -73,6 +73,7 @@ function getTranslator() {
 // report in a browser, shows the steps a result already carries.
 const { withHowToCheck } = require('./how-to-check-lazy.js');
 const { questionsOf } = require('./question-groups.js');
+const { TASKS, incompleteTasks, taskOf } = require('./review-tasks.js');
 
 // What the scan leaves to a person: the standard's procedures for what no
 // rule decides in full, read in Node only, as the steps are.
@@ -932,6 +933,120 @@ function renderQuestions(r, occs, ui) {
   return `<details class="card-how"><summary>${esc(ui.tr('report_card_questions', { questions: ui.num(groups.length), count }))}</summary><ul>${items.join('')}</ul>${moreLine}</details>`;
 }
 
+// The steps to answer a question, collapsed.
+function renderHowToCheck(how, label, ui) {
+  if (!how || !Array.isArray(how.steps) || !how.steps.length) return '';
+  return `<details class="card-how"><summary>${esc(label)}</summary><ol>${how.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${how.passWhen ? `<p>${esc(ui.tr('report_card_howToCheck_pass', { text: how.passWhen }))}</p>` : ''}${how.failWhen ? `<p>${esc(ui.tr('report_card_howToCheck_fail', { text: how.failWhen }))}</p>` : ''}</details>`;
+}
+
+function wcagChipsOf(checks) {
+  const numbers = checks.flatMap((r) =>
+    ((r.meta && r.meta.normativeMappings) || []).filter(isWcagCriterion).map((m) => m.requirement)
+  );
+  return [...new Set(numbers)]
+    .map(
+      (number) =>
+        `<span class="chip" style="background:${STATUS.neutral.bg};color:${STATUS.neutral.color}">WCAG ${esc(number)}</span>`
+    )
+    .join('');
+}
+
+const TASK_TEXTS = {
+  'images-hidden': 'report_task_hidden',
+  'images-described': 'report_task_described',
+  'images-in-controls': 'report_task_controls'
+};
+const MAX_TASK_IMAGES = 100;
+
+// The description a finding asks about: long markup is cut before it.
+function descriptionOf({ data, i18n }) {
+  const details = (data && data.details) || {};
+  const params = (i18n && i18n.params) || {};
+  return [details.name, details.alt, params.name].find((text) => typeof text === 'string' && text);
+}
+
+// The card of one task of reviewTasks: its question, then its images, copies
+// of one image on one line.
+function renderTaskCard({ task, entries, occs, complete, severity }, ui) {
+  const info = ui.outcomeInfo.cantTell;
+  const checks = [...new Set(entries.map((e) => e.r))];
+  const shown = entries.slice(0, MAX_TASK_IMAGES);
+  const items = shown.map(({ q: { occurrences } }) => {
+    const [first] = occurrences;
+    const image = [first.html, first.selector ? locationText(first) : '']
+      .filter(Boolean)
+      .map((text) => `<code>${esc(truncateForCard(text))}</code>`)
+      .join(' ');
+    const copies =
+      occurrences.length > 1
+        ? ` <span class="card-count">× ${ui.num(occurrences.length)}</span>`
+        : '';
+    const description = task === 'images-hidden' ? '' : descriptionOf(first);
+    const said = description ? `<strong>${esc(truncateForCard(description))}</strong> ` : '';
+    return `<li>${said}${image || esc(truncateForCard(first.summary))}${copies}</li>`;
+  });
+  const unlisted = entries.slice(MAX_TASK_IMAGES).reduce((n, { q }) => n + q.occurrences.length, 0);
+  const how = checks.map((r) => {
+    const { occurrences } = entries.find((e) => e.r === r).q;
+    const label = ui.tr('report_card_howToCheck');
+    return renderHowToCheck(
+      occurrences[0].howToCheck,
+      checks.length > 1 ? `${label} (${r.ruleId})` : label,
+      ui
+    );
+  });
+  const text = TASK_TEXTS[task];
+  const note = (key, params) => `<p class="card-note">${esc(ui.tr(key, params))}</p>`;
+  return `<div class="card">
+      <div class="card-head">
+        <span class="hero-legend-swatch" style="background:${info.color}">${info.icon}</span>
+        <span class="card-title"><strong>${esc(ui.tr(`${text}_title`))}</strong> ${esc(ui.tr('report_card_status', { outcome: info.label, severity: ui.severity(severity) }))} <span class="card-count">× ${ui.num(occs.length)}</span></span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">${wcagChipsOf(checks)}</div>
+        <div class="card-snippet">${esc(ui.tr(`${text}_question`))}</div>
+        ${how.join('\n        ')}
+        <details class="card-how"><summary>${esc(ui.tr('report_task_list', { count: ui.num(occs.length) }))}</summary><ul>${items.join('')}</ul>${unlisted ? `<p>${esc(ui.tr('report_task_more', { count: ui.num(unlisted) }))}</p>` : ''}</details>
+        ${note('report_task_note')}
+        ${complete ? '' : note('report_task_incomplete')}
+        ${note('report_task_rules', { rules: checks.map((r) => r.ruleId).join(', ') })}
+        ${helpLink(checks[0], ui)}
+      </div>
+    </div>`;
+}
+
+// Takes the images that belong to a task out of the undecided findings of
+// `checks`: { cards, taken }, one card per task and the findings on them.
+function gatherTasks(checks) {
+  const byTask = new Map(TASKS.map((task) => [task, []]));
+  for (const r of checks) {
+    for (const q of questionsOf(r, r.occurrences)) {
+      const task = taskOf(q);
+      if (task) byTask.get(task).push({ r, q });
+    }
+  }
+  const incomplete = incompleteTasks(checks);
+  const cards = [];
+  const taken = new Set();
+  for (const [task, entries] of byTask) {
+    if (!entries.length) continue;
+    const occs = entries.flatMap(({ q }) => q.occurrences);
+    occs.forEach((occ) => taken.add(occ));
+    const [severity] = entries
+      .map(({ r }) => r.severity)
+      .sort((a, b) => severityRank(a) - severityRank(b));
+    cards.push({
+      task,
+      entries,
+      occs,
+      severity,
+      complete: !incomplete.has(task),
+      r: { severity }
+    });
+  }
+  return { cards, taken };
+}
+
 function renderCards(checksResults, ui) {
   const OUTCOME_INFO = ui.outcomeInfo;
   // A rule that did not complete has no occurrence to show, but is worth a
@@ -953,16 +1068,21 @@ function renderCards(checksResults, ui) {
     severityRank(a.r.severity) - severityRank(b.r.severity) || b.occs.length - a.occs.length;
   const failing = [];
   const review = REVIEW_GROUPS.map(() => []);
+  const isFailing = (r) => getCardOutcome(r) === 'fail' || !!ruleErrorOf(r);
+  const tasks = gatherTasks(withIssues.filter((r) => !isFailing(r)));
   for (const r of withIssues) {
-    if (getCardOutcome(r) === 'fail' || ruleErrorOf(r)) {
+    if (isFailing(r)) {
       failing.push({ r, occs: r.occurrences, outcome: getCardOutcome(r) });
       continue;
     }
     REVIEW_GROUPS.forEach((g, i) => {
-      const occs = r.occurrences.filter((occ) => reviewGroupOf(r, occ) === g.group);
+      const occs = r.occurrences.filter(
+        (occ) => !tasks.taken.has(occ) && reviewGroupOf(r, occ) === g.group
+      );
       if (occs.length) review[i].push({ r, occs, outcome: 'cantTell', lean: g.key });
     });
   }
+  review[REVIEW_GROUPS.findIndex((g) => g.group === 'open')].push(...tasks.cards);
   failing.sort(bySeverity);
   review.forEach((list) => list.sort(bySeverity));
 
@@ -975,7 +1095,9 @@ function renderCards(checksResults, ui) {
   };
 
   const noteOmitted = new Set();
-  const renderCard = ({ r, occs, outcome: cardOutcome, lean }) => {
+  const renderCard = (card) => {
+    if (card.task) return renderTaskCard(card, ui);
+    const { r, occs, outcome: cardOutcome, lean } = card;
     const info = OUTCOME_INFO[cardOutcome] || OUTCOME_INFO.notApplicable;
     const occurrenceCounts = { fail: 0, cantTell: 0 };
     for (const occ of occs) {
@@ -994,13 +1116,7 @@ function renderCards(checksResults, ui) {
             null
           ) || occs[0];
     const occI18n = representative.i18n || {};
-    const wcagChips = ((r.meta && r.meta.normativeMappings) || [])
-      .filter(isWcagCriterion)
-      .map(
-        (m) =>
-          `<span class="chip" style="background:${STATUS.neutral.bg};color:${STATUS.neutral.color}">WCAG ${esc(m.requirement)}</span>`
-      )
-      .join('');
+    const wcagChips = wcagChipsOf([r]);
     // In a scan of several profiles, what each profile makes of the finding
     // ("wai-aria-1.2: Fail" beside "wcag22-aa: Needs review"), so a failure of
     // one standard isn't read as a failure of the WCAG criterion beside it.
@@ -1031,10 +1147,9 @@ function renderCards(checksResults, ui) {
         ? ` <span class="card-count">× ${ui.num(found)}${hasMixedOutcomes ? ` ${esc(ui.tr('report_card_mixed', { fail: ui.num(occurrenceCounts.fail), review: ui.num(occurrenceCounts.cantTell) }))}` : ''}</span>`
         : '';
     // How to answer the question, for an undecided finding.
-    const how = cardOutcome === 'cantTell' && representative.howToCheck;
     const howBlock =
-      how && Array.isArray(how.steps) && how.steps.length
-        ? `<details class="card-how"><summary>${esc(ui.tr('report_card_howToCheck'))}</summary><ol>${how.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${how.passWhen ? `<p>${esc(ui.tr('report_card_howToCheck_pass', { text: how.passWhen }))}</p>` : ''}${how.failWhen ? `<p>${esc(ui.tr('report_card_howToCheck_fail', { text: how.failWhen }))}</p>` : ''}</details>`
+      cardOutcome === 'cantTell'
+        ? renderHowToCheck(representative.howToCheck, ui.tr('report_card_howToCheck'), ui)
         : '';
     const basis = representative.severityBasis;
     const severityLine =
@@ -1067,6 +1182,19 @@ function renderCards(checksResults, ui) {
   };
 
   const parts = [];
+  // What a person has to answer, as reviewTasks counts it: a task is one.
+  const questions = withIssues.flatMap((r) => questionsOf(r, r.occurrences));
+  if (questions.length) {
+    const inTasks = tasks.cards.reduce((n, card) => n + card.entries.length, 0);
+    parts.push(
+      `<p class="note">${esc(
+        ui.tr('report_cards_questions', {
+          questions: ui.num(questions.length - inTasks + tasks.cards.length),
+          count: ui.num(questions.reduce((n, q) => n + q.occurrences.length, 0))
+        })
+      )}</p>`
+    );
+  }
   const shownFailing = take(failing);
   if (shownFailing.length)
     parts.push(`<div class="cards">${shownFailing.map(renderCard).join('\n')}</div>`);

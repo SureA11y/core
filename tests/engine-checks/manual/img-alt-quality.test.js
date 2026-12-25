@@ -182,8 +182,10 @@ test(`${RULE_ID}: each suspicious alt reports its signal and its own message`, (
 
 test(`${RULE_ID}: too-long says how long the alt is and where the limit is`, () => {
   const o = occurrenceFor(fixtureRule(), 'img_q_21');
-  const length = Array.from(o.html.match(/alt="([^"]*)"/)[1]).length;
+  const [, alt] = o.html.match(/alt="([^"]*)"/);
+  const length = Array.from(alt).length;
   assert.deepStrictEqual(o.data.details, {
+    alt,
     altSignal: 'too-long',
     length,
     limit: 150,
@@ -199,17 +201,24 @@ test(`${RULE_ID}: too-long says how long the alt is and where the limit is`, () 
   const rule = assertRule(at, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
   assert.deepStrictEqual(
     rule.occurrences[0].data.details,
-    { reasonCode: 'TEXT_ALTERNATIVE_REVIEW' },
+    { alt: 'a'.repeat(150), reasonCode: 'TEXT_ALTERNATIVE_REVIEW' },
     '150 characters is not too long'
   );
 });
 
-test(`${RULE_ID}: ordinary alt keeps the original message, and details with its reason code only`, () => {
+test(`${RULE_ID}: ordinary alt keeps the original message, and details with the alt and its reason code only`, () => {
   const rule = fixtureRule();
-  for (const id of ['img_q_01', 'img_q_02', 'img_q_22', 'img_q_23', 'img_q_24']) {
+  const alts = {
+    img_q_01: 'Company logo',
+    img_q_02: 'Search',
+    img_q_22: 'Search',
+    img_q_23: 'E-mail',
+    img_q_24: 'Bild'
+  };
+  for (const [id, alt] of Object.entries(alts)) {
     const o = occurrenceFor(rule, id);
     assert.ok(o, id);
-    assert.deepStrictEqual(o.data.details, { reasonCode: 'TEXT_ALTERNATIVE_REVIEW' }, id);
+    assert.deepStrictEqual(o.data.details, { alt, reasonCode: 'TEXT_ALTERNATIVE_REVIEW' }, id);
     assert.strictEqual(o.i18n.summaryKey, 'img_altQuality_summary_cantTell', id);
     assert.strictEqual(o.i18n.hintKey, 'img_altQuality_hint_cantTell', id);
   }
@@ -252,6 +261,7 @@ test(`${RULE_ID}: a word list applies only in its own language`, () => {
   assert.strictEqual(occurrenceFor(es, 'a').data.details.altSignal, 'redundant-prefix');
   const en = assertRule(runa11yCoreOnHtml(html('en'), { runOnly: [RULE_ID] }), RULE_ID, 'cantTell');
   assert.deepStrictEqual(occurrenceFor(en, 'a').data.details, {
+    alt: 'Imagen de un perro',
     reasonCode: 'TEXT_ALTERNATIVE_REVIEW'
   });
 });
