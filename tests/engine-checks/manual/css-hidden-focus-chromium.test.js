@@ -229,6 +229,11 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
       { '#skip': 'outOfReach' }
     ],
     [
+      'kept out of view by an !important rule for each property its :focus rule sets',
+      '#skip{position:absolute;left:-999px!important}#skip{top:-40px!important}#skip:focus{left:0;top:0}',
+      { '#skip': 'outOfReach' }
+    ],
+    [
       'revealed by an !important :focus rule',
       '#skip{position:absolute;top:-40px!important}#skip:focus{top:0!important}',
       {}

@@ -20,6 +20,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **Faster first scan with the standalone bundle**, with the same findings. A browser now compiles `surea11y.browser.js` once, as it loads, and the checks that read style sheets skip more rules that can't affect them. In Chromium, loading it and scanning once took 6 to 10 ms less on four pages.
 - **Faster first scan where a style sheet comes from another site**, with the same findings, when a tool such as Playwright drives the browser. It applies to the standalone bundle and to `@surea11y/core/in-page-engine`. In Chromium, a first scan took about 17 ms less on three pages.
 - **Faster scans of pages with many `@media` rules**, with the same findings: a scan asks the browser each media query once. On a page with about 3,800 such questions, a scan took 3 to 4 ms less.
+- **Faster `css-hidden-focus` on pages with a lot of CSS**, with the same findings: it reads the `!important` rules only for the properties a focus rule sets. On three pages, a scan took 8 to 18 ms less.
 
 ## [1.21.0] - 2026-12-24
 
