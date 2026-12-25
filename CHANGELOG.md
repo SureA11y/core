@@ -18,7 +18,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **Faster contrast checks on large pages**, with the same findings. `contrast-computable` skips work whose result it never used. In Chromium, it took 12 to 15% less time on two pages with thousands of elements.
 - **Faster focus checks on pages with large sticky or fixed areas**, with the same findings. `focus-not-obscured-minimum` and `focus-not-obscured-enhanced` work out where each box clips its content once, not once per element inside it.
 - **Faster first scan with the standalone bundle**, with the same findings. A browser now compiles `surea11y.browser.js` once, as it loads, and the checks that read style sheets skip more rules that can't affect them. In Chromium, loading it and scanning once took 6 to 10 ms less on four pages.
-- **Faster first scan where a style sheet comes from another site**, with the same findings, when a tool such as Playwright drives the browser and the scan uses the standalone bundle. In Chromium, loading it and scanning once took about 17 ms less on three pages.
+- **Faster first scan where a style sheet comes from another site**, with the same findings, when a tool such as Playwright drives the browser. It applies to the standalone bundle and to `@surea11y/core/in-page-engine`. In Chromium, a first scan took about 17 ms less on three pages.
 
 ## [1.21.0] - 2026-12-24
 

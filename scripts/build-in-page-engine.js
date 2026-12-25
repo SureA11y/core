@@ -22,12 +22,24 @@ const {
   loadCompositeRulesCatalog,
   generateCore
 } = require('./build-core.js');
-const { extractInPageRunnerSource } = require('./build-browser.js');
+const { extractInPageRunnerSource, prepareScanSource } = require('./build-browser.js');
 const { isAscii, escapeRegExpLiterals } = require('./lib/ascii-source.js');
 
 const ROOT_DIR = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT_DIR, 'src', 'in-page-engine');
 const SLOT = 'globalThis.__surea11yInPageEngine=';
+
+// runa11yCoreInPage as an expression that sets the engine up, lets its large
+// function return, and then scans (see generateBrowserBundle()).
+function scanAfterSetupSource(runnerSource) {
+  const params = runnerSource.match(/^function runa11yCoreInPage\(([^)]*)\)/)[1];
+  return `(() => {
+  const prepareScan = (${prepareScanSource(runnerSource)});
+  return function runa11yCoreInPage(${params}) {
+    return prepareScan(${params})();
+  };
+})()`;
+}
 
 // esbuild drops an unused expression, so the function is assigned and the
 // assignment taken off again.
@@ -84,7 +96,7 @@ function generateInPageEngine() {
     keysLeftOut(),
     { loadableLocales: locales }
   );
-  const source = minifyRunner(extractInPageRunnerSource(coreSource));
+  const source = minifyRunner(scanAfterSetupSource(extractInPageRunnerSource(coreSource)));
 
   const localeFiles = {};
   for (const locale of locales) {
