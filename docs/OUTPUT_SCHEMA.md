@@ -367,6 +367,33 @@ Each group is `{ ruleId, reasonCode, reviewGroup, occurrences, frame? }`, in the
 
 Any other finding is a group of its own. One answer usually fits a whole group, not always: an icon can decorate one place and carry meaning in another. So let a reader open a group and answer one element apart. A scan of several frames is grouped frame by frame.
 
+### Image checks as tasks
+
+A page with 28 images can ask 28 times whether an image's text is right. `reviewTasks(result)`, from `@surea11y/core`, gathers those checks into at most three tasks, so a review lists each once:
+
+```js
+const { reviewTasks } = require('@surea11y/core');
+
+for (const { task, questions, complete } of reviewTasks(result)) {
+  const elements = questions.reduce((n, q) => n + q.occurrences.length, 0);
+  console.log(task || questions[0].ruleId, `${elements}${complete ? '' : ' or more'} element(s)`);
+}
+```
+
+| `task`               | The question                                                       |
+| -------------------- | ------------------------------------------------------------------ |
+| `images-hidden`      | Does any of them say something the page doesn't say in text?       |
+| `images-described`   | Does each description fit its image, where it is used?             |
+| `images-in-controls` | Does each say where its link goes, or what its button does?        |
+| `null`               | A question in no task, alone in its entry                          |
+
+Each entry is `{ task, reviewGroup, questions, complete }`, and `questions` holds groups as `questionGroups` gives them. Every group is in exactly one entry: first the questions in no task, in the result's order, then the tasks. The result itself is not changed.
+
+- **Each image needs its own answer.** Unlike a question group, a task holds different images, so show how many it holds, not only that it is one task.
+- **An image with a sign of a problem is in no task**, such as one whose text is a file name.
+- **`complete` is `false`** when a rule listed only some of its findings, by its own limit or by `output.maxOccurrencesPerRule`, so images may be missing from the task.
+- **A scan of several frames** gives one list. A question from a child frame carries its `frame`.
+
 ### How to check
 
 A `cantTell` hands a question to a person. `howToCheck` tells them how to answer it: `steps`, a few actions in order, starting from the element the finding names ("Tab to the element.", "Watch whether the focus indicator stays on it."), then `passWhen` and `failWhen`, what they see if it passes and if it fails, naming the criterion it fails. Core has these for each reason code of every core rule that can report `cantTell`, kept with the procedures for assessing each criterion by hand (`src/procedures`, published as the review dictionaries, `@surea11y/core/review/<locale>`), and each `cantTell`-tier occurrence gets its code's entry, in the scan's locale. A variant's finding (`variantOf`) gets its base rule's where it has none of its own. A pack rule may write them too, in English, and its pack's dictionaries may translate them ([`PACKS.md`](./PACKS.md#3-write-its-rules)); its findings get them when the packs are known, as `runDomRulesInPage` with `engineOptions.packs` and `addHowToCheck(result, { packs })` know them. It is absent on a decided occurrence, on a custom rule's finding, on an override's (a custom or pack rule in `overriddenBuiltinIds`), and on a pack rule's that writes none.

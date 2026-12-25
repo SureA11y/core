@@ -7,6 +7,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Added
 
 - **`aria-allowed-attr` checks a plain `<li>` inside a list.** It now asks about attributes a list item doesn't support, such as `aria-expanded`, as it already did for `<li role="listitem">`.
+- **`reviewTasks(result)`** gathers the routine image checks of a page into at most three tasks: images hidden from screen readers, images with a description, and images that name a link or button. Each image still needs its own answer, and one with a sign of a problem stays a question of its own. The findings don't change.
 
 ### Changed
 

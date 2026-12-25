@@ -235,6 +235,7 @@
     "src/scan-result.js",
     "src/occurrence-outcome.js",
     "src/question-groups.js",
+    "src/review-tasks.js",
     "src/policy/contracts.js",
     "src/report.js",
     "src/i18n-coverage.js",

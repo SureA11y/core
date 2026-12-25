@@ -1350,6 +1350,33 @@ export function questionGroups(
   result: ScanResult | CompactScanResult | CrossFrameResult | BindingFramesResult
 ): QuestionGroup[];
 
+/** One thing to review: a task that gathers image questions, or a question in no task. */
+export interface ReviewTask {
+  /**
+   * 'images-hidden': do they say something the page doesn't say in text?
+   * 'images-described': does each description fit its image?
+   * 'images-in-controls': does each say where its link goes or what its button does?
+   * null for a question that is in no task.
+   */
+  task: 'images-hidden' | 'images-described' | 'images-in-controls' | null;
+  reviewGroup: ReviewGroup;
+  /** The questions, as questionGroups gives them; one where task is null. */
+  questions: QuestionGroup[];
+  /** False when a limit on listed findings may have left images out of the task. */
+  complete: boolean;
+}
+
+/**
+ * A result's questions with its routine image checks gathered in at most
+ * three tasks, listed last. Each image still needs its own answer, so show how
+ * many a task holds. An image with a sign of a problem stays out of them. A
+ * cross-frame result gives one list for all its frames. Throws a TypeError for
+ * anything else. See docs/OUTPUT_SCHEMA.md, "Image checks as tasks".
+ */
+export function reviewTasks(
+  result: ScanResult | CompactScanResult | CrossFrameResult | BindingFramesResult
+): ReviewTask[];
+
 // ---- Scanning ----
 
 /**

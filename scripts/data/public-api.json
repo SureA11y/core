@@ -36,7 +36,8 @@
     "occurrenceSeverity",
     "reviewGroupOf",
     "leaningFailures",
-    "questionGroups"
+    "questionGroups",
+    "reviewTasks"
   ],
   "internal": [
     "CHECK_DEFS",
