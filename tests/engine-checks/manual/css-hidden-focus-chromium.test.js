@@ -234,6 +234,31 @@ test(`${RULE_ID} in Chromium`, { skip }, async (t) => {
       { '#skip': 'outOfReach' }
     ],
     [
+      'its :focus rule moves only sideways',
+      '#skip{position:absolute;top:-40px}#skip:focus{left:0}',
+      { '#skip': 'outOfReach' }
+    ],
+    [
+      'its :focus rule only widens',
+      '#skip{position:absolute;top:-40px}#skip:focus{width:200px}',
+      { '#skip': 'outOfReach' }
+    ],
+    [
+      'an !important rule keeps out of view while :focus moves it sideways',
+      '#skip{position:absolute;top:-40px!important}#skip:focus{left:0;top:0}',
+      { '#skip': 'outOfReach' }
+    ],
+    [
+      'slid in by a transition with a delay',
+      '#skip{position:absolute;top:-40px;transition:top .3s .4s}#skip:focus{left:0;top:0}',
+      {}
+    ],
+    [
+      'brought in by a keyframe animation',
+      '@keyframes in{to{top:0}}#skip{position:absolute;top:-40px}#skip:focus{left:0;animation:in .4s forwards}',
+      {}
+    ],
+    [
       'revealed by an !important :focus rule',
       '#skip{position:absolute;top:-40px!important}#skip:focus{top:0!important}',
       {}

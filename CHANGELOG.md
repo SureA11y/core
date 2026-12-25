@@ -26,6 +26,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **Faster scans of pages with many `@media` rules**, with the same findings: a scan asks the browser each media query once. On a page with about 3,800 such questions, a scan took 3 to 4 ms less.
 - **Faster `css-hidden-focus` on pages with a lot of CSS**, with the same findings: it reads the `!important` rules only for the properties a focus rule sets. On three pages, a scan took 8 to 18 ms less.
 
+### Fixed
+
+- **`css-hidden-focus` asks about an element that stays out of view though its focus rule changes it**, such as a skip link above the page whose `:focus` rule sets only `left` or `width`. In a browser, it now looks at the element while focused, and asks only when it is clearly out of view.
+
 ## [1.21.0] - 2026-12-24
 
 ### Before you upgrade
