@@ -39,10 +39,10 @@ test('img-alt-quality marks an image that is a link or button’s only content',
   assert.equal(d.only.reasonCode, 'IMAGE_ONLY_CONTROL_CONTENT');
   assert.equal(d.btn.controlContent, 'button');
   // Beside text, or not a control's only content: the rule's own code only.
-  const review = { reasonCode: 'TEXT_ALTERNATIVE_REVIEW' };
-  assert.deepEqual(d.beside, review);
-  assert.deepEqual(d.alone, review);
-  assert.deepEqual(d['two-a'], review);
+  const review = (alt) => ({ alt, reasonCode: 'TEXT_ALTERNATIVE_REVIEW' });
+  assert.deepEqual(d.beside, review('PDF'));
+  assert.deepEqual(d.alone, review('A cat'));
+  assert.deepEqual(d['two-a'], review('One'));
 });
 
 test('img-alt-quality keeps the alt signal beside controlContent', () => {

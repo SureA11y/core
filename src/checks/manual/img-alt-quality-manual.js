@@ -27,6 +27,7 @@
  *   image ("image of", "photo of"), or alt longer than 150 characters. Every
  *   finding is still `cantTell`: each of these can be right in context.
  * @reports
+ *   - `alt`: the image's alt text.
  *   - `altSignal`: what made the alt text look suspicious, on those findings
  *     only: `file-name`, `url`, `symbols`, `placeholder`, `redundant-prefix` or
  *     `too-long`. Absent on a finding with ordinary alt text. When several
@@ -444,6 +445,7 @@ function runInPage(ctx) {
           ...(controlContent
             ? { ...(signal || {}), reasonCode: 'IMAGE_ONLY_CONTROL_CONTENT', controlContent }
             : { ...(signal || {}), reasonCode: 'TEXT_ALTERNATIVE_REVIEW' }),
+          alt,
           ...(override ? override.detail : {})
         }
       }
