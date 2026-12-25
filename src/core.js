@@ -94164,16 +94164,39 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 
   let focusRules = null;
   let importantRules = [];
+  // Rules with no focus state count only for what they make !important: each
+  // is read when a focus rule sets a property it makes !important.
+  let unreadRules = [];
   let sheetRoot = null;
+  let considerRule = null;
+  const importantPropsRead = new Set();
+  function importantRulesFor(p) {
+    if (importantPropsRead.has(p)) return importantRules;
+    importantPropsRead.add(p);
+    const left = [];
+    try {
+      for (const rule of unreadRules) {
+        if (String(rule.style.getPropertyPriority(p) || '') !== 'important') {
+          left.push(rule);
+          continue;
+        }
+        sheetRoot = rule.root;
+        if (mayMakeHintImportant(rule.style)) considerRule(rule);
+      }
+      unreadRules = left;
+    } catch {
+      // the rules read so far count
+    }
+    return importantRules;
+  }
   function getFocusRules() {
     if (focusRules) return focusRules;
     focusRules = [];
     importantRules = [];
+    unreadRules = [];
+    considerRule = consider;
     function consider(cssRule) {
       const style = cssRule.style;
-      if (!style) return;
-      // A rule with no focus state counts only for what it makes !important.
-      if (!cssRule.selectorText.includes(':focus') && !mayMakeHintImportant(style)) return;
       const props = Object.keys(HINT_PROPS).filter((p) => trim(style.getPropertyValue(p)));
       if (!props.length) return;
       // A hiding declaration made !important, which a focus rule that isn't
@@ -94270,6 +94293,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
     const conditionApplies = (x) =>
       typeof helpers.cssConditionApplies === 'function' ? helpers.cssConditionApplies(x) : true;
+    const defer = (rule) => unreadRules.push(rule);
     function walk(rules, depth, parent) {
       if (!rules || depth > MAX_RULE_DEPTH) return;
       for (const cssRule of rules) {
@@ -94283,7 +94307,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         }
         if (cssRule.type === CSS_STYLE_RULE && cssRule.selectorText) {
           const selectorText = nestedSelector(cssRule.selectorText, parent);
-          consider({ selectorText, style: cssRule.style });
+          const rule = { selectorText, style: cssRule.style, root: sheetRoot };
+          if (rule.style) (selectorText.includes(':focus') ? consider : defer)(rule);
           if (nested && nested.length) walk(nested, depth + 1, selectorText);
           continue;
         }
@@ -94353,7 +94378,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   function focusRuleSets(el, r, p, inlineHas) {
     if (String(r.style.getPropertyPriority(p) || '') === 'important') return true;
     if (inlineHas(p)) return false;
-    return !importantRules.some(
+    return !importantRulesFor(p).some(
       (ir) => ir.props.indexOf(p) !== -1 && ruleReaches(el, ir, ir.selector)
     );
   }
