@@ -554,6 +554,7 @@ async function main() {
 
 module.exports = {
   extractInPageRunnerSource,
+  prepareScanSource,
   readEngineConstants,
   generateBrowserBundle,
   generateLocaleSideFile,
