@@ -954,9 +954,12 @@ function wcagChipsOf(checks) {
 const TASK_TEXTS = {
   'images-hidden': 'report_task_hidden',
   'images-described': 'report_task_described',
-  'images-in-controls': 'report_task_controls'
+  'images-in-controls': 'report_task_controls',
+  'text-over-image': 'report_task_overImage',
+  'text-over-element': 'report_task_overElement',
+  'text-with-effect': 'report_task_effect'
 };
-const MAX_TASK_IMAGES = 100;
+const MAX_TASK_ITEMS = 100;
 
 // The description a finding asks about: long markup is cut before it.
 function descriptionOf({ data, i18n }) {
@@ -965,15 +968,42 @@ function descriptionOf({ data, i18n }) {
   return [details.name, details.alt, params.name].find((text) => typeof text === 'string' && text);
 }
 
-// The card of one task of reviewTasks: its question, then its images, copies
+// What stops a text's contrast from being measured, as CSS or as the element
+// painted under it.
+function blockerOf({ data }) {
+  const details = (data && data.details) || {};
+  const { blockerProperty: property, blockerValue: value, blockerElement: element } = details;
+  if (!property) return '';
+  return property === 'element' ? String(element || value || '') : `${property}: ${value || ''}`;
+}
+
+// The steps of a task: one set for each rule or, where one rule asks for
+// several causes, for each cause.
+function renderTaskSteps(entries, ui) {
+  const sets = new Map();
+  for (const { r, q } of entries) {
+    const key = `${r.ruleId} ${q.reasonCode}`;
+    if (!sets.has(key))
+      sets.set(key, { r, how: q.occurrences[0].howToCheck, properties: new Set() });
+    const { blockerProperty } = (q.occurrences[0].data && q.occurrences[0].data.details) || {};
+    if (blockerProperty) sets.get(key).properties.add(blockerProperty);
+  }
+  const label = ui.tr('report_card_howToCheck');
+  return [...sets.values()].map(({ r, how, properties }) => {
+    const about = [...properties].join(', ') || r.ruleId;
+    return renderHowToCheck(how, sets.size > 1 ? `${label} (${about})` : label, ui);
+  });
+}
+
+// The card of one task of reviewTasks: its question, then its elements, copies
 // of one image on one line.
 function renderTaskCard({ task, entries, occs, complete, severity }, ui) {
   const info = ui.outcomeInfo.cantTell;
   const checks = [...new Set(entries.map((e) => e.r))];
-  const shown = entries.slice(0, MAX_TASK_IMAGES);
+  const shown = entries.slice(0, MAX_TASK_ITEMS);
   const items = shown.map(({ q: { occurrences } }) => {
     const [first] = occurrences;
-    const image = [first.html, first.selector ? locationText(first) : '']
+    const element = [first.html, first.selector ? locationText(first) : '']
       .filter(Boolean)
       .map((text) => `<code>${esc(truncateForCard(text))}</code>`)
       .join(' ');
@@ -982,19 +1012,13 @@ function renderTaskCard({ task, entries, occs, complete, severity }, ui) {
         ? ` <span class="card-count">× ${ui.num(occurrences.length)}</span>`
         : '';
     const description = task === 'images-hidden' ? '' : descriptionOf(first);
+    const blocker = blockerOf(first);
+    const behind = blocker ? ` — <code>${esc(truncateForCard(blocker))}</code>` : '';
     const said = description ? `<strong>${esc(truncateForCard(description))}</strong> ` : '';
-    return `<li>${said}${image || esc(truncateForCard(first.summary))}${copies}</li>`;
+    return `<li>${said}${element || esc(truncateForCard(first.summary))}${behind}${copies}</li>`;
   });
-  const unlisted = entries.slice(MAX_TASK_IMAGES).reduce((n, { q }) => n + q.occurrences.length, 0);
-  const how = checks.map((r) => {
-    const { occurrences } = entries.find((e) => e.r === r).q;
-    const label = ui.tr('report_card_howToCheck');
-    return renderHowToCheck(
-      occurrences[0].howToCheck,
-      checks.length > 1 ? `${label} (${r.ruleId})` : label,
-      ui
-    );
-  });
+  const unlisted = entries.slice(MAX_TASK_ITEMS).reduce((n, { q }) => n + q.occurrences.length, 0);
+  const how = renderTaskSteps(entries, ui);
   const text = TASK_TEXTS[task];
   const note = (key, params) => `<p class="card-note">${esc(ui.tr(key, params))}</p>`;
   return `<div class="card">
@@ -1015,7 +1039,7 @@ function renderTaskCard({ task, entries, occs, complete, severity }, ui) {
     </div>`;
 }
 
-// Takes the images that belong to a task out of the undecided findings of
+// Takes the findings that belong to a task out of the undecided findings of
 // `checks`: { cards, taken }, one card per task and the findings on them.
 function gatherTasks(checks) {
   const byTask = new Map(TASKS.map((task) => [task, []]));

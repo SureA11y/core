@@ -7,8 +7,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Added
 
 - **`aria-allowed-attr` checks a plain `<li>` inside a list.** It now asks about attributes a list item doesn't support, such as `aria-expanded`, as it already did for `<li role="listitem">`.
-- **`reviewTasks(result)`** gathers the routine image checks of a page into at most three tasks: images hidden from screen readers, images with a description, and images that name a link or button. Each image still needs its own answer, and one with a sign of a problem stays a question of its own. The findings don't change.
-- **The HTML report shows image checks as tasks.** Routine image checks get one card per task, with every image to check (up to 100) and its description, in place of a card per rule. A line above the cards gives the number of questions a person has to answer.
+- **`reviewTasks(result)`** gathers the routine image and contrast checks of a page into at most six tasks: images hidden from screen readers, images with a description, images that name a link or button, text over an image or gradient, text over another element, and text with an effect such as a shadow. Each element still needs its own answer, and one with a sign of a problem stays a question of its own. The findings don't change.
+- **The HTML report shows these checks as tasks.** They get one card per task, in place of a card per rule, with every element to check (up to 100): an image with its description, a text with what is behind it. A line above the cards gives the number of questions a person has to answer.
 - **`img-alt-quality` findings carry the image's `alt` text** in `data.details.alt`, as `area-alt-quality` and `input-image-alt-quality` do.
 
 ### Changed
