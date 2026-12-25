@@ -4,7 +4,7 @@
 
 const ENGINE_TAG = "a11ycore";
 const SCHEMA_VERSION = "1.0.0";
-const ENGINE_VERSION = "1.21.0";
+const ENGINE_VERSION = "1.21.1";
 
 /**
  * The engine over one catalog: its rules (checkDefs), their code (impls),
@@ -34084,7 +34084,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "accesskeys_title",
       "descriptionKey": "accesskeys_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#accesskeys",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#accesskeys",
     "tags": [
       "best-practice",
       "keyboard",
@@ -34418,7 +34418,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "ariaAllowedRole_title",
       "descriptionKey": "ariaAllowedRole_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#aria-allowed-role",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#aria-allowed-role",
     "tags": [
       "best-practice",
       "aria",
@@ -35897,7 +35897,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "ariaText_title",
       "descriptionKey": "ariaText_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#aria-text",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#aria-text",
     "tags": [
       "best-practice",
       "aria",
@@ -37348,7 +37348,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "controlNameTitleOnly_title",
       "descriptionKey": "controlNameTitleOnly_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#control-name-title-only",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#control-name-title-only",
     "tags": [
       "best-practice",
       "nontext",
@@ -38449,7 +38449,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "emptyHeading_title",
       "descriptionKey": "emptyHeading_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#empty-heading",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#empty-heading",
     "tags": [
       "best-practice",
       "headings",
@@ -38500,7 +38500,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "emptyTableHeader_title",
       "descriptionKey": "emptyTableHeader_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#empty-table-header",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#empty-table-header",
     "tags": [
       "best-practice",
       "tables",
@@ -38951,7 +38951,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "focusOrderSemantics_title",
       "descriptionKey": "focusOrderSemantics_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#focus-order-semantics",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#focus-order-semantics",
     "tags": [
       "best-practice",
       "aria",
@@ -39557,7 +39557,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "headingOrder_title",
       "descriptionKey": "headingOrder_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#heading-order",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#heading-order",
     "tags": [
       "best-practice",
       "headings",
@@ -40405,7 +40405,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "imageRedundantAlt_title",
       "descriptionKey": "imageRedundantAlt_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#image-redundant-alt",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#image-redundant-alt",
     "tags": [
       "best-practice",
       "images",
@@ -41137,7 +41137,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "labelForValid_title",
       "descriptionKey": "labelForValid_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#label-for-valid",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#label-for-valid",
     "tags": [
       "best-practice",
       "forms",
@@ -41274,7 +41274,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "labelTitleOnly_title",
       "descriptionKey": "labelTitleOnly_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#label-title-only",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#label-title-only",
     "tags": [
       "best-practice",
       "forms",
@@ -41329,7 +41329,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkBannerIsTopLevel_title",
       "descriptionKey": "landmarkBannerIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-banner-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-banner-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41380,7 +41380,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkComplementaryIsTopLevel_title",
       "descriptionKey": "landmarkComplementaryIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-complementary-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-complementary-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41431,7 +41431,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkContentinfoIsTopLevel_title",
       "descriptionKey": "landmarkContentinfoIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-contentinfo-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-contentinfo-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41482,7 +41482,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkMainIsTopLevel_title",
       "descriptionKey": "landmarkMainIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-main-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-main-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41533,7 +41533,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkNoDuplicateBanner_title",
       "descriptionKey": "landmarkNoDuplicateBanner_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-no-duplicate-banner",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-no-duplicate-banner",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41584,7 +41584,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkNoDuplicateContentinfo_title",
       "descriptionKey": "landmarkNoDuplicateContentinfo_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-no-duplicate-contentinfo",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-no-duplicate-contentinfo",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41635,7 +41635,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkNoDuplicateMain_title",
       "descriptionKey": "landmarkNoDuplicateMain_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-no-duplicate-main",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-no-duplicate-main",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41686,7 +41686,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkOneMain_title",
       "descriptionKey": "landmarkOneMain_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-one-main",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-one-main",
     "tags": [
       "best-practice",
       "landmarks",
@@ -41737,7 +41737,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkRoleNamePresent_title",
       "descriptionKey": "landmarkRoleNamePresent_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-role-name-present",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-role-name-present",
     "tags": [
       "best-practice",
       "aria",
@@ -41789,7 +41789,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "landmarkUnique_title",
       "descriptionKey": "landmarkUnique_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-unique",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-unique",
     "tags": [
       "best-practice",
       "landmarks",
@@ -43328,7 +43328,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "metaViewportLarge_title",
       "descriptionKey": "metaViewportLarge_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#meta-viewport-large",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#meta-viewport-large",
     "tags": [
       "best-practice",
       "structure",
@@ -44308,7 +44308,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "pageHasHeadingOne_title",
       "descriptionKey": "pageHasHeadingOne_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#page-has-heading-one",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#page-has-heading-one",
     "tags": [
       "best-practice",
       "headings",
@@ -44535,7 +44535,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "pageZonesLandmark_title",
       "descriptionKey": "pageZonesLandmark_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#page-zones-landmark",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#page-zones-landmark",
     "tags": [
       "best-practice",
       "landmarks",
@@ -44666,7 +44666,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "presentationRoleConflict_title",
       "descriptionKey": "presentationRoleConflict_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#presentation-role-conflict",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#presentation-role-conflict",
     "tags": [
       "best-practice",
       "aria",
@@ -45003,7 +45003,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "region_title",
       "descriptionKey": "region_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#region",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#region",
     "tags": [
       "best-practice",
       "landmarks",
@@ -45240,7 +45240,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "scopeAttrValid_title",
       "descriptionKey": "scopeAttrValid_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#scope-attr-valid",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#scope-attr-valid",
     "tags": [
       "best-practice",
       "tables",
@@ -45585,7 +45585,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "skipLink_title",
       "descriptionKey": "skipLink_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#skip-link",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#skip-link",
     "tags": [
       "best-practice",
       "keyboard",
@@ -46362,7 +46362,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "tabindex_title",
       "descriptionKey": "tabindex_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#tabindex",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#tabindex",
     "tags": [
       "best-practice",
       "keyboard",
@@ -46413,7 +46413,7 @@ const RUNTIME_CATALOG = {
       "titleKey": "tableDuplicateName_title",
       "descriptionKey": "tableDuplicateName_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#table-duplicate-name",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#table-duplicate-name",
     "tags": [
       "best-practice",
       "tables",
@@ -61296,7 +61296,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   engineOptions = ownOptionsFirst(engineOptions);
   const ENGINE_TAG = "a11ycore";
   const SCHEMA_VERSION = "1.0.0";
-  const ENGINE_VERSION = "1.21.0";
+  const ENGINE_VERSION = "1.21.1";
 
   // The catalog built in: the rules (data only), their code, the rollups, and
   // the rest of the data the shared runtime below reads.
@@ -61310,7 +61310,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "accesskeys_title",
       "descriptionKey": "accesskeys_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#accesskeys",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#accesskeys",
     "tags": [
       "best-practice",
       "keyboard",
@@ -61634,7 +61634,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "ariaAllowedRole_title",
       "descriptionKey": "ariaAllowedRole_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#aria-allowed-role",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#aria-allowed-role",
     "tags": [
       "best-practice",
       "aria",
@@ -63077,7 +63077,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "ariaText_title",
       "descriptionKey": "ariaText_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#aria-text",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#aria-text",
     "tags": [
       "best-practice",
       "aria",
@@ -64486,7 +64486,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "controlNameTitleOnly_title",
       "descriptionKey": "controlNameTitleOnly_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#control-name-title-only",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#control-name-title-only",
     "tags": [
       "best-practice",
       "nontext",
@@ -65557,7 +65557,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "emptyHeading_title",
       "descriptionKey": "emptyHeading_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#empty-heading",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#empty-heading",
     "tags": [
       "best-practice",
       "headings",
@@ -65606,7 +65606,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "emptyTableHeader_title",
       "descriptionKey": "emptyTableHeader_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#empty-table-header",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#empty-table-header",
     "tags": [
       "best-practice",
       "tables",
@@ -66039,7 +66039,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "focusOrderSemantics_title",
       "descriptionKey": "focusOrderSemantics_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#focus-order-semantics",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#focus-order-semantics",
     "tags": [
       "best-practice",
       "aria",
@@ -66627,7 +66627,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "headingOrder_title",
       "descriptionKey": "headingOrder_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#heading-order",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#heading-order",
     "tags": [
       "best-practice",
       "headings",
@@ -67455,7 +67455,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "imageRedundantAlt_title",
       "descriptionKey": "imageRedundantAlt_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#image-redundant-alt",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#image-redundant-alt",
     "tags": [
       "best-practice",
       "images",
@@ -68167,7 +68167,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "labelForValid_title",
       "descriptionKey": "labelForValid_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#label-for-valid",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#label-for-valid",
     "tags": [
       "best-practice",
       "forms",
@@ -68300,7 +68300,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "labelTitleOnly_title",
       "descriptionKey": "labelTitleOnly_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#label-title-only",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#label-title-only",
     "tags": [
       "best-practice",
       "forms",
@@ -68353,7 +68353,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkBannerIsTopLevel_title",
       "descriptionKey": "landmarkBannerIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-banner-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-banner-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68402,7 +68402,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkComplementaryIsTopLevel_title",
       "descriptionKey": "landmarkComplementaryIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-complementary-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-complementary-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68451,7 +68451,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkContentinfoIsTopLevel_title",
       "descriptionKey": "landmarkContentinfoIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-contentinfo-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-contentinfo-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68500,7 +68500,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkMainIsTopLevel_title",
       "descriptionKey": "landmarkMainIsTopLevel_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-main-is-top-level",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-main-is-top-level",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68549,7 +68549,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkNoDuplicateBanner_title",
       "descriptionKey": "landmarkNoDuplicateBanner_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-no-duplicate-banner",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-no-duplicate-banner",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68598,7 +68598,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkNoDuplicateContentinfo_title",
       "descriptionKey": "landmarkNoDuplicateContentinfo_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-no-duplicate-contentinfo",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-no-duplicate-contentinfo",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68647,7 +68647,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkNoDuplicateMain_title",
       "descriptionKey": "landmarkNoDuplicateMain_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-no-duplicate-main",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-no-duplicate-main",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68696,7 +68696,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkOneMain_title",
       "descriptionKey": "landmarkOneMain_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-one-main",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-one-main",
     "tags": [
       "best-practice",
       "landmarks",
@@ -68745,7 +68745,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkRoleNamePresent_title",
       "descriptionKey": "landmarkRoleNamePresent_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-role-name-present",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-role-name-present",
     "tags": [
       "best-practice",
       "aria",
@@ -68795,7 +68795,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "landmarkUnique_title",
       "descriptionKey": "landmarkUnique_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#landmark-unique",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#landmark-unique",
     "tags": [
       "best-practice",
       "landmarks",
@@ -70294,7 +70294,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "metaViewportLarge_title",
       "descriptionKey": "metaViewportLarge_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#meta-viewport-large",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#meta-viewport-large",
     "tags": [
       "best-practice",
       "structure",
@@ -71244,7 +71244,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "pageHasHeadingOne_title",
       "descriptionKey": "pageHasHeadingOne_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#page-has-heading-one",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#page-has-heading-one",
     "tags": [
       "best-practice",
       "headings",
@@ -71465,7 +71465,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "pageZonesLandmark_title",
       "descriptionKey": "pageZonesLandmark_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#page-zones-landmark",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#page-zones-landmark",
     "tags": [
       "best-practice",
       "landmarks",
@@ -71592,7 +71592,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "presentationRoleConflict_title",
       "descriptionKey": "presentationRoleConflict_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#presentation-role-conflict",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#presentation-role-conflict",
     "tags": [
       "best-practice",
       "aria",
@@ -71919,7 +71919,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "region_title",
       "descriptionKey": "region_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#region",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#region",
     "tags": [
       "best-practice",
       "landmarks",
@@ -72148,7 +72148,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "scopeAttrValid_title",
       "descriptionKey": "scopeAttrValid_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#scope-attr-valid",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#scope-attr-valid",
     "tags": [
       "best-practice",
       "tables",
@@ -72485,7 +72485,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "skipLink_title",
       "descriptionKey": "skipLink_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#skip-link",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#skip-link",
     "tags": [
       "best-practice",
       "keyboard",
@@ -73242,7 +73242,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "tabindex_title",
       "descriptionKey": "tabindex_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#tabindex",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#tabindex",
     "tags": [
       "best-practice",
       "keyboard",
@@ -73291,7 +73291,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "titleKey": "tableDuplicateName_title",
       "descriptionKey": "tableDuplicateName_description"
     },
-    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.0/docs/RULE_CATALOG.md#table-duplicate-name",
+    "helpUrl": "https://github.com/SureA11y/core/blob/v1.21.1/docs/RULE_CATALOG.md#table-duplicate-name",
     "tags": [
       "best-practice",
       "tables",
