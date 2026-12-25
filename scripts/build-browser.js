@@ -88,6 +88,17 @@ function extractInPageRunnerSource(coreSource) {
     .trimEnd();
 }
 
+// The runner's source, giving its scan as a function to call instead of
+// running it.
+function prepareScanSource(runnerSource) {
+  const source = runnerSource.trim();
+  const last = '\n  return startScan();\n}';
+  if (!source.endsWith(last)) {
+    throw new Error('build-browser: runa11yCoreInPage no longer ends with startScan()');
+  }
+  return source.slice(0, -last.length) + '\n  return startScan;\n}';
+}
+
 function readEngineConstants(coreSource) {
   const tagMatch = coreSource.match(/^const ENGINE_TAG = (".*");$/m);
   const versionMatch = coreSource.match(/^const SCHEMA_VERSION = (".*");$/m);
@@ -126,8 +137,13 @@ function generateBrowserBundle(coreSource) {
     null;
 
   // In parentheses, so a browser compiles it as it loads: a declaration is
-  // read once on load and again on the first scan.
-  const runa11yCoreInPage = (${inPageRunnerSource.trim()});
+  // read once on load and again on the first scan. It returns before the scan
+  // starts: with a driver attached, Chromium reads every running function
+  // again when a style sheet of another origin refuses to be read.
+  const prepareScan = (${prepareScanSource(inPageRunnerSource)});
+  function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
+    return prepareScan(pageUrl, contextSelector, engineOptions, runOnly)();
+  }
 
   // Locales registered by a surea11y.i18n.<locale>.js side file. The runner
   // keeps its own table inside its body, so a late-loaded dictionary can only
