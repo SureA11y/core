@@ -1350,7 +1350,7 @@ export function questionGroups(
   result: ScanResult | CompactScanResult | CrossFrameResult | BindingFramesResult
 ): QuestionGroup[];
 
-/** One thing to review: a task that gathers image or contrast questions, or a question in no task. */
+/** One thing to review: a task that gathers image or contrast questions, or one rule's questions. */
 export interface ReviewTask {
   /**
    * 'images-hidden': do they say something the page doesn't say in text?
@@ -1359,7 +1359,7 @@ export interface ReviewTask {
    * 'text-over-image', 'text-over-element', 'text-with-effect': does each text have
    * enough contrast, over an image or gradient, over another element, or with a
    * shadow, filter or transparency?
-   * null for a question that is in no task.
+   * null for the questions of one rule, in ruleId.
    */
   task:
     | 'images-hidden'
@@ -1369,18 +1369,21 @@ export interface ReviewTask {
     | 'text-over-element'
     | 'text-with-effect'
     | null;
+  /** The rule the questions come from; null for a task, which can have several. */
+  ruleId: string | null;
+  /** Which way they all lean: a rule has an entry for each lean its findings have. */
   reviewGroup: ReviewGroup;
-  /** The questions, as questionGroups gives them; one where task is null. */
+  /** The questions, as questionGroups gives them: one or more. */
   questions: QuestionGroup[];
-  /** False when a limit on listed findings may have left some out of the task. */
+  /** False when a limit on listed findings may have left some out. */
   complete: boolean;
 }
 
 /**
- * A result's questions with its routine image and contrast checks gathered in
- * at most six tasks, listed last. Each element still needs its own answer, so
- * show how many a task holds. One with a sign of a problem stays out of them. A
- * cross-frame result gives one list for all its frames. Throws a TypeError for
+ * A result's questions gathered in one entry for each rule and lean, and its
+ * routine image and contrast checks in at most six tasks, listed last. Each
+ * question still needs its own answer, so show how many elements an entry
+ * holds. An image with a sign of a problem stays with its rule. A cross-frame result gives one list for all its frames. Throws a TypeError for
  * anything else. See docs/OUTPUT_SCHEMA.md, "Checks as tasks".
  */
 export function reviewTasks(

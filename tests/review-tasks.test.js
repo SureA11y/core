@@ -1,6 +1,6 @@
 'use strict';
 
-// reviewTasks: a result's questions, with the routine image and contrast ones in tasks.
+// reviewTasks: a result's questions, by task or by rule and lean.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -170,12 +170,48 @@ test('contrast questions go to a task by what stops the measure', () => {
   assert.deepEqual(
     entries.map((e) => [e.task, e.questions.map((q) => q.reasonCode)]),
     [
-      [null, ['GENERATED_TEXT_UNREADABLE']],
-      [null, ['SELECT_OPTION_COLOR']],
+      [null, ['GENERATED_TEXT_UNREADABLE', 'SELECT_OPTION_COLOR']],
       [null, ['BACKGROUND_OVERLAP']],
       ['text-over-image', ['BACKGROUND_IMAGE_OR_GRADIENT']],
       ['text-over-element', ['BACKGROUND_OVERLAP']],
       ['text-with-effect', ['TEXT_SHADOW', 'MIX_BLEND_MODE']]
+    ]
+  );
+});
+
+test('the questions of a rule are one entry for each lean', () => {
+  const lean = (toward) => ({ lean: { toward, why: 'w', signals: [] } });
+  const heading = (more) => asked('p-as-heading', { reasonCode: 'BOLD_LARGE_DIV' }, more);
+  const entries = reviewTasks({
+    topFrame: makeScanResult([
+      heading(),
+      asked('duplicate-id', { id: 'x' }),
+      heading(lean('fail')),
+      heading()
+    ]),
+    frames: [{ selector: '#embed', topFrame: makeScanResult([heading()]), frames: [] }]
+  });
+  assert.deepEqual(
+    entries.map((e) => [e.task, e.ruleId, e.reviewGroup, e.questions.length, e.complete]),
+    [
+      [null, 'p-as-heading', 'open', 3, true],
+      [null, 'duplicate-id', 'open', 1, true],
+      [null, 'p-as-heading', 'leanFail', 1, true]
+    ]
+  );
+});
+
+test('a rule entry says when findings were left out of it, and a task names no rule', () => {
+  const capped = asked('p-as-heading', { reasonCode: 'BOLD_LARGE_DIV' });
+  capped.occurrencesOmitted = 4;
+  const entries = reviewTasks(
+    makeScanResult([capped, asked('img-alt-decorative', { reasonCode: 'EXCLUDED_ELEMENT_REVIEW' })])
+  );
+  assert.deepEqual(
+    entries.map((e) => [e.task, e.ruleId, e.complete]),
+    [
+      [null, 'p-as-heading', false],
+      ['images-hidden', null, true]
     ]
   );
 });

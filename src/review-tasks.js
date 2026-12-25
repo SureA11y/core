@@ -3,8 +3,9 @@
 'use strict';
 
 /**
- * Gathers the routine image and contrast questions of a result into at most
- * six tasks, so a review lists "28 images to check" once and not 28 questions.
+ * Gathers the questions of a result into tasks, so a review lists "28 images
+ * to check" once and not 28 questions: six for the routine image and contrast
+ * checks, and one for each other rule and lean.
  */
 
 const { framesOf, omittedOf } = require('./scan-result.js');
@@ -53,43 +54,49 @@ function taskOf({ ruleId, reasonCode, reviewGroup, occurrences }) {
   return own(own(TASK_OF, ruleId) || {}, reasonCode) || null;
 }
 
-// The tasks a rule's own limit, or output.maxOccurrencesPerRule, may have
-// left findings out of, in some check results.
+// The entry a question goes in: its task, or its rule's findings with its lean.
+function entryKeyOf(question) {
+  return taskOf(question) || `${question.ruleId} ${question.reviewGroup}`;
+}
+
+// The tasks and rules that a rule's own limit, or output.maxOccurrencesPerRule,
+// may have left findings out of, in some check results.
 function incompleteTasks(checks) {
   const out = new Set();
   for (const check of checks) {
-    const codes = check && own(TASK_OF, check.ruleId);
-    if (!codes) continue;
+    if (!check) continue;
     const details = check.data && check.data.details;
     if (!(details && details.truncated) && !omittedOf(check).total) continue;
-    Object.values(codes).forEach((task) => out.add(task));
+    out.add(check.ruleId);
+    Object.values(own(TASK_OF, check.ruleId) || {}).forEach((task) => out.add(task));
   }
   return out;
 }
 
 // What a person has to review in a result (or in every frame of a
-// cross-frame result): each question that is in no task, in the result's
-// order, then the tasks: [{ task, reviewGroup, questions, complete }]. Every
-// group questionGroups gives is in exactly one entry.
+// cross-frame result): an entry for each rule and lean, in the result's
+// order, then the tasks: [{ task, ruleId, reviewGroup, questions, complete }].
+// Every group questionGroups gives is in exactly one entry.
 function reviewTasks(result) {
   const incomplete = incompleteTasks(
     framesOf(result, 'reviewTasks').flatMap((f) => (f.result && f.result.checksResults) || [])
   );
-  const out = [];
-  const tasks = new Map(TASKS.map((task) => [task, []]));
+  const entries = new Map();
   for (const question of questionGroups(result)) {
-    const task = taskOf(question);
-    if (task) tasks.get(task).push(question);
-    else {
+    const key = entryKeyOf(question);
+    if (!entries.has(key)) {
+      const task = taskOf(question);
+      const ruleId = task ? null : question.ruleId;
+      const complete = !incomplete.has(task || ruleId);
       const { reviewGroup } = question;
-      out.push({ task: null, reviewGroup, questions: [question], complete: true });
+      entries.set(key, { task, ruleId, reviewGroup, questions: [], complete });
     }
+    entries.get(key).questions.push(question);
   }
-  for (const [task, questions] of tasks) {
-    if (!questions.length) continue;
-    out.push({ task, reviewGroup: 'open', questions, complete: !incomplete.has(task) });
-  }
-  return out;
+  return [
+    ...[...entries.values()].filter(({ task }) => !task),
+    ...TASKS.filter((task) => entries.has(task)).map((task) => entries.get(task))
+  ];
 }
 
-module.exports = { TASKS, incompleteTasks, reviewTasks, taskOf };
+module.exports = { TASKS, entryKeyOf, incompleteTasks, reviewTasks, taskOf };

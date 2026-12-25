@@ -1135,3 +1135,23 @@ test('renderHtmlReport: contrast questions are a card per task, each text with w
   assert.doesNotMatch(html, /<strong>contrast-computable<\/strong>/);
   assert.match(html, /Questions for a person: 3, about 4 elements/);
 });
+
+test('renderHtmlReport: findings of a rule that lean the same way count as one question', () => {
+  const html = renderHtmlReport(
+    makeScanResult([
+      makeCheckResult({
+        ruleId: 'identical-links-same-purpose',
+        outcome: 'cantTell',
+        occurrences: [
+          ...linkNamed('Buy', 2),
+          ...linkNamed('More', 1),
+          ...linkNamed('Go', 1).map((o) => ({
+            ...o,
+            lean: { toward: 'fail', why: 'w', signals: [] }
+          }))
+        ]
+      })
+    ])
+  );
+  assert.match(html, /Questions for a person: 2, about 4 elements/);
+});
