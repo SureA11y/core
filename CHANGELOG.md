@@ -8,7 +8,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
-- **Faster scans.** Over 12 real pages in Chromium, scanning took 19% less time than with 1.21.0. The gain is largest on pages with a lot of CSS: the checks that read style sheets skip rules that can't affect them, and each `@media` query is asked once per scan.
+- **Faster scans.** In Chromium, the ten [benchmark pages](docs/PERFORMANCE.md) take 3 to 16% less time than with 1.21.0. The gain is largest on pages with a lot of CSS: the checks that read style sheets skip rules that can't affect them, and each `@media` query is asked once per scan.
 - **Faster first scan with the standalone bundle and `@surea11y/core/in-page-engine`.** A browser compiles the bundle once. When a tool such as Playwright drives the browser and a style sheet comes from another site, a first scan took about 17 ms less on three pages.
 - **Fewer contrast questions.** The contrast rules now measure text they asked about, which may now pass or fail:
   - beside an icon or another background image that lies wholly beside the text, in a browser only;

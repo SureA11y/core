@@ -63,7 +63,7 @@ Chromium. Index to 1.8.0 (= 1.00) on the same page in the same run; lower is fas
 
 | Release | Composite | Real-world (3 pages) | Scaling, 4N (5 hot paths) | Sibling links, 4N | Run | Linked through |
 |---|---:|---:|---:|---:|---|---|
-| 1.8.0 | 1.00 | 1.00 | 1.00 | 1.00 | [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19](#runs) | reference |
+| 1.8.0 | 1.00 | 1.00 | 1.00 | 1.00 | [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20](#runs) | reference |
 | 1.9.0 | 1.00 | 1.00–1.04 | 0.96–1.03 | 1.01 | [2](#runs) | same run as 1.8.0 |
 | 1.10.0 | 1.11 | 1.09–1.20 | 0.96–1.15 | 0.41 | [2](#runs) | same run as 1.8.0 |
 | 1.11.1 | 1.27 | 1.34–1.38 | 1.11–1.30 | 0.31 | [2](#runs) | same run as 1.8.0 |
@@ -89,6 +89,7 @@ Chromium. Index to 1.8.0 (= 1.00) on the same page in the same run; lower is fas
 | 1.20.0 | 1.61 | 1.87–1.95 | 1.08–1.59 | 0.40 | [17](#runs) | 1.19.2, run 17 to run 16 |
 | 1.20.1 | 1.62 | 1.88–1.95 | 1.07–1.58 | 0.40 | [18](#runs) | 1.20.0, run 18 to run 17 |
 | 1.21.0 | 1.64 | 1.90–1.96 | 1.09–1.59 | 0.41 | [19](#runs) | 1.20.1, run 19 to run 18 |
+| 1.21.1 | 1.56 | 1.65–1.80 | 1.06–1.51 | 0.40 | [20](#runs) | 1.21.0, run 20 to run 19 |
 
 Notes:
 
@@ -115,6 +116,7 @@ Notes:
 - **1.20.0:** no clear change in time, with one changed result on the composite page. In run 17, pages take 0.99–1.01 of 1.19.2's time: Spiegel 1.00, Daily Mail 1.00, Falabella 1.00, the scaling pages 0.99–1.01, except the composite page at 1.02 (722 ms to 737 ms). Over the ten pages the rules take 4.38 s against 4.38 s; no rule moves by more than 11 ms (`text-spacing-content-loss` +10 ms). On the composite page the extra time is outside the rules: every finding now carries its severity and the reason for it, so results grow by 17% (4648 KB to 5449 KB over the ten pages; 1692 KB to 2104 KB on the composite page). In 25 interleaved rounds of the composite page alone, 1.20.0 takes 1.013 of 1.19.2's time at the median and 1.001 at the minimum. One finding on the composite page moves from fail to `cantTell` (631 + 955 to 630 + 956): a radiogroup's child that is not a radio. The bundle grows from 2121 KB to 2227 KB, with every rule's severity criteria and their texts.
 - **1.20.1:** no change in time or results. In run 18, pages take 0.99–1.01 of 1.20.0's time with the same results on every page. Over the ten pages the rules take 4.43 s against 4.42 s; no rule moves by more than 13 ms (`contrast-minimum` +13 ms). The jsdom 31 fixes change nothing in Chromium. The bundle grows from 2227 KB to 2234 KB.
 - **1.21.0:** about 1% slower, from new checks, with changed results on the composite page, Spiegel and Falabella. In run 19, pages take 1.00–1.02 of 1.20.1's time: the composite page 1.02, Spiegel 1.01, Daily Mail 1.02, Falabella 1.01, the scaling pages 1.00–1.02. Over the ten pages the rules take 4.55 s against 4.48 s: `contrast-computable` +19 ms, `scrollable-region-focusable`, which now looks at every element, +14 ms, and the new `link-line-contrast` 12 ms. The contrast rules list up to 500 elements, so `contrast-minimum` lists 94 failures on the composite page and 106 on Falabella, where it stopped at 50. The bundle grows from 2234 KB to 2255 KB.
+- **1.21.1:** faster on every page, with the same results on every page. In run 20, pages take 0.84–0.97 of 1.21.0's time: the composite page 0.95, Spiegel 0.91, Daily Mail 0.92, Falabella 0.84, the scaling pages 0.87–0.97. Over the ten pages the rules take 4.29 s against 4.40 s: `css-focus-indicator-suppressed` -26 ms, `text-spacing-content-loss` -19 ms, `contrast-minimum`, `bypass-blocks-present` and `moving-content-pausable` about -18 ms each, `css-orientation-lock` -11 ms; no rule takes more than 5 ms longer. Loading the bundle, where it saves more, is not measured here. The bundle grows from 2255 KB to 2259 KB.
 
 ## Runs
 
@@ -141,3 +143,4 @@ Each run behind the history, with what it ran on and how it links to the runs be
 | 17 | 2026-12-12 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness 4377d14, pages 8c67ab164d8f | on AC power throughout; load 5.11 at start, 2.73 at end; 5.5 GB free at start, 5.9 GB at end | 1.8.0, 1.19.2, 1.20.0 | 1.19.2 and 1.8.0, to run 16 | 1.01 (1.19.2) and 1.01 (1.8.0); every page within 10% | yes, on every page |
 | 18 | 2026-12-19 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness a61b55f, pages 8c67ab164d8f | on AC power throughout; load 2.74 at start, 2.98 at end; 13.3 GB free at start, 12.6 GB at end | 1.8.0, 1.20.0, 1.20.1 | 1.20.0 and 1.8.0, to run 17 | 1.01 (1.20.0) and 1.00 (1.8.0); every page within 10% | yes, on every page |
 | 19 | 2026-12-24 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness 0f1fc6a, pages 8c67ab164d8f | on battery power at start, AC power at end; load 2.86 at start, 6.77 at end; 4 GB free at start, 0.3 GB at end | 1.8.0, 1.20.1, 1.21.0 | 1.20.1 and 1.8.0, to run 18 | 1.00 (1.20.1) and 1.01 (1.8.0); every page within 10% | yes, on every page |
+| 20 | 2026-12-25 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness c43f037, pages 8c67ab164d8f | on AC power; load 2.92 at start, 2.42 at end; 8.5 GB free at start, 7.8 GB at end | 1.8.0, 1.21.0, 1.21.1 | 1.21.0 and 1.8.0, to run 19 | 0.99 (1.21.0) and 0.99 (1.8.0); every page within 10% | yes, on every page |
