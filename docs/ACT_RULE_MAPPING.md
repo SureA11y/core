@@ -82,7 +82,7 @@ Mapping changes:
 
 Every pass above ran the engine in jsdom, which runs no page script, loads no linked style sheet or frame document, and lays nothing out. That is what a test-matchers or CLI user gets; a user of one of the browser bindings (Playwright, Puppeteer, Selenium, WebdriverIO, Cypress) gets the engine running in a real page. `node scripts/act-report.js --runner=chromium` measures that: each test case is loaded in Chromium from its own URL, every request it makes is answered from `.act-cache` (fetched once on a miss, so the run is pinned and does not depend on w3.org between runs), and the browser bundle runs `runa11yCoreInPage` in the top frame (`scripts/lib/act-browser.js`).
 
-On W3C's corpus, on 2026-10-25: 957 test cases across 60 rules, **zero false positives, 18 failed examples unflagged**, against 22 in jsdom. Four close, all environment limits named in the mismatch table below: `ff89c9` and both contrast rules (text a script puts in a shadow root) and `oj04fd` (an `outline: none` in a linked style sheet).
+On W3C's corpus, on 2026-12-25 with 1.21.1: 957 test cases across 60 rules, **zero false positives, 17 failed examples unflagged**, against 22 in jsdom. Five close, all environment limits named in the mismatch table below: `ff89c9` and both contrast rules (text a script puts in a shadow root), `oj04fd` (an `outline: none` in a linked style sheet) and `047fe0` (a heading a linked style sheet moves off-screen).
 
 Two test cases are MathML documents with no style of their own, which Chromium shows through its XML viewer: the page in the tab is then the browser's, not the test case. The runner detects the viewer and scans those two as parsed, in jsdom, and lists them.
 

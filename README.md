@@ -134,7 +134,7 @@ false positives against that corpus. That is a result on those cases, not a
 guarantee for every page. Where it cannot decide a case it returns
 `cantTell`, which ACT permits for an automated implementation.
 
-Twenty-two examples ACT marks `failed` go unflagged under jsdom, and eighteen in
+Twenty-two examples ACT marks `failed` go unflagged under jsdom, and seventeen in
 a browser. Most are judgement calls,
 such as whether a heading describes the content under it.
 [`docs/ACT_RULE_MAPPING.md`](./docs/ACT_RULE_MAPPING.md) lists every one with the
