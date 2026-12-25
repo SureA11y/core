@@ -404,14 +404,16 @@ function runInPage(ctx) {
   }
   function walkRules(rules, mediaTexts, parentSelector, depth, findings, hidings) {
     if (!rules || depth > MAX_DEPTH) return;
+    const mediaText = mediaTexts.filter(isOrientationMedia).join(' and ');
     for (const r of rules) {
       if (!r) continue;
       const nested = readRules(() => r.cssRules);
       if (r.type === CSS_STYLE_RULE) {
+        // Outside an orientation block, only what is nested in it can matter.
+        if (!mediaText && !(nested && nested.length)) continue;
         const selectorText = parentSelector
           ? resolveNested(r.selectorText, parentSelector)
           : trim(r.selectorText);
-        const mediaText = mediaTexts.filter(isOrientationMedia).join(' and ');
         if (mediaText) judgeStyle(r.style, selectorText, mediaText, findings, hidings, mediaTexts);
         if (nested && nested.length) {
           walkRules(nested, mediaTexts, selectorText, depth + 1, findings, hidings);
@@ -422,7 +424,6 @@ function runInPage(ctx) {
       // (`.x { @media (orientation: portrait) { rotate: 90deg } }`) belong
       // to that style rule's selector.
       if (parentSelector && r.style && !r.selectorText && !nested) {
-        const mediaText = mediaTexts.filter(isOrientationMedia).join(' and ');
         if (mediaText)
           judgeStyle(r.style, parentSelector, mediaText, findings, hidings, mediaTexts);
         continue;

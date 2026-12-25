@@ -256,7 +256,10 @@ function runInPage(ctx) {
   function getProp(style, name) {
     if (!style) return '';
     try {
-      if (typeof style.getPropertyValue === 'function') return lower(style.getPropertyValue(name));
+      if (typeof style.getPropertyValue === 'function') {
+        const value = style.getPropertyValue(name);
+        return value ? lower(value) : '';
+      }
     } catch {
       return '';
     }
@@ -1163,11 +1166,15 @@ function runInPage(ctx) {
     if (!rules || depth > MAX_DEPTH) return;
     for (const cssRule of rules) {
       // @media print and the like style nothing on the screen scanned.
-      if (!cssRule || !conditionApplies(cssRule)) continue;
+      // A plain style rule has no condition of its own.
+      if (!cssRule) continue;
+      const isStyleRule = cssRule.type === CSS_STYLE_RULE;
+      if (!isStyleRule && !conditionApplies(cssRule)) continue;
       const nested = readRules(cssRule);
-      if (cssRule.type === CSS_STYLE_RULE && cssRule.selectorText) {
+      const ownSelector = isStyleRule ? cssRule.selectorText : '';
+      if (ownSelector) {
         // CSS nesting: `a { &:focus { outline: none } }`.
-        const selectorText = resolveNested(cssRule.selectorText, parentSelector);
+        const selectorText = resolveNested(ownSelector, parentSelector);
         collectFromStyleRule(cssRule.style, selectorText);
         if (nested && nested.length) walkRules(nested, depth + 1, selectorText);
         continue;

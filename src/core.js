@@ -92125,7 +92125,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   function getProp(style, name) {
     if (!style) return '';
     try {
-      if (typeof style.getPropertyValue === 'function') return lower(style.getPropertyValue(name));
+      if (typeof style.getPropertyValue === 'function') {
+        const value = style.getPropertyValue(name);
+        return value ? lower(value) : '';
+      }
     } catch {
       return '';
     }
@@ -93032,11 +93035,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     if (!rules || depth > MAX_DEPTH) return;
     for (const cssRule of rules) {
       // @media print and the like style nothing on the screen scanned.
-      if (!cssRule || !conditionApplies(cssRule)) continue;
+      // A plain style rule has no condition of its own.
+      if (!cssRule) continue;
+      const isStyleRule = cssRule.type === CSS_STYLE_RULE;
+      if (!isStyleRule && !conditionApplies(cssRule)) continue;
       const nested = readRules(cssRule);
-      if (cssRule.type === CSS_STYLE_RULE && cssRule.selectorText) {
+      const ownSelector = isStyleRule ? cssRule.selectorText : '';
+      if (ownSelector) {
         // CSS nesting: `a { &:focus { outline: none } }`.
-        const selectorText = resolveNested(cssRule.selectorText, parentSelector);
+        const selectorText = resolveNested(ownSelector, parentSelector);
         collectFromStyleRule(cssRule.style, selectorText);
         if (nested && nested.length) walkRules(nested, depth + 1, selectorText);
         continue;
@@ -95418,14 +95425,16 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   }
   function walkRules(rules, mediaTexts, parentSelector, depth, findings, hidings) {
     if (!rules || depth > MAX_DEPTH) return;
+    const mediaText = mediaTexts.filter(isOrientationMedia).join(' and ');
     for (const r of rules) {
       if (!r) continue;
       const nested = readRules(() => r.cssRules);
       if (r.type === CSS_STYLE_RULE) {
+        // Outside an orientation block, only what is nested in it can matter.
+        if (!mediaText && !(nested && nested.length)) continue;
         const selectorText = parentSelector
           ? resolveNested(r.selectorText, parentSelector)
           : trim(r.selectorText);
-        const mediaText = mediaTexts.filter(isOrientationMedia).join(' and ');
         if (mediaText) judgeStyle(r.style, selectorText, mediaText, findings, hidings, mediaTexts);
         if (nested && nested.length) {
           walkRules(nested, mediaTexts, selectorText, depth + 1, findings, hidings);
@@ -95436,7 +95445,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       // (`.x { @media (orientation: portrait) { rotate: 90deg } }`) belong
       // to that style rule's selector.
       if (parentSelector && r.style && !r.selectorText && !nested) {
-        const mediaText = mediaTexts.filter(isOrientationMedia).join(' and ');
         if (mediaText)
           judgeStyle(r.style, parentSelector, mediaText, findings, hidings, mediaTexts);
         continue;
@@ -135841,13 +135849,34 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       } catch {}
       return { start: r.start || '', end: r.end || '', owner };
     }
+    function forcesSpacing(style) {
+      if (!style) return false;
+      try {
+        return SPACING_PROPS.some((prop) => style.getPropertyPriority(prop) === 'important');
+      } catch {
+        return true;
+      }
+    }
+    function holdsRules(r) {
+      try {
+        return !!r.cssRules && r.cssRules.length > 0;
+      } catch {
+        return false;
+      }
+    }
     function walk(rules, depth, parent, scopes, parentShown) {
       if (!rules || depth > 8) return;
       for (const r of rules) {
-        if (!r || !applies(r)) continue;
+        if (!r) continue;
+        const type = r.type;
+        // Most rules set no spacing with !important and hold no other rule:
+        // their selector is not needed.
+        if (type === CSS_STYLE_RULE) {
+          if (!forcesSpacing(r.style) && !holdsRules(r)) continue;
+        } else if (!applies(r)) continue;
         let selector = parent;
         let shown = parentShown;
-        if (r.type === CSS_STYLE_RULE && r.selectorText && r.style) {
+        if (type === CSS_STYLE_RULE && r.selectorText && r.style) {
           selector = nestedSelector(String(r.selectorText), parent);
           shown = r.selectorText;
           check(r.style, selector, scopes, r.selectorText);
@@ -135861,7 +135890,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         let nested = null;
         try {
           // An @import's sheet holds rules of its own.
-          nested = r.type === CSS_IMPORT_RULE ? r.styleSheet && r.styleSheet.cssRules : r.cssRules;
+          nested = type === CSS_IMPORT_RULE ? r.styleSheet && r.styleSheet.cssRules : r.cssRules;
         } catch {}
         if (nested)
           walk(nested, depth + 1, selector, isScope ? scopes.concat(scopeOf(r)) : scopes, shown);
