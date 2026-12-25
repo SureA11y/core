@@ -17,6 +17,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **Faster scans on pages with a lot of CSS**, with the same findings. `css-focus-indicator-suppressed` and `css-hidden-focus` no longer read the properties of style rules that can't affect them. In Chromium, whole scans of three CSS-heavy pages took 15 to 21% less time.
 - **Faster contrast checks on large pages**, with the same findings. `contrast-computable` skips work whose result it never used. In Chromium, it took 12 to 15% less time on two pages with thousands of elements.
 - **Faster focus checks on pages with large sticky or fixed areas**, with the same findings. `focus-not-obscured-minimum` and `focus-not-obscured-enhanced` work out where each box clips its content once, not once per element inside it.
+- **Faster first scan with the standalone bundle**, with the same findings. A browser now compiles `surea11y.browser.js` once, as it loads, and the checks that read style sheets skip more rules that can't affect them. In Chromium, loading it and scanning once took 6 to 10 ms less on four pages.
 
 ## [1.21.0] - 2026-12-24
 
