@@ -73,7 +73,7 @@ function getTranslator() {
 // report in a browser, shows the steps a result already carries.
 const { withHowToCheck } = require('./how-to-check-lazy.js');
 const { questionsOf } = require('./question-groups.js');
-const { TASKS, incompleteTasks, taskOf } = require('./review-tasks.js');
+const { TASKS, entryKeyOf, incompleteTasks, taskOf } = require('./review-tasks.js');
 
 // What the scan leaves to a person: the standard's procedures for what no
 // rule decides in full, read in Node only, as the steps are.
@@ -1206,14 +1206,13 @@ function renderCards(checksResults, ui) {
   };
 
   const parts = [];
-  // What a person has to answer, as reviewTasks counts it: a task is one.
+  // What a person has to answer, as reviewTasks counts it.
   const questions = withIssues.flatMap((r) => questionsOf(r, r.occurrences));
   if (questions.length) {
-    const inTasks = tasks.cards.reduce((n, card) => n + card.entries.length, 0);
     parts.push(
       `<p class="note">${esc(
         ui.tr('report_cards_questions', {
-          questions: ui.num(questions.length - inTasks + tasks.cards.length),
+          questions: ui.num(new Set(questions.map(entryKeyOf)).size),
           count: ui.num(questions.reduce((n, q) => n + q.occurrences.length, 0))
         })
       )}</p>`

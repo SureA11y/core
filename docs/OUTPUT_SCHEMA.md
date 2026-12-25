@@ -369,14 +369,14 @@ Any other finding is a group of its own. One answer usually fits a whole group, 
 
 ### Checks as tasks
 
-A page with 28 images can ask 28 times whether an image's text is right, and as often about text over a picture. `reviewTasks(result)`, from `@surea11y/core`, gathers those checks into at most six tasks, three for images and three for contrast, so a review lists each once:
+A page with 28 images can ask 28 times whether an image's text is right, and as often about text over a picture. `reviewTasks(result)`, from `@surea11y/core`, gathers a result's questions so a review lists each kind once: the routine image and contrast checks in at most six tasks, and the rest in one entry for each rule and lean:
 
 ```js
 const { reviewTasks } = require('@surea11y/core');
 
-for (const { task, questions, complete } of reviewTasks(result)) {
+for (const { task, ruleId, questions, complete } of reviewTasks(result)) {
   const elements = questions.reduce((n, q) => n + q.occurrences.length, 0);
-  console.log(task || questions[0].ruleId, `${elements}${complete ? '' : ' or more'} element(s)`);
+  console.log(task || ruleId, `${elements}${complete ? '' : ' or more'} element(s)`);
 }
 ```
 
@@ -388,13 +388,13 @@ for (const { task, questions, complete } of reviewTasks(result)) {
 | `text-over-image`    | Does each text have enough contrast with the image or gradient behind it? |
 | `text-over-element`  | Does each have enough contrast with the other element behind it?   |
 | `text-with-effect`   | Does each have enough contrast with its shadow, filter or transparency? |
-| `null`               | A question in no task, alone in its entry                          |
+| `null`               | The questions of one rule, named in `ruleId`                       |
 
-Each entry is `{ task, reviewGroup, questions, complete }`, and `questions` holds groups as `questionGroups` gives them. Every group is in exactly one entry: first the questions in no task, in the result's order, then the tasks. The result itself is not changed.
+Each entry is `{ task, ruleId, reviewGroup, questions, complete }`, and `questions` holds groups as `questionGroups` gives them. Every group is in exactly one entry: first the rules', in the result's order, then the tasks. A rule whose findings lean different ways has an entry for each lean, so likely failures stay apart; a task's `ruleId` is `null`, as several rules can feed it. The result itself is not changed.
 
-- **Each element needs its own answer.** Unlike a question group, a task holds different images or texts, so show how many it holds, not only that it is one task.
+- **Each question needs its own answer.** Unlike a question group, an entry holds different elements, so show how many it holds: the number of entries says how many kinds of question there are, not how much there is to check.
 - **An image with a sign of a problem is in no task**, such as one whose text is a file name. So is a contrast question that leans one way, or about a text CSS generates or the options of a drop-down.
-- **`complete` is `false`** when a rule listed only some of its findings, by its own limit or by `output.maxOccurrencesPerRule`, so some may be missing from the task.
+- **`complete` is `false`** when a rule listed only some of its findings, by its own limit or by `output.maxOccurrencesPerRule`, so some may be missing from the entry.
 - **A scan of several frames** gives one list. A question from a child frame carries its `frame`.
 
 ### How to check
