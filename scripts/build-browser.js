@@ -125,7 +125,9 @@ function generateBrowserBundle(coreSource) {
     (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) ||
     null;
 
-${inPageRunnerSource}
+  // In parentheses, so a browser compiles it as it loads: a declaration is
+  // read once on load and again on the first scan.
+  const runa11yCoreInPage = (${inPageRunnerSource.trim()});
 
   // Locales registered by a surea11y.i18n.<locale>.js side file. The runner
   // keeps its own table inside its body, so a late-loaded dictionary can only
