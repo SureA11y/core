@@ -267,7 +267,7 @@ const PROCEDURES = {
       'td-has-header': {
         coveredBy: 'tables-marked-up',
         variants: {
-          'td-has-header': ['TD_TABLE_NO_HEADERS']
+          'td-has-header': ['TD_HEADER_EMPTY', 'TD_TABLE_NO_HEADERS']
         }
       },
       'aria-role-valid': {

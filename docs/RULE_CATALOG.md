@@ -4952,7 +4952,7 @@ automatic · WCAG 1.3.1 (A) · confidence high · default severity serious
 
 Checks that every &lt;td&gt; in a simple (no colspan/rowspan) table of at least 2 rows and 2 columns has an associated header, via a headers attribute, an implicit column &lt;th&gt; above it, or an implicit row &lt;th&gt; to its left.
 
-**Applies to.** `<table>` elements with at least 2 rows and at least 2 columns as a reader meets them: rows shown that hold something, columns with something in some row (a single row or column has no rows and columns for a header to relate, and an empty or hidden row or an empty column doesn't make one a table of two), and with NO `colspan`/`rowspan` anywhere in the table (a `rowspan` of 0, which grows the cell to the end of its row group, is a span; a `colspan` of 0 is 1, and so is a negative or unreadable value; a value past HTML's limit, 1000 for colspan and 65534 for rowspan, is clamped to it, as Chromium does, so it is a span). A table whose role (the role attribute's first known, non-abstract token, in any case) is anything but table, grid or treegrid, such as a layout table with role="presentation", is left out: it has no data cells. A presentation or none role that browsers ignore, on a table with a global ARIA attribute or that can take focus, leaves it a table.
+**Applies to.** `<table>` elements with at least 2 rows and at least 2 columns as a reader meets them: rows shown that hold something, columns with something in some row (a single row or column has no rows and columns for a header to relate, and an empty or hidden row or an empty column doesn't make one a table of two). A table with header cells is checked only with NO `colspan`/`rowspan` anywhere in it (a `rowspan` of 0, which grows the cell to the end of its row group, is a span; a `colspan` of 0 is 1, and so is a negative or unreadable value; a value past HTML's limit, 1000 for colspan and 65534 for rowspan, is clamped to it, as Chromium does, so it is a span); one with none is asked about, spans or not. A table whose role (the role attribute's first known, non-abstract token, in any case) is anything but table, grid or treegrid, such as a layout table with role="presentation", is left out: it has no data cells. A presentation or none role that browsers ignore, on a table with a global ARIA attribute or that can take focus, leaves it a table.
 
 **Expectation.**
 
@@ -4962,7 +4962,7 @@ A table with no header cell at all is asked about once, on the table: markup can
 - an implicit column header: a header cell in the same column, in an earlier row, OR
 - an implicit row header: a header cell earlier in the same row.
 
-A header cell is a `<th>` with no other role, or any cell with role="columnheader" or role="rowheader" (such a `<td>` is a header, not a data cell). A `<td>` with no text and no content that could carry a name (an image, a control, an element with an ARIA label) holds no data, so it needs no header; the empty corner cell above row headers is the usual case.
+When every implicit header of a cell is empty (no text, no ARIA name or title, nothing inside that could name it), the empty header is asked about once, unless its cells hold only controls or images, or all the same text. A header cell is a `<th>` with no other role, or any cell with role="columnheader" or role="rowheader" (such a `<td>` is a header, not a data cell). A `<td>` with no text and no content that could carry a name (an image, a control, an element with an ARIA label) holds no data, so it needs no header; the empty corner cell above row headers is the usual case.
 
 **What a finding reports.**
 
@@ -4974,6 +4974,7 @@ A header cell is a `<th>` with no other role, or any cell with role="columnheade
 |---|---|---|---|
 | `TD_NO_ASSOCIATED_HEADER` | fail | A non-empty data cell in a table that has header cells has no headers attribute and no header cell above it in its column or before it in its row. | WCAG 1.3.1; H51; H43; HTML table model |
 | `TD_TABLE_NO_HEADERS` | cantTell | A table with data in it has no header cell at all; a person checks whether it holds data, which needs headers, or only lays out content, which needs none (F46). It leans fail when the table shows signs of data (most body cells numbers, a caption or thead, a first row or column bold apart from the rest) and none of layout; it leans pass when its cells hold a nested table, form controls, images or blocks of prose and nothing marks it as data; otherwise no lean. | WCAG 1.3.1 (not settled); H51; F46 |
+| `TD_HEADER_EMPTY` | cantTell | Data cells have no header but an empty one, reported on that header; a person checks whether the cells label their rows, and should be row headers, or need the header named. It leans fail over a first column whose texts all differ and are not row numbers, as row labels do. | WCAG 1.3.1 (not settled); H51; H63 |
 
 **Severity by finding.** Each finding carries the severity of the criterion it meets, and the result the highest.
 

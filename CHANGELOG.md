@@ -16,6 +16,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`questionGroups` groups two more kinds of repeated question:** the same ARIA attribute on the same role (`aria-allowed-attr`), and the same symbols in the same colors (`symbol-graphic-contrast`). The findings themselves don't change.
 - **`aria-allowed-role` checks `<textarea>`.** ARIA in HTML permits no role on it but its own `textbox`, so another one, such as `role="combobox"`, is now asked about, as it is on `<input>`. It stays a best practice, with no WCAG criterion.
 - **`link-in-text-block` asks about a link in the very color of the text around it**, with no underline or other mark, instead of failing it. Nothing sets such a link apart, color included, so whether WCAG 1.4.1 applies is for a person to decide. The question leans fail and has a reason code of its own, `LINK_SAME_COLOR_AS_TEXT`. Two different colors under 3:1 still fail. In a baseline from 1.21, the entry for such a failure goes stale ([`BASELINE.md`](docs/BASELINE.md#upgrading)); with `leanFail`, the question counts as new.
+- **`td-has-header` asks about data whose only header is an empty `<th>`**, where it passed. It asks once, on the header (`TD_HEADER_EMPTY`), and leans fail when the cells below look like row labels, such as the languages in a table of features. A column of controls, images or one repeated text is not asked about.
+- **`td-has-header` asks about a table with merged cells and no header cell**, as it does about one without merged cells (`TD_TABLE_NO_HEADERS`). A table with merged cells and headers is still left out.
 
 ### Fixed
 

@@ -190,7 +190,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/td-has-header-all-scenarios.h
   const fixtureHtml = fs.readFileSync(fixturePath, 'utf8');
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
 
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 5, maxOccurrences: 5 });
+  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 8, maxOccurrences: 8 });
 
   const onTable = (id) => rule.occurrences.filter((o) => o.selector.includes(`#${id}`));
   assert.deepEqual(
@@ -205,14 +205,29 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/td-has-header-all-scenarios.h
     onTable('tdh_case_05').map((o) => o.occurrenceOutcome),
     ['cantTell']
   );
-  const expectedFlaggedIds = ['tdh_case_01', 'tdh_case_05', 'tdh_case_09'];
+  for (const id of ['tdh_case_10', 'tdh_case_11', 'tdh_case_13']) {
+    assert.deepEqual(
+      onTable(id).map((o) => o.occurrenceOutcome),
+      ['cantTell'],
+      id
+    );
+  }
+  const expectedFlaggedIds = [
+    'tdh_case_01',
+    'tdh_case_05',
+    'tdh_case_09',
+    'tdh_case_10',
+    'tdh_case_11',
+    'tdh_case_13'
+  ];
   const expectedNoOccIds = [
     'tdh_case_02',
     'tdh_case_03',
     'tdh_case_04',
     'tdh_case_06',
     'tdh_case_07',
-    'tdh_case_08'
+    'tdh_case_08',
+    'tdh_case_12'
   ];
 
   for (const id of expectedFlaggedIds) {
@@ -493,4 +508,94 @@ test('td-has-header: a presentation role browsers ignore leaves the table a tabl
   ).checksResults.find((r) => r.ruleId === 'td-has-header');
   assert.strictEqual(rule.outcome, 'cantTell');
   assert.strictEqual(rule.occurrences[0].data.details.reasonCode, 'TD_TABLE_NO_HEADERS');
+});
+
+const occurrencesOf = (table) => {
+  const result = runa11yCoreOnHtml(
+    `<!doctype html><html lang="en"><head><title>t</title></head><body>${table}</body></html>`,
+    { runOnly: [RULE_ID] }
+  );
+  return result.checksResults.find((c) => c.ruleId === RULE_ID);
+};
+const tableOf = (...rows) => `<table>${rows.map((r) => `<tr>${r.join('')}</tr>`).join('')}</table>`;
+
+test(`${RULE_ID}: an empty header above row labels is asked about once, leaning fail`, () => {
+  const rule = occurrencesOf(
+    tableOf(
+      ['<th></th>', '<th>Audio</th>'],
+      ['<td>English</td>', '<td>Yes</td>'],
+      ['<td>Czech</td>', '<td>No</td>']
+    )
+  );
+  assert.equal(rule.outcome, 'cantTell');
+  assert.equal(rule.occurrences.length, 1);
+  const [o] = rule.occurrences;
+  assert.equal(o.html, '<th></th>');
+  assert.equal(o.data.details.reasonCode, 'TD_HEADER_EMPTY');
+  assert.equal(o.lean.toward, 'fail');
+  assert.match(o.summary, /"English", look like row labels/);
+});
+
+test(`${RULE_ID}: an empty header above other data is asked about with no lean`, () => {
+  const cases = {
+    'a later column': tableOf(
+      ['<th>Country</th>', '<th></th>'],
+      ['<td>Spain</td>', '<td>48</td>'],
+      ['<td>Italy</td>', '<td>59</td>']
+    ),
+    'row numbers': tableOf(
+      ['<th></th>', '<th>Country</th>'],
+      ['<td>1.</td>', '<td>Spain</td>'],
+      ['<td>2.</td>', '<td>Italy</td>']
+    ),
+    'an empty row header': tableOf(
+      ['<th></th>', '<td>48</td>', '<td>505</td>'],
+      ['<th>Italy</th>', '<td>59</td>', '<td>301</td>']
+    )
+  };
+  for (const [name, table] of Object.entries(cases)) {
+    const rule = occurrencesOf(table);
+    assert.equal(rule.outcome, 'cantTell', name);
+    assert.equal(rule.occurrences.length, 1, name);
+    assert.equal(rule.occurrences[0].data.details.reasonCode, 'TD_HEADER_EMPTY', name);
+    assert.equal(rule.occurrences[0].lean, undefined, name);
+  }
+});
+
+test(`${RULE_ID}: an empty header is no question when it needs no text, or has a name`, () => {
+  const column = (header, a, b) =>
+    tableOf(
+      ['<th>Country</th>', header],
+      ['<td>Spain</td>', `<td>${a}</td>`],
+      ['<td>Italy</td>', `<td>${b}</td>`]
+    );
+  const cases = {
+    buttons: column('<th></th>', '<button>Edit Spain</button>', '<button>Edit Italy</button>'),
+    checkboxes: column('<th></th>', '<input type="checkbox">', '<input type="checkbox">'),
+    'the same link text': column('<th></th>', '<a href="/1">Edit</a>', '<a href="/2">Edit</a>'),
+    'aria-label': column('<th aria-label="Population"></th>', '48', '59'),
+    'an image': column('<th><img src="p.png" alt="Population"></th>', '48', '59'),
+    'row headers under an empty corner': tableOf(
+      ['<th></th>', '<th>Population</th>'],
+      ['<th>Spain</th>', '<td>48</td>'],
+      ['<th>Italy</th>', '<td>59</td>']
+    ),
+    'a named row header': tableOf(
+      ['<th>Country</th>', '<th></th>'],
+      ['<th>Spain</th>', '<td>48</td>'],
+      ['<th>Italy</th>', '<td>59</td>']
+    )
+  };
+  for (const [name, table] of Object.entries(cases)) {
+    assert.equal(occurrencesOf(table).outcome, 'pass', name);
+  }
+});
+
+test(`${RULE_ID}: a table with merged cells and no header cell is asked about once`, () => {
+  const rule = occurrencesOf(
+    '<table><tr><td>Year</td><td colspan="2">Range</td></tr><tr><td>1</td><td>2</td><td>3</td></tr></table>'
+  );
+  assert.equal(rule.outcome, 'cantTell');
+  assert.equal(rule.occurrences.length, 1);
+  assert.equal(rule.occurrences[0].data.details.reasonCode, 'TD_TABLE_NO_HEADERS');
 });

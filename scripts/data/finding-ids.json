@@ -813,6 +813,7 @@
       "undersized-plausibly-essential"
     ],
     "td-has-header": [
+      "TD_HEADER_EMPTY",
       "TD_NO_ASSOCIATED_HEADER",
       "TD_TABLE_NO_HEADERS"
     ],
