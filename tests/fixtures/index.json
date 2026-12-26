@@ -88,11 +88,11 @@
       "testFile": "tests/engine-checks/automatic/aria-allowed-role.test.js",
       "hasFixture": true,
       "fixtureFile": "tests/fixtures/aria-allowed-role-all-scenarios.html",
-      "totalCases": 53,
+      "totalCases": 55,
       "caseCounts": {
-        "PASS": 30,
+        "PASS": 31,
         "FAIL": 0,
-        "CANTTELL": 22,
+        "CANTTELL": 23,
         "OTHER": 1
       }
     },
@@ -1666,8 +1666,8 @@
       "totalCases": 15,
       "caseCounts": {
         "PASS": 5,
-        "FAIL": 4,
-        "CANTTELL": 3,
+        "FAIL": 3,
+        "CANTTELL": 4,
         "OTHER": 3
       }
     },

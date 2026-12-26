@@ -12,7 +12,7 @@ const U = 'text-decoration:underline';
 const N = 'text-decoration:none';
 
 module.exports = [
-  ['a later layer wins', sheet(`@layer a{.u{${U}}} @layer b{.u{${N}}}`), span(), 'fail'],
+  ['a later layer wins', sheet(`@layer a{.u{${U}}} @layer b{.u{${N}}}`), span(), 'cantTell'],
   [
     'a later layer wins, the other way',
     sheet(`@layer a{.u{${N}}} @layer b{.u{${U}}}`),
@@ -23,7 +23,7 @@ module.exports = [
     'a later layer wins over a more specific earlier one',
     sheet(`@layer a{p a .u{${U}}} @layer b{.u{${N}}}`),
     span(),
-    'fail'
+    'cantTell'
   ],
   [
     'layers rank in the order an @layer statement first names them',
@@ -41,27 +41,27 @@ module.exports = [
     "a layer's own declarations win over its nested layer's",
     sheet(`@layer a{@layer b{.u{${U}}} .u{${N}}}`),
     span(),
-    'fail'
+    'cantTell'
   ],
   [
     'a dotted name is a nested layer',
     sheet(`@layer a.b{.u{${U}}} @layer a{.u{${N}}}`),
     span(),
-    'fail'
+    'cantTell'
   ],
   [
     'nested layers rank in their order inside their parent',
     sheet(`@layer a{@layer y{.u{${U}}} @layer x{.u{${N}}}}`),
     span(),
-    'fail'
+    'cantTell'
   ],
   [
     'a nested layer of a later layer wins over an earlier layer',
     sheet(`@layer a{.u{${U}}} @layer b.c{.u{${N}}}`),
     span(),
-    'fail'
+    'cantTell'
   ],
-  ['a later anonymous layer wins', sheet(`@layer{.u{${U}}} @layer{.u{${N}}}`), span(), 'fail'],
+  ['a later anonymous layer wins', sheet(`@layer{.u{${U}}} @layer{.u{${N}}}`), span(), 'cantTell'],
   [
     'a named layer after an anonymous one wins',
     sheet(`@layer{.u{${N}}} @layer x{.u{${U}}}`),
@@ -72,7 +72,7 @@ module.exports = [
     'no layer wins over every layer for normal declarations',
     sheet(`.u{${N}} @layer a{p a .u{${U}}}`),
     span(),
-    'fail'
+    'cantTell'
   ],
   [
     'an !important in an earlier layer wins over one in a later layer',
@@ -102,7 +102,7 @@ module.exports = [
     'a layered !important wins over a normal style attribute',
     sheet(`@layer a{.u{${N}!important}}`),
     span(U),
-    'fail'
+    'cantTell'
   ],
   [
     'an !important style attribute wins over a layered !important',
@@ -120,6 +120,6 @@ module.exports = [
     'an underline in no layer loses to a layered !important none',
     sheet(`.u{${U}} @layer a{.u{${N}!important}}`),
     span(),
-    'fail'
+    'cantTell'
   ]
 ];

@@ -336,6 +336,7 @@ const PROCEDURES = {
             'ELEMENT_OPACITY',
             'ENGINE_EXCEPTION',
             'LINK_COLOR_CONTRAST_ONLY',
+            'LINK_SAME_COLOR_AS_TEXT',
             'LINK_WEIGHT_SLIGHTLY_HEAVIER',
             'MIX_BLEND_MODE',
             'PSEUDO_ELEMENT_COLOR',

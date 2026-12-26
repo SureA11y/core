@@ -70,7 +70,15 @@ Leans arrive in minor releases, so an upgrade can bring likely failures a baseli
 
 A finding's identity includes its reason code, and a minor release may give a finding a new one: a rule that gave none (`DEFAULT`) now gives one, or one code is split in two by cause ([`API_STABILITY.md`](./API_STABILITY.md#finding-identity)). The finding is the same, and a baseline written before the upgrade still matches it: each move is listed in [`src/baseline-moves.json`](../src/baseline-moves.json) (rule, old code, new codes), and an entry under the old code matches the finding under a new one when the rest of its identity, the rule, the markup and the frame, is the same. `matchBaseline`, and the `baselineEntries` option of the SARIF and JUnit reporters, all read it. An entry is looked up under the finding's own code first, so it never goes to a moved finding when another finding has that exact identity.
 
-The table covers one minor release: a move is listed from the release it shipped in until the next minor release, which drops it when its finding identities are frozen (`npm run finding-ids:release`, as the `retired` list of `released-finding-ids.json` is emptied). 1.15, 1.16, 1.17 and 1.19 moved no finding. 1.21 moves this one, from 1.20:
+The table covers one minor release: a move is listed from the release it shipped in until the next minor release, which drops it when its finding identities are frozen (`npm run finding-ids:release`, as the `retired` list of `released-finding-ids.json` is emptied). 1.15, 1.16, 1.17 and 1.19 moved no finding. 1.22 moves this one, from 1.21:
+
+| Rule | Old code | New code |
+|---|---|---|
+| `link-in-text-block` | `COLOR_ONLY_DIFFERENTIATION` | `LINK_SAME_COLOR_AS_TEXT` (a link in the very color of the text around it, now `cantTell`) |
+
+It is a split: the old code stays for a link in another color under 3:1. The finding is no longer a failure, so its entry in a baseline of failures goes stale; an entry marked `lean: 'fail'` keeps matching it.
+
+1.21 moves this one, from 1.20:
 
 | Rule | Old code | New code |
 |---|---|---|

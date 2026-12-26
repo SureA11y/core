@@ -401,8 +401,8 @@ test(`${RULE_ID} in Chromium: a link that draws nothing is not applicable`, { sk
   assert.equal(await outcome(`<a href="#z" style="${S}"></a>`), 'notApplicable');
   assert.equal(await outcome(`<a href="#z" style="${S}"> </a>`), 'notApplicable');
   assert.equal(await outcome(`<a href="#z" style="${S};font-size:0">guide</a>`), 'notApplicable');
-  assert.equal(await outcome(`<a href="#z" style="${S}">guide</a>`), 'fail');
-  assert.equal(await outcome(`<a href="#z" style="${S};display:contents">guide</a>`), 'fail');
+  assert.equal(await outcome(`<a href="#z" style="${S}">guide</a>`), 'cantTell');
+  assert.equal(await outcome(`<a href="#z" style="${S};display:contents">guide</a>`), 'cantTell');
 });
 
 // Round 11's underline cases, as Chromium draws them (the jsdom tests run
@@ -452,10 +452,10 @@ test(
       [
         'a transparent underline',
         block(link('text-decoration:underline transparent'), picture),
-        'fail'
+        'cantTell'
       ],
-      ['no mark', block(link(NONE), picture), 'fail'],
-      ['an underline in the background color, no picture', block(link(''), ''), 'fail']
+      ['no mark', block(link(NONE), picture), 'cantTell'],
+      ['an underline in the background color, no picture', block(link(''), ''), 'cantTell']
     ]) {
       const p = await browser.newPage();
       try {

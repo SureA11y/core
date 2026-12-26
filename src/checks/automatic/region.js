@@ -19,7 +19,8 @@
  *   focusability overrides, which browsers leave out of the accessibility
  *   tree.
  *   Not while a modal dialog is open: the rest of the page is inert then,
- *   so the scan sees the dialog, not the page.
+ *   so the scan sees the dialog, not the page, and the result says so with
+ *   `data.reason: 'modalDialogOpen'`.
  *   Content matched by excludeSelectors (global or for this rule) is left
  *   out, and a reported gap never takes it in.
  *   A custom element whose ElementInternals give it a landmark role
@@ -125,19 +126,28 @@ const meta = {
 // scoped this run narrower than the whole document, or when
 // engineOptions.fragment:true was set (see helpers.isWholeDocumentScope).
 //
-// Also notApplicable while a modal dialog is open: the rest of the page is
-// inert then, so the scan saw the dialog, not the page's structure.
 // A document shown in a frame is no page of its own: the page's landmarks are the top document's, and the frame sits in them.
 function applicability(ctx) {
   const { helpers } = ctx;
   if (helpers.isTopLevelDocument && !helpers.isTopLevelDocument()) return false;
-  if (helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope()) return false;
-  return !(helpers.isModalDialogOpen && helpers.isModalDialogOpen());
+  return !(helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope());
 }
 
 function runInPage(ctx) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
+
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
 
   const body = document && dom.body(document) ? dom.body(document) : null;
   if (!body) {

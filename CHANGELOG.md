@@ -9,10 +9,17 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - **`reviewTasks(result)`** gathers a page's questions by kind. The routine image and contrast checks go in at most six tasks: images hidden from screen readers, images with a description, images that name a link or button, text over an image or gradient, text over another element, and text with an effect such as a shadow. Everything else gets one entry for each rule and lean. Each element still needs its own answer. The findings don't change.
 - **The HTML report shows image and contrast checks as tasks.** They get one card per task, in place of a card per rule, with every element to check (up to 100): an image with its description, a text with what is behind it. A line above the cards gives the number of questions for a person, as `reviewTasks` counts them, and of elements they are about.
 - **`img-alt-quality` findings carry the image's `alt` text** in `data.details.alt`, as `area-alt-quality` and `input-image-alt-quality` do.
+- **A rule skipped because a modal dialog is open says so.** `region`, `landmark-one-main`, `page-has-heading-one`, `bypass-blocks-present` and `page-zones-landmark` carry `data.reason: 'modalDialogOpen'` with their `notApplicable`, so a page behind a cookie banner no longer looks like one with nothing to check.
 
 ### Changed
 
 - **`questionGroups` groups two more kinds of repeated question:** the same ARIA attribute on the same role (`aria-allowed-attr`), and the same symbols in the same colors (`symbol-graphic-contrast`). The findings themselves don't change.
+- **`aria-allowed-role` checks `<textarea>`.** ARIA in HTML permits no role on it but its own `textbox`, so another one, such as `role="combobox"`, is now asked about, as it is on `<input>`. It stays a best practice, with no WCAG criterion.
+- **`link-in-text-block` asks about a link in the very color of the text around it**, with no underline or other mark, instead of failing it. Nothing sets such a link apart, color included, so whether WCAG 1.4.1 applies is for a person to decide. The question leans fail and has a reason code of its own, `LINK_SAME_COLOR_AS_TEXT`. Two different colors under 3:1 still fail. In a baseline from 1.21, the entry for such a failure goes stale ([`BASELINE.md`](docs/BASELINE.md#upgrading)); with `leanFail`, the question counts as new.
+
+### Fixed
+
+- **`link-in-text-block` no longer fails an underlined link over a gradient or an image.** It took the page's background color for the one behind the link, so a white underline on a dark banner counted as unseen. Borders and outlines had the same problem.
 
 ## [1.21.1] - 2026-12-25
 

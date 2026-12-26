@@ -16,7 +16,8 @@
  *   aria-hidden-body / page-title-present's pattern of
  *   evaluating the document directly rather than a scoped root.
  *   Not while a modal dialog is open: the rest of the page is inert then,
- *   so the scan sees the dialog, not the page.
+ *   so the scan sees the dialog, not the page, and the result says so with
+ *   `data.reason: 'modalDialogOpen'`.
  *   A custom element whose ElementInternals give it the main or heading role
  *   (this.attachInternals().role) counts as a <main> or a heading does.
  * @expectation
@@ -149,20 +150,29 @@ const meta = {
 // scoped this run narrower than the whole document, or when
 // engineOptions.fragment:true was set (see helpers.isWholeDocumentScope).
 //
-// Also notApplicable while a modal dialog is open: the rest of the page is
-// inert then, so the scan saw the dialog, not the page's structure.
 // A document shown in a frame is no page of its own: the blocks repeated on
 // the page, and the way past them, are the top document's.
 function applicability(ctx) {
   const { helpers } = ctx;
   if (helpers.isTopLevelDocument && !helpers.isTopLevelDocument()) return false;
-  if (helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope()) return false;
-  return !(helpers.isModalDialogOpen && helpers.isModalDialogOpen());
+  return !(helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope());
 }
 
 function runInPage(ctx) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
+
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
 
   const body = document && dom.body(document) ? dom.body(document) : null;
   if (!body) {
