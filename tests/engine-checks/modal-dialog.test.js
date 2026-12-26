@@ -242,3 +242,25 @@ test('skip-link: a shown aria-modal dialog explains a target hidden by aria-hidd
     'fail'
   );
 });
+
+for (const ruleId of [
+  'page-has-heading-one',
+  'landmark-one-main',
+  'bypass-blocks-present',
+  'region',
+  'page-zones-landmark'
+]) {
+  test(`${ruleId}: says a modal dialog is why it was skipped, and only then`, () => {
+    const custom = '<div role="dialog" aria-modal="true" aria-label="Cookies"><p>Accept?</p></div>';
+    for (const [html, options] of [
+      [page(MODAL), ASSUME],
+      [page(custom), undefined]
+    ]) {
+      const rule = outcome(html, ruleId, options);
+      assert.strictEqual(rule.outcome, 'notApplicable');
+      assert.deepStrictEqual(rule.data, { reason: 'modalDialogOpen' });
+    }
+    const without = outcome(page(''), ruleId);
+    assert.notStrictEqual((without.data || {}).reason, 'modalDialogOpen');
+  });
+}

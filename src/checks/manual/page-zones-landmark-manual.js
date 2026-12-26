@@ -18,7 +18,8 @@
  *   nor is a block whose role is a composite widget (menu, menubar,
  *   listbox, tablist, tree, treegrid, grid, combobox, radiogroup,
  *   toolbar): it is that widget, not a landmark. A page with none of them
- *   is notApplicable.
+ *   is notApplicable, as is one with a modal dialog open, which the result
+ *   says with `data.reason: 'modalDialogOpen'`.
  * @expectation
  *   Each zone is exposed as the landmark of its nature, by its element or a
  *   role: the header as banner, a navigation as navigation, the search as
@@ -105,20 +106,28 @@ const meta = {
   ]
 };
 
-// The page's structure: a fragment, a scoped scan, a framed document or a page
-// behind a modal dialog has none of its own to judge.
+// The page's structure: a fragment, a scoped scan or a framed document has none
+// of its own to judge.
 function applicability(ctx) {
   const h = ctx.helpers;
-  return (
-    h.isWholeDocumentScope() &&
-    h.isTopLevelDocument() &&
-    !(typeof h.isModalDialogOpen === 'function' && h.isModalDialogOpen())
-  );
+  return h.isWholeDocumentScope() && h.isTopLevelDocument();
 }
 
 function runInPage(ctx) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
+
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
 
   const norm = (v) =>
     String(v == null ? '' : v)

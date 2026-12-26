@@ -86504,6 +86504,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
 
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
+
   const body = document && dom.body(document) ? dom.body(document) : null;
   if (!body) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
@@ -86886,8 +86898,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 }), applicability: (function applicability(ctx) {
   const { helpers } = ctx;
   if (helpers.isTopLevelDocument && !helpers.isTopLevelDocument()) return false;
-  if (helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope()) return false;
-  return !(helpers.isModalDialogOpen && helpers.isModalDialogOpen());
+  return !(helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope());
 }) },
     "canvas-text-alternative-present": { run: (function runInPage(ctx) {
   const dom = ctx.helpers.dom;
@@ -110383,6 +110394,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
 
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
+
   const body = document && dom.body(document) ? dom.body(document) : null;
   if (!body) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
@@ -110503,8 +110526,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 }), applicability: (function applicability(ctx) {
   const { helpers } = ctx;
   if (helpers.isTopLevelDocument && !helpers.isTopLevelDocument()) return false;
-  if (helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope()) return false;
-  return !(helpers.isModalDialogOpen && helpers.isModalDialogOpen());
+  return !(helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope());
 }) },
     "landmark-role-name-present": { run: (function runInPage(ctx) {
   const { helpers, rule } = ctx;
@@ -120728,6 +120750,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
 
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
+
   const body = document && dom.body(document) ? dom.body(document) : null;
   if (!body) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
@@ -120939,8 +120973,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 }), applicability: (function applicability(ctx) {
   const { helpers } = ctx;
   if (helpers.isTopLevelDocument && !helpers.isTopLevelDocument()) return false;
-  if (helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope()) return false;
-  return !(helpers.isModalDialogOpen && helpers.isModalDialogOpen());
+  return !(helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope());
 }) },
     "page-title-patterns": { run: (function runInPage(ctx) {
   const dom = ctx.helpers.dom;
@@ -121604,6 +121637,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
 
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
+
   const norm = (v) =>
     String(v == null ? '' : v)
       .replace(/\s+/g, ' ')
@@ -121942,11 +121987,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   };
 }), applicability: (function applicability(ctx) {
   const h = ctx.helpers;
-  return (
-    h.isWholeDocumentScope() &&
-    h.isTopLevelDocument() &&
-    !(typeof h.isModalDialogOpen === 'function' && h.isModalDialogOpen())
-  );
+  return h.isWholeDocumentScope() && h.isTopLevelDocument();
 }) },
     "password-paste-enabled": { run: (function runInPage(ctx) {
   const dom = ctx.helpers.dom;
@@ -124197,6 +124238,18 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
   const dom = ctx.helpers.dom;
   const { document, helpers, rule } = ctx;
 
+  // While a modal dialog is open, the scan sees the dialog, not the page's
+  // structure.
+  if (helpers.isModalDialogOpen && helpers.isModalDialogOpen()) {
+    return {
+      ruleId: rule.ruleId,
+      outcome: 'notApplicable',
+      severity: 'minor',
+      occurrences: [],
+      data: { reason: 'modalDialogOpen' }
+    };
+  }
+
   const body = document && dom.body(document) ? dom.body(document) : null;
   if (!body) {
     return { ruleId: rule.ruleId, outcome: 'notApplicable', severity: 'minor', occurrences: [] };
@@ -124511,8 +124564,7 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
 }), applicability: (function applicability(ctx) {
   const { helpers } = ctx;
   if (helpers.isTopLevelDocument && !helpers.isTopLevelDocument()) return false;
-  if (helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope()) return false;
-  return !(helpers.isModalDialogOpen && helpers.isModalDialogOpen());
+  return !(helpers.isWholeDocumentScope && !helpers.isWholeDocumentScope());
 }) },
     "resize-text-content-loss": { run: (function runInPage(ctx) {
   const dom = ctx.helpers.dom;
