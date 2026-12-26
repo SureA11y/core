@@ -13,12 +13,13 @@
  *   reader meets them: rows shown that hold something, columns with
  *   something in some row (a single row or column has no rows and columns
  *   for a header to relate, and an empty or hidden row or an empty column
- *   doesn't make one a table of two),
- *   and with NO `colspan`/`rowspan` anywhere in the table (a `rowspan` of 0, which
+ *   doesn't make one a table of two). A table with header cells is checked
+ *   only with NO `colspan`/`rowspan` anywhere in it (a `rowspan` of 0, which
  *   grows the cell to the end of its row group, is a span; a `colspan` of 0
  *   is 1, and so is a negative or unreadable value; a value past HTML's
  *   limit, 1000 for colspan and 65534 for rowspan, is clamped to it, as
- *   Chromium does, so it is a span). A table whose role (the
+ *   Chromium does, so it is a span); one with none is asked about, spans or
+ *   not. A table whose role (the
  *   role attribute's first known, non-abstract token, in any case) is
  *   anything but table, grid or treegrid, such as a layout table with
  *   role="presentation", is left out: it has no data cells. A presentation
@@ -35,6 +36,9 @@
  *     - an implicit column header: a header cell in the same column, in an
  *       earlier row, OR
  *     - an implicit row header: a header cell earlier in the same row.
+ *   When every implicit header of a cell is empty (no text, no ARIA name or
+ *   title, nothing inside that could name it), the empty header is asked about
+ *   once, unless its cells hold only controls or images, or all the same text.
  *   A header cell is a `<th>` with no other role, or any cell with
  *   role="columnheader" or role="rowheader" (such a `<td>` is a header,
  *   not a data cell). A `<td>` with no text and no content that could carry
@@ -58,6 +62,12 @@
  *     table, form controls, images or blocks of prose and nothing marks it
  *     as data; otherwise no lean.
  *     Basis: WCAG 1.3.1 (not settled); H51; F46.
+ *   - `TD_HEADER_EMPTY` (cantTell): data cells have no header but an empty
+ *     one, reported on that header; a person checks whether the cells label
+ *     their rows, and should be row headers, or need the header named. It
+ *     leans fail over a first column whose texts all differ and are not row
+ *     numbers, as row labels do.
+ *     Basis: WCAG 1.3.1 (not settled); H51; H63.
  * @implementation-notes
  * - Any size from 2 by 2, because F91 applies to all data tables: a small
  *   price list or timetable needs its headers as much as a large one, and
@@ -66,9 +76,10 @@
  * - Closes the gap `table-th-has-data-cells` deferred (see
  *   that rule's own implementation notes): this is the fuller positional
  *   header-association algorithm, but still intentionally scoped,
- *   tables with any `colspan`/`rowspan` are skipped entirely (marked
+ *   tables with header cells and any `colspan`/`rowspan` are skipped (marked
  *   `notApplicable`) rather than risk a wrong column-index computation
- *   producing a false `fail`.
+ *   producing a false `fail`. With no header cell there is no position to
+ *   get wrong.
  * - The `headers`-attribute branch does not itself validate that the
  *   referenced ids exist or point at `<th>` elements, that's already
  *   `table-headers-attr-valid`'s job.
@@ -161,6 +172,89 @@ function runInPage(ctx) {
     } catch {
       return false;
     }
+  }
+
+  function isEmptyHeader(cell) {
+    return (
+      isEmptyCell(cell) &&
+      !['aria-label', 'aria-labelledby', 'title'].some((a) => trim(dom.getAttribute(cell, a)))
+    );
+  }
+
+  const CONTROLS = 'button, select, textarea, [role~="button" i]';
+
+  // A cell's text without that of its controls: a column of buttons or
+  // checkboxes holds no data to head.
+  function dataText(cell) {
+    let text = trim(String(dom.textContent(cell) || '').replace(/\s+/g, ' '));
+    if (!text) return '';
+    for (const control of dom.querySelectorAll(cell, CONTROLS) || []) {
+      const role = firstRole(control);
+      if (role && role !== 'button') continue;
+      const own = trim(String(dom.textContent(control) || '').replace(/\s+/g, ' '));
+      if (own) text = trim(text.replace(own, ''));
+    }
+    return text;
+  }
+
+  // Row numbers, counted from 0 or 1.
+  function areRowNumbers(texts) {
+    const first = parseInt(texts[0], 10);
+    return (
+      (first === 0 || first === 1) &&
+      texts.every((t, i) => /^\d+[.)]?$/.test(t) && parseInt(t, 10) === first + i)
+    );
+  }
+
+  // The question about an empty header that is the only one of `cells`, or
+  // null when they hold no data, or the same text in every row ("Edit").
+  function emptyHeaderQuestion(header, { cells, firstColumn }) {
+    const texts = cells.map(dataText).filter(Boolean);
+    const distinct = new Set(texts).size;
+    if (!texts.length || (texts.length > 1 && distinct === 1)) return null;
+    const labels =
+      firstColumn && texts.length > 1 && distinct === texts.length && !areRowNumbers(texts);
+    const text = texts[0].length > 40 ? `${texts[0].slice(0, 39)}…` : texts[0];
+    return helpers.reportOccurrence(header, {
+      summary: labels
+        ? `This header cell is empty, and the cells below it, such as "${text}", look like row labels but are <td>.`
+        : `This header cell is empty, so the cells it heads, such as "${text}", have no header a screen reader can read.`,
+      hint: labels
+        ? 'If the cells label their rows, make them <th scope="row">. If not, give the empty header text that says what they hold.'
+        : 'Give the header text that says what its cells hold. The text can be visually hidden.',
+      occurrenceOutcome: 'cantTell',
+      i18n: {
+        summaryKey: labels
+          ? 'tdHasHeader_summary_cantTell_emptyHeaderLabels'
+          : 'tdHasHeader_summary_cantTell_emptyHeader',
+        hintKey: labels
+          ? 'tdHasHeader_hint_cantTell_emptyHeaderLabels'
+          : 'tdHasHeader_hint_cantTell_emptyHeader',
+        params: { text }
+      },
+      uncertainty: {
+        code: 'judgement-required',
+        needed: 'Whether the cells label their rows, or are data that needs a named header.'
+      },
+      ...(labels
+        ? {
+            lean: {
+              toward: 'fail',
+              why: 'The empty header is above the first column, and each cell below it has its own text, as row labels do.',
+              signals: [
+                { signal: 'first-column', value: true },
+                { signal: 'distinct-texts', value: distinct }
+              ],
+              caution: 'A first column can also hold plain data that labels nothing.',
+              i18n: {
+                whyKey: 'tdHasHeader_lean_why_rowLabels',
+                cautionKey: 'tdHasHeader_lean_caution_rowLabels'
+              }
+            }
+          }
+        : {}),
+      data: { details: { reasonCode: 'TD_HEADER_EMPTY' } }
+    });
   }
 
   // What a table with no header cell holds, read from the page: signs of
@@ -356,10 +450,6 @@ function runInPage(ctx) {
           helpers.tableCellSpanOf(c, 'colspan') > 1 || helpers.tableCellSpanOf(c, 'rowspan') !== 1
       )
     );
-    if (hasSpan) continue;
-
-    applicableCount += 1;
-
     // An aria-hidden <th> is removed from the accessibility tree entirely
     // -- a screen reader never announces it, so it can't actually serve as
     // another cell's row/column header, even though it's still structurally
@@ -382,6 +472,10 @@ function runInPage(ctx) {
     // asks no headers of, or a data table that lacks them: markup can't tell
     // which, so it is asked about once, on the table.
     const hasAnyHeader = rowCells.some((cells) => cells.some((c) => isHeaderCell(c)));
+    // A span moves the cells after it, so a cell's headers can't be read from
+    // its position; whether the table has any can.
+    if (hasSpan && hasAnyHeader) continue;
+    applicableCount += 1;
     if (!hasAnyHeader) {
       const hasData = rowCells.some((cells) => cells.some((c) => isEligible(c) && !isEmptyCell(c)));
       if (hasData) {
@@ -494,6 +588,10 @@ function runInPage(ctx) {
     }
 
     const colHasHeaderAbove = new Array(maxCols).fill(false);
+    const colHasNamedHeader = new Array(maxCols).fill(false);
+    const colEmptyHeader = new Array(maxCols).fill(null);
+    // Each empty header that is the only one of some data cells -> those cells.
+    const onlyEmpty = new Map();
     // The first cell above, in each column, that looks like a header but is
     // not counted as one (notHeader).
     const colNotHeader = new Array(maxCols).fill(null);
@@ -501,6 +599,8 @@ function runInPage(ctx) {
     for (let r = 0; r < rowCells.length; r++) {
       const cells = rowCells[r];
       let rowHasHeaderBefore = false;
+      let rowHasNamedHeader = false;
+      let rowEmptyHeader = null;
       let rowNotHeader = null;
 
       for (let c = 0; c < cells.length; c++) {
@@ -510,6 +610,13 @@ function runInPage(ctx) {
         if (isHeaderCell(cell)) {
           colHasHeaderAbove[c] = true;
           rowHasHeaderBefore = true;
+          if (isEmptyHeader(cell)) {
+            colEmptyHeader[c] = colEmptyHeader[c] || cell;
+            rowEmptyHeader = rowEmptyHeader || cell;
+          } else {
+            colHasNamedHeader[c] = true;
+            rowHasNamedHeader = true;
+          }
           continue;
         }
         const why = notHeader(cell);
@@ -529,8 +636,15 @@ function runInPage(ctx) {
         // An empty cell holds no data to associate with a header.
         if (isEmptyCell(cell)) continue;
 
-        if (colHasHeaderAbove[c]) continue;
-        if (rowHasHeaderBefore) continue;
+        if (colHasHeaderAbove[c] || rowHasHeaderBefore) {
+          if (!colHasNamedHeader[c] && !rowHasNamedHeader) {
+            const header = colEmptyHeader[c] || rowEmptyHeader;
+            const firstColumn = c === 0;
+            if (!onlyEmpty.has(header)) onlyEmpty.set(header, { cells: [], firstColumn });
+            onlyEmpty.get(header).cells.push(cell);
+          }
+          continue;
+        }
 
         const msg = headerMessage(why, colWhy, rowWhy);
         occurrences.push(
@@ -558,6 +672,11 @@ function runInPage(ctx) {
           })
         );
       }
+    }
+
+    for (const [header, headed] of onlyEmpty) {
+      const question = emptyHeaderQuestion(header, headed);
+      if (question) questions.push(question);
     }
   }
 

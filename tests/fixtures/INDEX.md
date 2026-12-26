@@ -161,7 +161,7 @@ Total rules: **155**. With fixture: **149**. Without fixture: **6**.
 | table-headers-attr-valid | automatic | `tests/fixtures/table-headers-attr-valid-all-scenarios.html` | 9 | 2 | 4 | 0 | 3 |
 | table-th-has-data-cells | automatic | `tests/fixtures/table-th-has-data-cells-all-scenarios.html` | 4 | 1 | 2 | 0 | 1 |
 | target-size-minimum | automatic | `tests/fixtures/target-size-all-scenarios.html` | 27 | 9 | 9 | 1 | 8 |
-| td-has-header | automatic | `tests/fixtures/td-has-header-all-scenarios.html` | 9 | 0 | 1 | 2 | 6 |
+| td-has-header | automatic | `tests/fixtures/td-has-header-all-scenarios.html` | 13 | 0 | 1 | 5 | 7 |
 | text-spacing-content-loss | automatic | `tests/fixtures/text-spacing-content-loss-all-scenarios.html` | 5 | 2 | 1 | 2 | 0 |
 | textbox-name-present | automatic | `tests/fixtures/textbox-name-present-all-scenarios.html` | 28 | 7 | 10 | 0 | 11 |
 | tooltip-name-present | automatic | `tests/fixtures/tooltip-name-present-all-scenarios.html` | 7 | 4 | 0 | 2 | 1 |

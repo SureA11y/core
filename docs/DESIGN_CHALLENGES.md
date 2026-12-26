@@ -665,6 +665,16 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 
 **Status:** decided 2026-12-26.
 
+### `td-has-header` took an empty `<th>` as a header, now asked about
+
+**Decision as it stood (1.21.1):** any `<th>` above a cell or before it in its row counted as its header, with text or not.
+
+**Why it was questioned:** an empty header says nothing about its cells. Above a first column it often hides that the cells label their rows and are not marked as headers, while the same table with an empty `<td>` in that corner failed.
+
+**Decision (2026-12-26):** asked about, not failed. Nothing in the markup proves that a first column labels its rows, and a blank header is as blank on screen. It leans fail only over a first column of distinct texts that are not row numbers.
+
+**Status:** decided 2026-12-26.
+
 ### The contrast rules listed 50 elements, now 500
 
 **Decision as it stood (1.20.1):** each contrast rule listed 50 elements and counted the rest, to keep the result small.

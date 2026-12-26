@@ -51409,6 +51409,12 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "Wenn die Tabelle Daten enthält, lassen Sie Screenreader ihre Kopfzellen lesen. Wenn sie nur Inhalte anordnet, geben Sie der Tabelle role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "Diese Tabelle hat keine Kopfzellen: Ihr <thead> enthält <td>-Zellen („{{text}}“), keine <th>. Wenn sie Daten enthält, haben ihre Zellen keine Kopfzellen.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "Wenn die Tabelle Daten enthält, machen Sie die Zellen ihrer Kopfzeile zu <th>. Wenn sie nur Inhalte anordnet, geben Sie der Tabelle role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "Diese Kopfzelle ist leer, daher haben die Zellen, für die sie gilt, etwa „{{text}}“, keine Kopfzelle, die ein Screenreader vorlesen kann.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Geben Sie der Kopfzelle einen Text, der sagt, was ihre Zellen enthalten. Der Text darf visuell verborgen sein.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "Diese Kopfzelle ist leer, und die Zellen darunter, etwa „{{text}}“, wirken wie Zeilenbeschriftungen, sind aber <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "Wenn die Zellen ihre Zeilen beschriften, machen Sie sie zu <th scope=\"row\">. Andernfalls geben Sie der leeren Kopfzelle einen Text, der sagt, was sie enthalten.",
+      "tdHasHeader_lean_why_rowLabels": "Die leere Kopfzelle steht über der ersten Spalte, und jede Zelle darunter hat einen eigenen Text, wie Zeilenbeschriftungen.",
+      "tdHasHeader_lean_caution_rowLabels": "Eine erste Spalte kann auch einfache Daten enthalten, die nichts beschriften.",
       "tdHasHeader_lean_why_data": "Die Tabelle wirkt wie eine Datentabelle: Die meisten Zellen sind Zahlen, oder sie hat eine Beschriftung, einen Tabellenkopf oder eine erste Zeile oder Spalte, die wie Kopfzellen dargestellt ist.",
       "tdHasHeader_lean_caution_data": "Auch eine Layouttabelle kann Zahlen enthalten, etwa Preise neben Text.",
       "tdHasHeader_lean_why_layout": "Die Tabelle wirkt wie ein Layout: Ihre Zellen enthalten eine verschachtelte Tabelle, Formularelemente, Bilder oder Textblöcke, und nichts weist sie als Datentabelle aus.",
@@ -53682,6 +53688,12 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "If the table holds data, let screen readers read its header cells. If it only lays out content, give the table role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "This table has no header cells: its <thead> holds <td> cells (\"{{text}}\"), not <th>. If it holds data, its cells have no headers.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "If the table holds data, make the cells of its header row <th>. If it only lays out content, give the table role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "This header cell is empty, so the cells it heads, such as \"{{text}}\", have no header a screen reader can read.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Give the header text that says what its cells hold. The text can be visually hidden.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "This header cell is empty, and the cells below it, such as \"{{text}}\", look like row labels but are <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "If the cells label their rows, make them <th scope=\"row\">. If not, give the empty header text that says what they hold.",
+      "tdHasHeader_lean_why_rowLabels": "The empty header is above the first column, and each cell below it has its own text, as row labels do.",
+      "tdHasHeader_lean_caution_rowLabels": "A first column can also hold plain data that labels nothing.",
       "tdHasHeader_lean_why_data": "The table looks like data: most of its cells are numbers, or it has a caption, a table head, or a first row or column drawn as headers.",
       "tdHasHeader_lean_caution_data": "A layout table can also hold numbers, such as prices beside text.",
       "tdHasHeader_lean_why_layout": "The table looks like layout: its cells hold a nested table, form controls, images or blocks of text, and nothing marks it as data.",
@@ -55955,6 +55967,12 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "Si la tabla contiene datos, dejar que los lectores de pantalla lean sus celdas de encabezado. Si solo maqueta contenido, dar a la tabla role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "Esta tabla no tiene celdas de encabezado: su <thead> contiene celdas <td> (\"{{text}}\"), no <th>. Si contiene datos, sus celdas no tienen encabezados.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "Si la tabla contiene datos, convertir en <th> las celdas de su fila de encabezado. Si solo maqueta contenido, dar a la tabla role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "Esta celda de encabezado está vacía, así que las celdas que encabeza, como \"{{text}}\", no tienen un encabezado que el lector de pantalla pueda leer.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Dar al encabezado un texto que diga qué contienen sus celdas. El texto puede estar oculto visualmente.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "Esta celda de encabezado está vacía, y las celdas que tiene debajo, como \"{{text}}\", parecen etiquetas de fila pero son <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "Si las celdas etiquetan sus filas, convertirlas en <th scope=\"row\">. Si no, dar al encabezado vacío un texto que diga qué contienen.",
+      "tdHasHeader_lean_why_rowLabels": "El encabezado vacío está sobre la primera columna, y cada celda de debajo tiene un texto propio, como las etiquetas de fila.",
+      "tdHasHeader_lean_caution_rowLabels": "Una primera columna también puede contener datos corrientes que no etiquetan nada.",
       "tdHasHeader_lean_why_data": "La tabla parece de datos: la mayoría de sus celdas son números, o tiene un título, una cabecera de tabla, o una primera fila o columna presentada como encabezados.",
       "tdHasHeader_lean_caution_data": "Una tabla de maquetación también puede contener números, como precios junto a un texto.",
       "tdHasHeader_lean_why_layout": "La tabla parece de maquetación: sus celdas contienen una tabla anidada, controles de formulario, imágenes o bloques de texto, y nada la señala como de datos.",
@@ -58228,6 +58246,12 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "Si le tableau contient des données, laissez les lecteurs d’écran lire ses cellules d’en-tête. S’il ne sert qu’à la mise en page, donnez au tableau role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "Ce tableau n’a aucune cellule d’en-tête : son <thead> contient des cellules <td> (« {{text}} »), pas des <th>. S’il contient des données, ses cellules n’ont pas d’en-têtes.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "Si le tableau contient des données, faites des cellules de sa ligne d’en-tête des <th>. S’il ne sert qu’à la mise en page, donnez au tableau role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "Cette cellule d’en-tête est vide : les cellules qu’elle coiffe, comme « {{text}} », n’ont donc aucun en-tête qu’un lecteur d’écran puisse lire.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Donnez à l’en-tête un texte qui dit ce que contiennent ses cellules. Ce texte peut être masqué visuellement.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "Cette cellule d’en-tête est vide, et les cellules situées en dessous, comme « {{text}} », ressemblent à des libellés de ligne mais sont des <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "Si les cellules donnent le libellé de leur ligne, faites-en des <th scope=\"row\">. Sinon, donnez à l’en-tête vide un texte qui dit ce qu’elles contiennent.",
+      "tdHasHeader_lean_why_rowLabels": "L’en-tête vide est au-dessus de la première colonne, et chaque cellule en dessous a son propre texte, comme des libellés de ligne.",
+      "tdHasHeader_lean_caution_rowLabels": "Une première colonne peut aussi contenir de simples données qui ne servent de libellé à rien.",
       "tdHasHeader_lean_why_data": "Le tableau ressemble à des données : la plupart de ses cellules sont des nombres, ou il a une légende, un en-tête de tableau, ou une première ligne ou colonne présentée comme des en-têtes.",
       "tdHasHeader_lean_caution_data": "Un tableau de mise en page peut aussi contenir des nombres, comme des prix à côté d’un texte.",
       "tdHasHeader_lean_why_layout": "Le tableau ressemble à une mise en page : ses cellules contiennent un tableau imbriqué, des contrôles de formulaire, des images ou des blocs de texte, et rien ne le signale comme des données.",
@@ -60501,6 +60525,12 @@ const RUNTIME_CATALOG = {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "表がデータを含む場合は、見出しセルをスクリーンリーダーが読めるようにしてください。レイアウトのためだけの表なら、表に role=\"presentation\" を付けてください。",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "この表には見出しセルがありません。<thead> にあるのは <th> ではなく <td> セル (「{{text}}」) です。表がデータを含む場合、そのセルには見出しがありません。",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "表がデータを含む場合は、見出し行のセルを <th> にしてください。レイアウトのためだけの表なら、表に role=\"presentation\" を付けてください。",
+      "tdHasHeader_summary_cantTell_emptyHeader": "この見出しセルは空です。そのため、「{{text}}」など、この見出しに対応するセルには、スクリーンリーダーが読み上げられる見出しがありません。",
+      "tdHasHeader_hint_cantTell_emptyHeader": "セルの内容を示すテキストを見出しに入れてください。テキストは視覚的に隠しても構いません。",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "この見出しセルは空で、その下にある「{{text}}」などのセルは行のラベルのように見えますが、<td> です。",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "セルが行のラベルである場合は、<th scope=\"row\"> にしてください。そうでない場合は、空の見出しに、セルの内容を示すテキストを入れてください。",
+      "tdHasHeader_lean_why_rowLabels": "空の見出しは最初の列の上にあり、その下の各セルには、行のラベルのようにそれぞれ異なるテキストがあります。",
+      "tdHasHeader_lean_caution_rowLabels": "最初の列には、何のラベルにもならない単なるデータが入っていることもあります。",
       "tdHasHeader_lean_why_data": "この表はデータ表のようです。ほとんどのセルが数値であるか、キャプション、表のヘッダー (thead)、または見出しのように表示された最初の行か列があります。",
       "tdHasHeader_lean_caution_data": "レイアウト用の表にも、テキストの横の価格など、数値が入っていることがあります。",
       "tdHasHeader_lean_why_layout": "この表はレイアウト用のようです。セルに入れ子の表、フォームコントロール、画像、またはまとまったテキストがあり、データ表であることを示すものがありません。",
@@ -135512,6 +135542,89 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
   }
 
+  function isEmptyHeader(cell) {
+    return (
+      isEmptyCell(cell) &&
+      !['aria-label', 'aria-labelledby', 'title'].some((a) => trim(dom.getAttribute(cell, a)))
+    );
+  }
+
+  const CONTROLS = 'button, select, textarea, [role~="button" i]';
+
+  // A cell's text without that of its controls: a column of buttons or
+  // checkboxes holds no data to head.
+  function dataText(cell) {
+    let text = trim(String(dom.textContent(cell) || '').replace(/\s+/g, ' '));
+    if (!text) return '';
+    for (const control of dom.querySelectorAll(cell, CONTROLS) || []) {
+      const role = firstRole(control);
+      if (role && role !== 'button') continue;
+      const own = trim(String(dom.textContent(control) || '').replace(/\s+/g, ' '));
+      if (own) text = trim(text.replace(own, ''));
+    }
+    return text;
+  }
+
+  // Row numbers, counted from 0 or 1.
+  function areRowNumbers(texts) {
+    const first = parseInt(texts[0], 10);
+    return (
+      (first === 0 || first === 1) &&
+      texts.every((t, i) => /^\d+[.)]?$/.test(t) && parseInt(t, 10) === first + i)
+    );
+  }
+
+  // The question about an empty header that is the only one of `cells`, or
+  // null when they hold no data, or the same text in every row ("Edit").
+  function emptyHeaderQuestion(header, { cells, firstColumn }) {
+    const texts = cells.map(dataText).filter(Boolean);
+    const distinct = new Set(texts).size;
+    if (!texts.length || (texts.length > 1 && distinct === 1)) return null;
+    const labels =
+      firstColumn && texts.length > 1 && distinct === texts.length && !areRowNumbers(texts);
+    const text = texts[0].length > 40 ? `${texts[0].slice(0, 39)}…` : texts[0];
+    return helpers.reportOccurrence(header, {
+      summary: labels
+        ? `This header cell is empty, and the cells below it, such as "${text}", look like row labels but are <td>.`
+        : `This header cell is empty, so the cells it heads, such as "${text}", have no header a screen reader can read.`,
+      hint: labels
+        ? 'If the cells label their rows, make them <th scope="row">. If not, give the empty header text that says what they hold.'
+        : 'Give the header text that says what its cells hold. The text can be visually hidden.',
+      occurrenceOutcome: 'cantTell',
+      i18n: {
+        summaryKey: labels
+          ? 'tdHasHeader_summary_cantTell_emptyHeaderLabels'
+          : 'tdHasHeader_summary_cantTell_emptyHeader',
+        hintKey: labels
+          ? 'tdHasHeader_hint_cantTell_emptyHeaderLabels'
+          : 'tdHasHeader_hint_cantTell_emptyHeader',
+        params: { text }
+      },
+      uncertainty: {
+        code: 'judgement-required',
+        needed: 'Whether the cells label their rows, or are data that needs a named header.'
+      },
+      ...(labels
+        ? {
+            lean: {
+              toward: 'fail',
+              why: 'The empty header is above the first column, and each cell below it has its own text, as row labels do.',
+              signals: [
+                { signal: 'first-column', value: true },
+                { signal: 'distinct-texts', value: distinct }
+              ],
+              caution: 'A first column can also hold plain data that labels nothing.',
+              i18n: {
+                whyKey: 'tdHasHeader_lean_why_rowLabels',
+                cautionKey: 'tdHasHeader_lean_caution_rowLabels'
+              }
+            }
+          }
+        : {}),
+      data: { details: { reasonCode: 'TD_HEADER_EMPTY' } }
+    });
+  }
+
   // What a table with no header cell holds, read from the page: signs of
   // data (numbers in most of its body, a caption or a thead, a first row or
   // column drawn bold when the rest is not) and signs of layout (a nested
@@ -135705,10 +135818,6 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           helpers.tableCellSpanOf(c, 'colspan') > 1 || helpers.tableCellSpanOf(c, 'rowspan') !== 1
       )
     );
-    if (hasSpan) continue;
-
-    applicableCount += 1;
-
     // An aria-hidden <th> is removed from the accessibility tree entirely
     // -- a screen reader never announces it, so it can't actually serve as
     // another cell's row/column header, even though it's still structurally
@@ -135731,6 +135840,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     // asks no headers of, or a data table that lacks them: markup can't tell
     // which, so it is asked about once, on the table.
     const hasAnyHeader = rowCells.some((cells) => cells.some((c) => isHeaderCell(c)));
+    // A span moves the cells after it, so a cell's headers can't be read from
+    // its position; whether the table has any can.
+    if (hasSpan && hasAnyHeader) continue;
+    applicableCount += 1;
     if (!hasAnyHeader) {
       const hasData = rowCells.some((cells) => cells.some((c) => isEligible(c) && !isEmptyCell(c)));
       if (hasData) {
@@ -135843,6 +135956,10 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     }
 
     const colHasHeaderAbove = new Array(maxCols).fill(false);
+    const colHasNamedHeader = new Array(maxCols).fill(false);
+    const colEmptyHeader = new Array(maxCols).fill(null);
+    // Each empty header that is the only one of some data cells -> those cells.
+    const onlyEmpty = new Map();
     // The first cell above, in each column, that looks like a header but is
     // not counted as one (notHeader).
     const colNotHeader = new Array(maxCols).fill(null);
@@ -135850,6 +135967,8 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
     for (let r = 0; r < rowCells.length; r++) {
       const cells = rowCells[r];
       let rowHasHeaderBefore = false;
+      let rowHasNamedHeader = false;
+      let rowEmptyHeader = null;
       let rowNotHeader = null;
 
       for (let c = 0; c < cells.length; c++) {
@@ -135859,6 +135978,13 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         if (isHeaderCell(cell)) {
           colHasHeaderAbove[c] = true;
           rowHasHeaderBefore = true;
+          if (isEmptyHeader(cell)) {
+            colEmptyHeader[c] = colEmptyHeader[c] || cell;
+            rowEmptyHeader = rowEmptyHeader || cell;
+          } else {
+            colHasNamedHeader[c] = true;
+            rowHasNamedHeader = true;
+          }
           continue;
         }
         const why = notHeader(cell);
@@ -135878,8 +136004,15 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
         // An empty cell holds no data to associate with a header.
         if (isEmptyCell(cell)) continue;
 
-        if (colHasHeaderAbove[c]) continue;
-        if (rowHasHeaderBefore) continue;
+        if (colHasHeaderAbove[c] || rowHasHeaderBefore) {
+          if (!colHasNamedHeader[c] && !rowHasNamedHeader) {
+            const header = colEmptyHeader[c] || rowEmptyHeader;
+            const firstColumn = c === 0;
+            if (!onlyEmpty.has(header)) onlyEmpty.set(header, { cells: [], firstColumn });
+            onlyEmpty.get(header).cells.push(cell);
+          }
+          continue;
+        }
 
         const msg = headerMessage(why, colWhy, rowWhy);
         occurrences.push(
@@ -135907,6 +136040,11 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
           })
         );
       }
+    }
+
+    for (const [header, headed] of onlyEmpty) {
+      const question = emptyHeaderQuestion(header, headed);
+      if (question) questions.push(question);
     }
   }
 
@@ -142069,6 +142207,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "Wenn die Tabelle Daten enthält, lassen Sie Screenreader ihre Kopfzellen lesen. Wenn sie nur Inhalte anordnet, geben Sie der Tabelle role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "Diese Tabelle hat keine Kopfzellen: Ihr <thead> enthält <td>-Zellen („{{text}}“), keine <th>. Wenn sie Daten enthält, haben ihre Zellen keine Kopfzellen.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "Wenn die Tabelle Daten enthält, machen Sie die Zellen ihrer Kopfzeile zu <th>. Wenn sie nur Inhalte anordnet, geben Sie der Tabelle role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "Diese Kopfzelle ist leer, daher haben die Zellen, für die sie gilt, etwa „{{text}}“, keine Kopfzelle, die ein Screenreader vorlesen kann.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Geben Sie der Kopfzelle einen Text, der sagt, was ihre Zellen enthalten. Der Text darf visuell verborgen sein.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "Diese Kopfzelle ist leer, und die Zellen darunter, etwa „{{text}}“, wirken wie Zeilenbeschriftungen, sind aber <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "Wenn die Zellen ihre Zeilen beschriften, machen Sie sie zu <th scope=\"row\">. Andernfalls geben Sie der leeren Kopfzelle einen Text, der sagt, was sie enthalten.",
+      "tdHasHeader_lean_why_rowLabels": "Die leere Kopfzelle steht über der ersten Spalte, und jede Zelle darunter hat einen eigenen Text, wie Zeilenbeschriftungen.",
+      "tdHasHeader_lean_caution_rowLabels": "Eine erste Spalte kann auch einfache Daten enthalten, die nichts beschriften.",
       "tdHasHeader_lean_why_data": "Die Tabelle wirkt wie eine Datentabelle: Die meisten Zellen sind Zahlen, oder sie hat eine Beschriftung, einen Tabellenkopf oder eine erste Zeile oder Spalte, die wie Kopfzellen dargestellt ist.",
       "tdHasHeader_lean_caution_data": "Auch eine Layouttabelle kann Zahlen enthalten, etwa Preise neben Text.",
       "tdHasHeader_lean_why_layout": "Die Tabelle wirkt wie ein Layout: Ihre Zellen enthalten eine verschachtelte Tabelle, Formularelemente, Bilder oder Textblöcke, und nichts weist sie als Datentabelle aus.",
@@ -144342,6 +144486,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "If the table holds data, let screen readers read its header cells. If it only lays out content, give the table role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "This table has no header cells: its <thead> holds <td> cells (\"{{text}}\"), not <th>. If it holds data, its cells have no headers.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "If the table holds data, make the cells of its header row <th>. If it only lays out content, give the table role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "This header cell is empty, so the cells it heads, such as \"{{text}}\", have no header a screen reader can read.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Give the header text that says what its cells hold. The text can be visually hidden.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "This header cell is empty, and the cells below it, such as \"{{text}}\", look like row labels but are <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "If the cells label their rows, make them <th scope=\"row\">. If not, give the empty header text that says what they hold.",
+      "tdHasHeader_lean_why_rowLabels": "The empty header is above the first column, and each cell below it has its own text, as row labels do.",
+      "tdHasHeader_lean_caution_rowLabels": "A first column can also hold plain data that labels nothing.",
       "tdHasHeader_lean_why_data": "The table looks like data: most of its cells are numbers, or it has a caption, a table head, or a first row or column drawn as headers.",
       "tdHasHeader_lean_caution_data": "A layout table can also hold numbers, such as prices beside text.",
       "tdHasHeader_lean_why_layout": "The table looks like layout: its cells hold a nested table, form controls, images or blocks of text, and nothing marks it as data.",
@@ -146615,6 +146765,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "Si la tabla contiene datos, dejar que los lectores de pantalla lean sus celdas de encabezado. Si solo maqueta contenido, dar a la tabla role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "Esta tabla no tiene celdas de encabezado: su <thead> contiene celdas <td> (\"{{text}}\"), no <th>. Si contiene datos, sus celdas no tienen encabezados.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "Si la tabla contiene datos, convertir en <th> las celdas de su fila de encabezado. Si solo maqueta contenido, dar a la tabla role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "Esta celda de encabezado está vacía, así que las celdas que encabeza, como \"{{text}}\", no tienen un encabezado que el lector de pantalla pueda leer.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Dar al encabezado un texto que diga qué contienen sus celdas. El texto puede estar oculto visualmente.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "Esta celda de encabezado está vacía, y las celdas que tiene debajo, como \"{{text}}\", parecen etiquetas de fila pero son <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "Si las celdas etiquetan sus filas, convertirlas en <th scope=\"row\">. Si no, dar al encabezado vacío un texto que diga qué contienen.",
+      "tdHasHeader_lean_why_rowLabels": "El encabezado vacío está sobre la primera columna, y cada celda de debajo tiene un texto propio, como las etiquetas de fila.",
+      "tdHasHeader_lean_caution_rowLabels": "Una primera columna también puede contener datos corrientes que no etiquetan nada.",
       "tdHasHeader_lean_why_data": "La tabla parece de datos: la mayoría de sus celdas son números, o tiene un título, una cabecera de tabla, o una primera fila o columna presentada como encabezados.",
       "tdHasHeader_lean_caution_data": "Una tabla de maquetación también puede contener números, como precios junto a un texto.",
       "tdHasHeader_lean_why_layout": "La tabla parece de maquetación: sus celdas contienen una tabla anidada, controles de formulario, imágenes o bloques de texto, y nada la señala como de datos.",
@@ -148888,6 +149044,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "Si le tableau contient des données, laissez les lecteurs d’écran lire ses cellules d’en-tête. S’il ne sert qu’à la mise en page, donnez au tableau role=\"presentation\".",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "Ce tableau n’a aucune cellule d’en-tête : son <thead> contient des cellules <td> (« {{text}} »), pas des <th>. S’il contient des données, ses cellules n’ont pas d’en-têtes.",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "Si le tableau contient des données, faites des cellules de sa ligne d’en-tête des <th>. S’il ne sert qu’à la mise en page, donnez au tableau role=\"presentation\".",
+      "tdHasHeader_summary_cantTell_emptyHeader": "Cette cellule d’en-tête est vide : les cellules qu’elle coiffe, comme « {{text}} », n’ont donc aucun en-tête qu’un lecteur d’écran puisse lire.",
+      "tdHasHeader_hint_cantTell_emptyHeader": "Donnez à l’en-tête un texte qui dit ce que contiennent ses cellules. Ce texte peut être masqué visuellement.",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "Cette cellule d’en-tête est vide, et les cellules situées en dessous, comme « {{text}} », ressemblent à des libellés de ligne mais sont des <td>.",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "Si les cellules donnent le libellé de leur ligne, faites-en des <th scope=\"row\">. Sinon, donnez à l’en-tête vide un texte qui dit ce qu’elles contiennent.",
+      "tdHasHeader_lean_why_rowLabels": "L’en-tête vide est au-dessus de la première colonne, et chaque cellule en dessous a son propre texte, comme des libellés de ligne.",
+      "tdHasHeader_lean_caution_rowLabels": "Une première colonne peut aussi contenir de simples données qui ne servent de libellé à rien.",
       "tdHasHeader_lean_why_data": "Le tableau ressemble à des données : la plupart de ses cellules sont des nombres, ou il a une légende, un en-tête de tableau, ou une première ligne ou colonne présentée comme des en-têtes.",
       "tdHasHeader_lean_caution_data": "Un tableau de mise en page peut aussi contenir des nombres, comme des prix à côté d’un texte.",
       "tdHasHeader_lean_why_layout": "Le tableau ressemble à une mise en page : ses cellules contiennent un tableau imbriqué, des contrôles de formulaire, des images ou des blocs de texte, et rien ne le signale comme des données.",
@@ -151161,6 +151323,12 @@ function runa11yCoreInPage(pageUrl, contextSelector, engineOptions, runOnly) {
       "tdHasHeader_hint_cantTell_noHeadersHidden": "表がデータを含む場合は、見出しセルをスクリーンリーダーが読めるようにしてください。レイアウトのためだけの表なら、表に role=\"presentation\" を付けてください。",
       "tdHasHeader_summary_cantTell_noHeadersTheadTd": "この表には見出しセルがありません。<thead> にあるのは <th> ではなく <td> セル (「{{text}}」) です。表がデータを含む場合、そのセルには見出しがありません。",
       "tdHasHeader_hint_cantTell_noHeadersTheadTd": "表がデータを含む場合は、見出し行のセルを <th> にしてください。レイアウトのためだけの表なら、表に role=\"presentation\" を付けてください。",
+      "tdHasHeader_summary_cantTell_emptyHeader": "この見出しセルは空です。そのため、「{{text}}」など、この見出しに対応するセルには、スクリーンリーダーが読み上げられる見出しがありません。",
+      "tdHasHeader_hint_cantTell_emptyHeader": "セルの内容を示すテキストを見出しに入れてください。テキストは視覚的に隠しても構いません。",
+      "tdHasHeader_summary_cantTell_emptyHeaderLabels": "この見出しセルは空で、その下にある「{{text}}」などのセルは行のラベルのように見えますが、<td> です。",
+      "tdHasHeader_hint_cantTell_emptyHeaderLabels": "セルが行のラベルである場合は、<th scope=\"row\"> にしてください。そうでない場合は、空の見出しに、セルの内容を示すテキストを入れてください。",
+      "tdHasHeader_lean_why_rowLabels": "空の見出しは最初の列の上にあり、その下の各セルには、行のラベルのようにそれぞれ異なるテキストがあります。",
+      "tdHasHeader_lean_caution_rowLabels": "最初の列には、何のラベルにもならない単なるデータが入っていることもあります。",
       "tdHasHeader_lean_why_data": "この表はデータ表のようです。ほとんどのセルが数値であるか、キャプション、表のヘッダー (thead)、または見出しのように表示された最初の行か列があります。",
       "tdHasHeader_lean_caution_data": "レイアウト用の表にも、テキストの横の価格など、数値が入っていることがあります。",
       "tdHasHeader_lean_why_layout": "この表はレイアウト用のようです。セルに入れ子の表、フォームコントロール、画像、またはまとまったテキストがあり、データ表であることを示すものがありません。",
