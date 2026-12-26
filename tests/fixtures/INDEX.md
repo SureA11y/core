@@ -25,7 +25,7 @@ Total rules: **155**. With fixture: **149**. Without fixture: **6**.
 | area-alt-present | automatic | `tests/fixtures/area-alt-present-all-scenarios.html` | 23 | 4 | 11 | 0 | 8 |
 | area-alt-quality | manual | `tests/fixtures/area-alt-quality-manual-all-scenarios.html` | 0 | 0 | 0 | 0 | 0 |
 | aria-allowed-attr | automatic | `tests/fixtures/aria-allowed-attr-all-scenarios.html` | 36 | 14 | 0 | 19 | 3 |
-| aria-allowed-role | automatic | `tests/fixtures/aria-allowed-role-all-scenarios.html` | 53 | 30 | 0 | 22 | 1 |
+| aria-allowed-role | automatic | `tests/fixtures/aria-allowed-role-all-scenarios.html` | 55 | 31 | 0 | 23 | 1 |
 | aria-braille-equivalent | automatic | `tests/fixtures/aria-braille-equivalent-all-scenarios.html` | 6 | 3 | 0 | 2 | 1 |
 | aria-checked-state-mismatch | manual | `tests/fixtures/aria-checked-state-mismatch-all-scenarios.html` | 10 | 3 | 0 | 5 | 2 |
 | aria-conditional-attr | automatic | `tests/fixtures/aria-conditional-attr-all-scenarios.html` | 6 | 3 | 0 | 2 | 1 |
@@ -107,7 +107,7 @@ Total rules: **155**. With fixture: **149**. Without fixture: **6**.
 | landmark-one-main | automatic | `tests/fixtures/landmark-one-main-all-scenarios.html` | 1 | 0 | 1 | 0 | 0 |
 | landmark-role-name-present | automatic | `tests/fixtures/landmark-role-name-present-all-scenarios.html` | 14 | 3 | 6 | 0 | 5 |
 | landmark-unique | manual | `tests/fixtures/landmark-unique-all-scenarios.html` | 14 | 3 | 0 | 8 | 3 |
-| link-in-text-block | automatic | `tests/fixtures/link-in-text-block-all-scenarios.html` | 15 | 5 | 4 | 3 | 3 |
+| link-in-text-block | automatic | `tests/fixtures/link-in-text-block-all-scenarios.html` | 15 | 5 | 3 | 4 | 3 |
 | link-name-present | automatic | `tests/fixtures/link-name-present-all-scenarios.html` | 21 | 12 | 5 | 0 | 4 |
 | link-name-quality | manual | `tests/fixtures/link-name-quality-all-scenarios.html` | 14 | 0 | 0 | 8 | 6 |
 | link-name-quality-link-only | manual | `tests/fixtures/link-name-quality-link-only-all-scenarios.html` | 6 | 0 | 0 | 3 | 3 |

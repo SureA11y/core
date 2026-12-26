@@ -868,6 +868,8 @@ function createAriaHelpers(opts, shared) {
     // is permitted, but restating the native listbox role is always
     // allowed via the native-role fallback.
     'select[multiple]': [],
+    // No role other than its own textbox is permitted on <textarea>.
+    textarea: [],
     // No role other than its own 'main' is permitted on <main> (ARIA in
     // HTML), and that one via the native-role fallback below.
     main: [],
@@ -930,6 +932,7 @@ function createAriaHelpers(opts, shared) {
     'input[type=email]': 'textbox',
     select: 'combobox',
     'select[multiple]': 'listbox',
+    textarea: 'textbox',
     main: 'main',
     table: 'table',
     'td[table]': 'cell',

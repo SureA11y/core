@@ -51,9 +51,9 @@
  *   link, and a background color of the link's own (or of an element
  *   holding all its content) against the background around it. Below that
  *   (a background of rgba(0, 0, 0, .01)) the link is judged as without it.
- *   Where the background can't be computed, or something other than the
- *   link's ancestors is painted behind it, a mark in any color but
- *   transparent counts, an underline too.
+ *   Where the background can't be computed, or an image, a gradient or
+ *   something other than the link's ancestors is painted behind it, a mark
+ *   in any color but transparent counts, an underline too.
  *   A link heavier than the text by less than that (500 against 400) and
  *   otherwise told apart by less than 3:1 is reported as cantTell: whether
  *   the difference can be seen depends on the font.
@@ -68,7 +68,9 @@
  *   G183 is met only if hover and focus also bring a non-color cue, which
  *   a static scan cannot see, so the link is reported as cantTell. Below
  *   3:1, with contrast confidently computable, color is demonstrably the
- *   only cue and the link fails. The ratio between the link's color and the
+ *   only cue and the link fails. A link in the very color of the text around
+ *   it is not told apart by color either: nothing sets it apart, which is
+ *   asked about. The ratio between the link's color and the
  *   text's needs no background, so where only the background, or an effect
  *   applied alike to both, keeps it from being measured, two opaque text
  *   colors still decide it.
@@ -106,10 +108,14 @@
  * @reason-codes
  *   - `COLOR_ONLY_DIFFERENTIATION` (fail): a link in a block of text is told
  *     apart from the surrounding text by color alone, with less than 3:1
- *     contrast between the two. At 1.00:1, drawn in the text's own color,
- *     the summary says nothing sets the link apart
- *     (`linkInTextBlock_summary_fail_sameColor`).
+ *     contrast between the two.
  *     Basis: WCAG 1.4.1; F73; G183.
+ *   - `LINK_SAME_COLOR_AS_TEXT` (cantTell): a link in a block of text is
+ *     drawn in the color of the surrounding text, with no other mark, so
+ *     nothing sets it apart. Color is not its cue, so WCAG 1.4.1 may not
+ *     apply. Two colors that differ at 1.00:1 are not the same color.
+ *     It leans fail: nobody can see that it is a link.
+ *     Basis: WCAG 1.4.1 (not settled); F73 (not settled).
  *   - `LINK_COLOR_CONTRAST_ONLY` (cantTell): a link in a block of text is
  *     told apart by color alone at 3:1 or more; whether hover and focus add
  *     a non-color cue is for a person to check.
@@ -132,6 +138,7 @@
  *     underlined, has no background of its own, and it and the text are drawn
  *     in opaque colors, which compare without the background, it is decided
  *     from those colors instead (`COLOR_ONLY_DIFFERENTIATION` below 3:1,
+ *     `LINK_SAME_COLOR_AS_TEXT` in the same color,
  *     `LINK_COLOR_CONTRAST_ONLY` at 3:1 or more), unless what can't be worked
  *     out is their colors in the color scheme the page is drawn in, as in an
  *     emulator such as jsdom (`contrast-computable`'s
@@ -344,6 +351,17 @@ const meta = {
       i18n: {
         whenKey: 'linkInTextBlock_severity_colorOnly_when',
         whyKey: 'linkInTextBlock_severity_colorOnly_why'
+      }
+    },
+    {
+      severity: 'serious',
+      key: 'sameColor',
+      when: 'The link is drawn in the same color as the text around it, with no other mark.',
+      why: 'Nobody can see that it is a link unless they point at it or move focus to it.',
+      reasonCodes: ['LINK_SAME_COLOR_AS_TEXT'],
+      i18n: {
+        whenKey: 'linkInTextBlock_severity_sameColor_when',
+        whyKey: 'linkInTextBlock_severity_sameColor_why'
       }
     },
     {
@@ -1138,12 +1156,18 @@ function runInPage(ctx) {
     }
     return false;
   }
-  // Whether something other than el's ancestors is painted behind it, so the
-  // ancestors' background is not the color a mark on el is seen against.
+  // Whether an ancestor's image or gradient, or something other than el's
+  // ancestors, is painted behind it, so the ancestors' background color is
+  // not the color a mark on el is seen against.
   function paintedOver(el) {
     try {
       const blocker = c.getComputabilityBlocker(el);
-      return !!blocker && blocker.ok === false && blocker.reasonCode === 'BACKGROUND_OVERLAP';
+      return (
+        !!blocker &&
+        blocker.ok === false &&
+        (blocker.reasonCode === 'BACKGROUND_OVERLAP' ||
+          (blocker.reasonCode === 'BACKGROUND_IMAGE_OR_GRADIENT' && !!blocker.blockerIsAncestor))
+      );
     } catch {
       return false;
     }
@@ -1475,6 +1499,7 @@ function runInPage(ctx) {
   const undecided = [];
   const contrastOnly = [];
   const heavierOnly = [];
+  const sameColorOnly = [];
   let applicableCount = 0;
   let decidedCount = 0;
   // Links whose only cue is color, compared with the surrounding text.
@@ -2766,6 +2791,12 @@ function runInPage(ctx) {
       return;
     }
 
+    // In the text's own color, nothing sets the link apart: not even color.
+    if (flagged && fgLinkHex && fgLinkHex === fgParentHex) {
+      sameColorOnly.push({ el, ratio, fgLinkHex, fgParentHex, beforeOpacity, schemeDetail });
+      return;
+    }
+
     // Color is the only cue at rest. At 3:1 or more, G183 also needs a
     // non-color cue on hover and focus, which a static scan cannot see.
     colorCompared += 1;
@@ -2785,36 +2816,26 @@ function runInPage(ctx) {
     if (hasRatio && Number(ratioStr) >= 3) ratioStr = (Math.floor(ratio * 100) / 100).toFixed(2);
     // The ratio is stated with the summary. Under an ancestor's opacity it
     // is the one before the fading, which only brings the colors closer.
-    // At 1.00:1 the link is drawn in the surrounding text's color: color
-    // sets it apart no more than anything else does, and the summary says
-    // nothing does. The outcome and its reason code are the same (F73).
-    const sameColor = hasRatio && Number(ratioStr) === 1;
-    const summaryKey = sameColor
-      ? 'linkInTextBlock_summary_fail_sameColor'
-      : !hasRatio
-        ? 'linkInTextBlock_summary_fail'
-        : beforeOpacity
-          ? 'linkInTextBlock_summary_fail_ratioBeforeOpacity'
-          : 'linkInTextBlock_summary_fail_ratio';
+    const summaryKey = !hasRatio
+      ? 'linkInTextBlock_summary_fail'
+      : beforeOpacity
+        ? 'linkInTextBlock_summary_fail_ratioBeforeOpacity'
+        : 'linkInTextBlock_summary_fail_ratio';
     const colorOnly =
       'This link in a block of text relies on color alone to be distinguished from the surrounding text';
-    const summary = sameColor
-      ? 'Nothing sets this link in a block of text apart from the surrounding text: it is drawn in the same color, with no underline or other mark.'
-      : !hasRatio
-        ? `${colorOnly}.`
-        : beforeOpacity
-          ? `${colorOnly}, with a contrast of ${ratioStr}:1 against that text, below 3:1, and less as drawn, since an ancestor's opacity fades both.`
-          : `${colorOnly}, with a contrast of ${ratioStr}:1 against that text, below 3:1.`;
+    const summary = !hasRatio
+      ? `${colorOnly}.`
+      : beforeOpacity
+        ? `${colorOnly}, with a contrast of ${ratioStr}:1 against that text, below 3:1, and less as drawn, since an ancestor's opacity fades both.`
+        : `${colorOnly}, with a contrast of ${ratioStr}:1 against that text, below 3:1.`;
 
     occurrences.push(
       helpers.reportOccurrence(el, {
         summary,
-        hint: sameColor
-          ? 'Add an underline or another visible cue (a font-weight or style difference, a border, an icon), so the link can be told apart from the text around it.'
-          : 'Add an underline or another non-color cue (a font-weight or style difference, a border, an icon). Raising the color contrast with the surrounding text to 3:1 is enough only if hovering and focusing the link also add a non-color cue.',
+        hint: 'Add an underline or another non-color cue (a font-weight or style difference, a border, an icon). Raising the color contrast with the surrounding text to 3:1 is enough only if hovering and focusing the link also add a non-color cue.',
         i18n: {
           summaryKey,
-          hintKey: sameColor ? 'linkInTextBlock_hint_fail_sameColor' : 'linkInTextBlock_hint_fail',
+          hintKey: 'linkInTextBlock_hint_fail',
           params: { element: tag, ratio: String(ratioStr), threshold: '3' }
         },
         data: {
@@ -2962,6 +2983,46 @@ function runInPage(ctx) {
       })
   );
 
+  const sameColorOccurrences = sameColorOnly.map(
+    ({ el, ratio, fgLinkHex, fgParentHex, beforeOpacity, schemeDetail }) =>
+      helpers.reportOccurrence(el, {
+        occurrenceOutcome: 'cantTell',
+        lean: {
+          toward: 'fail',
+          why: 'The link is drawn in the same color as the text around it, with no underline or other mark, so nothing sets it apart.',
+          signals: [
+            { signal: 'underline-absent', value: true },
+            { signal: 'link-text-same-color', value: true },
+            { signal: 'link-text-ratio', value: 1 }
+          ],
+          i18n: { whyKey: 'linkInTextBlock_lean_why_sameColor' }
+        },
+        summary:
+          'Nothing sets this link in a block of text apart from the surrounding text: it is drawn in the same color, with no underline or other mark.',
+        hint: 'Check whether readers can tell there is a link here. If they can’t, add an underline or another visible cue (a font-weight or style difference, a border, an icon).',
+        i18n: {
+          summaryKey: 'linkInTextBlock_summary_cantTell_sameColor',
+          hintKey: 'linkInTextBlock_hint_cantTell_sameColor'
+        },
+        uncertainty: {
+          code: 'judgement-required',
+          needed: 'Whether readers can tell there is a link in the text.',
+          evidence: { reasonCode: 'LINK_SAME_COLOR_AS_TEXT' }
+        },
+        data: {
+          visibilityFilter: eligibilityInfoOf(el),
+          details: {
+            reasonCode: 'LINK_SAME_COLOR_AS_TEXT',
+            metrics: beforeOpacity
+              ? { ratioBeforeOpacity: ratio, threshold: 3 }
+              : { ratio, threshold: 3 },
+            colors: { linkForegroundHex: fgLinkHex, surroundingTextForegroundHex: fgParentHex },
+            ...(schemeDetail || {})
+          }
+        }
+      })
+  );
+
   // Links told apart by color alone that reach 3:1 against the surrounding
   // text: the closest is the result's margin (src/core/margin.js).
   const margin = {
@@ -2976,7 +3037,11 @@ function runInPage(ctx) {
   // violation outranks an undecided candidate for the rule's own outcome, but
   // never discards it, so an unevaluable link survives a failure elsewhere in
   // the same run.
-  const asked = contrastOnlyOccurrences.concat(heavierOnlyOccurrences, cantTellOccurrences);
+  const asked = contrastOnlyOccurrences.concat(
+    heavierOnlyOccurrences,
+    sameColorOccurrences,
+    cantTellOccurrences
+  );
   if (occurrences.length || asked.length) {
     const resolved = helpers.resolveTieredOutcome(
       occurrences,

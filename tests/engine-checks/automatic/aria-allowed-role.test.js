@@ -299,7 +299,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-allowed-role-all-scenari
   const fixtureHtml = fs.readFileSync(fixturePath, 'utf8');
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
 
-  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 22, maxOccurrences: 22 });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 23, maxOccurrences: 23 });
 
   for (const id of [
     'aar_case_04',
@@ -312,6 +312,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-allowed-role-all-scenari
     'aar_case_20',
     'aar_case_21',
     'aar_case_52',
+    'aar_case_55',
     'aar_case_23',
     'aar_case_25',
     'aar_case_28',
@@ -343,6 +344,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/aria-allowed-role-all-scenari
     'aar_case_22',
     'aar_case_51',
     'aar_case_53',
+    'aar_case_54',
     'aar_case_24',
     'aar_case_26',
     'aar_case_27',
@@ -614,5 +616,20 @@ test(`${RULE_ID}: the DPUB roles ARIA in HTML permits pass (round 8, NA-7)`, () 
       (r) => r.ruleId === RULE_ID
     );
     assert.strictEqual(rule.outcome, 'pass', c);
+  }
+});
+
+test(`${RULE_ID}: <textarea> permits no role but its own textbox`, () => {
+  for (const [role, expected] of [
+    ['combobox', 'cantTell'],
+    ['button', 'cantTell'],
+    ['searchbox', 'cantTell'],
+    ['textbox', 'pass']
+  ]) {
+    const html = `<!doctype html><html lang="en"><head><title>t</title></head><body><main><textarea role="${role}" aria-label="x"></textarea></main></body></html>`;
+    const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+    const n = expected === 'pass' ? 0 : 1;
+    const rule = assertRule(result, RULE_ID, expected, { minOccurrences: n, maxOccurrences: n });
+    if (n) assert.equal(rule.occurrences[0].data.details.element, 'textarea');
   }
 });

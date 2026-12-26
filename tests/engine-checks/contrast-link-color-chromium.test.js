@@ -137,7 +137,7 @@ const CASES = [
     `${DARK} a{color:#fff;text-decoration:none}`,
     '<p>Read the <a href="/x">annual report</a> and more</p>',
     'pass',
-    'fail'
+    'cantTell'
   ]
 ];
 

@@ -2862,6 +2862,15 @@
       "fr-CA": "6a8e99b187c1cf6b",
       "pt": "cff260ea59135723"
     },
+    "link-in-text-block LINK_SAME_COLOR_AS_TEXT": {
+      "en": "5d3390d9dece9184",
+      "de": "b006ed4377e5e396",
+      "es": "91c840da75479b04",
+      "fr": "d66e30ca043fbc33",
+      "ja": "44ee5232cd56b9ef",
+      "fr-CA": "d66e30ca043fbc33",
+      "pt": "5d3390d9dece9184"
+    },
     "link-in-text-block LINK_WEIGHT_SLIGHTLY_HEAVIER": {
       "en": "c7b59bce925fb038",
       "de": "eda50058f24a61c3",
@@ -2933,7 +2942,7 @@
     "label-in-name": "a09b692eb34af7e1",
     "landmark-role-name-present": "0da415a9412faa64",
     "html-lang-attr-present": null,
-    "link-in-text-block": "e613a05814bbecfa",
+    "link-in-text-block": "4ec8001fedd36000",
     "link-name-present": "811006397cabc7f7",
     "list-children-valid": "3e359661cb73ff32",
     "listbox-name-present": "33f252cd79fc801f",
@@ -3039,10 +3048,10 @@
     "link-line-contrast": "7afac39ae91e37dc"
   },
   "dictionaries": {
-    "de": "1b233c47ab9661ba91f8f3ca1a518dbd97bce4aad7d278800168bc08ec290472",
-    "en": "6972c4b00ee04680497ca3d819d1a2956c60593afa4432c62ea5352f6d3b0fae",
-    "es": "45d2c9435cb0141985faf021380e6ef7159b2552f179fc1709ee96ee9b3046f9",
-    "fr": "b28dc9042f8713120efc3d9642a99c56de291ec05c85c03b59f43daaf86ea6db",
-    "ja": "7ebb44a411d10614988691b14cd40668b923eaa2fe28cdd8fbf8fb208793e60a"
+    "de": "16cddbcfe3fd92a1d5ed5576520cc5164788fa5cfc8d4e3805289d999b2ff326",
+    "en": "89a3850a8176a0de51eb8bb27c9428fc7c39a086242377b0ab7181561c9d1bec",
+    "es": "9dfb48df648519b76303264456fc73f30c533d84913d9225daa3e81d0c947d52",
+    "fr": "42b6c61a443735ddb87eceb481a5c25f83ba4e0461971e1a33ba198ea497b983",
+    "ja": "135a6e23a83e7363e2a150422a13d1092b1f3dde02c6bc08f61f013003d74331"
   }
 }

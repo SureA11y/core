@@ -54,13 +54,13 @@ test('a link is matched only against the color rules that could apply to it', ()
   );
   assert.ok(many.ruleMatches < 40 * 50, `${many.ruleMatches} matches`);
   // The rules that do apply still decide: the link in .text3, colored like
-  // the text around it, fails; the others are told apart at 3:1 or more.
+  // the text around it, is told apart by nothing; the others are told apart at 3:1 or more.
   const litb = many.result.checksResults.find((r) => r.ruleId === 'link-in-text-block');
-  const failing = litb.occurrences.filter(
-    (o) => o.data.details.reasonCode === 'COLOR_ONLY_DIFFERENTIATION'
+  const sameColor = litb.occurrences.filter(
+    (o) => o.data.details.reasonCode === 'LINK_SAME_COLOR_AS_TEXT'
   );
   assert.deepEqual(
-    failing.map((o) => o.html.match(/href="([^"]+)"/)[1]),
+    sameColor.map((o) => o.html.match(/href="([^"]+)"/)[1]),
     ['/3']
   );
 });

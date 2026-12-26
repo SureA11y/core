@@ -13,6 +13,12 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Changed
 
 - **`questionGroups` groups two more kinds of repeated question:** the same ARIA attribute on the same role (`aria-allowed-attr`), and the same symbols in the same colors (`symbol-graphic-contrast`). The findings themselves don't change.
+- **`aria-allowed-role` checks `<textarea>`.** ARIA in HTML permits no role on it but its own `textbox`, so another one, such as `role="combobox"`, is now asked about, as it is on `<input>`. It stays a best practice, with no WCAG criterion.
+- **`link-in-text-block` asks about a link in the very color of the text around it**, with no underline or other mark, instead of failing it. Nothing sets such a link apart, color included, so whether WCAG 1.4.1 applies is for a person to decide. The question leans fail and has a reason code of its own, `LINK_SAME_COLOR_AS_TEXT`. Two different colors under 3:1 still fail.
+
+### Fixed
+
+- **`link-in-text-block` no longer fails an underlined link over a gradient or an image.** It took the page's background color for the one behind the link, so a white underline on a dark banner counted as unseen. Borders and outlines had the same problem.
 
 ## [1.21.1] - 2026-12-25
 

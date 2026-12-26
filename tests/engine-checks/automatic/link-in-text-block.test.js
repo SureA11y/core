@@ -473,26 +473,42 @@ test(`${RULE_ID}: only text on the link's own line puts it in a block of text`, 
     <p>Wrapped over two lines, <a href="#" id="wrapped">this link</a> is in the sentence.</p>
   </body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
-  const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 3, maxOccurrences: 3 });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 3, maxOccurrences: 3 });
   for (const id of ['fon', 'fax', 'wrapped']) assert.ok(hasOccurrenceForId(rule, id), id);
   assert.ok(!hasOccurrenceForId(rule, 'mail'), 'a link alone on its line after a <br>');
   // The text before the <div> is on a line of its own, not the link's.
   assert.ok(!hasOccurrenceForId(rule, 'block'), 'a link after a block-level child');
 });
 
-test(`${RULE_ID}: a link drawn in the text's own color is told apart by nothing, the summary says`, () => {
+test(`${RULE_ID}: a link drawn in the text's own color is told apart by nothing, so it is asked about`, () => {
   const html = `<!doctype html><html><head><style>
     body { background: #ffffff; }
     p, a { color: #222222; text-decoration: none; }
   </style></head><body><p>Call <a href="tel:1">+41 44 445 30 56</a> (Fax).</p></body></html>`;
   const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
+  const rule = assertRule(result, RULE_ID, 'cantTell', { minOccurrences: 1, maxOccurrences: 1 });
+  const occ = rule.occurrences[0];
+  assert.strictEqual(occ.data.details.reasonCode, 'LINK_SAME_COLOR_AS_TEXT');
+  assert.strictEqual(occ.i18n.summaryKey, 'linkInTextBlock_summary_cantTell_sameColor');
+  assert.strictEqual(occ.i18n.hintKey, 'linkInTextBlock_hint_cantTell_sameColor');
+  assert.match(occ.summary, /^Nothing sets this link/);
+  assert.ok(!/relies on color/.test(occ.summary), occ.summary);
+  assert.strictEqual(occ.lean.toward, 'fail');
+  assert.strictEqual(occ.severity, 'serious');
+});
+
+test(`${RULE_ID}: two colors equally light are still two colors, and color alone fails`, () => {
+  const html = `<!doctype html><html><head><style>
+    body { background: #ffffff; }
+    p { color: #008000; }
+    a { color: #dd0000; text-decoration: none; }
+  </style></head><body><p>Read <a href="#">this link</a> for more.</p></body></html>`;
+  const result = runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 1, maxOccurrences: 1 });
   const occ = rule.occurrences[0];
   assert.strictEqual(occ.data.details.reasonCode, 'COLOR_ONLY_DIFFERENTIATION');
-  assert.strictEqual(occ.i18n.summaryKey, 'linkInTextBlock_summary_fail_sameColor');
-  assert.strictEqual(occ.i18n.hintKey, 'linkInTextBlock_hint_fail_sameColor');
-  assert.match(occ.summary, /^Nothing sets this link/);
-  assert.ok(!/relies on color/.test(occ.summary), occ.summary);
+  assert.ok(occ.data.details.metrics.ratio < 1.005);
+  assert.match(occ.summary, /relies on color alone/);
 });
 
 test(`${RULE_ID}: i18n default is English`, () => {
@@ -520,14 +536,19 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/link-in-text-block-all-scenar
   const fixtureHtml = fs.readFileSync(fixturePath, 'utf8');
   const result = runa11yCoreOnHtml(fixtureHtml, { runOnly: [RULE_ID] });
 
-  // Cases 04, 07b and 11 are cantTell-tier occurrences reported alongside
+  // Cases 04, 07b, 11 and 12 are cantTell-tier occurrences reported alongside
   // the confident fails rather than discarded by them.
   const rule = assertRule(result, RULE_ID, 'fail', { minOccurrences: 12, maxOccurrences: 12 });
 
   // Asked about, each leaning: 04 has no hover cue in the style sheet, 07b
   // is drawn in the text's own translucent color under the same image, 11
-  // is underlined on hover and focus.
-  const leans = { litb_case_04: 'fail', litb_case_07b: 'fail', litb_case_11: 'pass' };
+  // is underlined on hover and focus, 12 is drawn in the text's own color.
+  const leans = {
+    litb_case_04: 'fail',
+    litb_case_07b: 'fail',
+    litb_case_11: 'pass',
+    litb_case_12: 'fail'
+  };
   for (const [id, toward] of Object.entries(leans)) {
     const undecided = (rule.occurrences || []).find(
       (o) => typeof o.html === 'string' && o.html.includes(`id="${id}"`)
@@ -545,8 +566,7 @@ test(`${RULE_ID}: fixture coverage (tests/fixtures/link-in-text-block-all-scenar
     'litb_case_05d',
     'litb_case_05e',
     'litb_case_07',
-    'litb_case_09',
-    'litb_case_12'
+    'litb_case_09'
   ];
   const expectedNoOccIds = [
     'litb_case_01',
@@ -700,8 +720,11 @@ test('link-in-text-block: a link that draws no text is not applicable', () => {
     outcome('<p>Read the <span role="link" tabindex="0" style="color:#000"></span> now.</p>'),
     'notApplicable'
   );
-  // The same link with text relies on color alone.
-  assert.equal(outcome(`<p>Read the <a ${A}>guide</a> now and also more words here.</p>`), 'fail');
+  // The same link with text is asked about.
+  assert.equal(
+    outcome(`<p>Read the <a ${A}>guide</a> now and also more words here.</p>`),
+    'cantTell'
+  );
 });
 
 test("link-in-text-block: text in a link's shadow tree, or slotted into it, is drawn", () => {
@@ -725,7 +748,7 @@ test("link-in-text-block: text in a link's shadow tree, or slotted into it, is d
   try {
     const check = runa11yCoreInPage('https://example.test/', null, {}, [RULE_ID]).checksResults[0];
     const ids = (check.occurrences || []).map((o) => (/id="(\w+)"/.exec(o.html) || [])[1]);
-    assert.equal(check.outcome, 'fail');
+    assert.equal(check.outcome, 'cantTell');
     assert.deepEqual(ids.sort(), ['own', 'slotted']);
   } finally {
     dom.window.close();
@@ -763,11 +786,11 @@ test(`${RULE_ID}: colors that can't be read in the page's color scheme are asked
     assert.strictEqual(occ.lean, undefined, id);
   }
   // Without the rule the two are drawn on the page's canvas and measured:
-  // in the same color the link fails.
+  // the link is known to be in the text's own color.
   const known = runa11yCoreOnHtml(html.replace(/@media[^\n]*\n/, ''), { runOnly: [RULE_ID] });
   assert.strictEqual(
     occFor(known.checksResults[0], 'same').data.details.reasonCode,
-    'COLOR_ONLY_DIFFERENTIATION'
+    'LINK_SAME_COLOR_AS_TEXT'
   );
 });
 
@@ -855,19 +878,19 @@ test(`${RULE_ID}: a highlight of its own on a page with no background is decided
   const onDark = assertRule(
     scan(page('<meta name="color-scheme" content="dark">', para.replace('#808080', '#121212'))),
     RULE_ID,
-    'fail',
+    'cantTell',
     { minOccurrences: 1, maxOccurrences: 1 }
   );
   assert.strictEqual(onDark.occurrences[0].data.details.colorScheme, undefined);
 
   // A canvas the run names decides it, in strict mode too: in the
-  // highlight's color it marks nothing, and the link fails; in another
+  // highlight's color it marks nothing, and the link is asked about; in another
   // color, white included, the highlight sets the link apart.
-  const same = assertRule(scan(page(''), { rootCanvasFallback: '#808080' }), RULE_ID, 'fail', {
+  const same = assertRule(scan(page(''), { rootCanvasFallback: '#808080' }), RULE_ID, 'cantTell', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
-  assert.strictEqual(same.occurrences[0].data.details.reasonCode, 'COLOR_ONLY_DIFFERENTIATION');
+  assert.strictEqual(same.occurrences[0].data.details.reasonCode, 'LINK_SAME_COLOR_AS_TEXT');
   assertRule(scan(page(''), { rootCanvasFallback: '#ffffff' }), RULE_ID, 'pass', {
     maxOccurrences: 0
   });
@@ -892,7 +915,7 @@ test(`${RULE_ID}: a highlight of its own on a page with no background is decided
     rootCanvasFallback: '#ffffff',
     rootCanvasFallbackSet: false
   });
-  assertRule(scan(page('', para.replace('#808080', '#fff')), defaultEcho), RULE_ID, 'fail', {
+  assertRule(scan(page('', para.replace('#808080', '#fff')), defaultEcho), RULE_ID, 'cantTell', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
@@ -913,10 +936,10 @@ test(`${RULE_ID}: a highlight of its own on a page with no background is decided
   const onGray = assertRule(
     scan(page(''), { mode: 'auditorAssist', rootCanvasFallback: '#808080' }),
     RULE_ID,
-    'fail',
+    'cantTell',
     { minOccurrences: 1, maxOccurrences: 1 }
   );
-  assert.strictEqual(onGray.occurrences[0].data.details.reasonCode, 'COLOR_ONLY_DIFFERENTIATION');
+  assert.strictEqual(onGray.occurrences[0].data.details.reasonCode, 'LINK_SAME_COLOR_AS_TEXT');
 });
 
 // A page that supports light and dark: the highlight is compared with the
@@ -926,14 +949,14 @@ test(`${RULE_ID}: a highlight is compared with the page's canvas in each color s
     `<!doctype html><html><head><style>:root{color-scheme:light dark} ${css}</style></head><body><p style="color:#000">Read the <a id="hl" href="/x" style="color:#000;text-decoration:none;background:${highlight}">annual report</a> today.</p></body></html>`;
   const scan = (html) => runa11yCoreOnHtml(html, { runOnly: [RULE_ID] });
   // The dark canvas's own color marks nothing there; on white it does.
-  const dark = assertRule(scan(page('', '#121212')), RULE_ID, 'fail', {
+  const dark = assertRule(scan(page('', '#121212')), RULE_ID, 'cantTell', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
-  assert.strictEqual(dark.occurrences[0].data.details.reasonCode, 'COLOR_ONLY_DIFFERENTIATION');
+  assert.strictEqual(dark.occurrences[0].data.details.reasonCode, 'LINK_SAME_COLOR_AS_TEXT');
   assert.strictEqual(dark.occurrences[0].data.details.colorScheme, 'dark');
   // On white, the scheme jsdom sees, it fails in that scheme.
-  const light = assertRule(scan(page('', '#ffffff')), RULE_ID, 'fail', {
+  const light = assertRule(scan(page('', '#ffffff')), RULE_ID, 'cantTell', {
     minOccurrences: 1,
     maxOccurrences: 1
   });
@@ -945,7 +968,7 @@ test(`${RULE_ID}: a highlight is compared with the page's canvas in each color s
   const themed = assertRule(
     scan(page('@media (prefers-color-scheme: dark) { a { color: #fff; } }', '#ffffff')),
     RULE_ID,
-    'fail',
+    'cantTell',
     { minOccurrences: 1, maxOccurrences: 1 }
   );
   assert.strictEqual(themed.occurrences[0].data.details.colorScheme, undefined);

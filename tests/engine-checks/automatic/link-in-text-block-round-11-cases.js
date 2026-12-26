@@ -13,26 +13,26 @@ module.exports = [
     'a transparent underline on the content is no cue',
     sheet('.u{text-decoration:underline transparent}'),
     link('<span class="u">guide</span>'),
-    'fail'
+    'cantTell'
   ],
   [
     'a transparent underline on the link is no cue',
     sheet('.u{text-decoration:underline transparent}'),
     link('guide', 'color:#000', ' class="u"'),
-    'fail'
+    'cantTell'
   ],
   // Round 12, C12-15: one in the color behind it shows nothing either.
   [
     'an underline in the background color on the content is no cue',
     sheet('.u{text-decoration:underline #fff}'),
     link('<span class="u">guide</span>'),
-    'fail'
+    'cantTell'
   ],
   [
     'an underline in the background color on the content is no cue, in a style attribute',
     '',
     link('<span style="text-decoration:underline #fff">guide</span>'),
-    'fail'
+    'cantTell'
   ],
   [
     'an underline in a color of its own on the content is a cue',
@@ -48,7 +48,7 @@ module.exports = [
     '<u> with its underline taken away is no cue',
     '',
     link('<u style="text-decoration:none">guide</u>'),
-    'fail'
+    'cantTell'
   ],
   [
     'an underline reverted to the browser style is a cue',
@@ -72,7 +72,7 @@ module.exports = [
     'an underline in an @layer loses to a none in no layer',
     sheet('@layer x{#x .u{text-decoration:underline}} .u{text-decoration:none}'),
     link('<span class="u">guide</span>'),
-    'fail'
+    'cantTell'
   ],
   [
     'an underline through var() is a cue (asked about under jsdom)',

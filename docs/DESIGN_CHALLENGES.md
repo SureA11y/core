@@ -655,6 +655,16 @@ A follow-up gap: a caller that runs some checks of what it means as a WCAG 2.2 A
 
 **Status:** decided 2026-12-24.
 
+### `link-in-text-block` failed a link in the very color of its text, now asked about
+
+**Decision as it stood (1.21.1):** a link with no underline or other mark, drawn in the surrounding text's own color, failed at 1.00:1 as told apart by color alone (F73).
+
+**Why it was questioned:** WCAG 1.4.1 is about color being the only visual means of telling something apart. Here color tells nothing apart, so whether the criterion applies is open, though nobody can see the link.
+
+**Decision (2026-12-26):** asked about, leaning fail, as such a link in a translucent color already was. Only for the same color: two that differ but contrast at 1.00:1, such as a red and a green equally light, still fail.
+
+**Status:** decided 2026-12-26.
+
 ### The contrast rules listed 50 elements, now 500
 
 **Decision as it stood (1.20.1):** each contrast rule listed 50 elements and counted the rest, to keep the result small.
