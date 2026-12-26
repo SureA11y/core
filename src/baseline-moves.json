@@ -9,6 +9,15 @@
       ],
       "stillGiven": true,
       "since": "1.21"
+    },
+    {
+      "ruleId": "link-in-text-block",
+      "from": "COLOR_ONLY_DIFFERENTIATION",
+      "to": [
+        "LINK_SAME_COLOR_AS_TEXT"
+      ],
+      "stillGiven": true,
+      "since": "1.22"
     }
   ]
 }

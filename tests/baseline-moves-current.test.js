@@ -121,3 +121,31 @@ test(
     assert.equal(match.staleCount, 0);
   }
 );
+
+test(
+  "a link in its text's own color is no new failure for a 1.21 baseline (LINK_SAME_COLOR_AS_TEXT)",
+  {
+    skip:
+      !listed('link-in-text-block', 'COLOR_ONLY_DIFFERENTIATION', 'LINK_SAME_COLOR_AS_TEXT') &&
+      'move dropped by the release freeze'
+  },
+  () => {
+    const result = runa11yCoreOnHtml(
+      '<!doctype html><html lang="en"><head><title>t</title><style>body{background:#fff} p,a{color:#222;text-decoration:none}</style></head><body><p>Read <a href="/x">this link</a> for more.</p></body></html>',
+      { runOnly: ['link-in-text-block'] }
+    );
+    const { selector, html } = result.checksResults[0].occurrences[0];
+    const entry = {
+      ruleId: 'link-in-text-block',
+      reasonCode: 'COLOR_ONLY_DIFFERENTIATION',
+      selector,
+      html
+    };
+    const failures = matchBaseline(result, [entry]);
+    assert.equal(failures.newCount, 0);
+    assert.equal(failures.staleCount, 1);
+    const leaning = matchBaseline(result, [{ ...entry, lean: 'fail' }], { leanFail: true });
+    assert.equal(leaning.leanFail.newCount, 0);
+    assert.equal(leaning.leanFail.staleCount, 0);
+  }
+);
