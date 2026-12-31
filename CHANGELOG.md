@@ -28,7 +28,7 @@ This release is mostly about giving you less to review. The questions a scan lea
 - **`td-has-header` asks about tables with merged cells and no header cells**, as it already did for simpler tables (`TD_TABLE_NO_HEADERS`). Tables with merged cells that do have headers are still left out.
 - **`aria-allowed-role` checks `<textarea>`.** The only role it may have is its own, `textbox`, so any other, such as `role="combobox"`, is now a question. This is a best practice, not a WCAG requirement.
 - **`questionGroups` groups two more repeated questions:** the same ARIA attribute on the same role, and the same symbols in the same colors.
-- **Scans are a little faster.** Five saved pages take 2 to 4% less time in Chromium, with the same results. The engine now works out once whether an element is hidden, instead of once for every rule that asks, and does less work on pages with very large style sheets.
+- **Scans are a little faster.** Across 100 saved pages in Chromium, a typical scan takes about 2% less time, and none got slower. The ten [benchmark pages](docs/PERFORMANCE.md) take 2 to 5% less. The engine now works out once whether an element is hidden, instead of once for every rule that asks, and does less work on pages with very large style sheets.
 
 ### Fixed
 
