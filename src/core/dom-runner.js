@@ -1753,11 +1753,20 @@ function layOutSkippedContent(doc) {
     }
     return false;
   };
+  // Reading a rule's text costs about as much as an element's computed style:
+  // with far fewer elements than rules, the elements are read directly.
+  let rulesLeft = elements.length * 4;
   for (let i = 0; !named && i < roots.length; i++) {
     try {
       const own = [...(dom.styleSheets(roots[i]) || [])];
       const adopted = [...(dom.get(roots[i], 'adoptedStyleSheets') || [])];
-      for (const sheet of own.concat(adopted)) {
+      const sheets = own.concat(adopted);
+      for (const sheet of sheets) rulesLeft -= sheet.cssRules.length;
+      if (rulesLeft < 0) {
+        named = true;
+        break;
+      }
+      for (const sheet of sheets) {
         if (sheetNames(sheet, 0)) {
           named = true;
           break;

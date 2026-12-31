@@ -1053,3 +1053,41 @@ test('isAccTreeEligible: hidden="until-found" on an inline element hides nothing
   assert.equal(helpers.isAccTreeEligible(byId(document, 'blk')).eligible, false);
   assert.equal(helpers.isAccTreeEligible(byId(document, 'spanblk')).eligible, false);
 });
+
+test('isAccTreeEligible: an answer kept for one element holds for what is inside and beside it, in either order', () => {
+  const html =
+    '<main id="top"><div id="clear"><b id="a">x</b><i id="b" aria-hidden="true"><u id="c">y</u></i></div>' +
+    '<div id="panel" hidden="until-found"><b id="d">z</b></div>' +
+    '<div id="none" style="display:none"><b id="e">w</b></div>' +
+    '<div id="skipped" style="content-visibility:hidden"><b id="f">v</b></div></main>';
+  const expected = {
+    top: [],
+    clear: [],
+    a: [],
+    b: ['ariaHidden'],
+    c: ['ariaHidden'],
+    panel: [],
+    d: ['hiddenAttr'],
+    none: ['displayNone'],
+    e: ['displayNone'],
+    skipped: [],
+    f: ['contentVisibilityHidden']
+  };
+  const ids = Object.keys(expected);
+  for (const order of [ids, ids.slice().reverse()]) {
+    const { helpers, document } = helpersFor(html);
+    const got = {};
+    for (const id of order) got[id] = helpers.isAccTreeEligible(byId(document, id)).reasons;
+    for (const id of ids) assert.deepEqual(got[id], expected[id], id);
+  }
+});
+
+test('queryAllSmart: inert content is kept only for the rule that asks, whichever asks first', () => {
+  for (const first of [true, false]) {
+    const { helpers } = helpersFor('<div inert><b>x</b></div><div inert hidden><b>y</b></div>');
+    const count = (inert) => helpers.queryAllSmart('b', { inert }).length;
+    assert.equal(count(first), first ? 1 : 0);
+    assert.equal(count(!first), first ? 0 : 1);
+    assert.equal(count(first), first ? 1 : 0);
+  }
+});

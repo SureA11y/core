@@ -21375,6 +21375,18 @@ const createDomHelpers = (function createDomHelpers(opts) {
   function isHiddenContent(el, opts) {
     if (includeHiddenElements) return false;
     const keepInert = !!(opts && opts.inert === true);
+    // Kept with the element's eligibility, except where it is inert: the
+    // answer then depends on opts.
+    const cache = __getEligibilityAccCacheForScope();
+    const known = cache ? cache.get(el) : undefined;
+    if (known && known.hiddenContent !== undefined) return known.hiddenContent;
+    const hidden = __isHiddenContentUncached(el, keepInert);
+    const entry = cache ? cache.get(el) : undefined;
+    if (entry && !entry.reasons.includes('inert')) entry.hiddenContent = hidden;
+    return hidden;
+  }
+
+  function __isHiddenContentUncached(el, keepInert) {
     try {
       const vis = isAccTreeEligible(el);
       if (!vis || vis.eligible !== false) return false;
@@ -22464,13 +22476,26 @@ const createDomHelpers = (function createDomHelpers(opts) {
       return out;
     }
 
+    // The walks below stop at an ancestor marked clear: neither it nor
+    // anything above it hides its content or is aria-hidden.
     const chain = ancestorsIncludingSelf(node);
+    let end = chain.length;
+    if (__ancBlockCache) {
+      for (let i = 1; i < chain.length; i++) {
+        const known = __ancBlockCache.get(chain[i]);
+        if (known && known.clear === true) {
+          end = i;
+          break;
+        }
+      }
+    }
     const __tag0 = (dom.tagName(node) || '').toLowerCase();
     const __isAreaNode = __tag0 === 'area';
     const __ownMapEl = __isAreaNode ? getClosestMap(node) : null;
 
     // 1) HTML/DOM hiding
-    for (const a of chain) {
+    for (let i = 0; i < end; i++) {
+      const a = chain[i];
       if (!isElement(a)) continue;
 
       // Ancestor structural blockers are scope-cached (per run) to avoid repeated checks.
@@ -22567,7 +22592,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
     // display:none, the whole subtree is unrendered no matter what a
     // descendant's own display is, so this must be resolved via an
     // ancestor walk that breaks on the first blocker found.
-    for (const a of chain) {
+    for (let i = 0; i < end; i++) {
+      const a = chain[i];
       if (!isElement(a)) continue;
 
       // <area> is a non-rendered element; some DOMs report display:none for it.
@@ -22659,7 +22685,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
 
     // 4) ARIA subtree hiding with exceptions with exceptions
     let ariaHidden = embeddedAriaHidden;
-    for (const a of chain) {
+    for (let i = 0; i < end; i++) {
+      const a = chain[i];
       if (!isElement(a)) continue;
       const v = dom.get(a, 'getAttribute') && dom.getAttribute(a, 'aria-hidden');
       if (v != null && String(v).trim().toLowerCase() === 'true') {
@@ -22733,6 +22760,15 @@ const createDomHelpers = (function createDomHelpers(opts) {
       }
 
       return __cacheAndReturn({ eligible: false, reasons: ['ariaHidden'] });
+    }
+
+    if (__ancBlockCache && !chain.truncated) {
+      for (let i = end - 1; i >= 0; i--) {
+        if (!isElement(chain[i])) continue;
+        const own = __ancBlockCache.get(chain[i]);
+        if (!own || own.struct || own.css || own.cssKnown !== true) break;
+        own.clear = true;
+      }
     }
 
     // 5/6 handled implicitly; 7 already covered
@@ -26174,6 +26210,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // fullscreen element), laid out against the viewport whatever is around
   // it: no ancestor's overflow, transform or containment holds or clips it.
   function inTopLayer(el) {
+    if (!__topLayerOnPage()) return false;
     for (const selector of [':modal', ':popover-open', ':fullscreen']) {
       try {
         if (dom.matches(el, selector)) return true;
@@ -26188,9 +26225,13 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // filter, mask, a transform): the top layer paints el apart from them, so
   // none of theirs above el reaches it or what it holds, while el's own
   // and those below it still do. Only display: none above it still hides
-  // it. Whether the page has anything in the top layer at all is asked
-  // once per run, so on most pages each step of a walk costs a read.
+  // it.
   function paintsInTopLayer(el) {
+    return isElement(el) && inTopLayer(el);
+  }
+  // Whether the page has anything in the top layer at all: asked once per
+  // run, so on most pages each step of a walk costs a read.
+  function __topLayerOnPage() {
     let any;
     try {
       any = __domSharedCache.topLayerOnPage;
@@ -26213,7 +26254,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
         __domSharedCache.topLayerOnPage = any;
       } catch {}
     }
-    return any && isElement(el) && inTopLayer(el);
+    return any;
   }
   function containingBlockOf(el) {
     if (!isElement(el)) return null;
@@ -26312,16 +26353,19 @@ const createDomHelpers = (function createDomHelpers(opts) {
   function overflowClipAxes(el, cs) {
     if (!isElement(el)) return null;
     const s = cs || computedStyle(el) || {};
+    const on = (v) => !!v && v !== 'visible' && lower(String(v)) !== 'visible';
+    const contain = s.contain;
+    const paint =
+      (!!contain && contain !== 'none' && /\b(paint|strict|content)\b/.test(String(contain))) ||
+      String(s.contentVisibility || '') === 'auto';
+    const x = paint || on(s.overflowX);
+    const y = paint || on(s.overflowY);
+    // Asked before the display, which most elements then don't need read.
+    if (!x && !y) return null;
     const display = lower(String(s.display || '').trim());
     if (!display || display === 'none' || display === 'contents') return null;
     if (isInlineBox(el, s)) return null;
-    const paint =
-      /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
-      String(s.contentVisibility || '') === 'auto';
-    const on = (v) => !!v && lower(String(v)) !== 'visible';
-    const x = paint || on(s.overflowX);
-    const y = paint || on(s.overflowY);
-    return x || y ? { x, y } : null;
+    return { x, y };
   }
   // Where a box that clips its overflow clips it, as how far each side of
   // its clip edge lies past its border box, { l, t, r, b } in CSS px:
@@ -30161,11 +30205,20 @@ const layOutSkippedContent = (function layOutSkippedContent(doc) {
     }
     return false;
   };
+  // Reading a rule's text costs about as much as an element's computed style:
+  // with far fewer elements than rules, the elements are read directly.
+  let rulesLeft = elements.length * 4;
   for (let i = 0; !named && i < roots.length; i++) {
     try {
       const own = [...(dom.styleSheets(roots[i]) || [])];
       const adopted = [...(dom.get(roots[i], 'adoptedStyleSheets') || [])];
-      for (const sheet of own.concat(adopted)) {
+      const sheets = own.concat(adopted);
+      for (const sheet of sheets) rulesLeft -= sheet.cssRules.length;
+      if (rulesLeft < 0) {
+        named = true;
+        break;
+      }
+      for (const sheet of sheets) {
         if (sheetNames(sheet, 0)) {
           named = true;
           break;
@@ -173276,6 +173329,18 @@ const createDomHelpers = (function createDomHelpers(opts) {
   function isHiddenContent(el, opts) {
     if (includeHiddenElements) return false;
     const keepInert = !!(opts && opts.inert === true);
+    // Kept with the element's eligibility, except where it is inert: the
+    // answer then depends on opts.
+    const cache = __getEligibilityAccCacheForScope();
+    const known = cache ? cache.get(el) : undefined;
+    if (known && known.hiddenContent !== undefined) return known.hiddenContent;
+    const hidden = __isHiddenContentUncached(el, keepInert);
+    const entry = cache ? cache.get(el) : undefined;
+    if (entry && !entry.reasons.includes('inert')) entry.hiddenContent = hidden;
+    return hidden;
+  }
+
+  function __isHiddenContentUncached(el, keepInert) {
     try {
       const vis = isAccTreeEligible(el);
       if (!vis || vis.eligible !== false) return false;
@@ -174365,13 +174430,26 @@ const createDomHelpers = (function createDomHelpers(opts) {
       return out;
     }
 
+    // The walks below stop at an ancestor marked clear: neither it nor
+    // anything above it hides its content or is aria-hidden.
     const chain = ancestorsIncludingSelf(node);
+    let end = chain.length;
+    if (__ancBlockCache) {
+      for (let i = 1; i < chain.length; i++) {
+        const known = __ancBlockCache.get(chain[i]);
+        if (known && known.clear === true) {
+          end = i;
+          break;
+        }
+      }
+    }
     const __tag0 = (dom.tagName(node) || '').toLowerCase();
     const __isAreaNode = __tag0 === 'area';
     const __ownMapEl = __isAreaNode ? getClosestMap(node) : null;
 
     // 1) HTML/DOM hiding
-    for (const a of chain) {
+    for (let i = 0; i < end; i++) {
+      const a = chain[i];
       if (!isElement(a)) continue;
 
       // Ancestor structural blockers are scope-cached (per run) to avoid repeated checks.
@@ -174468,7 +174546,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
     // display:none, the whole subtree is unrendered no matter what a
     // descendant's own display is, so this must be resolved via an
     // ancestor walk that breaks on the first blocker found.
-    for (const a of chain) {
+    for (let i = 0; i < end; i++) {
+      const a = chain[i];
       if (!isElement(a)) continue;
 
       // <area> is a non-rendered element; some DOMs report display:none for it.
@@ -174560,7 +174639,8 @@ const createDomHelpers = (function createDomHelpers(opts) {
 
     // 4) ARIA subtree hiding with exceptions with exceptions
     let ariaHidden = embeddedAriaHidden;
-    for (const a of chain) {
+    for (let i = 0; i < end; i++) {
+      const a = chain[i];
       if (!isElement(a)) continue;
       const v = dom.get(a, 'getAttribute') && dom.getAttribute(a, 'aria-hidden');
       if (v != null && String(v).trim().toLowerCase() === 'true') {
@@ -174634,6 +174714,15 @@ const createDomHelpers = (function createDomHelpers(opts) {
       }
 
       return __cacheAndReturn({ eligible: false, reasons: ['ariaHidden'] });
+    }
+
+    if (__ancBlockCache && !chain.truncated) {
+      for (let i = end - 1; i >= 0; i--) {
+        if (!isElement(chain[i])) continue;
+        const own = __ancBlockCache.get(chain[i]);
+        if (!own || own.struct || own.css || own.cssKnown !== true) break;
+        own.clear = true;
+      }
     }
 
     // 5/6 handled implicitly; 7 already covered
@@ -178075,6 +178164,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // fullscreen element), laid out against the viewport whatever is around
   // it: no ancestor's overflow, transform or containment holds or clips it.
   function inTopLayer(el) {
+    if (!__topLayerOnPage()) return false;
     for (const selector of [':modal', ':popover-open', ':fullscreen']) {
       try {
         if (dom.matches(el, selector)) return true;
@@ -178089,9 +178179,13 @@ const createDomHelpers = (function createDomHelpers(opts) {
   // filter, mask, a transform): the top layer paints el apart from them, so
   // none of theirs above el reaches it or what it holds, while el's own
   // and those below it still do. Only display: none above it still hides
-  // it. Whether the page has anything in the top layer at all is asked
-  // once per run, so on most pages each step of a walk costs a read.
+  // it.
   function paintsInTopLayer(el) {
+    return isElement(el) && inTopLayer(el);
+  }
+  // Whether the page has anything in the top layer at all: asked once per
+  // run, so on most pages each step of a walk costs a read.
+  function __topLayerOnPage() {
     let any;
     try {
       any = __domSharedCache.topLayerOnPage;
@@ -178114,7 +178208,7 @@ const createDomHelpers = (function createDomHelpers(opts) {
         __domSharedCache.topLayerOnPage = any;
       } catch {}
     }
-    return any && isElement(el) && inTopLayer(el);
+    return any;
   }
   function containingBlockOf(el) {
     if (!isElement(el)) return null;
@@ -178213,16 +178307,19 @@ const createDomHelpers = (function createDomHelpers(opts) {
   function overflowClipAxes(el, cs) {
     if (!isElement(el)) return null;
     const s = cs || computedStyle(el) || {};
+    const on = (v) => !!v && v !== 'visible' && lower(String(v)) !== 'visible';
+    const contain = s.contain;
+    const paint =
+      (!!contain && contain !== 'none' && /\b(paint|strict|content)\b/.test(String(contain))) ||
+      String(s.contentVisibility || '') === 'auto';
+    const x = paint || on(s.overflowX);
+    const y = paint || on(s.overflowY);
+    // Asked before the display, which most elements then don't need read.
+    if (!x && !y) return null;
     const display = lower(String(s.display || '').trim());
     if (!display || display === 'none' || display === 'contents') return null;
     if (isInlineBox(el, s)) return null;
-    const paint =
-      /\b(paint|strict|content)\b/.test(String(s.contain || '')) ||
-      String(s.contentVisibility || '') === 'auto';
-    const on = (v) => !!v && lower(String(v)) !== 'visible';
-    const x = paint || on(s.overflowX);
-    const y = paint || on(s.overflowY);
-    return x || y ? { x, y } : null;
+    return { x, y };
   }
   // Where a box that clips its overflow clips it, as how far each side of
   // its clip edge lies past its border box, { l, t, r, b } in CSS px:
@@ -182062,11 +182159,20 @@ const layOutSkippedContent = (function layOutSkippedContent(doc) {
     }
     return false;
   };
+  // Reading a rule's text costs about as much as an element's computed style:
+  // with far fewer elements than rules, the elements are read directly.
+  let rulesLeft = elements.length * 4;
   for (let i = 0; !named && i < roots.length; i++) {
     try {
       const own = [...(dom.styleSheets(roots[i]) || [])];
       const adopted = [...(dom.get(roots[i], 'adoptedStyleSheets') || [])];
-      for (const sheet of own.concat(adopted)) {
+      const sheets = own.concat(adopted);
+      for (const sheet of sheets) rulesLeft -= sheet.cssRules.length;
+      if (rulesLeft < 0) {
+        named = true;
+        break;
+      }
+      for (const sheet of sheets) {
         if (sheetNames(sheet, 0)) {
           named = true;
           break;

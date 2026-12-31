@@ -160,6 +160,13 @@ test('content content-visibility: auto skips is measured as laid out', { skip },
     assert.equal(visible.environment.contentVisibilitySkipped, undefined);
   });
 
+  await t.test('skipped cards are found under a style sheet of thousands of rules', async () => {
+    const filler = Array.from({ length: 9000 }, (_, i) => `.f${i} { margin: 0 }`).join('');
+    const skipped = await scan(cardsPage(SKIPPED, `<style>${filler}</style>`));
+    assert.deepEqual(skipped.findings, []);
+    assert.ok(skipped.environment.contentVisibilitySkipped >= 4);
+  });
+
   await t.test('the page is put back as it was, and skips again', async () => {
     const r = await scan(cardsPage(SKIPPED), (p) =>
       p.evaluate(async () => {
