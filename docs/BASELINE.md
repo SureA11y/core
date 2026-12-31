@@ -78,7 +78,7 @@ The table covers one minor release: a move is listed from the release it shipped
 
 It is a split: the old code stays for a link in another color under 3:1. The finding is no longer a failure, so its entry in a baseline of failures goes stale; an entry marked `lean: 'fail'` keeps matching it.
 
-1.21 moves this one, from 1.20:
+1.21 moved this one, from 1.20, and 1.22 dropped it:
 
 | Rule | Old code | New code |
 |---|---|---|

@@ -4,25 +4,35 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-31
+
+This release is mostly about giving you less to review. The questions a scan leaves for a person are now gathered into a short list, and the HTML report shows them that way. Links and tables get fairer results too, and scans are a little faster.
+
+### Before you upgrade
+
+- **Tables may ask you something new.** `td-has-header` now asks about empty header cells and about tables with merged cells and no headers. It used to pass the first and skip the second.
+- **Links in the same color as the text around them are now a question, not a failure.** If your baseline has one of these failures, its entry goes stale and you can remove it ([`BASELINE.md`](docs/BASELINE.md#upgrading)).
+- **If likely failures fail your build (`leanFail`)**, those links count as new, and some of the new table questions may too.
+
 ### Added
 
-- **`reviewTasks(result)`** gathers a page's questions by kind. The routine image and contrast checks go in at most six tasks: images hidden from screen readers, images with a description, images that name a link or button, text over an image or gradient, text over another element, and text with an effect such as a shadow. Everything else gets one entry for each rule and lean. Each element still needs its own answer. The findings don't change.
-- **The HTML report shows image and contrast checks as tasks.** They get one card per task, in place of a card per rule, with every element to check (up to 100): an image with its description, a text with what is behind it. A line above the cards gives the number of questions for a person, as `reviewTasks` counts them, and of elements they are about.
-- **`img-alt-quality` findings carry the image's `alt` text** in `data.details.alt`, as `area-alt-quality` and `input-image-alt-quality` do.
-- **A rule skipped because a modal dialog is open says so.** `region`, `landmark-one-main`, `page-has-heading-one`, `bypass-blocks-present` and `page-zones-landmark` carry `data.reason: 'modalDialogOpen'` with their `notApplicable`, so a page behind a cookie banner no longer looks like one with nothing to check.
+- **`reviewTasks(result)` turns a long list of questions into a short one.** Image and contrast checks that need the same kind of look are gathered into at most six tasks, such as "text over an image" or "images that name a link or button". Everything else gets one entry per rule and likely answer. On 238 saved pages, a typical page went from 49 groups of questions to 12 entries. You still answer for each element, and the findings don't change.
+- **The HTML report shows those tasks.** Each image or contrast task is one card that lists what to look at: an image with its description, or a text with what is behind it (up to 100 per card). A line above the cards tells you how many questions there are, and how many elements they cover.
+- **You can tell when an open dialog kept a rule from running.** A page behind a cookie banner used to look as if it had nothing to check. `region`, `landmark-one-main`, `page-has-heading-one`, `bypass-blocks-present` and `page-zones-landmark` now say why they were skipped, with `data.reason: 'modalDialogOpen'`.
+- **`img-alt-quality` findings include the image's `alt` text**, in `data.details.alt`, so you can judge it without opening the page.
 
 ### Changed
 
-- **`questionGroups` groups two more kinds of repeated question:** the same ARIA attribute on the same role (`aria-allowed-attr`), and the same symbols in the same colors (`symbol-graphic-contrast`). The findings themselves don't change.
-- **`aria-allowed-role` checks `<textarea>`.** ARIA in HTML permits no role on it but its own `textbox`, so another one, such as `role="combobox"`, is now asked about, as it is on `<input>`. It stays a best practice, with no WCAG criterion.
-- **`link-in-text-block` asks about a link in the very color of the text around it**, with no underline or other mark, instead of failing it. Nothing sets such a link apart, color included, so whether WCAG 1.4.1 applies is for a person to decide. The question leans fail and has a reason code of its own, `LINK_SAME_COLOR_AS_TEXT`. Two different colors under 3:1 still fail. In a baseline from 1.21, the entry for such a failure goes stale ([`BASELINE.md`](docs/BASELINE.md#upgrading)); with `leanFail`, the question counts as new.
-- **`td-has-header` asks about data whose only header is an empty `<th>`**, where it passed. It asks once, on the header (`TD_HEADER_EMPTY`), and leans fail when the cells below look like row labels, such as the languages in a table of features. A column of controls, images or one repeated text is not asked about.
-- **`td-has-header` asks about a table with merged cells and no header cell**, as it does about one without merged cells (`TD_TABLE_NO_HEADERS`). A table with merged cells and headers is still left out.
-- **Faster scans.** In Chromium, five saved pages take 2 to 4% less time. An element's hidden state is worked out once for all the rules that ask, and a page with far more CSS rules than elements no longer has its whole style sheet read to look for `content-visibility`. Results don't change.
+- **`link-in-text-block` asks about a link that looks exactly like the text around it.** With the same color and no underline or other mark, nothing tells readers it is a link, but whether that breaks WCAG 1.4.1 is for a person to decide. The question leans towards a failure (`LINK_SAME_COLOR_AS_TEXT`). Links in a different color with less than 3:1 contrast against the text still fail.
+- **`td-has-header` asks when the only header for some data is an empty `<th>`** (`TD_HEADER_EMPTY`). You get one question per empty header, not one per cell. It leans towards a failure when the cells below look like row labels, such as a list of languages. Columns of buttons, images or one repeated text are left alone.
+- **`td-has-header` asks about tables with merged cells and no header cells**, as it already did for simpler tables (`TD_TABLE_NO_HEADERS`). Tables with merged cells that do have headers are still left out.
+- **`aria-allowed-role` checks `<textarea>`.** The only role it may have is its own, `textbox`, so any other, such as `role="combobox"`, is now a question. This is a best practice, not a WCAG requirement.
+- **`questionGroups` groups two more repeated questions:** the same ARIA attribute on the same role, and the same symbols in the same colors.
+- **Scans are a little faster.** Five saved pages take 2 to 4% less time in Chromium, with the same results. The engine now works out once whether an element is hidden, instead of once for every rule that asks, and does less work on pages with very large style sheets.
 
 ### Fixed
 
-- **`link-in-text-block` no longer fails an underlined link over a gradient or an image.** It took the page's background color for the one behind the link, so a white underline on a dark banner counted as unseen. Borders and outlines had the same problem.
+- **`link-in-text-block` no longer fails underlined links over a gradient or an image.** A white underline on a dark banner could count as invisible, because we compared it with the page's background instead of the banner. Borders and outlines had the same problem.
 
 ## [1.21.1] - 2026-12-25
 
