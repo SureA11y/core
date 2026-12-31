@@ -70,10 +70,9 @@ jobs:
       - run: npm run validate:rules
 
       # The corpus the Test workflow has cached this week, as its act-corpus
-      # job keys it: w3.org rate-limits GitHub's runners, so a release that
-      # fetched the whole corpus cold could be refused partway. Test-case
-      # pages are content-addressed, so a cached page is the page; whatever
-      # the cache lacks is fetched.
+      # job keys it. Test-case pages are content-addressed, so a cached page
+      # is the page; whatever the cache lacks is read from a checkout of
+      # W3C's repository, since w3.org rate-limits GitHub's runners.
       - id: week
         run: echo "key=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
@@ -82,9 +81,10 @@ jobs:
           key: act-corpus-w3c-${{ steps.week.outputs.key }}-${{ github.run_id }}
           restore-keys: act-corpus-w3c-${{ steps.week.outputs.key }}-
 
+      - uses: ./.github/actions/w3c-pages
       - name: ACT corpus has no false positives
         timeout-minutes: 30
-        run: node scripts/act-report.js --out="$RUNNER_TEMP/act-report.jsonld"
+        run: node -r ./.github/scripts/w3c-pages.js scripts/act-report.js --out="$RUNNER_TEMP/act-report.jsonld"
 
   # The whole test suite on the Node version that publishes, in shards side by
   # side, as test.yml runs it.

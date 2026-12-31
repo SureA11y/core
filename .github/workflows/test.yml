@@ -204,18 +204,20 @@ jobs:
       # key names the source: a cache filled from another corpus holds none
       # of these pages.
       #
-      # w3.org rate-limits GitHub's runners, so a cold run may not fetch the
-      # whole corpus. The cache is saved even when the run fails, under a key
-      # of its own, and the next run restores the latest one: each run
-      # fetches only what the ones before it could not.
+      # The pages come from a checkout of W3C's repository, and the few files
+      # it does not have from w3.org, which rate-limits GitHub's runners. The
+      # cache is saved even when the run fails, under a key of its own, and
+      # the next run restores the latest one: each run fetches only what the
+      # ones before it could not.
       - uses: actions/cache/restore@v4
         with:
           path: .act-cache
           key: act-corpus-w3c-${{ steps.week.outputs.key }}-${{ github.run_id }}
           restore-keys: act-corpus-w3c-${{ steps.week.outputs.key }}-
+      - uses: ./.github/actions/w3c-pages
       - name: ACT corpus has no false positives
         timeout-minutes: 30
-        run: node scripts/act-report.js --out="$RUNNER_TEMP/act-report.jsonld"
+        run: node -r ./.github/scripts/w3c-pages.js scripts/act-report.js --out="$RUNNER_TEMP/act-report.jsonld"
       # The same test cases loaded in Chromium, as the browser bindings run
       # the engine: scripts run, linked style sheets and frames load, and the
       # page is laid out. Before the cache is saved, so the assets the pages
@@ -224,7 +226,7 @@ jobs:
         timeout-minutes: 5
       - name: ACT corpus in Chromium has no false positives
         timeout-minutes: 30
-        run: node scripts/act-report.js --runner=chromium --out="$RUNNER_TEMP/act-report-browser.jsonld"
+        run: node -r ./.github/scripts/w3c-pages.js scripts/act-report.js --runner=chromium --out="$RUNNER_TEMP/act-report-browser.jsonld"
       - uses: actions/cache/save@v4
         if: always()
         with:
