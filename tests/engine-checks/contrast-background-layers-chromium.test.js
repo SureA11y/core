@@ -120,6 +120,33 @@ const CASES = [
     '#ffffff'
   ],
   [
+    'two underlines sharing one size and one repeat',
+    `<p style="margin:0"><a id="t" href="#" style="color:#000091; background-image:linear-gradient(#000091,#000091),linear-gradient(#000091,#000091); background-size:100% 1px; background-position:0 100%,0 calc(100% - 2px); background-repeat:no-repeat">See all</a></p>`,
+    '#ffffff'
+  ],
+  [
+    'two underlines sharing one position',
+    `<p style="margin:0"><a id="t" href="#" style="color:#000091; background-image:linear-gradient(#000091,#000091),linear-gradient(#000091,#000091); background-size:100% 1px,50% 2px; background-position:0 100%; background-repeat:no-repeat">See all</a></p>`,
+    '#ffffff'
+  ],
+  [
+    'three layers taking two repeats in turn, the second tiled under the text',
+    `<p style="margin:0"><a id="t" href="#" style="color:#000091; background-image:linear-gradient(#000091,#000091),linear-gradient(#000091,#000091),linear-gradient(#000091,#000091); background-size:100% 1px; background-position:0 100%; background-repeat:no-repeat,repeat">See all</a></p>`,
+    '#000091'
+  ],
+  [
+    'two underlines with a third repeat that belongs to no layer',
+    `<p style="margin:0"><a id="t" href="#" style="color:#000091; background-image:linear-gradient(#000091,#000091),linear-gradient(#000091,#000091); background-size:100% 1px; background-position:0 100%; background-repeat:no-repeat,no-repeat,repeat">See all</a></p>`,
+    '#ffffff'
+  ],
+  [
+    'two solid layers sharing one size, over the whole background',
+    P(
+      'color:#fff; background-image:linear-gradient(#000,#000),linear-gradient(#fff,#fff); background-size:100% 100%; background-repeat:no-repeat'
+    ),
+    '#000000'
+  ],
+  [
     'an underline sized to no width, on a colored block',
     `<div style="background:#3879bf; padding:10px"><h3 style="margin:0"><a id="t" href="#" style="color:#fff; background:linear-gradient(#444,#444) 0 100%/0 3px no-repeat">News</a></h3></div>`,
     '#3879bf'

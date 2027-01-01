@@ -945,3 +945,85 @@ test('contrast rules: a background set with var() changes nothing in the documen
     COMPUTES_LIKE_BROWSER ? 'pass' : 'cantTell'
   );
 });
+
+// -------- backgroundLayerKinds --------
+
+const SOLID = 'linear-gradient(rgb(0, 0, 145), rgb(0, 0, 145))';
+const layerStyle = (images, rest) => ({
+  color: 'rgb(0, 0, 145)',
+  backgroundImage: images.join(', '),
+  ...rest
+});
+function layerKinds(cs, { layout }) {
+  const { document, helpers } = makeHelpers('<p>t</p>');
+  if (layout) document.documentElement.getClientRects = () => [{ width: 800, height: 600 }];
+  return helpers.backgroundLayerKinds(cs).map((k) => k.kind);
+}
+
+for (const [label, rest] of [
+  [
+    'one repeat',
+    {
+      backgroundSize: '100% 1px, 0px 0px',
+      backgroundPosition: '0px 100%, 0px 0px',
+      backgroundRepeat: 'no-repeat'
+    }
+  ],
+  [
+    'one size',
+    {
+      backgroundSize: '100% 1px',
+      backgroundPosition: '0px 100%, 0px 0px',
+      backgroundRepeat: 'no-repeat, no-repeat'
+    }
+  ],
+  [
+    'one position',
+    {
+      backgroundSize: '100% 1px, 50% 2px',
+      backgroundPosition: '0px 100%',
+      backgroundRepeat: 'no-repeat, no-repeat'
+    }
+  ]
+]) {
+  const cs = layerStyle([SOLID, SOLID], rest);
+  test(`backgroundLayerKinds: ${label} for two layers applies to both in a browser`, () => {
+    assert.ok(layerKinds(cs, { layout: true }).every((k) => k === 'thin' || k === 'none'));
+  });
+  test(`backgroundLayerKinds: ${label} for two layers can't be placed without a layout`, () => {
+    assert.deepStrictEqual(layerKinds(cs, { layout: false }), ['image', 'image']);
+  });
+}
+
+test('backgroundLayerKinds: a short list repeats in turn, and values past the layers are ignored', () => {
+  const size = { backgroundSize: '100% 1px', backgroundPosition: '0px 0px' };
+  assert.deepStrictEqual(
+    layerKinds(
+      layerStyle([SOLID, SOLID, SOLID], { ...size, backgroundRepeat: 'no-repeat, repeat' }),
+      { layout: true }
+    ),
+    ['thin', 'solid', 'thin']
+  );
+  assert.deepStrictEqual(
+    layerKinds(
+      layerStyle([SOLID, SOLID], { ...size, backgroundRepeat: 'no-repeat, no-repeat, repeat' }),
+      { layout: true }
+    ),
+    ['thin', 'thin']
+  );
+});
+
+test('backgroundLayerKinds: one repeat for a gradient of two colors leaves it an image', () => {
+  const two = 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))';
+  assert.deepStrictEqual(
+    layerKinds(
+      layerStyle([two, SOLID], {
+        backgroundSize: 'auto',
+        backgroundPosition: '0% 0%',
+        backgroundRepeat: 'repeat'
+      }),
+      { layout: true }
+    ),
+    ['image', 'solid']
+  );
+});
