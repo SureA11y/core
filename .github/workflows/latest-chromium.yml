@@ -1,0 +1,67 @@
+name: Latest Chromium
+
+# test.yml runs on the locked playwright's Chromium. This runs the browser
+# tests once a week on the one the latest playwright ships, so a change in
+# Chromium shows here before an upgrade or a user meets it. It gates nothing.
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/latest-chromium.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latest-chromium-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.latest.outputs.version }}
+    steps:
+      - id: latest
+        run: echo "version=$(npm view playwright version)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: playwright
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright.outputs.version }}-noble
+      options: --ipc=host
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - name: Install the latest playwright
+        env:
+          VERSION: ${{ needs.playwright.outputs.version }}
+        run: npm install --no-save --no-audit --no-fund "playwright@$VERSION"
+      - run: npm run build
+      - run: npx playwright install chromium
+        timeout-minutes: 5
+      # Without Chromium the browser tests skip, so the job stops if it can't
+      # launch.
+      - name: Chromium version
+        run: |
+          node -e "
+            const { chromium } = require('playwright');
+            chromium.launch().then(async (b) => {
+              console.log('::notice::Chromium ' + b.version());
+              await b.close();
+            });
+          "
+      - name: Browser tests
+        run: node scripts/run-tests.js --test-shard=${{ matrix.shard }} $(grep -rl chromium tests --include='*.test.js')
