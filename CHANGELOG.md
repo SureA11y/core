@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- **Text over layered backgrounds is measured again in Chromium 159 and later, and in Safari's engine.** When several background layers share one size, position or repeat, these browsers report the value once, and we expected one per layer. Links underlined with a background, as the French state's design system draws them, were sent for manual review (`contrast-computable`), and low contrast on them was not reported as a failure. It is now, so you may see new `contrast-minimum` and `contrast-enhanced` failures: the contrast was already too low.
+
 ## [1.22.0] - 2026-12-31
 
 This release is mostly about giving you less to review. The questions a scan leaves for a person are now gathered into a short list, and the HTML report shows them that way. Links and tables get fairer results too, and scans are a little faster.

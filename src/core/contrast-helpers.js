@@ -3381,12 +3381,12 @@ function createContrastHelpers(opts, shared) {
         const blends = list(cs.backgroundBlendMode, 'normal');
         const attachments = list(cs.backgroundAttachment, 'scroll');
         const blended = blends.some((b) => b !== 'normal');
-        // A browser gives each longhand one value per layer. Lists that
-        // don't match the layers (jsdom keeps only the first of several
-        // sizes) can't say which value is whose.
+        // A longhand with fewer values than layers repeats them in turn. Without
+        // a layout (jsdom) a short list can be one that lost its values.
         const matched =
           images.length === 1 ||
-          [sizes, positions, repeats].every((l) => l.length === images.length);
+          [sizes, positions, repeats].every((l) => l.length === images.length) ||
+          __docHasLayout(el ? dom.ownerDocument(el) : window && window.document);
         // currentColor: el's color, in the scheme the page is drawn in.
         const currentColor = __schemeTextOverride(el) || parseCssColorToRgba(cs.color);
         const px = (t) =>
@@ -6626,6 +6626,11 @@ function createContrastHelpers(opts, shared) {
   const __generatedTextCache = new WeakMap();
   // Whether a document has a layout (__hasLayout), asked once per run.
   const __layoutByDoc = new WeakMap();
+  function __docHasLayout(doc) {
+    if (!doc) return false;
+    if (!__layoutByDoc.has(doc)) __layoutByDoc.set(doc, __hasLayout(doc));
+    return __layoutByDoc.get(doc);
+  }
 
   // The text el's `pseudo` (::before, ::after or ::marker) draws, where it
   // has a letter or a digit or can't be read: { style, readable, value,
