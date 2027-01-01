@@ -98,7 +98,9 @@ const CASES = [
     page('<textarea id="t" style="overflow-x:clip">x</textarea>'),
     '#t',
     OVERFLOW,
-    ['hidden auto', 'hidden', 'auto']
+    ['hidden auto', 'hidden', 'auto'],
+    // Chromium 159 and later keep the clip.
+    ['clip auto', 'clip', 'auto']
   ],
   [
     'a drop-down select',
@@ -326,7 +328,7 @@ for (const [label, html, selector, props, expected] of CASES) {
 test('getComputedStyle in Chromium: the same cases', { skip }, async (t) => {
   const browser = await chromium.launch({ executablePath });
   t.after(() => browser.close());
-  for (const [label, html, selector, props, expected] of CASES) {
+  for (const [label, html, selector, props, expected, newer] of CASES) {
     const p = await browser.newPage();
     try {
       await p.setContent(html);
@@ -340,7 +342,7 @@ test('getComputedStyle in Chromium: the same cases', { skip }, async (t) => {
         },
         [selector, props]
       );
-      assert.deepEqual(got, expected, label);
+      assert.deepEqual(got, newer && got[0] === newer[0] ? newer : expected, label);
     } finally {
       await p.close();
     }
