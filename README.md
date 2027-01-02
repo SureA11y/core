@@ -33,7 +33,7 @@ The name reads "sure ally": "a11y" is shorthand for accessibility, and its
 [More about the name](https://surea11y.dev/#about-the-name).
 
 154 accessibility rules · 60 W3C ACT rules compared against W3C's test
-corpus (957 reference cases) · zero runtime dependencies
+corpus (959 reference cases) · zero runtime dependencies
 
 Unlike browser extensions or cloud-based services, the engine is a library.
 You install it, run it where your code runs, and receive structured results
@@ -128,7 +128,7 @@ cannot determine produces a shorter report and a false sense of coverage.
 
 Every rule with a [W3C ACT Rules](https://www.w3.org/WAI/standards-guidelines/act/rules/)
 counterpart runs against the test cases W3C publishes for it, the set W3C's
-implementation listing scores: 957 examples across 60 rules. The engine fails
+implementation listing scores: 959 examples across 60 rules. The engine fails
 none of the examples ACT marks `passed` or `inapplicable`, so it reports no
 false positives against that corpus. That is a result on those cases, not a
 guarantee for every page. Where it cannot decide a case it returns
