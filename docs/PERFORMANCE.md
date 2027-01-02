@@ -59,42 +59,44 @@ Absolute times depend on the machine, the operating system and the Chromium vers
 
 ## History
 
-Chromium. Index to 1.8.0 (= 1.00) on the same page in the same run; lower is faster. Scaling is the 4N size of each hot path: sibling links on its own, since 1.10.0 removed its superlinear cost, and the range over the other five.
+Chromium. Index to 1.8.0 (= 1.00) on the same page; lower is faster. Every release was measured in one run, [run 23](#runs), so no index is chained. Scaling is the 4N size of each hot path: sibling links on its own, since 1.10.0 removed its superlinear cost, and the range over the other five.
 
-| Release | Composite | Real-world (3 pages) | Scaling, 4N (5 hot paths) | Sibling links, 4N | Run | Linked through |
-|---|---:|---:|---:|---:|---|---|
-| 1.8.0 | 1.00 | 1.00 | 1.00 | 1.00 | [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22](#runs) | reference |
-| 1.9.0 | 1.00 | 1.00–1.04 | 0.96–1.03 | 1.01 | [2](#runs) | same run as 1.8.0 |
-| 1.10.0 | 1.11 | 1.09–1.20 | 0.96–1.15 | 0.41 | [2](#runs) | same run as 1.8.0 |
-| 1.11.1 | 1.27 | 1.34–1.38 | 1.11–1.30 | 0.31 | [2](#runs) | same run as 1.8.0 |
-| 1.12.0 | 1.28 | 1.43–1.62 | 1.14–1.26 | 0.36 | [2](#runs) | same run as 1.8.0 |
-| 1.12.1 | 1.27 | 1.41–1.45 | 1.12–1.28 | 0.36 | [3](#runs) | 1.12.0, run 3 to run 2 |
-| 1.13.0 | 1.26 | 1.40–1.45 | 1.12–1.26 | 0.36 | [4](#runs) | 1.12.1, run 4 to run 3 |
-| 1.13.1 | 1.32 | 1.36–1.44 | 1.13–1.26 | 0.36 | [5](#runs) | 1.13.0, run 5 to run 4 |
-| 1.14.0 | 1.39 | 1.41–1.52 | 1.22–1.41 | 0.37 | [5](#runs) | 1.13.0, run 5 to run 4 |
-| 1.14.1 | 1.29 | 1.49–1.60 | 1.23–1.46 | 0.37 | [6](#runs) | 1.14.0, run 6 to run 5 |
-| 1.14.2 | 1.33 | 1.42–1.69 | 1.18–1.48 | 0.36 | [6](#runs) | 1.14.0, run 6 to run 5 |
-| 1.15.0 | 1.35 | 1.47–1.63 | 1.25–1.36 | 0.35 | [6](#runs) | 1.14.0, run 6 to run 5 |
-| 1.16.0 | 1.29 | 1.43–1.53 | 1.03–1.35 | 0.33 | [7](#runs) | 1.15.0, run 7 to run 6 |
-| 1.16.1 | 1.28 | 1.42–1.53 | 1.03–1.35 | 0.33 | [8](#runs) | 1.16.0, run 8 to run 7 |
-| 1.17.0 | 1.35 | 1.53–1.58 | 1.05–1.36 | 0.36 | [9](#runs) | 1.16.1, run 9 to run 8 |
-| 1.18.0 | 1.49 | 1.73–1.81 | 1.08–1.55 | 0.39 | [10](#runs) | 1.17.0, run 10 to run 9 |
-| 1.18.1 | 1.49 | 1.74–1.82 | 1.08–1.55 | 0.39 | [11](#runs) | 1.18.0, run 11 to run 10 |
-| 1.18.2 | 1.49 | 1.84–1.90 | 1.07–1.57 | 0.39 | [12](#runs) | 1.18.1, run 12 to run 11 |
-| 1.18.3 | 1.74 | 1.94–2.08 | 1.60–1.79 | 0.47 | [13](#runs) | 1.18.2, run 13 to run 12 |
-| 1.18.4 | 1.58 | 1.86–1.96 | 1.07–1.63 | 0.40 | [14](#runs) | 1.18.3, run 14 to run 13 |
-| 1.19.0 | 1.58 | 1.87–1.96 | 1.06–1.63 | 0.40 | [14](#runs) | 1.18.3, run 14 to run 13 |
-| 1.19.1 | 1.58 | 1.87–1.95 | 1.16–1.58 | 0.40 | [15](#runs) | 1.19.0, run 15 to run 14 |
-| 1.19.2 | 1.58 | 1.87–1.95 | 1.08–1.58 | 0.40 | [16](#runs) | 1.19.1, run 16 to run 15 |
-| 1.20.0 | 1.61 | 1.87–1.95 | 1.08–1.59 | 0.40 | [17](#runs) | 1.19.2, run 17 to run 16 |
-| 1.20.1 | 1.62 | 1.88–1.95 | 1.07–1.58 | 0.40 | [18](#runs) | 1.20.0, run 18 to run 17 |
-| 1.21.0 | 1.64 | 1.90–1.96 | 1.09–1.59 | 0.41 | [19](#runs) | 1.20.1, run 19 to run 18 |
-| 1.21.1 | 1.56 | 1.65–1.80 | 1.06–1.51 | 0.40 | [20](#runs) | 1.21.0, run 20 to run 19 |
-| 1.22.0 | 1.51 | 1.59–1.71 | 1.03–1.46 | 0.39 | [21](#runs) | 1.21.1, run 21 to run 20 |
-| 1.22.1 | 1.51 | 1.59–1.72 | 1.06–1.47 | 0.40 | [22](#runs) | 1.22.0, run 22 to run 21 |
+| Release | Composite | Real-world (3 pages) | Scaling, 4N (5 hot paths) | Sibling links, 4N |
+|---|---:|---:|---:|---:|
+| 1.8.0 | 1.00 | 1.00 | 1.00 | 1.00 |
+| 1.8.1 | 1.00 | 1.00 | 1.00–1.01 | 1.01 |
+| 1.9.0 | 1.02 | 1.02–1.03 | 1.01–1.04 | 1.01 |
+| 1.10.0 | 1.09 | 1.13–1.20 | 1.02–1.17 | 0.40 |
+| 1.11.1 | 1.25 | 1.33–1.38 | 1.13–1.31 | 0.32 |
+| 1.12.0 | 1.28 | 1.42–1.57 | 1.15–1.35 | 0.34 |
+| 1.12.1 | 1.28 | 1.40–1.44 | 1.15–1.35 | 0.34 |
+| 1.13.0 | 1.29 | 1.40–1.45 | 1.14–1.35 | 0.34 |
+| 1.13.1 | 1.28 | 1.39–1.44 | 1.15–1.35 | 0.34 |
+| 1.14.0 | 1.46 | 1.42–1.55 | 1.28–1.49 | 0.36 |
+| 1.14.1 | 1.45 | 1.42–1.56 | 1.29–1.48 | 0.36 |
+| 1.14.2 | 1.46 | 1.46–1.58 | 1.29–1.50 | 0.36 |
+| 1.15.0 | 1.45 | 1.46–1.58 | 1.28–1.49 | 0.37 |
+| 1.16.0 | 1.43 | 1.42–1.50 | 1.09–1.44 | 0.34 |
+| 1.16.1 | 1.43 | 1.42–1.50 | 1.09–1.45 | 0.34 |
+| 1.17.0 | 1.50 | 1.53–1.55 | 1.10–1.51 | 0.37 |
+| 1.18.0 | 1.65 | 1.73–1.82 | 1.12–1.66 | 0.40 |
+| 1.18.1 | 1.65 | 1.73–1.82 | 1.12–1.68 | 0.40 |
+| 1.18.2 | 1.68 | 1.81–1.86 | 1.16–1.70 | 0.40 |
+| 1.18.3 | 1.97 | 1.92–2.01 | 1.62–1.93 | 0.49 |
+| 1.18.4 | 1.79 | 1.83–1.90 | 1.16–1.74 | 0.42 |
+| 1.19.0 | 1.78 | 1.83–1.90 | 1.16–1.74 | 0.42 |
+| 1.19.1 | 1.79 | 1.85–1.89 | 1.26–1.70 | 0.42 |
+| 1.19.2 | 1.79 | 1.84–1.89 | 1.18–1.71 | 0.42 |
+| 1.20.0 | 1.82 | 1.85–1.90 | 1.18–1.72 | 0.42 |
+| 1.20.1 | 1.81 | 1.85–1.90 | 1.18–1.72 | 0.42 |
+| 1.21.0 | 1.83 | 1.87–1.91 | 1.20–1.74 | 0.43 |
+| 1.21.1 | 1.75 | 1.62–1.74 | 1.16–1.65 | 0.41 |
+| 1.22.0 | 1.69 | 1.56–1.64 | 1.13–1.59 | 0.40 |
+| 1.22.1 | 1.70 | 1.56–1.65 | 1.13–1.61 | 0.40 |
 
 Notes:
 
+- **Run 23 replaces the chained indices.** Until 1.22.1 each release was linked to the one before it, and the errors added up: the composite page read 1.51 for 1.22.1, where run 23 measures 1.70. Most of that gap came in with 1.14.0 and 1.14.1. The real-world pages and sibling links differ by less, 0.11 at most. The notes below were written at each release: their ratios to the release before still hold, and the indices some of them quote are the chained ones.
 - **1.8.0 and 1.9.0:** the sibling-links hot path grows superlinearly (growth exponent 1.40 between N and 4N, run 1): `link-in-text-block` read the text beside each link once per link. 1.10.0 reads it once per parent, and the path takes 0.31–0.41 of 1.8.0's time from then on. Run 2 measures the 4N sizes only, so it gives no exponents.
 - **1.10.0 to 1.12.0:** the added time is in the rules, not around them, and most of it is in rules that now find more. `contrast-computable` judges text against more of what the page paints and asks about more of it; from 1.11.1, `target-size-minimum` fails 242 targets on the Daily Mail page where 1.9.0 failed 14. From 1.11.0 the shared caches are filled before the first rule (about 350 ms over the ten pages of run 2), where earlier versions charged them to `aria-valid-attr`. `text-spacing-content-loss` takes about 12% longer from 1.11.0 than in 1.10.0, with the same results: the checks 1.11.0 added (text under a fixed or sticky box, text scrolled out of view, text already cut off, clipping only by the boxes that hold the text) cost most on the composite page, whose fixtures exercise them, and on deep nesting, and its time on the real-world pages is unchanged.
 - **The real-world pages** are the three of the quick protocol: Spiegel, Daily Mail and Falabella. 1.12.0's largest increases are on Spiegel and Falabella, and both are in `contrast-computable`: on Spiegel it asks about 50 passages where 1.11.1 asked about 31; on Falabella its results are unchanged and it takes longer.
@@ -150,3 +152,4 @@ Each run behind the history, with what it ran on and how it links to the runs be
 | 20 | 2026-12-25 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness c43f037, pages 8c67ab164d8f | on AC power; load 2.92 at start, 2.42 at end; 8.5 GB free at start, 7.8 GB at end | 1.8.0, 1.21.0, 1.21.1 | 1.21.0 and 1.8.0, to run 19 | 0.99 (1.21.0) and 0.99 (1.8.0); every page within 10% | yes, on every page |
 | 21 | 2026-12-31 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness 4f070a7, pages 8c67ab164d8f | on AC power, other work left alone; load 2.76 at start, 2.68 at end; 14.3 GB free at start, 14 GB at end | 1.8.0, 1.21.1, 1.22.0 | 1.21.1 and 1.8.0, to run 20 | 1.00 (1.21.1) and 1.00 (1.8.0); every page within 10% | yes, on every page |
 | 22 | 2027-01-01 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness a6a789a with uncommitted changes, pages 8c67ab164d8f | on AC power; load 3.37 at start, 3.55 at end; 5.8 GB free at start, 5.3 GB at end | 1.8.0, 1.22.0, 1.22.1 | 1.22.0 and 1.8.0, to run 21 | 1.00 (1.22.0) and 1.00 (1.8.0); every page within 10% | yes, on every page |
+| 23 | 2027-01-02 | Apple M4, 10 cores, 32 GB, not virtualized | macOS 27.2.1 (darwin 27.2.0, arm64), Node 24.19.0, Playwright 1.62.1 | Chromium 151.0.7922.34 | quick protocol; harness a56098b with uncommitted changes (the two new releases installed), pages 8c67ab164d8f | on AC power, light editing alongside; load 2.95 at start, 2.35 at end; 7.8 GB free at start, 9.1 GB at end | every release from 1.8.0 to 1.22.1, except 1.11.0 | 1.22.0 and 1.8.0, to run 22 | 1.00 (1.22.0) and 1.01 (1.8.0); every page within 10% | yes, on every page |
